@@ -5,6 +5,7 @@ import { CAR_DIMENSIONS } from "@/data/harness/car-dimensions";
 import { componentPositions } from "@/data/harness/positions";
 import { harness, resolvedWires } from "@/data/harness";
 import { moduleOf } from "@/data/harness/modules";
+import { logicalBulkheads } from "@/data/harness/connectors";
 
 /**
  * Top-down 2D layout of the car with positioned components and the wires
@@ -51,9 +52,42 @@ export function TopViewDiagram() {
   const [moduleFilter, setModuleFilter] = useState<string | null>(null);
 
   // Lookup tables ---------------------------------------------------------
+  // Treat fuseBlocks (pdm, rtmr-ign, rtmr-const) and logical bulkheads
+  // (bh1-bh4) as renderable nodes too — they're physical boxes / pass-through
+  // points you can point at on the car even though the data model keeps them
+  // separate from `components`. Squares = fuseBlocks/PDM, diamonds = bulkheads,
+  // circles = ordinary components.
+  type NodeKind = "component" | "fuseBlock" | "bulkhead";
+  type NodeForView = {
+    id: string;
+    name: string;
+    kind: NodeKind;
+    future: boolean;
+  };
+  const allNodesForView: NodeForView[] = useMemo(() => {
+    const fromComponents: NodeForView[] = harness.components.map((c) => ({
+      id: c.id,
+      name: c.name,
+      kind: "component" as const,
+      future: !!c.future,
+    }));
+    const fromFuseBlocks: NodeForView[] = harness.fuseBlocks.map((f) => ({
+      id: f.id,
+      name: f.name,
+      kind: "fuseBlock" as const,
+      future: false,
+    }));
+    const fromBulkheads: NodeForView[] = logicalBulkheads.map((b) => ({
+      id: b.id,
+      name: b.name,
+      kind: "bulkhead" as const,
+      future: false,
+    }));
+    return [...fromComponents, ...fromFuseBlocks, ...fromBulkheads];
+  }, []);
   const componentsById = useMemo(
-    () => new Map(harness.components.map((c) => [c.id, c])),
-    [],
+    () => new Map(allNodesForView.map((n) => [n.id, n])),
+    [allNodesForView],
   );
 
   // Wire pairs we can render: both endpoints positioned, and (if filter set)
@@ -95,41 +129,42 @@ export function TopViewDiagram() {
     return lines;
   }, [moduleFilter]);
 
-  // Components to render: anything with a position
+  // All nodes (components, fuseBlocks, bulkheads) that have a position
   const dots = useMemo(() => {
-    return harness.components
-      .filter((c) => componentPositions[c.id])
-      .map((c) => {
-        const p = componentPositions[c.id]!;
-        const mod = moduleOf(c.id);
+    return allNodesForView
+      .filter((n) => componentPositions[n.id])
+      .map((n) => {
+        const p = componentPositions[n.id]!;
+        const mod = moduleOf(n.id);
         const inFilter = moduleFilter ? mod === moduleFilter : true;
         return {
-          id: c.id,
-          name: c.name,
+          id: n.id,
+          name: n.name,
           x: toX(p.x),
           y: toY(p.y),
           carX: p.x,
           carY: p.y,
-          future: !!c.future,
-          colour: colourFor(c.id),
+          future: n.future,
+          kind: n.kind,
+          colour: colourFor(n.id),
           mod,
           inFilter,
         };
       });
-  }, [moduleFilter]);
+  }, [moduleFilter, allNodesForView]);
 
   const modulesInUse = useMemo(() => {
     const s = new Set<string>();
-    for (const c of harness.components) {
-      if (!componentPositions[c.id]) continue;
-      const m = moduleOf(c.id);
+    for (const n of allNodesForView) {
+      if (!componentPositions[n.id]) continue;
+      const m = moduleOf(n.id);
       if (m) s.add(m);
     }
     return [...s].sort();
-  }, []);
+  }, [allNodesForView]);
 
   const positionedCount = dots.length;
-  const totalCount = harness.components.length;
+  const totalCount = allNodesForView.length;
   const wireRendered = wireLines.length;
   const wireTotal = resolvedWires.length;
 
@@ -266,19 +301,19 @@ export function TopViewDiagram() {
               strokeWidth={0.8}
             />
 
-            {/* Firewall (Y ≈ 1750) */}
+            {/* Firewall — Y=1745 measured at main pass-through hole */}
             <line
               x1={toX(-HALF_W + 30)}
-              y1={toY(1750)}
+              y1={toY(1745)}
               x2={toX(HALF_W - 30)}
-              y2={toY(1750)}
+              y2={toY(1745)}
               stroke="#3f3f46"
               strokeDasharray="4 4"
               strokeWidth={0.8}
             />
             <text
               x={toX(HALF_W) - 4}
-              y={toY(1750) - 3}
+              y={toY(1745) - 3}
               fontSize="9"
               fill="#71717a"
               textAnchor="end"
@@ -302,32 +337,79 @@ export function TopViewDiagram() {
                 />
               ))}
 
-            {/* Components */}
+            {/* Components (circles) + fuseBlocks (squares) + bulkheads (diamonds) */}
             {dots.map((d) => {
-              const r = hoverId === d.id ? 6 : 4;
+              const big = hoverId === d.id;
               const opacity = d.inFilter ? 1 : 0.25;
-              return (
-                <g key={d.id} opacity={opacity}>
+              const tooltip = (
+                <title>
+                  {d.id} — {d.name}
+                  {"\n"}({d.carX} mm, {d.carY} mm){d.mod ? `\nmodule: ${d.mod}` : ""}
+                </title>
+              );
+              const onMouseEnter = () => setHoverId(d.id);
+              const onMouseLeave = () => setHoverId(null);
+              const cursorStyle = { cursor: "pointer" };
+              let shape;
+              if (d.kind === "fuseBlock") {
+                const s = big ? 14 : 10;
+                shape = (
+                  <rect
+                    x={d.x - s / 2}
+                    y={d.y - s / 2}
+                    width={s}
+                    height={s}
+                    fill={d.colour}
+                    fillOpacity={0.95}
+                    stroke="#0b0e13"
+                    strokeWidth={1.5}
+                    onMouseEnter={onMouseEnter}
+                    onMouseLeave={onMouseLeave}
+                    style={cursorStyle}
+                  >
+                    {tooltip}
+                  </rect>
+                );
+              } else if (d.kind === "bulkhead") {
+                const r = big ? 7 : 5;
+                shape = (
+                  <polygon
+                    points={`${d.x},${d.y - r} ${d.x + r},${d.y} ${d.x},${d.y + r} ${d.x - r},${d.y}`}
+                    fill={d.colour}
+                    fillOpacity={0.95}
+                    stroke="#0b0e13"
+                    strokeWidth={1.5}
+                    onMouseEnter={onMouseEnter}
+                    onMouseLeave={onMouseLeave}
+                    style={cursorStyle}
+                  >
+                    {tooltip}
+                  </polygon>
+                );
+              } else {
+                shape = (
                   <circle
                     cx={d.x}
                     cy={d.y}
-                    r={r}
+                    r={big ? 6 : 4}
                     fill={d.colour}
                     fillOpacity={d.future ? 0.4 : 0.95}
                     stroke="#0b0e13"
                     strokeWidth={1}
-                    onMouseEnter={() => setHoverId(d.id)}
-                    onMouseLeave={() => setHoverId(null)}
-                    style={{ cursor: "pointer" }}
+                    onMouseEnter={onMouseEnter}
+                    onMouseLeave={onMouseLeave}
+                    style={cursorStyle}
                   >
-                    <title>
-                      {d.id} — {d.name}
-                      {"\n"}({d.carX} mm, {d.carY} mm){d.mod ? `\nmodule: ${d.mod}` : ""}
-                    </title>
+                    {tooltip}
                   </circle>
+                );
+              }
+              return (
+                <g key={d.id} opacity={opacity}>
+                  {shape}
                   {showLabels && (
                     <text
-                      x={d.x + 7}
+                      x={d.x + 8}
                       y={d.y + 3}
                       fontSize="9"
                       fill="#cbd5e1"
@@ -356,6 +438,24 @@ export function TopViewDiagram() {
                   <code>{m}</code>
                 </li>
               ))}
+            </ul>
+          </div>
+
+          <div className="rounded-lg border bg-panel p-3 text-sm">
+            <div className="font-semibold mb-1.5">Shapes</div>
+            <ul className="space-y-1 text-xs">
+              <li className="flex items-center gap-2">
+                <svg width="14" height="14"><circle cx="7" cy="7" r="4" fill="#94a3b8" stroke="#0b0e13" /></svg>
+                <span>component</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <svg width="14" height="14"><rect x="2" y="2" width="10" height="10" fill="#94a3b8" stroke="#0b0e13" /></svg>
+                <span>fuseBlock (RTMR, PDM)</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <svg width="14" height="14"><polygon points="7,2 12,7 7,12 2,7" fill="#94a3b8" stroke="#0b0e13" /></svg>
+                <span>bulkhead (bh1-bh4)</span>
+              </li>
             </ul>
           </div>
 

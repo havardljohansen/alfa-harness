@@ -34,8 +34,17 @@ export const componentPositions: Record<string, { x: number; y: number }> = {
   "side-l":   { x: -780, y: 700 },  // fender-mounted side repeater
   "side-r":   { x:  780, y: 700 },
 
-  // ----- Front grounding hub -----------------------------------------------
-  "gnd-front": { x: -350, y: 450 }, // bolted to front cross-member, LH
+  // ----- LH front power-distribution cluster (Y ≈ 400-700) ----------------
+  // The Bussmann RTMRs, Littelfuse PDM, battery, and the front grounding hub
+  // all live tightly together on the LH inner-fender / front cross-member
+  // area — the modern "power-distribution corner" of the engine bay. Heavy
+  // cables stay short here; only the relay outputs and triggers fan out.
+  "battery":     { x: -580, y: 450 },  // LH front-fender well
+  "pdm":         { x: -340, y: 550 },  // Littelfuse HWB18 (headlight PDM), slightly inboard
+  "rtmr-const":  { x: -470, y: 560 },  // Bussmann constant-bus RTMR
+  "rtmr-ign":    { x: -470, y: 660 },  // Bussmann ignition-bus RTMR (below rtmr-const)
+  "gnd-eng":     { x: -400, y: 720 },  // engine-bay HUB ground (on the RTMR plate's M-stud)
+  "gnd-front":   { x: -280, y: 480 },  // front-clip chassis ground stud, adjacent
 
   // ----- Engine bay (Y ≈ 800-1700) -----------------------------------------
   // Engine itself sits roughly centred along X but slightly tilted in the 105.
@@ -47,12 +56,16 @@ export const componentPositions: Record<string, { x: number; y: number }> = {
   "snd-oil":    { x:  120, y: 1300 }, // oil pressure sender, block (gauge)
   "sw-oillight":{ x:  150, y: 1330 }, // oil pressure switch, block (warning)
 
-  // Battery — typically LH front-fender well on the 105 GT
-  "battery": { x: -550, y: 950 },
+  // ----- Firewall pass-throughs (MEASURED) --------------------------------
+  // Main firewall hole at (-460, 1745) — measured 2026-05-29. Both bh1
+  // (the 2× 10-way GT 280 power-and-instruments crossing) and bh2 (the 12-way
+  // lighting/signal-trigger crossing) share this grommet on the LH firewall.
+  "bh1":      { x: -460, y: 1745 },  // 2× 10-way GT 280, MAIN crossing
+  "bh2":      { x: -430, y: 1745 },  // 1× 12-way GT 280, same hole, jittered
+  // bh3 (rear loom) and bh4 (front clip) don't cross the firewall — bh3 runs
+  // under the floor to the rear, bh4 stays in the engine bay forward.
 
-  // ----- Firewall + RTMR plate (Y ≈ 1700-1800) -----------------------------
-  // Engine-bay grounding star (RTMR plate's M5 boss, engine side of firewall)
-  "gnd-eng":  { x: -450, y: 1750 },
+  // ----- Firewall (Y ≈ 1700-1800) ------------------------------------------
   // Boundary connectors mounted on the firewall
   "em1":      { x:  200, y: 1720 }, // 12-way engine-management boundary
   "fc":       { x:  350, y: 1720 }, // 4-way fan-adapter boundary
@@ -65,8 +78,8 @@ export const componentPositions: Record<string, { x: number; y: number }> = {
   "wiper":       { x: -200, y: 1830 },
   // Washer pump (typical 105 is firewall-mounted, LH)
   "washer-pump": { x: -350, y: 1820 },
-  // Heater fan motor (in heater box, RH-centre of firewall)
-  "heater-fan":  { x:  250, y: 1850 },
+  // Heater fan motor (in heater box, centred on firewall — MEASURED 2026-05-29)
+  "heater-fan":  { x:    0, y: 1850 },
 
   // ----- Dashboard (Y ≈ 1900-2150) -----------------------------------------
   "dl":          { x:    0, y: 1980 }, // dim-adapter boundary, centre dash
@@ -110,7 +123,7 @@ export const componentPositions: Record<string, { x: number; y: number }> = {
 
   // ----- Boot / rear loom (Y ≈ 3300-4080) ----------------------------------
   "snd-fuel":  { x:    0, y: 3550 }, // tank-top sender
-  "fuel-pump": { x: -300, y: 3500 }, // beside tank, LH (typical Carter location)
+  "fuel-pump": { x:    0, y: 3000 }, // MEASURED 2026-05-29 — centreline, fwd of tank
   "gnd-rear":  { x: -350, y: 3950 }, // rear ground hub, under boot floor LH
 
   "tail-rl":   { x: -560, y: 4030 },
