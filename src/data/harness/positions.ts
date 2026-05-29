@@ -56,14 +56,24 @@ export const componentPositions: Record<string, { x: number; y: number }> = {
   "snd-oil":    { x:  120, y: 1300 }, // oil pressure sender, block (gauge)
   "sw-oillight":{ x:  150, y: 1330 }, // oil pressure switch, block (warning)
 
-  // ----- Firewall pass-throughs (MEASURED) --------------------------------
-  // Main firewall hole at (-460, 1745) — measured 2026-05-29. Both bh1
-  // (the 2× 10-way GT 280 power-and-instruments crossing) and bh2 (the 12-way
-  // lighting/signal-trigger crossing) share this grommet on the LH firewall.
-  "bh1":      { x: -460, y: 1745 },  // 2× 10-way GT 280, MAIN crossing
-  "bh2":      { x: -430, y: 1745 },  // 1× 12-way GT 280, same hole, jittered
-  // bh3 (rear loom) and bh4 (front clip) don't cross the firewall — bh3 runs
-  // under the floor to the rear, bh4 stays in the engine bay forward.
+  // ----- Main-loom firewall connector bracket (MEASURED 2026-05-29) -------
+  // All the connectors that lead "backwards" out of the main loom cluster on
+  // a bracket at (-480, 1700) — engine-bay-side, just ahead of the firewall.
+  // Wires plug into these connectors and then dive through the SAME firewall
+  // hole at (-460, 1745) to reach dash / rear / switches:
+  //   bh1 — power & instruments (2× 10-way GT 280)
+  //   bh2 — lighting & signal triggers (1× 12-way GT 280)
+  //   bh3 — rear loom (8-way; continues under-floor to the boot)
+  //   sw3 — 3-way switch-cluster connector (low-current)
+  // All four are positioned at the bracket with small X-jitter so they're
+  // visible separately on the diagram.
+  "bh1":      { x: -490, y: 1700 },
+  "bh2":      { x: -480, y: 1700 },
+  "bh3":      { x: -470, y: 1700 },
+  "sw3":      { x: -460, y: 1700 },
+  // bh4 (front-clip handoff): in the engine bay where the front-clip module
+  // unplugs from the main-loom hub, near the PDM. Approx — needs measurement.
+  "bh4":      { x: -300, y: 700 },
 
   // ----- Firewall (Y ≈ 1700-1800) ------------------------------------------
   // Boundary connectors mounted on the firewall
@@ -102,10 +112,14 @@ export const componentPositions: Record<string, { x: number; y: number }> = {
   // Dash switches — clustered to the LH of the steering column
   "sw-headlight":{ x: -380, y: 2030 },
   "sw-hazard":   { x: -300, y: 2030 },
-  "sw-wiper":    { x: -440, y: 2050 },
   "sw-washer":   { x: -440, y: 2080 },
-  "sw-instr":    { x: -440, y: 2020 },
-  "sw-heaterfan":{ x:  300, y: 2050 }, // RH side of dash, near heater controls
+  // The 3-way switch cluster (wiper / instr-lights / heater-fan) is mounted
+  // as a small detachable sub-assembly at (-450, 1060) — MEASURED 2026-05-29.
+  // The switches sit forward, on a sub-panel in the engine-bay area; their
+  // sw3 connector lives at the firewall bracket (-460, 1700) above.
+  "sw-wiper":    { x: -460, y: 1050 },
+  "sw-instr":    { x: -460, y: 1070 },
+  "sw-heaterfan":{ x: -440, y: 1060 },
   // Stalk switches on the column
   "sw-flash":    { x: -500, y: 2080 },
   "sw-turn":     { x: -510, y: 2090 },

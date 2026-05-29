@@ -90,16 +90,16 @@ export function TopViewDiagram() {
     [allNodesForView],
   );
 
-  // Wire pairs we can render: both endpoints positioned, and (if filter set)
-  // at least one endpoint belongs to that module.
+  // Wire polylines. Each wire is routed from its `from` component, through
+  // any positioned waypoints in its `via` array (bulkheads, boundary
+  // connectors, sw3 cluster, em1/fc/dl, etc.), to its `to` component. This
+  // makes the diagram show the real-world routing — wires that cross the
+  // firewall visually bundle at bh1/bh2 instead of leaping the firewall at
+  // arbitrary angles.
   const wireLines = useMemo(() => {
     const lines: {
       key: string;
-      x1: number;
-      y1: number;
-      x2: number;
-      y2: number;
-      label: string;
+      points: string; // "x1,y1 x2,y2 ..."
       future: boolean;
       gaugeClass: string;
       moduleHit: boolean;
@@ -108,6 +108,12 @@ export function TopViewDiagram() {
       const a = componentPositions[w.from.component];
       const b = componentPositions[w.to.component];
       if (!a || !b) continue;
+      const pts: { x: number; y: number }[] = [{ x: toX(a.x), y: toY(a.y) }];
+      for (const v of w.via ?? []) {
+        const p = componentPositions[v];
+        if (p) pts.push({ x: toX(p.x), y: toY(p.y) });
+      }
+      pts.push({ x: toX(b.x), y: toY(b.y) });
       const mods = new Set<string>();
       const mA = moduleOf(w.from.component);
       const mB = moduleOf(w.to.component);
@@ -116,11 +122,7 @@ export function TopViewDiagram() {
       const moduleHit = moduleFilter ? mods.has(moduleFilter) : true;
       lines.push({
         key: w.id,
-        x1: toX(a.x),
-        y1: toY(a.y),
-        x2: toX(b.x),
-        y2: toY(b.y),
-        label: w.id,
+        points: pts.map((p) => `${p.x},${p.y}`).join(" "),
         future: !!w.future,
         gaugeClass: w.gaugeClass,
         moduleHit,
@@ -321,19 +323,18 @@ export function TopViewDiagram() {
               firewall
             </text>
 
-            {/* Wires */}
+            {/* Wires — polyline routed through positioned waypoints in `via` */}
             {showWires &&
               wireLines.map((w) => (
-                <line
+                <polyline
                   key={w.key}
-                  x1={w.x1}
-                  y1={w.y1}
-                  x2={w.x2}
-                  y2={w.y2}
+                  points={w.points}
+                  fill="none"
                   stroke={w.moduleHit ? "#fb923c" : "#3f3f46"}
                   strokeOpacity={w.moduleHit ? (w.future ? 0.3 : 0.55) : 0.15}
                   strokeWidth={w.gaugeClass === "high" || w.gaugeClass === "feed" || w.gaugeClass === "main" ? 1.6 : 0.7}
                   strokeDasharray={w.future ? "3 3" : undefined}
+                  strokeLinejoin="round"
                 />
               ))}
 
