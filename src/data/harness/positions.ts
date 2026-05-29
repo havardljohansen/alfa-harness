@@ -71,9 +71,11 @@ export const componentPositions: Record<string, { x: number; y: number }> = {
   "bh2":      { x: -480, y: 1700 },
   "bh3":      { x: -470, y: 1700 },
   "sw3":      { x: -460, y: 1700 },
-  // bh4 (front-clip handoff): in the engine bay where the front-clip module
-  // unplugs from the main-loom hub, near the PDM. Approx — needs measurement.
-  "bh4":      { x: -300, y: 700 },
+  // bh4 (front-clip handoff): the front-clip module unplugs at the same
+  // RTMR/PDM cluster — the front-clip pigtail terminates here, on the
+  // main-loom side. Pinned to the cluster area for now (USER 2026-05-29);
+  // a few mm offset from PDM/RTMRs so it's visually separable.
+  "bh4":      { x: -400, y: 620 },
 
   // ----- Firewall (Y ≈ 1700-1800) ------------------------------------------
   // Boundary connectors mounted on the firewall
