@@ -339,6 +339,34 @@ seal/protect afterward.
 - [ ] **Pick the adapter enclosure.** Small sealed plastic box clipped near the heater housing is the current plan. Confirm fit — easier to do once the fan is mounted and the heater box is in place.
 - [ ] **Order the +1 SPDT** (Song Chuan 301-1C-S-R1 — same PN as existing chassis relays) when the next Mouser order goes out. Already noted in the fan-adapter sub-build BOM.
 
+## Top-view positions — refine against the body shop manual (added 2026-05-29)
+
+**Context:** `src/data/harness/positions.ts` carries approximate (x, y)
+positions in car-frame mm for every spatially-relevant component. The
+top-view diagram at `/topview` reads them. Approximations are good enough
+for visual sense-making and routing-distance sanity, but not for measuring
+real wire lengths.
+
+- [ ] **Pull the canonical chassis-dimensions diagram.** Alfa Romeo Body
+      Shop Manual #1570 (1970), pages 13-14 — fold-out diagram with ~40-50
+      "main unit attachments" dimensions in mm, 9 of them variant-specific
+      across the six 105 sub-models. PDF mirror at
+      `duettoinfo.com/alfa_romeo_duetto/shop/1570.pdf` (~page 16 in the
+      scan). Save to `/reference/` (gitignored) once obtained.
+- [ ] **Tape-measure firewall + dash datum points.** The firewall is the
+      cleanest visible reference: measure (a) firewall to front-bumper face
+      along the LH frame rail; (b) firewall to dash gauge centre; (c)
+      LH-to-RH width at the firewall. These three numbers refine the
+      Y-coordinates of everything from the engine bay to the dash.
+- [ ] **Measure the engine-bay component cluster.** Battery NW corner,
+      RTMR plate, em1 firewall location, alternator and starter centroids,
+      master cylinder. All relative to the firewall + LH frame rail. The
+      current positions in `positions.ts` are estimates only.
+- [ ] **Measure the boot loom.** Fuel sender, fuel pump, gnd-rear, rear
+      lamp centroids. Origin: rear bumper face + boot-floor centreline.
+- [ ] **Update `positions.ts`** with measured values and remove the
+      approximation note from each updated entry.
+
 ## Notes for future entries
 
 Add new items here as we discover them. Format: `[ ]` (or `[x]` if done, or

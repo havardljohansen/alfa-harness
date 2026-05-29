@@ -1,0 +1,396 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { CAR_DIMENSIONS } from "@/data/harness/car-dimensions";
+import { componentPositions } from "@/data/harness/positions";
+import { harness, resolvedWires } from "@/data/harness";
+import { moduleOf } from "@/data/harness/modules";
+
+/**
+ * Top-down 2D layout of the car with positioned components and the wires
+ * that connect them. Driver's side (-X) on the LEFT of the page, front of
+ * car at the TOP.
+ */
+
+const SCALE = 0.18; // px per mm — gives a ~285 × 735 px car body
+const PAD = 60; // padding in px around the car outline
+const HALF_W = CAR_DIMENSIONS.halfWidth;
+const LEN = CAR_DIMENSIONS.length;
+
+// Car-frame (mm) → SVG px
+function toX(carX: number) {
+  return PAD + (carX + HALF_W) * SCALE;
+}
+function toY(carY: number) {
+  return PAD + carY * SCALE;
+}
+const SVG_W = PAD * 2 + CAR_DIMENSIONS.width * SCALE;
+const SVG_H = PAD * 2 + LEN * SCALE;
+
+// Module-colour palette (matches the visual language used elsewhere)
+const moduleColours: Record<string, string> = {
+  "main-loom": "#7dd3fc", // sky-300
+  "front-clip": "#fde047", // yellow-300
+  "dashboard": "#86efac", // green-300
+  "rear-boot": "#fca5a5", // red-300
+  "engine-nord": "#fdba74", // orange-300
+  "engine-155ts": "#c4b5fd", // violet-300
+  "fan-adapter": "#f9a8d4", // pink-300
+  "dim-adapter": "#67e8f9", // cyan-300
+  "switch-cluster": "#a3e635", // lime-400
+};
+function colourFor(componentId: string) {
+  const m = moduleOf(componentId);
+  return (m && moduleColours[m]) ?? "#94a3b8"; // slate-400 fallback
+}
+
+export function TopViewDiagram() {
+  const [hoverId, setHoverId] = useState<string | null>(null);
+  const [showWires, setShowWires] = useState(true);
+  const [showLabels, setShowLabels] = useState(true);
+  const [moduleFilter, setModuleFilter] = useState<string | null>(null);
+
+  // Lookup tables ---------------------------------------------------------
+  const componentsById = useMemo(
+    () => new Map(harness.components.map((c) => [c.id, c])),
+    [],
+  );
+
+  // Wire pairs we can render: both endpoints positioned, and (if filter set)
+  // at least one endpoint belongs to that module.
+  const wireLines = useMemo(() => {
+    const lines: {
+      key: string;
+      x1: number;
+      y1: number;
+      x2: number;
+      y2: number;
+      label: string;
+      future: boolean;
+      gaugeClass: string;
+      moduleHit: boolean;
+    }[] = [];
+    for (const w of resolvedWires) {
+      const a = componentPositions[w.from.component];
+      const b = componentPositions[w.to.component];
+      if (!a || !b) continue;
+      const mods = new Set<string>();
+      const mA = moduleOf(w.from.component);
+      const mB = moduleOf(w.to.component);
+      if (mA) mods.add(mA);
+      if (mB) mods.add(mB);
+      const moduleHit = moduleFilter ? mods.has(moduleFilter) : true;
+      lines.push({
+        key: w.id,
+        x1: toX(a.x),
+        y1: toY(a.y),
+        x2: toX(b.x),
+        y2: toY(b.y),
+        label: w.id,
+        future: !!w.future,
+        gaugeClass: w.gaugeClass,
+        moduleHit,
+      });
+    }
+    return lines;
+  }, [moduleFilter]);
+
+  // Components to render: anything with a position
+  const dots = useMemo(() => {
+    return harness.components
+      .filter((c) => componentPositions[c.id])
+      .map((c) => {
+        const p = componentPositions[c.id]!;
+        const mod = moduleOf(c.id);
+        const inFilter = moduleFilter ? mod === moduleFilter : true;
+        return {
+          id: c.id,
+          name: c.name,
+          x: toX(p.x),
+          y: toY(p.y),
+          carX: p.x,
+          carY: p.y,
+          future: !!c.future,
+          colour: colourFor(c.id),
+          mod,
+          inFilter,
+        };
+      });
+  }, [moduleFilter]);
+
+  const modulesInUse = useMemo(() => {
+    const s = new Set<string>();
+    for (const c of harness.components) {
+      if (!componentPositions[c.id]) continue;
+      const m = moduleOf(c.id);
+      if (m) s.add(m);
+    }
+    return [...s].sort();
+  }, []);
+
+  const positionedCount = dots.length;
+  const totalCount = harness.components.length;
+  const wireRendered = wireLines.length;
+  const wireTotal = resolvedWires.length;
+
+  return (
+    <div className="space-y-3">
+      {/* Controls */}
+      <div className="flex flex-wrap items-center gap-3 text-sm">
+        <label className="inline-flex items-center gap-1.5">
+          <input
+            type="checkbox"
+            checked={showWires}
+            onChange={(e) => setShowWires(e.target.checked)}
+          />
+          Show wires
+        </label>
+        <label className="inline-flex items-center gap-1.5">
+          <input
+            type="checkbox"
+            checked={showLabels}
+            onChange={(e) => setShowLabels(e.target.checked)}
+          />
+          Show labels
+        </label>
+        <div className="flex items-center gap-1.5">
+          <span className="text-muted">Module:</span>
+          <select
+            className="bg-panel border rounded px-1.5 py-0.5"
+            value={moduleFilter ?? ""}
+            onChange={(e) => setModuleFilter(e.target.value || null)}
+          >
+            <option value="">(all)</option>
+            {modulesInUse.map((m) => (
+              <option key={m} value={m}>
+                {m}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="ml-auto text-muted text-xs">
+          {positionedCount}/{totalCount} components positioned ·{" "}
+          {wireRendered}/{wireTotal} wires rendered
+        </div>
+      </div>
+
+      <div className="flex flex-wrap gap-3">
+        {/* SVG diagram */}
+        <div className="rounded-lg border bg-panel p-2 overflow-auto">
+          <svg
+            width={SVG_W}
+            height={SVG_H}
+            viewBox={`0 0 ${SVG_W} ${SVG_H}`}
+            style={{ display: "block" }}
+          >
+            {/* Compass: front-of-car marker */}
+            <text
+              x={toX(0)}
+              y={PAD - 18}
+              textAnchor="middle"
+              fontSize="11"
+              fill="#94a3b8"
+            >
+              ↑ front of car
+            </text>
+
+            {/* Car body outline */}
+            <rect
+              x={toX(-HALF_W)}
+              y={toY(0)}
+              width={CAR_DIMENSIONS.width * SCALE}
+              height={LEN * SCALE}
+              rx={28 * SCALE}
+              ry={28 * SCALE}
+              fill="#0b0e13"
+              stroke="#3f3f46"
+              strokeWidth={1.2}
+            />
+
+            {/* Front axle */}
+            <line
+              x1={toX(-CAR_DIMENSIONS.trackFront / 2)}
+              y1={toY(CAR_DIMENSIONS.frontAxleY)}
+              x2={toX(CAR_DIMENSIONS.trackFront / 2)}
+              y2={toY(CAR_DIMENSIONS.frontAxleY)}
+              stroke="#52525b"
+              strokeWidth={3}
+              strokeLinecap="round"
+            />
+            {/* Front wheels */}
+            <rect
+              x={toX(-CAR_DIMENSIONS.trackFront / 2 - 90)}
+              y={toY(CAR_DIMENSIONS.frontAxleY - 200)}
+              width={50 * SCALE}
+              height={400 * SCALE}
+              fill="#1e293b"
+              stroke="#475569"
+              strokeWidth={0.8}
+            />
+            <rect
+              x={toX(CAR_DIMENSIONS.trackFront / 2 + 40)}
+              y={toY(CAR_DIMENSIONS.frontAxleY - 200)}
+              width={50 * SCALE}
+              height={400 * SCALE}
+              fill="#1e293b"
+              stroke="#475569"
+              strokeWidth={0.8}
+            />
+            {/* Rear axle */}
+            <line
+              x1={toX(-CAR_DIMENSIONS.trackRear / 2)}
+              y1={toY(CAR_DIMENSIONS.rearAxleY)}
+              x2={toX(CAR_DIMENSIONS.trackRear / 2)}
+              y2={toY(CAR_DIMENSIONS.rearAxleY)}
+              stroke="#52525b"
+              strokeWidth={3}
+              strokeLinecap="round"
+            />
+            {/* Rear wheels */}
+            <rect
+              x={toX(-CAR_DIMENSIONS.trackRear / 2 - 90)}
+              y={toY(CAR_DIMENSIONS.rearAxleY - 200)}
+              width={50 * SCALE}
+              height={400 * SCALE}
+              fill="#1e293b"
+              stroke="#475569"
+              strokeWidth={0.8}
+            />
+            <rect
+              x={toX(CAR_DIMENSIONS.trackRear / 2 + 40)}
+              y={toY(CAR_DIMENSIONS.rearAxleY - 200)}
+              width={50 * SCALE}
+              height={400 * SCALE}
+              fill="#1e293b"
+              stroke="#475569"
+              strokeWidth={0.8}
+            />
+
+            {/* Firewall (Y ≈ 1750) */}
+            <line
+              x1={toX(-HALF_W + 30)}
+              y1={toY(1750)}
+              x2={toX(HALF_W - 30)}
+              y2={toY(1750)}
+              stroke="#3f3f46"
+              strokeDasharray="4 4"
+              strokeWidth={0.8}
+            />
+            <text
+              x={toX(HALF_W) - 4}
+              y={toY(1750) - 3}
+              fontSize="9"
+              fill="#71717a"
+              textAnchor="end"
+            >
+              firewall
+            </text>
+
+            {/* Wires */}
+            {showWires &&
+              wireLines.map((w) => (
+                <line
+                  key={w.key}
+                  x1={w.x1}
+                  y1={w.y1}
+                  x2={w.x2}
+                  y2={w.y2}
+                  stroke={w.moduleHit ? "#fb923c" : "#3f3f46"}
+                  strokeOpacity={w.moduleHit ? (w.future ? 0.3 : 0.55) : 0.15}
+                  strokeWidth={w.gaugeClass === "high" || w.gaugeClass === "feed" || w.gaugeClass === "main" ? 1.6 : 0.7}
+                  strokeDasharray={w.future ? "3 3" : undefined}
+                />
+              ))}
+
+            {/* Components */}
+            {dots.map((d) => {
+              const r = hoverId === d.id ? 6 : 4;
+              const opacity = d.inFilter ? 1 : 0.25;
+              return (
+                <g key={d.id} opacity={opacity}>
+                  <circle
+                    cx={d.x}
+                    cy={d.y}
+                    r={r}
+                    fill={d.colour}
+                    fillOpacity={d.future ? 0.4 : 0.95}
+                    stroke="#0b0e13"
+                    strokeWidth={1}
+                    onMouseEnter={() => setHoverId(d.id)}
+                    onMouseLeave={() => setHoverId(null)}
+                    style={{ cursor: "pointer" }}
+                  >
+                    <title>
+                      {d.id} — {d.name}
+                      {"\n"}({d.carX} mm, {d.carY} mm){d.mod ? `\nmodule: ${d.mod}` : ""}
+                    </title>
+                  </circle>
+                  {showLabels && (
+                    <text
+                      x={d.x + 7}
+                      y={d.y + 3}
+                      fontSize="9"
+                      fill="#cbd5e1"
+                      style={{ pointerEvents: "none" }}
+                    >
+                      {d.id}
+                    </text>
+                  )}
+                </g>
+              );
+            })}
+          </svg>
+        </div>
+
+        {/* Legend + hover info */}
+        <div className="flex-1 min-w-[220px] space-y-3">
+          <div className="rounded-lg border bg-panel p-3 text-sm">
+            <div className="font-semibold mb-1.5">Modules</div>
+            <ul className="space-y-1">
+              {modulesInUse.map((m) => (
+                <li key={m} className="flex items-center gap-2 text-xs">
+                  <span
+                    className="inline-block w-3 h-3 rounded-full"
+                    style={{ background: moduleColours[m] ?? "#94a3b8" }}
+                  />
+                  <code>{m}</code>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="rounded-lg border bg-panel p-3 text-sm">
+            <div className="font-semibold mb-1">Hovered</div>
+            {hoverId ? (
+              <div className="text-xs space-y-0.5">
+                <div>
+                  <code>{hoverId}</code>
+                </div>
+                <div className="text-muted">
+                  {componentsById.get(hoverId)?.name}
+                </div>
+                <div className="text-muted">
+                  ({componentPositions[hoverId]?.x ?? "?"},{" "}
+                  {componentPositions[hoverId]?.y ?? "?"}) mm
+                </div>
+                <div className="text-muted">
+                  module: <code>{moduleOf(hoverId) ?? "—"}</code>
+                </div>
+              </div>
+            ) : (
+              <div className="text-muted text-xs">
+                Hover a component to see its position.
+              </div>
+            )}
+          </div>
+
+          <div className="rounded-lg border bg-panel p-3 text-xs text-muted">
+            Origin = front bumper centreline. +X = passenger side (right),
+            +Y = rear. All positions are approximations and should be refined
+            against Alfa Body Shop Manual #1570 (1970) and direct measurement.
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
