@@ -21,7 +21,15 @@ const circuitGroup = new Map(circuits.map((c) => [c.id, c.group]));
 const node = new Map(allNodes.map((n) => [n.id, n]));
 const moduleName = new Map(harnessModules.flatMap((m) => m.componentIds.map((c) => [c, m.name] as const)));
 const relayBlock = new Map(relays.map((r) => [r.id, r.mountedIn]));
-const displayId = (comp: string) => relayBlock.get(comp) ?? comp;
+// Components can ALSO live inside a fuse-block (the LED flasher, etc.).
+// Collapse those to their host block too — same treatment as relays.
+const componentBlock = new Map(
+  [...node.entries()].flatMap(([id, n]) =>
+    n.mountedIn ? [[id, n.mountedIn] as const] : [],
+  ),
+);
+const displayId = (comp: string) =>
+  relayBlock.get(comp) ?? componentBlock.get(comp) ?? comp;
 const connName = new Map(logicalBulkheads.map((c) => [c.id, c.name]));
 const physForLogical = (id: string) => connectors.filter((c) => c.id === id || c.id.startsWith(id + "-"));
 const isConnector = (id: string) => connName.has(id);
@@ -116,15 +124,11 @@ export function CircleModuleDiagram({ moduleId }: { moduleId: string }) {
       if (fromVia) return fromVia;
       const other = w.from.component === comp ? w.to.component : w.from.component;
       if (ownedConn.has(other)) return other; // wire ends at one of our connectors → collapse external to that connector
-      // External relay → show its mounting fuse-block instead. From this
-      // module's POV the wire physically lands at the PDM / RTMR housing,
-      // not at the relay coil inside it. Keeps the diagram architectural
-      // rather than letting individual relay cavities leak into foreign
-      // modules' views (e.g. main-loom showed `rly-low` for w-hl-lo-com
-      // when really it lands in `pdm`).
-      const mountedIn = relayBlock.get(comp);
-      if (mountedIn) return mountedIn;
-      return comp;
+      // External cavity occupant (relay or mounted component like the LED
+      // flasher) → show its mounting fuse-block instead. From this module's
+      // POV the wire physically lands at the PDM / RTMR housing, not at the
+      // device sitting in one cavity inside it.
+      return displayId(comp);
     };
     const idIndex = new Map<string, number>();
     const boxes: Box[] = [];

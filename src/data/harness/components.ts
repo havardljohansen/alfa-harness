@@ -846,6 +846,7 @@ const comfort: (DeviceComponent | SwitchComponent)[] = [
     name: "Turn/hazard flasher (electronic, LED, load-independent)",
     kind: "flasher",
     zone: "engine-front",
+    mountedIn: "rtmr-const",
     terminals: [t("49", "Feed in", "49"), t("49a", "Flashing out", "49a"), t("31", "Ground", "31")],
     note: "MUST be electronic / load-independent — the indicators are LED, and this flasher feeds the turn-relay commons so it carries the (tiny) LED load; a thermal flasher won't flash on it. Mounts in rtmr-const cavity 5 (ISO-280 socket) using a Bussmann NO-762-LED: drop-in replacement for an ISO-280 relay, so it bypasses w-flasher-in entirely (cavity 30 = +12 bus, cavity 87 = flashing output, cavity 85 = ground via new w-flasher-gnd). The future washer relay was evicted from this cavity — when fitted, it goes external next to the RTMR. The weak column switch is unaffected — it only triggers the relay coils.",
   },

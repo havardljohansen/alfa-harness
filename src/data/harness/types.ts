@@ -99,6 +99,12 @@ export interface DeviceComponent {
   partRef?: string;
   /** Provisioned for the future (e.g. O2). Rendered greyed-out. */
   future?: boolean;
+  /** If this component physically resides inside a fuse/relay block (e.g.
+   *  the electronic flasher in an ISO-280 cavity), name that block. The
+   *  circle diagram collapses these to their host so they don't appear as
+   *  siblings of the block — matching how relays are treated via
+   *  `RelayAssignment.mountedIn`. */
+  mountedIn?: string;
   note?: string;
 }
 
