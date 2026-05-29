@@ -117,8 +117,12 @@ export function validateModel(): ValidationIssue[] {
     if (!wires.some((w) => w.id === d.onWire)) {
       issues.push({ severity: "error", where: d.id, message: `diode references missing wire '${d.onWire}'` });
     }
-    if (d.currentA > 1) {
-      issues.push({ severity: "warn", where: d.id, message: `diode current ${d.currentA} A is not signal-level` });
+    // Warn only if the diode is declared as a signal-level part but carrying
+    // power-level current. Power diodes (1N5822/SB540 Schottkies at 2-3 A in
+    // the park-iso + dim-adapter roles) declare level: "power" explicitly,
+    // skipping this check.
+    if (d.currentA > 1 && (d.level ?? "signal") === "signal") {
+      issues.push({ severity: "warn", where: d.id, message: `diode current ${d.currentA} A exceeds signal-level (>1 A) — confirm the spec'd diode (${d.suggestion ?? "no suggestion"}) can handle it, or set level: "power"` });
     }
   }
 
@@ -177,7 +181,12 @@ export function validateModel(): ValidationIssue[] {
       if (ws.length < 2) continue;
       const buckets = new Map<string, typeof wires>();
       for (const w of ws) {
-        const key = `${[...w.via!].sort().join("+")}→${moduleOf(w.to.component) ?? "?"}`;
+        // Key now includes the actual to-component (not just its module), so
+        // wires that share a source-terminal + bulkhead but go to DIFFERENT
+        // devices (e.g. sw-heaterfan.high → rly-fan.86 vs → fc.pin-3) no
+        // longer trip this rule. Genuine redundant parallel = same source +
+        // same bulkhead + same destination device.
+        const key = `${[...w.via!].sort().join("+")}→${w.to.component}`;
         const arr = buckets.get(key) ?? [];
         arr.push(w);
         buckets.set(key, arr);

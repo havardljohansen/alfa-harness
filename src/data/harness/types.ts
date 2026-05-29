@@ -276,8 +276,13 @@ export interface Diode {
   inline?: boolean;
   /** For inline diodes: anode at the wire's `from` end unless `reversed`. */
   reversed?: boolean;
-  /** Approximate current it must pass (A) — confirms it stays a signal diode. */
+  /** Approximate current it must pass (A). */
   currentA: number;
+  /** "signal" = small-signal (1N4148/1N4007-class, ≤1 A) — validator warns if
+   *  currentA exceeds typical signal-diode rating. "power" = intentionally
+   *  carrying load current (Schottky 1N5822/SB540 etc., 2-3 A) — validator
+   *  doesn't warn. Default "signal" if omitted (back-compat). */
+  level?: "signal" | "power";
   suggestion?: string; // e.g. "1N4007" / "Schottky" / "relay-coil flyback"
 }
 

@@ -56,7 +56,7 @@ export const diodes: Diode[] = [
     purpose: "The parking-light feed node has two sources OR'd at park-fl.58: the auto-on running-light feed from f-ign-10 (key-on) AND the dash-switch PARK override from sw-headlight.58 (key-off). This diode sits on the ign-feed leg so when PARK is engaged with the key off, the override current doesn't back-feed into the ignition bus (which would phantom-power gauges, coil, etc.). Anode at f-ign-10 side, cathode at the lamp side. No diode needed on the PARK leg because that switch contact opens cleanly when the rotary moves away from PARK.",
     onWire: "w-pos-front",
     inline: true,
-    currentA: 2.5,
+    currentA: 2.5, level: "power",
     suggestion: "Schottky (e.g. 1N5822 or SB540, 3 A / 40 V) — lower forward drop than 1N400x at the ~2 A continuous parking-light load. Anode at the rtmr-ign side.",
   },
   {
@@ -65,7 +65,7 @@ export const diodes: Diode[] = [
     purpose: "Same OR-isolation as d-park-ign-iso, on the rear-tail feed leg from f-ign-10 to tail-rl.58. Prevents the dash-switch PARK key-off override from back-feeding the ignition bus via the rear-tail wire.",
     onWire: "w-pos-rear-L",
     inline: true,
-    currentA: 2.5,
+    currentA: 2.5, level: "power",
     suggestion: "Schottky as above (1N5822 / SB540). Anode at the rtmr-ign side.",
   },
   {
@@ -92,7 +92,7 @@ export const diodes: Diode[] = [
     purpose: "Carries the ~2 A panel-light load when switch is in DIM, isolating the DIM-signal wire so it doesn't back-feed BRIGHT (which would corrupt the PWM module's preset selection). Together with d-instr-or-brt forms the diode-OR feeding dl pin 1 — the passthrough-mode power path. Anode at sw-instr.dim, cathode at dl.pin-1 splice.",
     onWire: "w-instr-or-dim",
     inline: true,
-    currentA: 2.0,
+    currentA: 2.0, level: "power",
     suggestion: "1N5822 (3 A / 40 V Schottky — already in BOM for park-iso). Anode at sw-instr.dim. 3 of 5 currently spare in stock, 2 used here.",
   },
   {
@@ -101,7 +101,7 @@ export const diodes: Diode[] = [
     purpose: "Mirror of d-instr-or-dim for the BRIGHT switch position.",
     onWire: "w-instr-or-brt",
     inline: true,
-    currentA: 2.0,
+    currentA: 2.0, level: "power",
     suggestion: "1N5822 (3 A / 40 V Schottky). Anode at sw-instr.bright.",
   },
 ];

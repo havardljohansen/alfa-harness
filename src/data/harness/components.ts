@@ -545,13 +545,13 @@ const switches: SwitchComponent[] = [
     name: "Heater-fan switch (3-position) — DEDICATED, low-current",
     kind: "switch",
     zone: "dash",
-    terminals: [t("in", "Ignition feed (coil supply)", "15"), t("low", "→ LOW-speed relay coil", ""), t("high", "→ HIGH-speed relay coil", "")],
+    terminals: [t("in", "Ignition feed (coil supply)", "15"), t("low", "→ gate-relay coil (via D2) + fc pin 4 (LOW signal to adapter)", ""), t("high", "→ gate-relay coil (via D1) + fc pin 3 (HIGH signal to adapter)", "")],
     positions: [
       { name: "Off", closes: [] },
-      { name: "Low", closes: [["in", "low"]], note: "Energises rly-fan-low → 12V on the fan's LOW wire (separate motor winding / tap)." },
-      { name: "High", closes: [["in", "high"]], note: "Energises rly-fan-high → 12V on the fan's HIGH wire (full-speed winding)." },
+      { name: "Low", closes: [["in", "low"]], note: "Fires the Bussmann rly-fan gate coil via the diode-OR (D2) AND signals the fan-adapter SPDT — adapter sees NO HIGH signal → COM stays on NC → 12V on the fan's LOW winding." },
+      { name: "High", closes: [["in", "high"]], note: "Fires the Bussmann rly-fan gate coil via the diode-OR (D1) AND signals the fan-adapter SPDT — adapter sees HIGH signal → COM connects to NO → 12V on the fan's HIGH winding." },
     ],
-    note: "Vintage-style switch — carries only coil current, never the blower motor. 3-wire fan (GND + HIGH + LOW); each speed has its own relay carrying ~10–15 A. Mutual exclusion enforced by switch geometry — only one position closes at a time.",
+    note: "Vintage-style switch — carries only coil-trigger current (~150 mA), never the blower motor (~12–15 A). Architecture: single Bussmann gate relay (rly-fan in rtmr-ign) fires on either non-OFF position via a 2× 1N4007 diode-OR; speed select happens AFTER the gate inside the fan-adapter (SPDT rly-fa, behind the fc 4-pin connector). 3-wire fan (GND + HIGH winding + LOW winding) — mutual exclusion is mechanical (SPDT COM can only be on one contact).",
   },
   {
     id: "sw-brake",
