@@ -90,4 +90,10 @@ table.wtable tr:nth-child(even) td {
     background: #fff;
     color: #000;
   }
+  /* Force all collapsible <details> open for paper output — the print is
+     the bench artefact; nobody wants a hidden wire schedule when they
+     pulled the page off the printer. */
+  details > *:not(summary) {
+    display: revert !important;
+  }
 }

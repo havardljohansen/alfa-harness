@@ -43,12 +43,15 @@ export function ModuleWireSchedule({ moduleId }: { moduleId: string }) {
   const tiers = [...byTier.entries()].sort((a, b) => b[1].mm2 - a[1].mm2);
 
   return (
-    <div className="mt-4">
-      <div className="flex items-baseline justify-between mb-1.5 gap-2 flex-wrap">
-        <div className="text-[11px] uppercase tracking-wide text-muted">Wire schedule — every wire to crimp / cut for this module</div>
+    <details className="mt-4 group">
+      <summary className="cursor-pointer select-none flex items-baseline justify-between gap-2 flex-wrap list-none [&::-webkit-details-marker]:hidden hover:text-fg">
+        <div className="text-[11px] uppercase tracking-wide text-muted flex items-center gap-1.5">
+          <span className="inline-block transition-transform group-open:rotate-90 text-accent">▸</span>
+          Wire schedule — every wire to crimp / cut for this module
+        </div>
         <div className="text-[11px] text-muted">{wires.length} wires{wires.some((w) => w.future) && ` (${wires.filter((w) => w.future).length} future)`}</div>
-      </div>
-      <div className="overflow-auto border rounded">
+      </summary>
+      <div className="overflow-auto border rounded mt-1.5">
         <table className="w-full text-xs">
           <thead className="bg-panel-2 text-muted">
             <tr>
@@ -104,6 +107,6 @@ export function ModuleWireSchedule({ moduleId }: { moduleId: string }) {
           )}
         </table>
       </div>
-    </div>
+    </details>
   );
 }
