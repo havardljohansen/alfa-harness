@@ -65,24 +65,32 @@ export function TopViewDiagram() {
     future: boolean;
   };
   const allNodesForView: NodeForView[] = useMemo(() => {
+    // em1, fc, dl appear in BOTH harness.components (kind: "connector") and
+    // logicalBulkheads — dedupe by skipping logicalBulkheads whose id is
+    // already a component. Components with kind "connector" render as
+    // diamonds (same shape as bulkheads), since they're boundary connectors
+    // rather than active components.
     const fromComponents: NodeForView[] = harness.components.map((c) => ({
       id: c.id,
       name: c.name,
-      kind: "component" as const,
+      kind: c.kind === "connector" ? ("bulkhead" as const) : ("component" as const),
       future: !!c.future,
     }));
+    const componentIds = new Set(fromComponents.map((n) => n.id));
     const fromFuseBlocks: NodeForView[] = harness.fuseBlocks.map((f) => ({
       id: f.id,
       name: f.name,
       kind: "fuseBlock" as const,
       future: false,
     }));
-    const fromBulkheads: NodeForView[] = logicalBulkheads.map((b) => ({
-      id: b.id,
-      name: b.name,
-      kind: "bulkhead" as const,
-      future: false,
-    }));
+    const fromBulkheads: NodeForView[] = logicalBulkheads
+      .filter((b) => !componentIds.has(b.id))
+      .map((b) => ({
+        id: b.id,
+        name: b.name,
+        kind: "bulkhead" as const,
+        future: false,
+      }));
     return [...fromComponents, ...fromFuseBlocks, ...fromBulkheads];
   }, []);
   const componentsById = useMemo(
