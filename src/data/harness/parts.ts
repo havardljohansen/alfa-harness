@@ -586,14 +586,10 @@ export const bomGaps: BomGap[] = [
     reason:
       "Detachable PWM dimmer for dashboard gauge illumination only — the existing instr-pwm module now lives BEHIND the new dl 4-pin connector. Mirrors the fan-adapter pattern: chassis loom universal, adapter is variant-specific (PWM today, passthrough swap available). DASHBOARD ONLY — interior dome light is on a separate constant-bus circuit with door-switch ground, unaffected by any of this. UPDATED 2026-05-30: dl switched from GT 280 4-way to GT 150 4-way — GT 280 sealed 4-way is stocked out at Mouser, and dl carries no load currents (max ~2 A) so the smaller GT 150 family is the right fit.",
     suggestion:
-      "Mouser add-on items (per dim-adapter, GT 150 family):\n" +
-      "  1× 4-way GT 150 sealed male — Aptiv PN TBD (confirm at order time; sources: Mouser, Custom Connector Kits, EFI Connection, Waytek)\n" +
-      "  1× 4-way GT 150 sealed female — Aptiv PN TBD\n" +
-      "  1× 4-way GT 150 TPA (optional, vibration insurance) — PN TBD\n" +
-      "  8× GT 150 male terminals at 22-20 AWG (4 per side; chassis + adapter halves)\n" +
-      "  8× GT 150 female terminals at 22-20 AWG (4 per side)\n" +
-      "  8× GT 150 cable seals at 22-20 AWG (matches the 0.5 mm² signal wire OD)\n" +
-      "  1× GT 150 cavity plug (pin 1 unused on adapter-side female in PWM variant) — PN TBD\n" +
+      "Sub-build-specific items (housings + TPA — terminals + seals + plugs are consolidated in 'gt150-family-kit' below):\n" +
+      "  1× 4-way GT 150 sealed male — Aptiv PN TBD (chassis-side half of dl)\n" +
+      "  1× 4-way GT 150 sealed female — Aptiv PN TBD (adapter-side half of dl)\n" +
+      "  1× 4-way GT 150 TPA — PN TBD (optional, vibration insurance)\n" +
       "Already-stocked items (drawn from existing inventory):\n" +
       "  2× 1N5822 Schottky diodes (out of 5 owned from order 280336112; 2 already used for park-iso; 1 spare remains after dim-adapter)\n" +
       "Non-Mouser:\n" +
@@ -611,19 +607,30 @@ export const bomGaps: BomGap[] = [
   },
   {
     id: "sw3-cluster",
-    item: "SW3 3-way switch cluster connector + terminals + seals",
-    qty: "1 pair + 10 terminals + 10 seals per side",
+    item: "SW3 3-way switch cluster connector",
+    qty: "1 pair (10-way GT 150 sealed)",
     category: "component",
     reason: "The 3-way switch cluster (wipers / instr lights / heater fan) plugs into the main loom via SW3. Wires through SW3 are all signal-gauge (≤0.5 A) — too light for GT 280, perfectly suited to GT 150. Locked to GT 150 sealed pair on 2026-05-30 (was generic 'cluster TBD' until then). 9 pins used today + 1 spare for a future shared ground if the switches are ever swapped for illuminated ones.",
     suggestion:
-      "Mouser add-on items (GT 150 family, 10-way):\n" +
-      "  1× 10-way GT 150 sealed male — Aptiv PN TBD (confirm at order time per PHYSICAL-TODO)\n" +
-      "  1× 10-way GT 150 sealed female — Aptiv PN TBD\n" +
-      "  20× GT 150 male terminals at 22-20 AWG (10 per side)\n" +
-      "  20× GT 150 female terminals at 22-20 AWG (10 per side)\n" +
-      "  20× GT 150 cable seals at 22-20 AWG (1 spare cavity gets a cavity plug, not a seal — adjust at order time)\n" +
-      "  1× cavity plug — PN TBD\n" +
-      "Terminal qty is for BOTH sides of the connector pair (loom-side + cluster-side); buy together to avoid an order split.",
+      "Sub-build-specific items (housings + TPA — terminals + seals + plugs are consolidated in 'gt150-family-kit' below):\n" +
+      "  1× 10-way GT 150 sealed male — Aptiv PN TBD (loom-side half)\n" +
+      "  1× 10-way GT 150 sealed female — Aptiv PN TBD (cluster-side half)\n" +
+      "  1× 10-way GT 150 TPA — PN TBD (optional, vibration insurance)",
+  },
+  {
+    id: "gt150-family-kit",
+    item: "GT 150 family — terminals + seals + cavity plugs (consolidated for dl + sw3)",
+    qty: "see breakdown below",
+    category: "consumable",
+    reason: "GT 150 needs its OWN terminals + seals — not interchangeable with the GT 280 stock already on hand (different 1.5 mm tab width, smaller crimp). Both dl (4-way) and sw3 (10-way) draw from the same GT 150 pool at 22-20 AWG, so it's one shopping line that covers both — and the per-sub-build entries (dim-adapter-sub-build, sw3-cluster) only list the housings + TPAs. Wire-by-wire breakdown: dl has 4 cavities on the chassis-male side (all populated) + 3 on the adapter-female side (pin 1 capped in PWM variant); sw3 has 9 used + 1 spare cavity per side. Net terminal need: 13 male + 12 female + 3 cavity plugs. Cable seals match terminals 1:1 → 25 seals total. With 20% top-up margin (matches the policy used for GT 280 terminals).",
+    suggestion:
+      "Mouser add-on items (GT 150 family, all at 22-20 AWG):\n" +
+      "  16× GT 150 male terminals at 22-20 AWG (13 needed + 3 spare) — Aptiv PN TBD\n" +
+      "  15× GT 150 female terminals at 22-20 AWG (12 needed + 3 spare) — Aptiv PN TBD\n" +
+      "  30× GT 150 cable seals at 22-20 AWG (25 needed + 5 spare; the seal colour code differs from GT 280's orange/yellow/tan — confirm at order time) — Aptiv PN TBD\n" +
+      "  4× GT 150 cavity plugs (3 needed + 1 spare) — Aptiv PN TBD\n" +
+      "  Verify all PNs at order time per PHYSICAL-TODO 'GT 150 PN verification'.\n" +
+      "TOOL NOTE: confirm your existing open-barrel ratchet crimper accepts a GT 150 die at 22-20 AWG. Most IWISS / Engineer PA-style crimpers cover both GT 150 and GT 280 with a die swap or the same die; verify before crimping a real wire to avoid mashing terminals.",
   },
   // gauge-connectors — RESOLVED via order 280336112 (15326640 × 2 + 13521467 × 2
   // + 15436198 × 2 TPA). Both speedo + tach plugs covered with the 6-way GT 280
