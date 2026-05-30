@@ -25,8 +25,13 @@ interface LogicalBulkhead {
   zoneA: ZoneId;
   zoneB: ZoneId;
   purpose: string;
-  /** "gt280" big 12-way bulkhead (default) or "cluster" smaller low-current connector. */
-  family?: "gt280" | "cluster";
+  /** Connector family. "gt280" = big 12-way bulkhead, 2.8 mm tab, GT 280
+   *  terminals (default — used for the main-harness bulkheads bh1-bh4 and
+   *  high-current boundaries em1/fc). "gt150" = smaller 1.5 mm tab GT 150
+   *  series, signal-only (≤10 A per cavity, 24-18 AWG) — used for boundary
+   *  connectors that carry no load currents (dl dim-adapter, sw3 switch
+   *  cluster). "cluster" = TBD low-current generic. */
+  family?: "gt280" | "gt150" | "cluster";
   /** Cavities in this connector. Defaults to the 12-way GT 280; clusters size to fit. */
   ways?: number;
   /** How many physical plug pairs this bulkhead is planned to use. Default 1 —
@@ -88,10 +93,11 @@ export const logicalBulkheads: LogicalBulkhead[] = [
     name: "Dash-lights interface (chassis loom ↔ dim adapter or passthrough)",
     zoneA: "dash",
     zoneB: "dash",
+    family: "gt150",
     ways: 4,
     expectedPlugs: 1,
     purpose:
-      "Boundary connector between the chassis side and whichever dashboard-illumination adapter is fitted. Aptiv 4-way GT 280 sealed pair (male 13521461 / female 13521459) — same family + same terminals as fc and the bulkheads. 4 pins fixed on the chassis side regardless of adapter: pin 1 = gated 12V via the diode-OR (sw-instr.dim + sw-instr.bright through 2× 1N5822 Schottky) — carries the ~2 A panel-light load directly when no PWM is installed; pin 2 = ground (local gnd-dash, not gnd-eng — load is light enough); pin 3 = BRIGHT signal (12V when switch in BRIGHT); pin 4 = DIM signal (12V when switch in DIM). Today's adapter (PWM via the existing instr-pwm module) uses pins 2/3/4 only and ignores pin 1. A future PASSTHROUGH variant (no PWM module — LEDs at full brightness whenever switch != OFF) uses pins 1+2 and caps 3+4. Same swap-an-adapter pattern as fc.",
+      "Boundary connector between the chassis side and whichever dashboard-illumination adapter is fitted. Aptiv 4-way GT 150 sealed pair (1.5 mm tab series — PNs TBD, confirm at order time per PHYSICAL-TODO). All four pins carry signal-gauge wires (peak ~2 A through the diode-OR power leg) — well within GT 150's ~10 A per-cavity rating. Switched from GT 280 sealed (13521461 / 13521459) on 2026-05-30: the GT 280 4-way SEALED pair is stocked-out at Mouser (only the unsealed ASM variant 15326890 / 15326886 is available), and there's no current reason to spend a GT 280 housing on a 100% signal connector behind the dashboard. 4 pins fixed on the chassis side regardless of adapter: pin 1 = gated 12V via the diode-OR (sw-instr.dim + sw-instr.bright through 2× 1N5822 Schottky) — carries the ~2 A panel-light load directly when no PWM is installed; pin 2 = ground (local gnd-dash, not gnd-eng — load is light enough); pin 3 = BRIGHT signal (12V when switch in BRIGHT); pin 4 = DIM signal (12V when switch in DIM). Today's adapter (PWM via the existing instr-pwm module) uses pins 2/3/4 only and ignores pin 1. A future PASSTHROUGH variant (no PWM module — LEDs at full brightness whenever switch != OFF) uses pins 1+2 and caps 3+4. Same swap-an-adapter pattern as fc (fc stays GT 280 — pin 1 there carries 15 A).",
   },
   {
     id: "fc",
@@ -108,10 +114,10 @@ export const logicalBulkheads: LogicalBulkhead[] = [
     name: "3-way switch cluster (firewall)",
     zoneA: "engine-rear",
     zoneB: "dash",
-    family: "cluster",
+    family: "gt150",
     ways: 10,
     purpose:
-      "The three vintage 3-way switches (wipers / instrument-lights / heater-fan) plug in here. They sit just above where the main loom enters the firewall, so the cluster taps the loom at that point rather than at the end of the dash harness — unplug this one connector to drop all three switches. 9 low-current pins used today (1 piggybacked feed + 8 outputs: wiper LOW/HIGH/WASH, instr DIM/BRIGHT, heater-fan HIGH/LOW signal pair × 2 destinations — gate diode-OR + fan-adapter SPDT); 10-way connector fits with 1 spare for a shared ground pin if the switches are ever swapped for illuminated ones. Needn't be a GT 280.",
+      "The three vintage 3-way switches (wipers / instrument-lights / heater-fan) plug in here. They sit just above where the main loom enters the firewall, so the cluster taps the loom at that point rather than at the end of the dash harness — unplug this one connector to drop all three switches. 9 low-current pins used today (1 piggybacked feed + 8 outputs: wiper LOW/HIGH/WASH, instr DIM/BRIGHT, heater-fan HIGH/LOW signal pair × 2 destinations — gate diode-OR + fan-adapter SPDT); 10-way connector fits with 1 spare for a shared ground pin if the switches are ever swapped for illuminated ones. GT 150 sealed pair — 1.5 mm tab series, signal-only, ≤10 A per cavity, perfect fit for these low-current trigger lines. (Was generic 'cluster TBD' until 2026-05-30; locked to GT 150 sealed pair — PNs TBD, confirm at order time per PHYSICAL-TODO.)",
   },
 ];
 
@@ -125,15 +131,22 @@ function chunk<T>(arr: T[], size: number): T[][] {
 export const connectors: ConnectorGroup[] = logicalBulkheads.flatMap((lb) => {
   const lbWires = wires.filter((w) => w.via?.includes(lb.id));
   const family = lb.family ?? "gt280";
-  const cluster = family === "cluster";
   const ways = lb.ways ?? WAYS;
   const groups = chunk(lbWires, ways);
+  // PN sourcing per family. gt280 uses our verified 12-way bulkhead PNs (the
+  // PN-by-size table for other sizes is below). gt150 is TBD across the
+  // board — PNs are confirmed at order time. cluster is generic-TBD.
+  const partRefs = (() => {
+    if (family === "gt280") return { m: "15326915", f: "15326910" };
+    if (family === "gt150") return { m: `(GT 150 ${ways}-way sealed male — PN TBD)`, f: `(GT 150 ${ways}-way sealed female — PN TBD)` };
+    return { m: "(small 9–12-way connector — TBD)", f: "(small 9–12-way connector — TBD)" };
+  })();
   return groups.map((groupWires, gi) => ({
     id: groups.length > 1 ? `${lb.id}-${gi + 1}` : lb.id,
     name: groups.length > 1 ? `${lb.name} (plug ${gi + 1}/${groups.length})` : lb.name,
     ways,
-    partRefMale: cluster ? "(small 9–12-way connector — TBD)" : "15326915",
-    partRefFemale: cluster ? "(small 9–12-way connector — TBD)" : "15326910",
+    partRefMale: partRefs.m,
+    partRefFemale: partRefs.f,
     zoneA: lb.zoneA,
     zoneB: lb.zoneB,
     purpose: lb.purpose,
@@ -148,8 +161,8 @@ export const connectors: ConnectorGroup[] = logicalBulkheads.flatMap((lb) => {
   }));
 });
 
-/** How many 12-way GT 280 bulkhead pairs the design needs (vs the 3 owned). Clusters excluded. */
-export const connectorPairsNeeded = connectors.filter((c) => c.family !== "cluster").length;
+/** How many GT 280 12-way bulkhead pairs the design needs (vs the 3 owned). Only GT 280 family counts. */
+export const connectorPairsNeeded = connectors.filter((c) => c.family === "gt280").length;
 export const connectorPairsOwned = 3;
 
 // ---------------------------------------------------------------------------
@@ -168,9 +181,9 @@ const GT280_PN: Record<number, { m: string; f: string }> = {
 };
 const SIZE_USE: Record<number, string> = {
   2: "Service-break connectors at engine-bay devices (brake switch, O2, senders, fuel pump, reverse switch) + spares for front turn signals + side repeaters — 11 pairs total. Lets you unplug + replace any of these without cutting/recrimping.",
-  4: "FC fan-adapter boundary (verified via Custom Connector Kits 2026-05-29)",
+  4: "FC fan-adapter boundary (verified via Custom Connector Kits 2026-05-29). DL dim-adapter boundary was also 4-way GT 280 until 2026-05-30 — moved to GT 150 (signal only) because the GT 280 sealed 4-way is stocked out at Mouser and DL doesn't need the heavier family.",
   6: "Speedo + tach gauge plugs (1 cavity blanked)",
-  8: "BH3 rear · BH4 front · SW3 switch cluster",
+  8: "BH3 rear · BH4 front (SW3 moved to GT 150 10-way on 2026-05-30 — was generic cluster, now locked to GT 150 signal series)",
   10: "BH1 dash power (two plugs: 10 + 7)",
   12: "BH2 dash lighting",
 };

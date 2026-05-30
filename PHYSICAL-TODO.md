@@ -367,6 +367,40 @@ real wire lengths.
 - [ ] **Update `positions.ts`** with measured values and remove the
       approximation note from each updated entry.
 
+## GT 150 PN verification — `dl` + `sw3` (added 2026-05-30)
+
+**Context:** On 2026-05-30 the model switched two connectors from GT 280 to
+GT 150: `dl` (4-way, dim-adapter boundary) and `sw3` (10-way, 3-way switch
+cluster). Both carry signal-gauge wires only; GT 150 is the right size for
+the load. Triggered by GT 280 4-way sealed (13521461 / 13521459) being
+stocked out at Mouser, leaving only the unsealed ASM variant.
+
+`fc` STAYS GT 280 sealed — pin 1 carries ~15 A from the gated fan relay,
+above GT 150's ~10 A per-cavity rating. `bh1`–`bh4` STAY GT 280 — the
+main-harness bulkheads stay on the family the existing 12-way stock matches.
+
+- [ ] **Confirm 4-way GT 150 sealed pair PNs** (for `dl`). Aptiv/Delphi
+      family, 1.5 mm tab, 3.5 mm pitch, sealed. Likely sources: Mouser
+      (search "GT 150 4-way"), Custom Connector Kits, EFI Connection,
+      Waytek. Look for matched male + female. Document the PNs in
+      `parts.ts` (`dim-adapter-sub-build`) and in `connectors.ts` (dl
+      entry) once verified.
+- [ ] **Confirm 10-way GT 150 sealed pair PNs** (for `sw3`). Same family,
+      10 cavities. Same sources. Document in `parts.ts` (`sw3-cluster`)
+      and `connectors.ts` (sw3 entry).
+- [ ] **Confirm GT 150 terminal PNs at 22-20 AWG.** Male + female. The GT
+      150 series uses its OWN terminals — NOT interchangeable with the GT
+      280 terminals already on the shelf (different tab width). Order
+      enough for 4 (dl) + 10 (sw3) = 14 per side, plus a 20% top-up
+      margin → ~17 male + 17 female. Cable seals matched to the AWG.
+- [ ] **Confirm GT 150 cavity-plug PN.** Need 1 (dl, pin 1 unused on
+      adapter-side female in PWM variant) + 1 (sw3, the 10th cavity spare
+      unless reused for a future shared ground).
+
+If the family confirms compatibility with the existing IWISS / Engineer
+PA-style open-barrel crimper, no new tool needed — same die size class.
+Verify before crimping.
+
 ## Notes for future entries
 
 Add new items here as we discover them. Format: `[ ]` (or `[x]` if done, or

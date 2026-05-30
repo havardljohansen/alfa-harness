@@ -198,8 +198,11 @@ export interface ConnectorGroup {
   zoneB: ZoneId;
   purpose: string;
   pins: ConnectorPin[];
-  /** "gt280" = the big 12-way bulkhead pairs; "cluster" = a smaller low-current connector. */
-  family?: "gt280" | "cluster";
+  /** Connector family. "gt280" = 2.8 mm tab GT 280 series (the main-harness
+   *  bulkheads + high-current boundaries); "gt150" = 1.5 mm tab GT 150
+   *  series, signal-only ≤10 A/cavity (used for dl + sw3); "cluster" =
+   *  generic small low-current connector, TBD. */
+  family?: "gt280" | "gt150" | "cluster";
 }
 
 // ---------------------------------------------------------------------------

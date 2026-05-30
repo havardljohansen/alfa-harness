@@ -584,27 +584,46 @@ export const bomGaps: BomGap[] = [
     qty: "1 sub-harness",
     category: "component",
     reason:
-      "Detachable PWM dimmer for dashboard gauge illumination only — the existing instr-pwm module now lives BEHIND the new dl 4-pin connector. Mirrors the fan-adapter pattern: chassis loom universal, adapter is variant-specific (PWM today, passthrough swap available). DASHBOARD ONLY — interior dome light is on a separate constant-bus circuit with door-switch ground, unaffected by any of this.",
+      "Detachable PWM dimmer for dashboard gauge illumination only — the existing instr-pwm module now lives BEHIND the new dl 4-pin connector. Mirrors the fan-adapter pattern: chassis loom universal, adapter is variant-specific (PWM today, passthrough swap available). DASHBOARD ONLY — interior dome light is on a separate constant-bus circuit with door-switch ground, unaffected by any of this. UPDATED 2026-05-30: dl switched from GT 280 4-way to GT 150 4-way — GT 280 sealed 4-way is stocked out at Mouser, and dl carries no load currents (max ~2 A) so the smaller GT 150 family is the right fit.",
     suggestion:
-      "Mouser add-on items (per dim-adapter):\n" +
-      "  829-13521461 × 1 (4-way GT 280 male — chassis-side half of dl)\n" +
-      "  829-13521459 × 1 (4-way GT 280 female — adapter-side half of dl)\n" +
-      "  829-15430898 × 1 (4-way TPA grey, optional)\n" +
+      "Mouser add-on items (per dim-adapter, GT 150 family):\n" +
+      "  1× 4-way GT 150 sealed male — Aptiv PN TBD (confirm at order time; sources: Mouser, Custom Connector Kits, EFI Connection, Waytek)\n" +
+      "  1× 4-way GT 150 sealed female — Aptiv PN TBD\n" +
+      "  1× 4-way GT 150 TPA (optional, vibration insurance) — PN TBD\n" +
+      "  8× GT 150 male terminals at 22-20 AWG (4 per side; chassis + adapter halves)\n" +
+      "  8× GT 150 female terminals at 22-20 AWG (4 per side)\n" +
+      "  8× GT 150 cable seals at 22-20 AWG (matches the 0.5 mm² signal wire OD)\n" +
+      "  1× GT 150 cavity plug (pin 1 unused on adapter-side female in PWM variant) — PN TBD\n" +
       "Already-stocked items (drawn from existing inventory):\n" +
       "  2× 1N5822 Schottky diodes (out of 5 owned from order 280336112; 2 already used for park-iso; 1 spare remains after dim-adapter)\n" +
-      "  4× GT 280 male terminals + 3× GT 280 female terminals + 7-8× cable seals at 22-20 AWG (absorbed by the existing terminal top-up margin)\n" +
-      "  1× cavity plug 15305170 (pin 1 unused on adapter-side female in PWM variant — absorbed by the 5 already in the order)\n" +
       "Non-Mouser:\n" +
       "  PWM dimmer module — aftermarket 12 V low-current dimmer with DIM + BRIGHT preset inputs and a PWM output (Amazon / eBay / icstation, ~$8-15). NOT Mouser.\n" +
-      "  Small sealed plastic enclosure for the dimmer PCB (Amazon / local, ~$5).",
+      "  Small sealed plastic enclosure for the dimmer PCB (Amazon / local, ~$5).\n" +
+      "See PHYSICAL-TODO 'GT 150 PN verification' for the open question on exact PNs.",
   },
   {
     id: "fan-adapter-sub-build",
     item: "Fan-adapter module sub-build — items NOT covered by order 280336112",
     qty: "1 sub-harness",
     category: "component",
-    reason: "PARTIAL: order 280336112 covered the +1 SPDT (301-1C-S-R1) and the 2× 1N4007 fan-gate diodes. STILL MISSING: 4-way GT 280 connector pair (male 13521461 + female 13521459), 4-way GT 280 TPA grey 15430898, ISO-280 5-pin relay socket, and a small sealed enclosure. The 4-way GT 280 pair specifically was added to the BOM after the latest Mouser order shipped (fan-adapter refactor 2026-05-29).",
+    reason: "PARTIAL: order 280336112 covered the +1 SPDT (301-1C-S-R1) and the 2× 1N4007 fan-gate diodes. STILL MISSING: 4-way GT 280 connector pair (male 13521461 + female 13521459), 4-way GT 280 TPA grey 15430898, ISO-280 5-pin relay socket, and a small sealed enclosure. The 4-way GT 280 pair specifically was added to the BOM after the latest Mouser order shipped (fan-adapter refactor 2026-05-29). NB: fc STAYS GT 280 sealed (pin 1 carries ~15 A from the gated fan relay — above GT 150's per-cavity rating). If Mouser stays out of stock on 13521461/13521459, source from Custom Connector Kits / EFI Connection / Waytek; do not substitute the unsealed ASM variant 15326890/15326886 for fc (heat + condensation in the heater-box area wants the sealed pair).",
     suggestion: "Next Mouser order: 1× 13521461 (male) + 1× 13521459 (female) + 1× 15430898 (4-way grey TPA, optional). Source separately: 1× ISO-280 5-pin relay socket + small sealed enclosure (Amazon / local). GT 280 terminals (4 per side at the matching wire gauges) + cable seals are already covered from order 280336112.",
+  },
+  {
+    id: "sw3-cluster",
+    item: "SW3 3-way switch cluster connector + terminals + seals",
+    qty: "1 pair + 10 terminals + 10 seals per side",
+    category: "component",
+    reason: "The 3-way switch cluster (wipers / instr lights / heater fan) plugs into the main loom via SW3. Wires through SW3 are all signal-gauge (≤0.5 A) — too light for GT 280, perfectly suited to GT 150. Locked to GT 150 sealed pair on 2026-05-30 (was generic 'cluster TBD' until then). 9 pins used today + 1 spare for a future shared ground if the switches are ever swapped for illuminated ones.",
+    suggestion:
+      "Mouser add-on items (GT 150 family, 10-way):\n" +
+      "  1× 10-way GT 150 sealed male — Aptiv PN TBD (confirm at order time per PHYSICAL-TODO)\n" +
+      "  1× 10-way GT 150 sealed female — Aptiv PN TBD\n" +
+      "  20× GT 150 male terminals at 22-20 AWG (10 per side)\n" +
+      "  20× GT 150 female terminals at 22-20 AWG (10 per side)\n" +
+      "  20× GT 150 cable seals at 22-20 AWG (1 spare cavity gets a cavity plug, not a seal — adjust at order time)\n" +
+      "  1× cavity plug — PN TBD\n" +
+      "Terminal qty is for BOTH sides of the connector pair (loom-side + cluster-side); buy together to avoid an order split.",
   },
   // gauge-connectors — RESOLVED via order 280336112 (15326640 × 2 + 13521467 × 2
   // + 15436198 × 2 TPA). Both speedo + tach plugs covered with the 6-way GT 280

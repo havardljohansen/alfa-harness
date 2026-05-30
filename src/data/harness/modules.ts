@@ -318,7 +318,7 @@ export const harnessModules: HarnessModule[] = [
     ground: "Local gnd-dash via dl pin 2. The dim adapter sits on the dash side so no firewall crossing is needed for the ground return.",
     parts: [
       "PWM dimmer module — aftermarket low-current 12 V dimmer with two preset inputs (DIM + BRIGHT) and a single PWM output (Amazon / eBay / icstation, ~$8–15). NOT Mouser.",
-      "dl connector — 4-way GT 280 sealed pair: male 13521461 + female 13521459 (chassis-side male, adapter-side female). Plus 4-way TPA 15430899 (optional).",
+      "dl connector — 4-way GT 150 sealed pair (PNs TBD — confirm at order time per PHYSICAL-TODO). Chassis-side male, adapter-side female. GT 150 family (1.5 mm tab, signal-only) chosen over GT 280 on 2026-05-30: dl carries no load currents (max ~2 A) and the GT 280 sealed 4-way is stocked out at Mouser. GT 150 terminals + cable seals at 22-20 AWG; do NOT use the GT 280 terminals on hand (different tab width).",
       "~50–100 mm of signal-gauge wire (4 conductors, mostly 22-20 AWG) for the adapter pigtails.",
       "Small sealed plastic enclosure or large heat-shrink bundle for the dimmer PCB.",
       "1 × cavity plug 15305170 if pin 1 unused on the adapter-side female (PWM variant).",
@@ -344,7 +344,7 @@ export const harnessModules: HarnessModule[] = [
     ],
     ground: "None — the switches only pass the +supply to relay coils / PWM select lines, which ground themselves.",
     parts: [
-      "Small 9–12-way connector (low-current — needn't be a 12-way GT 280)",
+      "SW3 connector — 10-way GT 150 sealed pair (PNs TBD — confirm at order time per PHYSICAL-TODO). Locked to GT 150 family on 2026-05-30 (was generic 'small low-current 9-12 way' until then). GT 150 terminals + cable seals at 22-20 AWG (all wires through SW3 are signal-gauge).",
       "Two short jumper leads for the piggyback feed",
       "187 spade terminals for the switch tags",
     ],
