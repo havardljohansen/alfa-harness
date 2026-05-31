@@ -261,12 +261,12 @@ describe("model integrity", () => {
   });
 
   // No wire may shortcut from a dashboard component to a lamp physically
-  // outside the cabin (front-clip, parking-lamps, rear-boot) on a single
+  // outside the cabin (front-clip, rear-boot) on a single
   // bulkhead crossing — that would model a wire that magically skips the
   // firewall + the main-loom trunk. Physical reality: dash-origin wires going
   // to an outside lamp MUST cross BOTH (a) a dashboard-side bulkhead (bh1 or
   // bh2 — the firewall plugs) AND (b) the destination-side bulkhead (bh4 for
-  // front-clip, pl for parking-lamps, bh3 for rear-boot).
+  // front-clip, bh3 for rear-boot).
   //
   // Architectural intent: dashboard module owns dash switches + tell-tales +
   // gauges only — never a direct hop to an outside-lamp socket. Any wire that
@@ -277,7 +277,7 @@ describe("model integrity", () => {
     // Dashboard owns bh1 + bh2 — the two firewall plugs. Any wire leaving
     // the cabin to drive an outside lamp must traverse one of them.
     const DASH_BULKHEADS = new Set(moduleConnectors["dashboard"] ?? []);
-    const OUTSIDE_LAMP_MODULES = new Set(["front-clip", "parking-lamps", "rear-boot"]);
+    const OUTSIDE_LAMP_MODULES = new Set(["front-clip", "rear-boot"]);
     const violations: string[] = [];
     for (const w of resolvedWires) {
       const fromMod = moduleOf(w.from.component);

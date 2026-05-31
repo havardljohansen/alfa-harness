@@ -131,11 +131,18 @@ export const harnessModules: HarnessModule[] = [
       "Everything ahead of the LH front-fender power-distribution cluster as one pull-out unit: the headlights, front position lamps, front turn signals + side repeaters, and the horns. The PDM + beam relays were moved into main-loom on 2026-05-31 — they're physically co-located with the RTMRs and battery in the LH front-fender cluster, NOT at the headlight bracket. BH4 now carries PDM beam outputs + turn-relay outputs + horn-relay output + position-feed forward to the front of the car.",
     componentIds: [
       "hl-L", "hl-R",
-      // park-fl + park-fr moved to parking-lamps module 2026-05-31
+      // park-fl + park-fr moved BACK to front-clip 2026-05-31 (rev): the
+      // parking-lamps module was over-engineered. The parking lamps share
+      // bh4 with the rest of the front clip (no separate physical service
+      // break) so splitting them into their own module was a model artifact
+      // without physical justification. Now grouped with all other
+      // front-of-car lights for one-stop visualization.
+      "park-fl", "park-fr",
       "turn-fl", "turn-fr", "side-l", "side-r", "horn-hi", "horn-lo", "gnd-front",
     ],
     contains: [
-      "Headlights L/R (H4)",
+      "Headlights L/R (H4 — low + high beam filaments)",
+      "Front parking / position lamps L/R (R fed via jumper from L per factory piggyback) — these are the third light category alongside low + high beams, on with the key as ignition running lights OR via the PARK detent on the headlight switch (key-off)",
       "Front turn signals L/R + side repeaters L/R",
       "Twin horns",
     ],
@@ -547,35 +554,11 @@ export const harnessModules: HarnessModule[] = [
       "Plug in and bench-test: alternator D+ floats with key off (lamp dark when self-excited), goes to ground at key-on pre-running (lamp lit), goes to +12V when alternator charges (lamp dark). RISCALD lights when heater-fan switch is at LOW or HIGH.",
     ],
   },
-  {
-    id: "parking-lamps",
-    name: "Front parking lamps (L + R)",
-    kind: "sub",
-    parent: "main-loom",
-    summary:
-      "The two front parking/position lamps as a detachable sub-unit. Wires through a single 4-pin GT 150 sealed connector — feed (with PARK override OR'd in), L lamp signal, R lamp signal (jumpered off L per factory piggyback), ground. Moved out of the front-clip module 2026-05-31 to give the parking lamps their own service-break.",
-    componentIds: ["park-fl", "park-fr"],
-    contains: [
-      "Front LEFT parking lamp (park-fl)",
-      "Front RIGHT parking lamp (park-fr) — fed by jumper from the LEFT lamp's 58 terminal",
-    ],
-    interfaces: [
-      "4-pin GT 150 sealed pair (Aptiv 15487755 male / 15487756 female) — kit form",
-      "Aptiv 15418546 4-pin GT 150 TPA × 2",
-    ],
-    ground: "Case ground via headlight-housing bond at the front-clip ground hub (gnd-front)",
-    parts: [
-      "Aptiv 15487755 + 15487756 (4-pin GT 150 sealed kit pair)",
-      "Aptiv 15418546 4-pin GT 150 TPA × 2",
-      "Two short jumper leads at the front for L→R piggyback",
-    ],
-    steps: [
-      "Wire pin 1 to park-fl.58 (feed in — combines the ign-bus running-light + PARK key-off override via diode-OR upstream).",
-      "Wire pin 2 to park-fl.31 (ground — back to gnd-front).",
-      "Pins 3, 4 = spare (could carry separate L+R feeds in the future if the L→R jumper is dropped).",
-      "Bench-test: lamp lights when running-light feed is +12V (key on) OR when sw-headlight is at PARK (key off).",
-    ],
-  },
+  // parking-lamps module DROPPED 2026-05-31 (rev): the parking lamps share
+  // bh4 with the rest of the front clip (no separate service-break
+  // connector), so splitting them into their own module was a model artifact
+  // without physical justification. park-fl + park-fr now live in
+  // front-clip alongside hl-L/R + turn-fl/fr + side-l/r + horns.
   {
     id: "washer-adapter",
     name: "Washer-adapter module (mechanical foot pump + electric pump in parallel)",
@@ -648,11 +631,10 @@ export const moduleConnectors: Record<string, string[]> = {
   "engine-155ts": ["em1"],
   "fan-adapter": ["fc"],
   "dim-adapter": ["dl"],
-  // New sub-modules (2026-05-31) — parking-lamps shares bh4 with front-clip
-  // (the parking lamp feed comes through bh4 from main-loom). Gauge modules
-  // have no logical bulkheads (their own connectors aren't tracked in
-  // logicalBulkheads — they're per-gauge service-breaks listed in parts.ts).
-  "parking-lamps": ["bh4"],
+  // Gauge modules have no logical bulkheads (their own connectors aren't
+  // tracked in logicalBulkheads — they're per-gauge service-breaks listed
+  // in parts.ts). parking-lamps was merged back into front-clip on
+  // 2026-05-31 (rev) — see front-clip componentIds.
   "washer-adapter": ["wa"],
   "g-fuel-module": [],
   "g-temp-module": [],

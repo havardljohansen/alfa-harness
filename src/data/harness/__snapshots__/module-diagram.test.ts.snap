@@ -596,6 +596,16 @@ exports[`module-diagram topology — per-module snapshots > front-clip 1`] = `
     },
     {
       "external": false,
+      "id": "park-fl",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "park-fr",
+      "role": "device",
+    },
+    {
+      "external": false,
       "id": "side-l",
       "role": "device",
     },
@@ -636,6 +646,11 @@ exports[`module-diagram topology — per-module snapshots > front-clip 1`] = `
     },
     {
       "a": "bh4",
+      "b": "park-fl",
+      "wireCount": 2,
+    },
+    {
+      "a": "bh4",
       "b": "turn-fl",
       "wireCount": 1,
     },
@@ -647,6 +662,11 @@ exports[`module-diagram topology — per-module snapshots > front-clip 1`] = `
     {
       "a": "horn-hi",
       "b": "horn-lo",
+      "wireCount": 1,
+    },
+    {
+      "a": "park-fl",
+      "b": "park-fr",
       "wireCount": 1,
     },
     {
@@ -1030,41 +1050,6 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
       "a": "sw-brake",
       "b": "sw-brake-2",
       "wireCount": 2,
-    },
-  ],
-}
-`;
-
-exports[`module-diagram topology — per-module snapshots > parking-lamps 1`] = `
-{
-  "boxes": [
-    {
-      "external": false,
-      "id": "bh4",
-      "role": "connector",
-    },
-    {
-      "external": false,
-      "id": "park-fl",
-      "role": "device",
-    },
-    {
-      "external": false,
-      "id": "park-fr",
-      "role": "device",
-    },
-  ],
-  "grounds": [],
-  "pairs": [
-    {
-      "a": "bh4",
-      "b": "park-fl",
-      "wireCount": 2,
-    },
-    {
-      "a": "park-fl",
-      "b": "park-fr",
-      "wireCount": 1,
     },
   ],
 }

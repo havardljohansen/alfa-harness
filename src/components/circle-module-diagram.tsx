@@ -12,7 +12,7 @@ import { BlockGrid, ConnectorGrid } from "@/components/layout-grids";
 import type { CircuitGroup, GaugeClass } from "@/data/harness/types";
 import { solveCircle, optimalOrder, type REdge } from "@/lib/circle-route";
 import { parseWireColor, swatchBackground, FALLBACK as COLOR_FALLBACK } from "@/data/harness/wire-colors";
-import { Plug, Cpu, Lightbulb, Volume2, Battery, BatteryCharging, ToggleRight, Gauge, Fan, Rainbow, Zap, SoapDispenserDroplet } from "lucide-react";
+import { Plug, Waypoints, Cpu, Lightbulb, Volume2, Battery, BatteryCharging, ToggleRight, Gauge, Fan, Rainbow, Zap, SoapDispenserDroplet } from "lucide-react";
 import { deriveModuleTopology, isConnector, isBlock } from "@/data/harness/module-diagram";
 
 const gauge = new Map(gaugeSpecs.map((g) => [g.class, g] as const));
@@ -52,7 +52,7 @@ const shortName = (name: string) => name.replace(/\s*\(.*?\)\s*/g, " ").replace(
 const code = (id: string) => (id.length > 9 ? id.slice(0, 8) + "…" : id); // shrink-tube short code (the node id)
 const TWO_PI = Math.PI * 2;
 
-type Box = { id: string; name: string; role: "connector" | "block" | "device"; external: boolean; kind: string };
+type Box = { id: string; name: string; role: "connector" | "block" | "device"; external: boolean; kind: string; transit?: boolean };
 
 // Lucide icons for the box types most useful to spot at a glance. Mapped by
 // component kind (or id for the few cases where a kind covers multiple kinds
@@ -75,7 +75,11 @@ function BoxIcon({ box, bw }: { box: Box; bw: number }) {
     );
   }
   let Icon: typeof Plug | null = null;
-  if (box.role === "connector") Icon = Plug;
+  // Transit connectors (wires that just pass through a foreign-owned
+  // connector on their way somewhere else) get the Waypoints icon to
+  // distinguish them from owned connectors (the module's actual
+  // service-break boundaries, which get the Plug icon).
+  if (box.role === "connector") Icon = box.transit ? Waypoints : Plug;
   else if (k === "fuse-block" || k === "distribution") Icon = Cpu;
   else if (k === "lamp" || k === "warning-light") Icon = Lightbulb;
   else if (k === "horn") Icon = Volume2;
@@ -134,6 +138,7 @@ export function CircleModuleDiagram({
       role: tb.role,
       external: tb.external,
       kind: tb.kind,
+      transit: tb.transit,
     }));
     const conns: Conn[] = topo.pairs.map((p, idx) => {
       const wires: WireInfo[] = p.wireIds.map((wid) => {
@@ -408,13 +413,13 @@ export function CircleModuleDiagram({
                       multi-child JSX (text + interpolations) hydrates as an
                       array and causes a hydration mismatch. Always template-
                       literal the content here. */}
-                  <title>{`${box.id} · ${box.name}${box.external ? ` · ↗ ${moduleName.get(box.id)}` : ""}`}</title>
+                  <title>{`${box.id} · ${box.name}${box.transit ? " · (transit — foreign-owned connector this wire passes through)" : box.external ? ` · ↗ ${moduleName.get(box.id)}` : ""}`}</title>
                   <g transform={`rotate(${p.rot} ${bw / 2} ${bw / 2})`}>
                     <rect width={bw} height={bw} rx={6}
                       fill={foc ? "#243042" : box.role === "connector" ? "#1c2530" : box.external ? "#10141b" : "#161d28"}
-                      stroke={foc ? "#7dd3fc" : box.role === "connector" ? "#5a6678" : box.external ? "#3a4250" : "#2a323f"}
+                      stroke={foc ? "#7dd3fc" : box.role === "connector" ? (box.transit ? "#3f4654" : "#5a6678") : box.external ? "#3a4250" : "#2a323f"}
                       strokeWidth={foc ? 2.5 : box.role === "connector" ? 1.6 : 1}
-                      strokeDasharray={box.external ? "3 2" : undefined} />
+                      strokeDasharray={box.external ? "3 2" : box.transit ? "5 3" : undefined} />
                     <g transform={`rotate(${p.labelRot} ${bw / 2} ${bw / 2})`}>
                       <BoxIcon box={box} bw={bw} />
                       <text x={bw / 2} y={bw - 3}

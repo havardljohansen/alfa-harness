@@ -40,6 +40,11 @@ export type TopologyBox = {
   role: "connector" | "block" | "device";
   external: boolean;
   kind: string;
+  // For role=connector boxes: TRUE when the connector is NOT owned by this
+  // module (the wire just transits through a foreign-owned connector on its
+  // way somewhere else). False = the connector IS owned by this module
+  // (a real service-break point at this module's boundary).
+  transit?: boolean;
 };
 
 export type TopologyPair = {
@@ -88,18 +93,30 @@ export function deriveModuleTopology(moduleId: string): ModuleTopology {
     return displayId(comp);
   };
 
+  // A connector counts as "transit" from this module's perspective when
+  // THIS module doesn't own it (or a member of its group) — a wire just
+  // passes through someone else's service-break on its way somewhere else.
+  // Owned connectors (incl. group members like firewall = {bh1, bh2}) are
+  // the module's actual boundary points.
+  const ownedExpanded = new Set<string>(ownedConn);
+  for (const c of ownedConn) {
+    for (const g of connectorGroups) {
+      if (g.id === c || g.memberIds.includes(c)) {
+        ownedExpanded.add(g.id);
+        for (const m of g.memberIds) ownedExpanded.add(m);
+      }
+    }
+  }
   const boxesById = new Map<string, TopologyBox>();
   const addBox = (id: string) => {
     if (!boxesById.has(id)) {
+      const role = isConnector(id) ? "connector" : isBlock(id) ? "block" : "device";
       boxesById.set(id, {
         id,
-        role: isConnector(id)
-          ? "connector"
-          : isBlock(id)
-            ? "block"
-            : "device",
+        role,
         external: !isConnector(id) && !inModule.has(id),
         kind: node.get(id)?.kind ?? "",
+        ...(role === "connector" ? { transit: !ownedExpanded.has(id) } : {}),
       });
     }
   };
