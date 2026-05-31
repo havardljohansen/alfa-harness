@@ -893,11 +893,6 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
       "id": "sw-reverse",
       "role": "device",
     },
-    {
-      "external": false,
-      "id": "sw3",
-      "role": "connector",
-    },
   ],
   "grounds": [
     "gnd-dash",
@@ -939,7 +934,12 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
     {
       "a": "bh1",
       "b": "rtmr-ign",
-      "wireCount": 8,
+      "wireCount": 9,
+    },
+    {
+      "a": "bh2",
+      "b": "fc",
+      "wireCount": 2,
     },
     {
       "a": "bh2",
@@ -950,6 +950,11 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
       "a": "bh2",
       "b": "rtmr-const",
       "wireCount": 8,
+    },
+    {
+      "a": "bh2",
+      "b": "rtmr-ign",
+      "wireCount": 4,
     },
     {
       "a": "bh3",
@@ -1007,11 +1012,6 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
       "wireCount": 1,
     },
     {
-      "a": "fc",
-      "b": "sw3",
-      "wireCount": 2,
-    },
-    {
       "a": "pdm",
       "b": "rtmr-ign",
       "wireCount": 1,
@@ -1030,11 +1030,6 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
       "a": "rtmr-ign",
       "b": "sw-reverse",
       "wireCount": 1,
-    },
-    {
-      "a": "rtmr-ign",
-      "b": "sw3",
-      "wireCount": 5,
     },
     {
       "a": "sw-brake",

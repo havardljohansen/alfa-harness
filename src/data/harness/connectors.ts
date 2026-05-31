@@ -124,13 +124,13 @@ export const logicalBulkheads: LogicalBulkhead[] = [
   },
   {
     id: "sw3",
-    name: "3-way switch cluster (firewall)",
-    zoneA: "engine-rear",
+    name: "3-way switch cluster (mates with dashboard loom)",
+    zoneA: "dash",
     zoneB: "dash",
     family: "gt150",
     ways: 10,
     purpose:
-      "The three vintage 3-way switches (wipers / instrument-lights / heater-fan) plug in here. They sit just above where the main loom enters the firewall, so the cluster taps the loom at that point rather than at the end of the dash harness — unplug this one connector to drop all three switches. 9 low-current pins used today (1 piggybacked feed + 8 outputs: wiper LOW/HIGH/WASH, instr DIM/BRIGHT, heater-fan HIGH/LOW signal pair × 2 destinations — gate diode-OR + fan-adapter SPDT); 10-way connector fits with 1 spare for a shared ground pin if the switches are ever swapped for illuminated ones. GT 150 sealed pair — 1.5 mm tab series, signal-only, ≤10 A per cavity, perfect fit for these low-current trigger lines. (Was generic 'cluster TBD' until 2026-05-30; locked to GT 150 sealed pair — PNs TBD, confirm at order time per PHYSICAL-TODO.)",
+      "The three vintage 3-way switches (wipers / instrument-lights / heater-fan) plug in here. The switches sit ON the dashboard, so sw3 mates with the DASHBOARD loom (not directly with the main-loom firewall plug) — moved 2026-05-31 from a direct main-loom interface to a dash-loom interface, matching the switches' physical location. Wires then continue across bh1/bh2 to reach main-loom relays. Unplug sw3 alone = drop the switch cluster; unplug bh1+bh2 = drop the whole dashboard (with the cluster attached). 9 low-current pins used today (1 piggybacked feed + 8 outputs: wiper LOW/HIGH/WASH, instr DIM/BRIGHT, heater-fan HIGH/LOW signal pair × 2 destinations — gate diode-OR + fan-adapter SPDT); 10-way connector fits with 1 spare for a shared ground pin if the switches are ever swapped for illuminated ones. GT 150 sealed pair — 1.5 mm tab series, signal-only, ≤10 A per cavity, perfect fit for these low-current trigger lines. (PNs TBD, confirm at order time per PHYSICAL-TODO.)",
   },
 ];
 

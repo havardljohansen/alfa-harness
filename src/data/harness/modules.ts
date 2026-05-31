@@ -561,9 +561,13 @@ export const harnessModules: HarnessModule[] = [
 /** The bulkhead/cluster connector(s) each module plugs through — its boundary
  *  in a per-module diagram (wires to other modules terminate here). */
 export const moduleConnectors: Record<string, string[]> = {
-  "main-loom": ["bh1", "bh2", "bh3", "bh4", "sw3", "em1", "fc", "dl"],
+  "main-loom": ["bh1", "bh2", "bh3", "bh4", "em1", "fc", "dl"],
   "front-clip": ["bh4"],
-  dashboard: ["bh1", "bh2"],
+  // sw3 moved to dashboard ownership 2026-05-31: the 3-way switch cluster
+  // physically sits ON the dashboard, so its connector mates with the dash
+  // loom (not directly with main-loom). Wires then continue across bh1/bh2
+  // to reach main-loom relays — see via=[sw3, bh1|bh2] on the affected wires.
+  dashboard: ["bh1", "bh2", "sw3"],
   "rear-boot": ["bh3"],
   "switch-cluster": ["sw3"],
   "engine-nord": ["em1"],
