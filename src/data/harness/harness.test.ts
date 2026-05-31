@@ -308,6 +308,29 @@ describe("model integrity", () => {
     ).toEqual([]);
   });
 
+  // Module-connector cardinality: only the two architectural hubs
+  // (`main-loom` and `dashboard`) are allowed to own multiple bulkheads.
+  // Every other module is a leaf and owns AT MOST 1 — that's what makes it
+  // a single-plug "unplug to detach" service unit. Catches drift where a
+  // refactor accidentally adds a second connector to a leaf module (which
+  // usually means the module's scope is wrong and the work belongs in a
+  // sibling or a new module).
+  it("each leaf module owns ≤1 connector (only main-loom + dashboard are hubs)", () => {
+    const HUBS_ALLOWED_MANY = new Set(["main-loom", "dashboard"]);
+    const violations: string[] = [];
+    for (const m of harnessModules) {
+      if (HUBS_ALLOWED_MANY.has(m.id)) continue;
+      const conns = moduleConnectors[m.id] ?? [];
+      if (conns.length > 1) {
+        violations.push(`${m.id}: owns ${conns.length} connectors (${conns.join(",")}) — only main-loom + dashboard are allowed >1`);
+      }
+    }
+    expect(
+      violations,
+      `leaf modules with multiple connectors — either narrow the module's scope or add it to HUBS_ALLOWED_MANY with a written justification:\n  ${violations.join("\n  ")}`,
+    ).toEqual([]);
+  });
+
   // Catches the kind of bug we found during the headlight architecture refactor:
   // new wires got `via: ["bh4"]` without anyone checking BH4 had spare pin
   // capacity. The auto-chunker in connectors.ts silently created a second plug,

@@ -141,6 +141,31 @@ forward-routed instead of dragging them across the engine bay.
 
 ---
 
+## Pattern note — connector pins as splice points
+
+Two patterns we don't use today but worth knowing for future overflow
+situations (each cavity is still single-wire-per-cavity per Aptiv MP280):
+
+- **Connector-as-junction-block.** A single feed enters cavity X; on the
+  other side of the connector, the signal jumpers to multiple loads via a
+  small distribution post or stacked ring terminals. The connector becomes a
+  service-accessible splice point, easier to maintain than a buried in-loom
+  Y-splice. *(This is just the M6 distribution-post recommendation above,
+  re-framed.)*
+- **Pin-to-pin loopback.** A signal enters cavity X, exits the connector,
+  passes through a load, and a return wire re-enters cavity Y of the SAME
+  connector. Now pins X and Y on the chassis side both carry that signal,
+  giving two independent taps without overcrowding a single cavity. Useful
+  if a particular firewall connector is at its pin budget and you need a
+  second tap on its other side without bumping the connector to a bigger
+  housing.
+
+Trade-off in both cases: more crimps + more diagnostic surprise ("why does
+that wire loop back into the connector?"). Use only when the alternative is
+a bigger or extra connector pair.
+
+---
+
 ## Build-side reminders
 
 - **Two short ground straps** at install time, one per Bussmann RELAY-BUS
