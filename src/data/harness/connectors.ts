@@ -62,7 +62,7 @@ export const connectorGroups: { id: string; name: string; memberIds: string[]; p
     name: "Firewall (engine ↔ dashboard)",
     memberIds: ["bh1", "bh2"],
     purpose:
-      "The single conceptual connection between the engine loom and the dashboard loom — split across multiple physical plug pairs for ease of handling, but treated as ONE connector in the visualization so the diagram doesn't show two boxes for what's structurally one boundary. Members ride through the same firewall hole(s) and disconnect together when separating the dash from the engine loom.",
+      "The single conceptual connection between the engine loom and the dashboard loom — split across multiple physical plug pairs for ease of handling, but treated as ONE connector in the visualization so the diagram doesn't show two boxes for what's structurally one boundary. Members ride through the same firewall hole(s) and disconnect together when separating the dash from the engine loom. FUTURE UPGRADE PATH: replace the bh1+bh2 GT 280 pair with a single round bayonet-coupled Amphenol DuraMate AHDM 24-47 (~$160 all-in, 47-pin native mixed-gauge, 42 mm panel hole) — see FUSE-RELAY-LAYOUT.md § Future upgrade path. The grouping mechanism here keeps the diagram clean today and adapts cleanly when the swap lands (drop bh1/bh2, add one new logical bulkhead, keep the group with one member OR drop the group entirely).",
   },
 ];
 

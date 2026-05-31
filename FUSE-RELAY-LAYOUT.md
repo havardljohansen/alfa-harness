@@ -166,6 +166,36 @@ a bigger or extra connector pair.
 
 ---
 
+## Future upgrade path — single round firewall connector
+
+The current `bh1 + bh2` GT 280 split (two physical 12-way plug pairs) was
+chosen for ease of crimping with the GT 280 family we already own. A
+cleaner upgrade exists when re-building the firewall pass-through:
+
+**Amphenol DuraMate AHDM 24-47** — single round bayonet-coupled connector
+with 47 cavities (5× size-16 power + 42× size-20 signal). 42 mm panel hole
+through the firewall (one drill), 1/3-turn bayonet (fastest service), IP68
+mated, ~$160 all-in (kit + clone crimper). A Deutsch HD30 clone, mechanically
+and electrically identical to the TE/Deutsch original but ~half the price.
+
+Sources:
+- [Amphenol DuraMate AHDM product page](https://www.amphenol-sine.com/duramate-ahdm)
+- [Ballenger Motorsports kit (47-pin pair, $74)](https://www.bmotorsports.com/shop/product_info.php/products_id/5126)
+- [TE/Deutsch HD30 series overview](https://www.te.com/en/products/connectors/automotive-connectors/intersection/deutsch-hd30-connectors.html)
+
+Today's `bh1` (24 wires) + `bh2` (19 wires) = 43 active + 4 spare. The
+47-pin DuraMate fits the current load with 4 spare cavities to grow. Zero
+circuit-logic changes in `src/data/harness/` — same wires, different
+connector. The `firewall` connector-group abstraction in `connectors.ts`
+means the visualization already shows ONE box for the firewall connection,
+which is what the physical reality becomes after this swap.
+
+When to do it: at next major harness disassembly (engine swap, or any
+event that requires unplugging the dash from the engine bay anyway). Not
+worth a standalone disassembly project.
+
+---
+
 ## Build-side reminders
 
 - **Two short ground straps** at install time, one per Bussmann RELAY-BUS
