@@ -490,8 +490,8 @@ export const harnessModules: HarnessModule[] = [
     kind: "sub",
     parent: "dashboard",
     summary:
-      "The Veglia tachometer is a multi-function gauge housing: tach mechanism + oil-pressure gauge (g-oil) + low-oil-pressure tell-tale (wl-oil). All three live inside the same bezel — g-oil and wl-oil are modelled as separate components but mountedIn: 'g-tach'. 6-way GT 280 sealed connector at the back (existing in BOM from order 280336112).",
-    componentIds: ["g-tach", "g-oil", "wl-oil"],
+      "The Veglia tachometer is a multi-function gauge housing: tach mechanism + oil-pressure gauge (g-oil) + low-oil-pressure tell-tale (wl-oil). All three live inside the same bezel — g-oil and wl-oil are modelled as separate components but mountedIn: 'g-tach'. Service-break via g-tach-c (7-pin active + 1 spare GT 150) at the back of the housing — pins per the user spec 2026-06-01.",
+    componentIds: ["g-tach", "g-oil", "wl-oil", "g-tach-c"],
     contains: [
       "Veglia tachometer mechanism (cable-driven from camshaft — no electrical tach signal)",
       "Oil pressure gauge (g-oil) — fed from sender on engine block via EM1 pin 6",

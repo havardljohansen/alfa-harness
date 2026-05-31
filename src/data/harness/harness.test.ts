@@ -240,11 +240,11 @@ describe("model integrity", () => {
       "w-instr-or-brt",       // sw-instr.bright → jct-instr-or (cluster → dash, diode-OR leg)
       "w-instr-sig-dim",      // sw-instr.dim → instr-pwm.lo (mode signal, cluster → dash)
       "w-instr-sig-brt",      // sw-instr.bright → instr-pwm.hi (mode signal, cluster → dash)
-      "w-ill-out",            // instr-pwm.out → g-fuel.ill (PWM output to first gauge in daisy)
-      "w-ill-daisy-temp",     // g-fuel.ill → g-temp.ill (dash-bezel spade jumper)
-      "w-ill-daisy-tach",     // g-temp.ill → g-tach.ill (dash-bezel spade jumper)
+      "w-ill-out",            // instr-pwm.out → g-tach.ill (PWM output to first gauge — tach is closest to the PWM mount)
       "w-ill-daisy-speedo",   // g-tach.ill → g-speedo.ill (dash-bezel spade jumper)
-      "w-ill-daisy-afr",      // g-speedo.ill → g-afr.ill (dash-bezel spade jumper)
+      "w-ill-daisy-fuel",     // g-speedo.ill → g-fuel.ill (dash-bezel spade jumper)
+      "w-ill-daisy-temp",     // g-fuel.ill → g-temp.ill (dash-bezel spade jumper)
+      "w-ill-daisy-afr",      // g-temp.ill → g-afr.ill (dash-bezel spade jumper)
     ]);
     const orphanWires: string[] = [];
     for (const w of resolvedWires) {

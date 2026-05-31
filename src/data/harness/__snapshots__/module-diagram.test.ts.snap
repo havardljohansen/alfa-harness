@@ -25,7 +25,12 @@ exports[`module-diagram topology — per-module snapshots > dashboard 1`] = `
     },
     {
       "external": true,
-      "id": "g-speedo",
+      "id": "g-tach",
+      "role": "device",
+    },
+    {
+      "external": true,
+      "id": "g-temp",
       "role": "device",
     },
     {
@@ -200,11 +205,11 @@ exports[`module-diagram topology — per-module snapshots > dashboard 1`] = `
     },
     {
       "a": "g-afr",
-      "b": "g-speedo",
+      "b": "g-temp",
       "wireCount": 1,
     },
     {
-      "a": "g-fuel",
+      "a": "g-tach",
       "b": "instr-pwm",
       "wireCount": 1,
     },
@@ -718,17 +723,17 @@ exports[`module-diagram topology — per-module snapshots > g-fuel-module 1`] = 
     },
     {
       "external": true,
+      "id": "g-speedo",
+      "role": "device",
+    },
+    {
+      "external": true,
       "id": "g-tach",
       "role": "device",
     },
     {
       "external": true,
       "id": "g-temp",
-      "role": "device",
-    },
-    {
-      "external": true,
-      "id": "instr-pwm",
       "role": "device",
     },
   ],
@@ -753,17 +758,17 @@ exports[`module-diagram topology — per-module snapshots > g-fuel-module 1`] = 
     },
     {
       "a": "g-fuel",
+      "b": "g-speedo",
+      "wireCount": 1,
+    },
+    {
+      "a": "g-fuel",
       "b": "g-tach",
       "wireCount": 1,
     },
     {
       "a": "g-fuel",
       "b": "g-temp",
-      "wireCount": 1,
-    },
-    {
-      "a": "g-fuel",
-      "b": "instr-pwm",
       "wireCount": 1,
     },
   ],
@@ -780,7 +785,7 @@ exports[`module-diagram topology — per-module snapshots > g-speedo-module 1`] 
     },
     {
       "external": true,
-      "id": "g-afr",
+      "id": "g-fuel",
       "role": "device",
     },
     {
@@ -802,7 +807,7 @@ exports[`module-diagram topology — per-module snapshots > g-speedo-module 1`] 
       "wireCount": 2,
     },
     {
-      "a": "g-afr",
+      "a": "g-fuel",
       "b": "g-speedo",
       "wireCount": 1,
     },
@@ -840,7 +845,7 @@ exports[`module-diagram topology — per-module snapshots > g-tach-module 1`] = 
     },
     {
       "external": true,
-      "id": "g-temp",
+      "id": "instr-pwm",
       "role": "device",
     },
   ],
@@ -863,7 +868,7 @@ exports[`module-diagram topology — per-module snapshots > g-tach-module 1`] = 
     },
     {
       "a": "g-tach",
-      "b": "g-temp",
+      "b": "instr-pwm",
       "wireCount": 1,
     },
   ],
@@ -880,12 +885,12 @@ exports[`module-diagram topology — per-module snapshots > g-temp-module 1`] = 
     },
     {
       "external": true,
-      "id": "g-fuel",
+      "id": "g-afr",
       "role": "device",
     },
     {
       "external": true,
-      "id": "g-tach",
+      "id": "g-fuel",
       "role": "device",
     },
     {
@@ -902,12 +907,12 @@ exports[`module-diagram topology — per-module snapshots > g-temp-module 1`] = 
       "wireCount": 1,
     },
     {
-      "a": "g-fuel",
+      "a": "g-afr",
       "b": "g-temp",
       "wireCount": 1,
     },
     {
-      "a": "g-tach",
+      "a": "g-fuel",
       "b": "g-temp",
       "wireCount": 1,
     },
