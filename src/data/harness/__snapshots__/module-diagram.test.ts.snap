@@ -136,7 +136,7 @@ exports[`module-diagram topology — per-module snapshots > dashboard 1`] = `
     {
       "a": "firewall",
       "b": "sw-flash",
-      "wireCount": 2,
+      "wireCount": 1,
     },
     {
       "a": "firewall",
@@ -196,6 +196,11 @@ exports[`module-diagram topology — per-module snapshots > dashboard 1`] = `
     {
       "a": "stereo",
       "b": "usb-charge",
+      "wireCount": 1,
+    },
+    {
+      "a": "sw-flash",
+      "b": "sw-headlight",
       "wireCount": 1,
     },
     {
@@ -969,7 +974,7 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
     {
       "a": "firewall",
       "b": "rtmr-const",
-      "wireCount": 14,
+      "wireCount": 13,
     },
     {
       "a": "firewall",
