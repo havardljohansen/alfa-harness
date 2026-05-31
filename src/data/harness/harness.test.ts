@@ -97,7 +97,11 @@ describe("model integrity", () => {
       // Sender grounds — sender grounds via its threaded fitting into the
       // engine block / tank. No wire needed.
       "snd-oil.g",                    // Oil pressure sender — grounded via thread into block
-      "snd-fuel.g",                   // Fuel sender — grounded via tank flange to chassis
+      // snd-fuel: Veglia bi-metal heater-loop architecture (refactor 2026-05-31) — has no `g` terminal; case-grounded via tank flange
+      // EM1 pin 5: was temp-sender ground until 2026-05-31; now SPARE (snd-temp case-grounds via engine block per factory spec)
+      "em1.pin-5",
+      // K6+ ECU temp-gnd: dropped from harness as part of 2026-05-31 temp refactor; the ECU's CTS-gnd is internally bonded to its main ground at em1 pin 2
+      "k6plus-ecu.temp-gnd",
       // Gauge cluster internal daisy-chain — g-fuel has the feed (w-g-fuel-i),
       // illumination (w-ill-out), and ground (w-g-gnd) wires; the other gauges
       // share these via short jumpers INSIDE the gauge cluster (which is one

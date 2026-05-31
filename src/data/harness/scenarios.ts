@@ -491,15 +491,11 @@ export const scenarios: Scenario[] = [
       ],
     },
   },
-  {
-    id: "swap-155-temp-sender-ground-reaches",
-    story: "155 fitted, Key RUN → 155 TS temp sender's ground reaches the chassis ground stud via EM1 pin 5. Confirms the sender-return path through the connector. (Signal-side voltage isn't traceable in the boolean model — sender output is a continuously variable resistance that depends on physical temperature.)",
-    state: { ignition: "run", switches: {}, engine: "155" },
-    expect: {
-      live: [["g-fuel", "+"]], // gauge cluster has ign feed regardless of engine (g-temp.+ is daisy-chained internally — not modeled as a wire)
-      grounded: [["snd-temp-155", "g"]], // sender ground returns via EM1 pin 5
-    },
-  },
+  // swap-155-temp-sender-ground-reaches — REMOVED 2026-05-31 with the
+  // temp-sender ground-wire refactor. snd-temp-155 is now case-grounded via
+  // the engine block (factory spec), no dedicated harness ground wire to
+  // trace. The K6+ ECU's CTS-gnd input is bonded internally to its main
+  // ground at em1 pin 2.
   {
     id: "swap-155-oil-warning-feed-live",
     story: "155 fitted, Key RUN → wl-oil dash warning lamp has its ign feed live (chassis-side path unchanged from Nord). The lamp's ground side waits for sw-oillight-155 to close (oil-pressure-low event) — we don't simulate that, but the FEED path is verified.",

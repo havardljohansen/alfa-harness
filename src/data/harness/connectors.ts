@@ -66,8 +66,8 @@ export const logicalBulkheads: LogicalBulkhead[] = [
     name: "Rear loom",
     zoneA: "engine-front",
     zoneB: "rear",
-    ways: 8,
-    purpose: "To the boot: tail, brake, rear turn, plate, reverse, fuel pump, tank sender + rear PARK key-off override leg. 8 pins in an 8-way (fully populated — no spare after the headlight architecture refactor added w-park-override-rear). If a future change adds another BH3-crossing wire, bump to 12-way.",
+    ways: 12,
+    purpose: "To the boot: tail, brake, rear turn, plate, reverse, fuel pump, tank sender (Veglia bi-metal loop = 2 wires) + rear PARK key-off override leg. 9 pins used in a 12-way after the 2026-05-31 Veglia bi-metal fuel-gauge refactor (was 8-way fully populated; adding the second fuel-loop wire pushed it past 8). 3 spare cavities give breathing room for any future rear-loom addition. The owned 8-way GT 280 pair (15326655 + 15326654) becomes a spare since bh3 now uses 12-way (15326915 + 15326910) instead.",
   },
   {
     id: "bh4",
@@ -183,18 +183,18 @@ const SIZE_USE: Record<number, string> = {
   2: "Service-break connectors at engine-bay devices (brake switch, O2, senders, fuel pump, reverse switch) + spares for front turn signals + side repeaters — 11 pairs total. Lets you unplug + replace any of these without cutting/recrimping.",
   4: "FC fan-adapter boundary (verified via Custom Connector Kits 2026-05-29). DL dim-adapter boundary was also 4-way GT 280 until 2026-05-30 — moved to GT 150 (signal only) because the GT 280 sealed 4-way is stocked out at Mouser and DL doesn't need the heavier family.",
   6: "Speedo + tach gauge plugs (1 cavity blanked)",
-  8: "BH3 rear · BH4 front (SW3 moved to GT 150 10-way on 2026-05-30 — was generic cluster, now locked to GT 150 signal series)",
+  8: "(unused after Veglia bi-metal fuel-gauge refactor 2026-05-31 — BH3 bumped from 8-way to 12-way to fit the extra fuel-loop wire. The owned 8-way pair (15326655/54) is now a spare. BH4 also uses 12-way per existing config.)",
   10: "BH1 dash power (two plugs: 10 + 7)",
-  12: "BH2 dash lighting",
+  12: "BH2 dash lighting · BH3 rear loom · BH4 front clip · EM1 engine boundary (4 plugs total)",
 };
 /** Owned housing pairs by size (across orders 77657766 + 280336112). */
 const OWNED_PAIRS: Record<number, number> = {
   6: 2,   // gauge connectors (speedo + tach) — 15326640 M + 13521467 F × 2
-  8: 1,   // bh3 rear bulkhead — 15326655 M + 15326654 F × 1
+  8: 1,   // SPARE after 2026-05-31 Veglia refactor — bh3 was 8-way, now 12-way. Pair kept as a spare.
   10: 2,  // bh1 dash power (two plugs) — 15326661 M + 15326660 F × 2
-  12: 3,  // bh2 + bh4 + em1 — 15326915 M + 15326910 F × 3
+  12: 3,  // bh2 + bh4 + em1 — 15326915 M + 15326910 F × 3. NEED 1 MORE for bh3 after 2026-05-31 Veglia refactor → 4 total.
   // 4: 0 — fan-adapter (fc connector) STILL TO BUY (13521461 + 13521459)
-  // 2: 0 — service-break connectors (11 pairs needed) STILL TO BUY (13518847 + 13518845)
+  // 2: 0 — service-break connectors STILL TO BUY (13518847 + 13518845 for fuel-pump only after engine-bay simplification)
 };
 
 export const mouserUrl = (mfgPn: string) => `https://www.mouser.com/c/?q=${mfgPn}`;

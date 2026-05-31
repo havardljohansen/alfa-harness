@@ -161,8 +161,8 @@ const power: DeviceComponent[] = [
     kind: "sender",
     zone: "engine-rear",
     future: true,
-    terminals: [t("s", "Signal to EM1 pin 4", ""), t("g", "Ground to EM1 pin 5 (or block thread)", "")],
-    note: "FUTURE — 155 TS-spec sender. Different resistance curve from Nord; calibration done in K6+ ECU + dash gauge (may need a calibration resistor).",
+    terminals: [t("s", "Signal to EM1 pin 4", "")],
+    note: "FUTURE — 155 TS-spec sender. Different resistance curve from Nord; calibration done in K6+ ECU + dash gauge (may need a calibration resistor). Single-wire — case-grounded via the engine block, same as the Nord snd-temp (refactor 2026-05-31).",
   },
   {
     id: "snd-oil-155",
@@ -217,7 +217,7 @@ const power: DeviceComponent[] = [
       t("pin-2", "Engine ground return (HIGH gauge — clean ground for ECU/amps)", ""),
       t("pin-3", "Tach signal (← Nord coil.1 / ← K6+ tach-out)", ""),
       t("pin-4", "Coolant temp signal", ""),
-      t("pin-5", "Coolant temp ground", ""),
+      t("pin-5", "SPARE (was coolant temp ground until 2026-05-31 — snd-temp is case-grounded via engine block now)", ""),
       t("pin-6", "Oil pressure gauge signal", ""),
       t("pin-7", "Oil pressure warning lamp", ""),
       t("pin-8", "Alternator D+ (charge lamp / excitation)", ""),
@@ -688,10 +688,17 @@ const motors: DeviceComponent[] = [
 const instruments: DeviceComponent[] = [
   {
     id: "g-fuel",
-    name: "Fuel gauge (Veglia)",
+    name: "Fuel gauge (Veglia, bi-metal heater)",
     kind: "gauge",
     zone: "dash",
-    terminals: [t("+", "Ignition feed", "15"), t("s", "Tank sender signal", ""), t("ill", "Illumination", "58"), t("g", "Ground", "31")],
+    terminals: [
+      t("+", "Ignition feed (gauge power)", "15"),
+      t("out", "Heater-loop out → snd-fuel.in", ""),
+      t("back", "Heater-loop back ← snd-fuel.out", ""),
+      t("ill", "Illumination", "58"),
+      t("g", "Ground", "31"),
+    ],
+    note: "ORIGINAL Veglia bi-metal architecture per factory schematic — 5 wires at the gauge, NOT the simplified 4-wire voltage-sensing model. The +I powers the gauge electronics; a separate current loop runs out to the tank sender (variable resistor on the float arm) and back, modulating the bi-metal heater that bends to move the needle. The 'out' and 'back' wires are typically same colour because they're two ends of the same current loop. Refactored 2026-05-31 from 4-terminal +/s/ill/g; see ARCHITECTURE.md § Dash gauge architecture.",
   },
   {
     id: "g-temp",
@@ -767,7 +774,8 @@ const instruments: DeviceComponent[] = [
     name: "Coolant-temp sender",
     kind: "sender",
     zone: "engine-rear",
-    terminals: [t("s", "Signal", ""), t("g", "Ground (block)", "31")],
+    terminals: [t("s", "Signal", "")],
+    note: "Single-wire device — body screws into engine head, case-grounded via the engine block (factory spec). Earlier model had a dedicated ground wire to em1 pin 5 for noise immunity; dropped 2026-05-31 because (a) the engine harness is short enough that em1 + the sender are a few feet apart on the same ground potential, (b) the K6+ ECU's CTS-gnd input is bonded internally to the ECU's main ground at em1 pin 2 so case ground is acceptable there too.",
   },
   {
     id: "snd-oil",
@@ -785,10 +793,11 @@ const instruments: DeviceComponent[] = [
   },
   {
     id: "snd-fuel",
-    name: "Fuel-tank sender",
+    name: "Fuel-tank sender (bi-metal heater loop)",
     kind: "sender",
     zone: "rear",
-    terminals: [t("s", "Signal", ""), t("g", "Ground", "31")],
+    terminals: [t("in", "Heater-loop in (from g-fuel.out)", ""), t("out", "Heater-loop back (to g-fuel.back)", "")],
+    note: "Vintage Italian (Veglia/Jaeger) bi-metal architecture: NOT a modern voltage-sensing thermistor sender. The gauge's bi-metal heater coil current flows OUT to this sender, through its variable resistance (modulated by the float position), and BACK to the gauge — both legs of the loop are wires through the harness. Case-grounded via the tank mounting flange (no dedicated ground wire). Refactored 2026-05-31 from the simplified s/g model.",
   },
 ];
 

@@ -271,6 +271,67 @@ carry `via: ["em1"]` so the connector auto-populates with the right pins.
   definitions
 - `src/data/original/factory.ts` — factory architecture reference
 
+---
+
+# Dash gauge architecture — original Veglia/Jaeger bi-metal
+
+(Documented 2026-05-31 after we discovered the model had been simplified to
+a modern 4-wire voltage-sensing pattern; the original Alfa Giulia GT 1300
+Junior fuel gauge is actually a **5-wire bi-metal heater design**.)
+
+## Vintage Italian gauge architecture (1960s/70s)
+
+Veglia and Jaeger gauges used in Alfas, Fiats, Lancias of this era are
+**bi-metal heater gauges**, not modern voltage-sensing meters. The needle
+position is set by physical thermal bending of a bi-metal strip, which is
+heated by an internal coil. Sender position modulates the heater current.
+
+This affects wire counts at the gauge:
+
+| Gauge | Original wires | Architecture |
+|-------|----------------|--------------|
+| **`g-fuel`** | **5 wires** | Bi-metal heater loop: `+I`, `out` (heater current to sender), `back` (current returning from sender), `ill`, `g`. The `out` + `back` wires form a current loop through the variable resistance of the tank-float sender — sender position modulates current → heater bends bi-metal → needle moves. `out` and `back` are typically same colour because they're two ends of the same loop. |
+| **`g-temp`** | 4 wires (?) | Simpler resistance-sense (`+I`, `s`, `ill`, `g`) per the user's read of the original schematic. The temp sender appears to be a 1-wire device (case-grounded), with the gauge reading the sender's resistance directly rather than running a heater loop. Less critical to verify than the fuel gauge — but worth re-checking if any temp-reading flakiness appears at build time. |
+| `g-oil`, `g-tach`, `g-speedo` | varies | Out of scope of this section — they have their own conventions. |
+
+## Why this matters for the harness
+
+- **Two wires across BH3** instead of one for the fuel sender (loop `out` +
+  `back` vs the modern single signal). After the 2026-05-31 refactor, BH3
+  went from 8-way (fully populated) to 12-way (9 of 12 used) to absorb
+  the extra wire. The owned 8-way GT 280 pair (15326655/54) became a spare.
+- **Sender is a 2-wire device** (`in`, `out` — current-loop ends) plus
+  case ground via the tank flange. Was modelled as a single-signal sender
+  before.
+- **Fuel-gauge connector at the dash is 5-pin**, not 4 — the 5-pin GT 150
+  sealed pair (Aptiv 13519053 male / 13519051 female, kits with terminals
+  + seals included) is the right size.
+
+## What's still in our model as simplified
+
+- **`g-temp` is 4-terminal in the model** (`+, s, ill, g`) matching the
+  resistance-sense architecture per the user's read. If physical
+  verification at build time reveals the temp gauge also has a stabilised
+  voltage in from `g-fuel`, the model needs another small fix (one more
+  wire from `g-fuel.stab-out` → `g-temp.+`). Flagged but not refactored
+  pending verification of the actual gauges on hand.
+- **Voltage stabiliser pass-through** — many Italian fuel gauges from this
+  era include a built-in voltage stabiliser that feeds the temp gauge.
+  Our model currently doesn't represent this (temp gets raw ignition feed
+  via `w-g-fuel-i` daisied internally). Verify against the gauges on hand
+  before committing the wire schedule for the dashboard module.
+
+## Files this architecture affects
+
+- `src/data/harness/components.ts` — `g-fuel` and `snd-fuel` definitions
+- `src/data/harness/wires.ts` — `w-fuel-out` + `w-fuel-back` (the heater
+  loop pair); `w-fuel-sig` removed in the refactor
+- `src/data/harness/connectors.ts` — bh3 bumped from 8-way to 12-way
+- `PHYSICAL-TODO.md` — verify temp-gauge stabiliser-feed architecture
+  on the bench before final assembly
+
+---
+
 ## External references
 
 - [Alfaholics 3D Mapped Ignition Kit (product page)](https://www.alfaholics.com/race-parts/105-series/engine-2/full-3-dimensional-ignition-map-for-twin-spark/)

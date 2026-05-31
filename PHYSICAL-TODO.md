@@ -401,6 +401,33 @@ If the family confirms compatibility with the existing IWISS / Engineer
 PA-style open-barrel crimper, no new tool needed — same die size class.
 Verify before crimping.
 
+## Veglia dash gauges — verify wiring against the gauges on hand (added 2026-05-31)
+
+**Context:** The user confirmed original Veglia/Jaeger gauges (not modern
+replacements). On 2026-05-31 we refactored `g-fuel` from a 4-wire
+voltage-sensing model to the correct 5-wire bi-metal heater architecture
+(see ARCHITECTURE.md § Dash gauge architecture). One related question
+remains: does the temp gauge get raw ignition or a stabilised voltage
+from the fuel gauge?
+
+- [ ] **Verify g-fuel wiring on the bench.** Pull the gauge off the
+      cluster, identify the 5 terminals: `+I`, `out` (heater loop to
+      sender), `back` (heater loop return), `ill`, `g`. Confirm `out` +
+      `back` continuity through the gauge's internal heater coil.
+      Confirm pinout matches the factory schematic before crimping the
+      5-pin GT 150 connector.
+- [ ] **Verify g-temp architecture.** Two possibilities:
+      (a) Simple resistance-sense (model assumes this — `+I`, `s`, `ill`, `g`).
+      (b) Stabilised-voltage input from `g-fuel` (Italian convention — some
+          fuel gauges integrate a ~10V regulator that feeds the temp gauge
+          too). If (b), the model needs a `stab` terminal added to both
+          `g-fuel` (out) and `g-temp` (in), plus a wire between them.
+- [ ] **Confirm snd-fuel terminals.** The vintage Veglia tank sender
+      should be a 2-wire device (heater-loop in + out, case-grounded via
+      the tank flange). Some replacement senders are 1-wire (signal +
+      chassis ground) — if that's what's on hand, the model + harness
+      need to revert to the simpler architecture.
+
 ## Notes for future entries
 
 Add new items here as we discover them. Format: `[ ]` (or `[x]` if done, or
