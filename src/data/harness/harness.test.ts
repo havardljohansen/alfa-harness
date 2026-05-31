@@ -233,6 +233,18 @@ describe("model integrity", () => {
       "w-wl-charge",  // wl-oil.+ → wl-charge.+ (continues the daisy)
       "w-g-gnd",      // g-fuel.g → gnd-dash (cluster ground bond — short jumper)
       "w-o2-feed",    // g-fuel.+ → g-afr.+ (AFR gauge taps the +I daisy at the dash bezel)
+      // Illumination daisy + PWM wiring added 2026-05-31 (task #38). All
+      // dash-internal jumpers — sw-instr → instr-pwm directly, then PWM
+      // output daisies through every gauge .ill terminal.
+      "w-instr-or-dim",       // sw-instr.dim → jct-instr-or (cluster → dash, diode-OR leg)
+      "w-instr-or-brt",       // sw-instr.bright → jct-instr-or (cluster → dash, diode-OR leg)
+      "w-instr-sig-dim",      // sw-instr.dim → instr-pwm.lo (mode signal, cluster → dash)
+      "w-instr-sig-brt",      // sw-instr.bright → instr-pwm.hi (mode signal, cluster → dash)
+      "w-ill-out",            // instr-pwm.out → g-fuel.ill (PWM output to first gauge in daisy)
+      "w-ill-daisy-temp",     // g-fuel.ill → g-temp.ill (dash-bezel spade jumper)
+      "w-ill-daisy-tach",     // g-temp.ill → g-tach.ill (dash-bezel spade jumper)
+      "w-ill-daisy-speedo",   // g-tach.ill → g-speedo.ill (dash-bezel spade jumper)
+      "w-ill-daisy-afr",      // g-speedo.ill → g-afr.ill (dash-bezel spade jumper)
     ]);
     const orphanWires: string[] = [];
     for (const w of resolvedWires) {

@@ -24,13 +24,28 @@ exports[`module-diagram topology — per-module snapshots > dashboard 1`] = `
       "role": "device",
     },
     {
+      "external": true,
+      "id": "g-speedo",
+      "role": "device",
+    },
+    {
       "external": false,
       "id": "ign-switch",
       "role": "device",
     },
     {
       "external": false,
+      "id": "instr-pwm",
+      "role": "device",
+    },
+    {
+      "external": false,
       "id": "int-light",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "jct-instr-or",
       "role": "device",
     },
     {
@@ -66,6 +81,11 @@ exports[`module-diagram topology — per-module snapshots > dashboard 1`] = `
     {
       "external": false,
       "id": "sw-horn",
+      "role": "device",
+    },
+    {
+      "external": true,
+      "id": "sw-instr",
       "role": "device",
     },
     {
@@ -179,6 +199,26 @@ exports[`module-diagram topology — per-module snapshots > dashboard 1`] = `
       "wireCount": 1,
     },
     {
+      "a": "g-afr",
+      "b": "g-speedo",
+      "wireCount": 1,
+    },
+    {
+      "a": "g-fuel",
+      "b": "instr-pwm",
+      "wireCount": 1,
+    },
+    {
+      "a": "instr-pwm",
+      "b": "jct-instr-or",
+      "wireCount": 1,
+    },
+    {
+      "a": "instr-pwm",
+      "b": "sw-instr",
+      "wireCount": 2,
+    },
+    {
       "a": "int-light",
       "b": "sw-door-l",
       "wireCount": 1,
@@ -187,6 +227,11 @@ exports[`module-diagram topology — per-module snapshots > dashboard 1`] = `
       "a": "int-light",
       "b": "sw-door-r",
       "wireCount": 1,
+    },
+    {
+      "a": "jct-instr-or",
+      "b": "sw-instr",
+      "wireCount": 2,
     },
     {
       "a": "stereo",
@@ -676,6 +721,16 @@ exports[`module-diagram topology — per-module snapshots > g-fuel-module 1`] = 
       "id": "g-tach",
       "role": "device",
     },
+    {
+      "external": true,
+      "id": "g-temp",
+      "role": "device",
+    },
+    {
+      "external": true,
+      "id": "instr-pwm",
+      "role": "device",
+    },
   ],
   "grounds": [
     "gnd-dash",
@@ -701,6 +756,16 @@ exports[`module-diagram topology — per-module snapshots > g-fuel-module 1`] = 
       "b": "g-tach",
       "wireCount": 1,
     },
+    {
+      "a": "g-fuel",
+      "b": "g-temp",
+      "wireCount": 1,
+    },
+    {
+      "a": "g-fuel",
+      "b": "instr-pwm",
+      "wireCount": 1,
+    },
   ],
 }
 `;
@@ -712,6 +777,11 @@ exports[`module-diagram topology — per-module snapshots > g-speedo-module 1`] 
       "external": false,
       "id": "firewall",
       "role": "connector",
+    },
+    {
+      "external": true,
+      "id": "g-afr",
+      "role": "device",
     },
     {
       "external": false,
@@ -732,9 +802,14 @@ exports[`module-diagram topology — per-module snapshots > g-speedo-module 1`] 
       "wireCount": 2,
     },
     {
+      "a": "g-afr",
+      "b": "g-speedo",
+      "wireCount": 1,
+    },
+    {
       "a": "g-speedo",
       "b": "g-tach",
-      "wireCount": 1,
+      "wireCount": 2,
     },
   ],
 }
@@ -763,6 +838,11 @@ exports[`module-diagram topology — per-module snapshots > g-tach-module 1`] = 
       "id": "g-tach",
       "role": "device",
     },
+    {
+      "external": true,
+      "id": "g-temp",
+      "role": "device",
+    },
   ],
   "grounds": [],
   "pairs": [
@@ -779,6 +859,11 @@ exports[`module-diagram topology — per-module snapshots > g-tach-module 1`] = 
     {
       "a": "g-speedo",
       "b": "g-tach",
+      "wireCount": 2,
+    },
+    {
+      "a": "g-tach",
+      "b": "g-temp",
       "wireCount": 1,
     },
   ],
@@ -794,6 +879,16 @@ exports[`module-diagram topology — per-module snapshots > g-temp-module 1`] = 
       "role": "connector",
     },
     {
+      "external": true,
+      "id": "g-fuel",
+      "role": "device",
+    },
+    {
+      "external": true,
+      "id": "g-tach",
+      "role": "device",
+    },
+    {
       "external": false,
       "id": "g-temp",
       "role": "device",
@@ -803,6 +898,16 @@ exports[`module-diagram topology — per-module snapshots > g-temp-module 1`] = 
   "pairs": [
     {
       "a": "firewall",
+      "b": "g-temp",
+      "wireCount": 1,
+    },
+    {
+      "a": "g-fuel",
+      "b": "g-temp",
+      "wireCount": 1,
+    },
+    {
+      "a": "g-tach",
       "b": "g-temp",
       "wireCount": 1,
     },
@@ -1131,9 +1236,14 @@ exports[`module-diagram topology — per-module snapshots > switch-cluster 1`] =
 {
   "boxes": [
     {
-      "external": false,
-      "id": "dl",
-      "role": "connector",
+      "external": true,
+      "id": "instr-pwm",
+      "role": "device",
+    },
+    {
+      "external": true,
+      "id": "jct-instr-or",
+      "role": "device",
     },
     {
       "external": false,
@@ -1164,9 +1274,14 @@ exports[`module-diagram topology — per-module snapshots > switch-cluster 1`] =
   "grounds": [],
   "pairs": [
     {
-      "a": "dl",
+      "a": "instr-pwm",
       "b": "sw-instr",
-      "wireCount": 4,
+      "wireCount": 2,
+    },
+    {
+      "a": "jct-instr-or",
+      "b": "sw-instr",
+      "wireCount": 2,
     },
     {
       "a": "sw-heaterfan",

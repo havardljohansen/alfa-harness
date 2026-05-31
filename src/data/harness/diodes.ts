@@ -89,7 +89,7 @@ export const diodes: Diode[] = [
   {
     id: "d-instr-or-dim",
     name: "Dash-light gate diode-OR (DIM leg)",
-    purpose: "Carries the ~2 A panel-light load when switch is in DIM, isolating the DIM-signal wire so it doesn't back-feed BRIGHT (which would corrupt the PWM module's preset selection). Together with d-instr-or-brt forms the diode-OR feeding dl pin 1 — the passthrough-mode power path. Anode at sw-instr.dim, cathode at dl.pin-1 splice.",
+    purpose: "Isolates sw-instr.dim's output so the BRIGHT output doesn't back-feed into the DIM contact when the switch is in BRIGHT position. Together with d-instr-or-brt forms the diode-OR feeding jct-instr-or's output — the PWM supply rail (instr-pwm.in). Anode at sw-instr.dim, cathode at jct-instr-or.in-dim. Refactor 2026-05-31 (task #38): was Anode→dl.pin-1 splice; the dl connector + passthrough variant were dropped; only PWM mode remains.",
     onWire: "w-instr-or-dim",
     inline: true,
     currentA: 2.0, level: "power",

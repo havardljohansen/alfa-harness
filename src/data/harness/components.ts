@@ -241,19 +241,10 @@ const power: DeviceComponent[] = [
     ],
     note: "4-pin Metri-Pack 280 boundary between the chassis loom and the fan-adapter module. Chassis side = MALE (permanent, protected); adapter side = FEMALE (swappable for fan variant). Pin functions FIXED on the chassis side — three fan-adapter variants (3-wire today, 2-wire fallback, 4-wire smart-fan future) all consume the same chassis pin assignments differently. PN PHYSICAL-TODO: confirm an exact 4-way MP 280 / GT 280 PN with high-current terminals + cable seals for pin 1.",
   },
-  {
-    id: "dl",
-    name: "Dash-lights interface (chassis ↔ dim adapter)",
-    kind: "connector",
-    zone: "dash",
-    terminals: [
-      t("pin-1", "Gated 12V — diode-OR of sw-instr.dim + sw-instr.bright via 2× 1N5822 (signal gauge, ~2 A panel-light load)", ""),
-      t("pin-2", "Ground — local gnd-dash (signal gauge, panel-light return)", ""),
-      t("pin-3", "BRIGHT-signal — from sw-instr.bright (signal gauge)", ""),
-      t("pin-4", "DIM-signal — from sw-instr.dim (signal gauge)", ""),
-    ],
-    note: "4-pin GT 280 sealed boundary between the chassis side and the dashboard-illumination adapter. Chassis side = MALE (permanent); adapter side = FEMALE (swappable variant — PWM today, passthrough as a fallback option). Pin functions FIXED on the chassis side: pin 1 supplies the no-PWM passthrough case (LEDs at full brightness whenever switch != OFF), pins 3/4 drive a PWM module's lo/hi preset inputs. Adapter side chooses which pins to use. NOTE: this controls DASHBOARD ILLUMINATION ONLY — gauge faces, warning-lamp legends, panel symbols. Interior light (int-light) is a SEPARATE circuit on the constant bus with switched-ground via door switches — not dimmed, no PWM, no relation to this connector.",
-  },
+  // dl connector component DROPPED 2026-05-31 (task #38) — dim-adapter
+  // sub-module is gone; instr-pwm is a plain dashboard component with
+  // direct wires. Bypass instructions (skip the PWM) live in instr-pwm's
+  // note: jumper in→out and leave hi/lo unconnected.
   {
     id: "alternator",
     name: "Alternator (internally regulated)",
@@ -673,14 +664,15 @@ const motors: DeviceComponent[] = [
     id: "instr-pwm",
     name: "Instrument-light PWM dimmer module",
     kind: "resistor",
-    zone: "engine-rear",
+    zone: "dash",
     terminals: [
-      t("lo", "In — DIM preset (from switch)", ""),
-      t("hi", "In — BRIGHT preset (from switch)", ""),
-      t("out", "To panel illumination (single circuit)", "58"),
+      t("in", "+12V supply (from sw-instr OR'd via diodes — hot whenever switch is in DIM or BRIGHT)", "58"),
+      t("out", "PWM output to panel illumination — single feed that daisy-chains every gauge's illumination lamp", "58"),
+      t("lo", "Mode signal — DIM preset (from sw-instr.dim, high-impedance into PWM)", ""),
+      t("hi", "Mode signal — BRIGHT preset (from sw-instr.bright, high-impedance into PWM)", ""),
       t("g", "Ground reference", "31"),
     ],
-    note: "Mounts on the loom/firewall side with the 3-way switch cluster (so the switches signal only the main loom). The switch powers one of two preset inputs (Dim/Bright); the module PWMs a single output that crosses into the dash and daisy-chains every gauge's illumination lamp. (Prefer a rotary-knob dimmer? Wire the switch as plain Off/On into one input and set brightness on the knob.)",
+    note: "Small dashboard component (mounts behind the dash). Takes a single +12V supply at `in` (sourced from the OR'd dim+bright signals via jct-instr-or so the supply is hot whenever the switch is in DIM or BRIGHT position). Two separate mode-signal wires (hi/lo) tell the PWM which brightness preset to output. PWM output at `out` daisies through every lit gauge bulb. BYPASS OPTION (if you decide not to use a PWM and want full brightness on a single setting): jump `in` to `out` and leave `hi` + `lo` unconnected — the gauges will be at full brightness whenever the switch is on. The mode signals are ignored in bypass mode; both switch positions give the same brightness.",
   },
 ];
 
@@ -917,6 +909,18 @@ const junctions: DeviceComponent[] = [
       t("out", "To wl-turn tell-tale (single firewall crossing via bh2)", ""),
     ],
     note: "Heat-shrink butt-splice in the engine-bay loom near the two turn relays. Each turn relay's pin 87 cavity is single-wire (Aptiv Metri-Pack 280) so the tell-tale OR-join can't happen at the cavity itself — it sits ~5 cm out from the RTMR. Diodes d-tell-L and d-tell-R remain inline on the input legs, preventing one turn relay from back-feeding the other through the tell-tale node. Replaces the previous architecture where both rly-turnL.87 and rly-turnR.87 wires crossed the firewall separately and merged at wl-turn.in's spade — that worked electrically but burned an extra cavity at bh2. Net: -1 firewall wire, +1 in-loom splice. Refactor 2026-05-31, firewall-reduction #6.",
+  },
+  {
+    id: "jct-instr-or",
+    name: "Instrument-light supply OR-junction (dash-side splice)",
+    kind: "junction",
+    zone: "dash",
+    terminals: [
+      t("in-dim", "From sw-instr.dim (via d-instr-or-dim diode)", ""),
+      t("in-brt", "From sw-instr.bright (via d-instr-or-brt diode)", ""),
+      t("out", "To instr-pwm.in (PWM supply rail)", ""),
+    ],
+    note: "Dash-side heat-shrink butt-splice that ORs the switch's DIM and BRIGHT outputs into a single +12V supply rail for the PWM dimmer. Diodes prevent the dim/bright outputs from back-feeding each other when the switch is in either position. Refactor 2026-05-31 (task #38): replaces the previous dl-connector-and-passthrough architecture; the PWM now hangs directly off this junction without a sub-module wrapper.",
   },
 ];
 

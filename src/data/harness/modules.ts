@@ -67,7 +67,9 @@ export const harnessModules: HarnessModule[] = [
     summary:
       "MAIN loom — one of the two trunk harnesses the whole car is built around. Carries everything in front of the firewall: the two bussed RTMRs (constant + ignition bus), the headlight PDM, every relay, both PWM modules, and the engine-mounted devices fed directly from the bus. The whole power-distribution cluster (battery + 2 RTMRs + PDM) mounts on the LEFT side of the engine bay near the front cross-member, so the firewall plugs land on the left and the front-clip umbilical (bh4) carries only the load wires forward to the lamps + horns. Mates with the dashboard loom across the firewall via bh1 + bh2 (conceptually one connector, physically split for handling).",
     componentIds: [
-      "rtmr-ign", "rtmr-const", "pdm", "battery", "flasher", "em1", "dl",
+      "rtmr-ign", "rtmr-const", "pdm", "battery", "flasher", "em1",
+      // dl removed 2026-05-31 (task #38) — connector dropped when instr-pwm
+      // became a plain dashboard component (no dim-adapter sub-module).
       // fc removed 2026-05-31 — moved with the fc relocation to dashboard
       // (heater fan is cabin-side, fc mates with the dashboard loom). See
       // dashboard.componentIds below.
@@ -192,11 +194,15 @@ export const harnessModules: HarnessModule[] = [
       // firewall from the inside), so fc mates with the dashboard loom.
       // Fan-power feed crosses bh2 to reach fc from rly-fan in the engine bay.
       "fc",
-      // instr-pwm moved 2026-05-31 (rev) — the dim-adapter module was
-      // dropped; the PWM dimmer is just a small dashboard component now.
-      // dl service-break connector + wire-level architecture stays as-is
-      // pending follow-up (see task #38).
+      // instr-pwm moved 2026-05-31 — the dim-adapter module was dropped;
+      // the PWM dimmer is just a small dashboard component now. Task #38
+      // closed the wire-level work: dl connector dropped, direct dash
+      // wires from sw-instr to instr-pwm, ill daisy through every gauge.
       "instr-pwm",
+      // OR-junction that combines sw-instr.dim + sw-instr.bright (via
+      // diodes) into a single +12V supply rail for instr-pwm.in. Heat-
+      // shrink butt-splice in the dash loom.
+      "jct-instr-or",
     ],
     contains: [
       "Ignition switch",
@@ -596,7 +602,7 @@ export const harnessModules: HarnessModule[] = [
 /** The bulkhead/cluster connector(s) each module plugs through — its boundary
  *  in a per-module diagram (wires to other modules terminate here). */
 export const moduleConnectors: Record<string, string[]> = {
-  "main-loom": ["bh1", "bh2", "bh3", "bh4", "em1", "dl"],
+  "main-loom": ["bh1", "bh2", "bh3", "bh4", "em1"],
   "front-clip": ["bh4"],
   // sw3 + fc moved to dashboard ownership 2026-05-31: the 3-way switch
   // cluster sits ON the dashboard, and the heater-fan / fan-adapter sits
@@ -604,7 +610,7 @@ export const moduleConnectors: Record<string, string[]> = {
   // firewall from the inside). Both connectors mate with the dash loom;
   // any cross-firewall traffic (e.g. fan-power feed from rly-fan in the
   // engine bay) rides bh1/bh2 between the engine loom and the dash loom.
-  dashboard: ["bh1", "bh2", "sw3", "fc", "dl"],
+  dashboard: ["bh1", "bh2", "sw3", "fc"],
   "rear-boot": ["bh3"],
   "switch-cluster": ["sw3"],
   "engine-nord": ["em1"],

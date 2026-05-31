@@ -126,17 +126,12 @@ export const logicalBulkheads: LogicalBulkhead[] = [
     purpose:
       "Engine-bay boundary connector — the single light-signal interface between the chassis loom and whatever engine is fitted. Today (Nord) carries 8 active pins: ignition feed + ground + tach + temp signal/ground + oil signal + oil warning + alt D+ + starter solenoid trigger. Future (155 TS + Alfaholics K6+ kit) carries the same 8 active pins to equivalent terminals inside the kit's universal loom, plus optionally lights up pins 10-12 (ECU fan trigger / CTS pass-through / spare). Pin assignment is identical for both engines — only the engine-side pigtail destinations differ. Heavy cables (alt B+, starter B+, alt case ground) bypass EM1 entirely as direct stud-mount terminations. See ARCHITECTURE.md for the full pin map.",
   },
-  {
-    id: "dl",
-    name: "Dash-lights interface (chassis loom ↔ dim adapter or passthrough)",
-    zoneA: "dash",
-    zoneB: "dash",
-    family: "gt150",
-    ways: 4,
-    expectedPlugs: 1,
-    purpose:
-      "Boundary connector between the chassis side and whichever dashboard-illumination adapter is fitted. Aptiv 4-way GT 150 sealed pair (1.5 mm tab series — PNs TBD, confirm at order time per PHYSICAL-TODO). All four pins carry signal-gauge wires (peak ~2 A through the diode-OR power leg) — well within GT 150's ~10 A per-cavity rating. Switched from GT 280 sealed (13521461 / 13521459) on 2026-05-30: the GT 280 4-way SEALED pair is stocked-out at Mouser (only the unsealed ASM variant 15326890 / 15326886 is available), and there's no current reason to spend a GT 280 housing on a 100% signal connector behind the dashboard. 4 pins fixed on the chassis side regardless of adapter: pin 1 = gated 12V via the diode-OR (sw-instr.dim + sw-instr.bright through 2× 1N5822 Schottky) — carries the ~2 A panel-light load directly when no PWM is installed; pin 2 = ground (local gnd-dash, not gnd-eng — load is light enough); pin 3 = BRIGHT signal (12V when switch in BRIGHT); pin 4 = DIM signal (12V when switch in DIM). Today's adapter (PWM via the existing instr-pwm module) uses pins 2/3/4 only and ignores pin 1. A future PASSTHROUGH variant (no PWM module — LEDs at full brightness whenever switch != OFF) uses pins 1+2 and caps 3+4. Same swap-an-adapter pattern as fc (fc stays GT 280 — pin 1 there carries 15 A).",
-  },
+  // dl connector REMOVED 2026-05-31 (task #38): the dim-adapter sub-module
+  // was dropped earlier and instr-pwm is now a plain dashboard component.
+  // The dl service-break was the dim-adapter's boundary — without that
+  // boundary it served no purpose. Direct dash-internal wires from
+  // sw-instr to instr-pwm replace it. Bypass mode (no PWM = jumper
+  // instr-pwm.in to instr-pwm.out) is documented in the instr-pwm note.
   {
     id: "fc",
     name: "Fan-adapter interface (mates with dashboard loom)",

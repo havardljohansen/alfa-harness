@@ -189,22 +189,33 @@ export const wires: Wire[] = [
   { id: "w-wl-i", label: "WL.+I", name: "Gauges feed → warning lamps (jumper at the dash)", circuit: "c-instruments", from: { component: "g-fuel", terminal: "+" }, to: { component: "wl-oil", terminal: "+" }, gaugeClass: "signal", route: ["dash"], color: "Pink", note: "Warning lamps jumper off the gauges feed at the dash (both on the instruments fuse) — frees an ign slot for the accessory circuit, no parallel run." },
   { id: "w-wl-charge", label: "WL.CHG.+I", name: "Warning-lamp feed jumper: wl-oil → wl-charge (so the charge lamp can light)", circuit: "c-instruments", from: { component: "wl-oil", terminal: "+" }, to: { component: "wl-charge", terminal: "+" }, gaugeClass: "signal", route: ["dash"], color: "Pink", note: "Without this jumper the charge warning lamp has no feed → alternator can't self-excite. Period-correct daisy-chain off the gauges instrument fuse." },
   // === DASH ILLUMINATION via dl boundary connector ===
-  // Old direct-to-instr-pwm wiring replaced 2026-05-29. instr-pwm now lives
-  // in the dim-adapter module behind dl; chassis loom carries 4-pin universal
-  // (12V via diode-OR + GND + 2 signals) to dl. Supports both PWM (today)
-  // and passthrough (no-PWM, full brightness in either DIM/BRIGHT position)
-  // via adapter swap. DASH GAUGE illumination ONLY — int-light unchanged.
-  // Chassis-side wires (dash zone, no bulkhead crossing):
-  { id: "w-instr-or-dim", label: "ILL.OR.DIM", name: "Switch DIM → dl pin 1 (diode-OR leg D1)", circuit: "c-instruments", from: { component: "sw-instr", terminal: "dim" }, to: { component: "dl", terminal: "pin-1" }, gaugeClass: "signal", route: ["dash"], diodes: ["d-instr-or-dim"], color: "Tan" },
-  { id: "w-instr-or-brt", label: "ILL.OR.BRT", name: "Switch BRIGHT → dl pin 1 (diode-OR leg D2)", circuit: "c-instruments", from: { component: "sw-instr", terminal: "bright" }, to: { component: "dl", terminal: "pin-1" }, gaugeClass: "signal", route: ["dash"], diodes: ["d-instr-or-brt"], color: "Tan" },
-  { id: "w-instr-sig-dim", label: "ILL.SIG.DIM", name: "Switch DIM → dl pin 4 (DIM signal direct, no diode)", circuit: "c-instruments", from: { component: "sw-instr", terminal: "dim" }, to: { component: "dl", terminal: "pin-4" }, gaugeClass: "signal", route: ["dash"], color: "Tan" },
-  { id: "w-instr-sig-brt", label: "ILL.SIG.BRT", name: "Switch BRIGHT → dl pin 3 (BRIGHT signal direct, no diode)", circuit: "c-instruments", from: { component: "sw-instr", terminal: "bright" }, to: { component: "dl", terminal: "pin-3" }, gaugeClass: "signal", route: ["dash"], color: "Tan" },
-  { id: "w-dl-gnd", label: "ILL.GND", name: "Local gnd-dash → dl pin 2 (panel-light ground)", circuit: "c-instruments", from: { component: "gnd-dash", terminal: "g" }, to: { component: "dl", terminal: "pin-2" }, gaugeClass: "signal", route: ["dash"], color: "Black" },
-  // Adapter-internal wires (dim-adapter module — behind dl, PWM variant):
-  { id: "w-da-gnd", label: "DA.GND", name: "dl pin 2 → instr-pwm ground reference", circuit: "c-instruments", from: { component: "dl", terminal: "pin-2" }, to: { component: "instr-pwm", terminal: "g" }, gaugeClass: "signal", route: ["dash"], module: "dim-adapter", color: "Black" },
-  { id: "w-da-hi", label: "DA.HI", name: "dl pin 3 → instr-pwm BRIGHT preset (HI input)", circuit: "c-instruments", from: { component: "dl", terminal: "pin-3" }, to: { component: "instr-pwm", terminal: "hi" }, gaugeClass: "signal", route: ["dash"], module: "dim-adapter", color: "Tan" },
-  { id: "w-da-lo", label: "DA.LO", name: "dl pin 4 → instr-pwm DIM preset (LO input)", circuit: "c-instruments", from: { component: "dl", terminal: "pin-4" }, to: { component: "instr-pwm", terminal: "lo" }, gaugeClass: "signal", route: ["dash"], module: "dim-adapter", color: "Tan" },
-  { id: "w-ill-out", label: "ILL.OUT", name: "instr-pwm output → panel illumination (single circuit, daisy-chains all gauges)", circuit: "c-instruments", from: { component: "instr-pwm", terminal: "out" }, to: { component: "g-fuel", terminal: "ill" }, gaugeClass: "signal", route: ["dash"], module: "dim-adapter", color: "Tan" },
+  // Dashboard illumination — 2026-05-31 refactor (task #38): dropped the dl
+  // service-break connector and the dim-adapter sub-module. instr-pwm is
+  // now a plain dashboard component with direct dash-internal wires. The
+  // dim/bright signals from sw-instr both (a) tap a diode-OR junction
+  // (jct-instr-or) to make the PWM's +12V supply rail, and (b) carry
+  // separately as high-impedance mode signals into instr-pwm.lo/.hi so
+  // the PWM knows which brightness preset to output. PWM output then
+  // daisy-chains through every lit gauge bulb (the daisy wires below).
+  //
+  // BYPASS: skip the PWM entirely by jumping instr-pwm.in → instr-pwm.out
+  // and leaving the lo/hi signal wires unconnected — both switch positions
+  // give full brightness, switch OFF kills the lamps. See instr-pwm note.
+  { id: "w-instr-or-dim", label: "ILL.OR.DIM", name: "sw-instr DIM → OR-junction (diode-isolated)", circuit: "c-instruments", from: { component: "sw-instr", terminal: "dim" }, to: { component: "jct-instr-or", terminal: "in-dim" }, gaugeClass: "signal", route: ["dash"], diodes: ["d-instr-or-dim"], color: "Tan", note: "Diode prevents the BRIGHT output from back-feeding into the DIM contact." },
+  { id: "w-instr-or-brt", label: "ILL.OR.BRT", name: "sw-instr BRIGHT → OR-junction (diode-isolated)", circuit: "c-instruments", from: { component: "sw-instr", terminal: "bright" }, to: { component: "jct-instr-or", terminal: "in-brt" }, gaugeClass: "signal", route: ["dash"], diodes: ["d-instr-or-brt"], color: "Tan", note: "Mirror of w-instr-or-dim." },
+  { id: "w-instr-pwm-pwr", label: "ILL.PWM.+B", name: "OR-junction → instr-pwm.in (+12V supply rail)", circuit: "c-instruments", from: { component: "jct-instr-or", terminal: "out" }, to: { component: "instr-pwm", terminal: "in" }, gaugeClass: "signal", route: ["dash"], color: "Tan" },
+  { id: "w-instr-sig-dim", label: "ILL.SIG.DIM", name: "sw-instr DIM → instr-pwm.lo (mode signal)", circuit: "c-instruments", from: { component: "sw-instr", terminal: "dim" }, to: { component: "instr-pwm", terminal: "lo" }, gaugeClass: "signal", route: ["dash"], color: "Tan", note: "Two wires terminate at sw-instr.dim spade: this mode signal + the diode-OR'd supply leg (w-instr-or-dim). Vintage spade takes 2 wires fine." },
+  { id: "w-instr-sig-brt", label: "ILL.SIG.BRT", name: "sw-instr BRIGHT → instr-pwm.hi (mode signal)", circuit: "c-instruments", from: { component: "sw-instr", terminal: "bright" }, to: { component: "instr-pwm", terminal: "hi" }, gaugeClass: "signal", route: ["dash"], color: "Tan" },
+  { id: "w-instr-pwm-gnd", label: "ILL.PWM.GND", name: "gnd-dash → instr-pwm.g", circuit: "c-instruments", from: { component: "gnd-dash", terminal: "g" }, to: { component: "instr-pwm", terminal: "g" }, gaugeClass: "signal", route: ["dash"], color: "Black" },
+  { id: "w-ill-out", label: "ILL.OUT", name: "instr-pwm output → first gauge (daisy starts at g-fuel)", circuit: "c-instruments", from: { component: "instr-pwm", terminal: "out" }, to: { component: "g-fuel", terminal: "ill" }, gaugeClass: "signal", route: ["dash"], color: "Tan", note: "Start of the illumination daisy chain — continues through every lit gauge via the w-ill-daisy-* jumpers." },
+  // Illumination daisy chain — short spade-to-spade jumpers inside the dash
+  // bezel between gauge .ill terminals. Physical reality: the PWM output
+  // visits every gauge as one continuous wire with multiple ring-terminal
+  // taps. Modeled as discrete wires for clarity in the schedule + diagram.
+  { id: "w-ill-daisy-temp", label: "ILL.DAISY.T", name: "Daisy: g-fuel.ill → g-temp.ill (dash-bezel jumper)", circuit: "c-instruments", from: { component: "g-fuel", terminal: "ill" }, to: { component: "g-temp", terminal: "ill" }, gaugeClass: "signal", route: ["dash"], color: "Tan" },
+  { id: "w-ill-daisy-tach", label: "ILL.DAISY.TA", name: "Daisy: g-temp.ill → g-tach.ill (dash-bezel jumper)", circuit: "c-instruments", from: { component: "g-temp", terminal: "ill" }, to: { component: "g-tach", terminal: "ill" }, gaugeClass: "signal", route: ["dash"], color: "Tan" },
+  { id: "w-ill-daisy-speedo", label: "ILL.DAISY.S", name: "Daisy: g-tach.ill → g-speedo.ill (dash-bezel jumper)", circuit: "c-instruments", from: { component: "g-tach", terminal: "ill" }, to: { component: "g-speedo", terminal: "ill" }, gaugeClass: "signal", route: ["dash"], color: "Tan" },
+  { id: "w-ill-daisy-afr", label: "ILL.DAISY.A", name: "Daisy: g-speedo.ill → g-afr.ill (dash-bezel jumper)", circuit: "c-instruments", from: { component: "g-speedo", terminal: "ill" }, to: { component: "g-afr", terminal: "ill" }, gaugeClass: "signal", route: ["dash"], color: "Tan" },
   { id: "w-g-gnd", label: "GAUGE.GND", name: "Gauges ground", circuit: "c-instruments", from: { component: "g-fuel", terminal: "g" }, to: { component: "gnd-dash", terminal: "g" }, gaugeClass: "signal", route: ["dash"], color: "Black" },
   // === EM1 pin 5 — SPARE (was coolant temp ground until 2026-05-31; snd-temp is now case-grounded via engine block per factory spec) ===
   // === EM1 pin 2 — engine ground return (CHASSIS side always; Nord doesn't use the engine side — coil case-grounds; 155 uses it for ECU clean ground) ===

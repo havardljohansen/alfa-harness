@@ -95,8 +95,9 @@ export const componentPositions: Record<string, { x: number; y: number }> = {
   "heater-fan":  { x:    0, y: 1850 },
 
   // ----- Dashboard (Y ≈ 1900-2150) -----------------------------------------
-  "dl":          { x:    0, y: 1980 }, // dim-adapter boundary, centre dash
-  "instr-pwm":   { x:  -80, y: 1990 }, // dim adapter module (behind dl)
+  // dl connector dropped 2026-05-31 (task #38) — instr-pwm wires direct now
+  "instr-pwm":   { x:  -80, y: 1990 }, // small PWM module mounted behind the dash
+  "jct-instr-or": { x: -40, y: 1980 }, // heat-shrink butt-splice next to instr-pwm in the dash loom
   "gnd-dash":    { x: -450, y: 1960 }, // dash ground hub (steering column boss)
 
   // Instrument cluster — gauges arranged centre-of-dash
