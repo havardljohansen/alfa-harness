@@ -5,7 +5,7 @@ import { validateModel, resolvedWires, allNodes } from "./index";
 import { relays, fuseBlocks } from "./relays";
 import { fuses } from "./fuses";
 import { ownedParts } from "./parts";
-import { harnessModules, moduleOf } from "./modules";
+import { harnessModules, moduleOf, moduleConnectors } from "./modules";
 import { switchComponents } from "./components";
 import { logicalBulkheads } from "./connectors";
 import { wires } from "./wires";
@@ -145,6 +145,64 @@ describe("model integrity", () => {
       }
     }
     expect(orphans, `terminals declared but not wired (and not internally handled): ${orphans.join(", ")}`).toEqual([]);
+  });
+
+  // Catches the kind of bug we found during the PDM-into-main-loom refactor
+  // 2026-05-31: a wire crosses between two modules but its `via` field
+  // doesn't reference a connector either module owns. The circle-module
+  // diagram then renders the external endpoint's mounting block as a
+  // stranded box — visible without any architectural reason to be there.
+  //
+  // For each wire that connects two different modules (one endpoint per
+  // module), one of these must be true:
+  //   (a) the wire's `via` includes a connector owned by EITHER module, OR
+  //   (b) one endpoint IS a module-owned connector (em1, fc, dl, sw3)
+  //
+  // If neither, the wire crosses modules without any bulkhead in between —
+  // a model gap that produces a "stranded external box" in the diagram.
+  it("cross-module wires reference a module-owned connector via the via field or terminus", () => {
+    // Heavy direct cables that intentionally bypass any bulkhead — they're
+    // separate ring-terminal heavy cables run alongside the harness, not
+    // through any 12-way connector. Each is documented inline below; if a
+    // new cable is added, justify it here.
+    const ALLOWED_DIRECT_CABLES = new Set([
+      "w-bat-main",     // battery + → rtmr-const stud (heavy MIDI-fused main feed)
+      "w-pdm-main",     // battery + → pdm stud (heavy MIDI-fused PDM feed)
+      "w-bat-gnd",      // battery − → gnd-eng (heavy ground bond)
+      "w-gnd-front",    // gnd-front → gnd-eng (heavy ground trunk, separate cable along chassis)
+      "w-gnd-dash",     // gnd-dash → gnd-eng (heavy ground trunk through BH1 area but as a separate dedicated cable)
+      "w-gnd-rear",     // gnd-rear → gnd-eng (heavy ground trunk full-length under floor)
+      "w-alt-b",        // alternator B+ → battery (heavy charging cable, MIDI-fused)
+      "w-alt-gnd",      // alternator case → gnd-eng (heavy ground bond)
+      "w-start-b",      // battery + → starter B+ (heavy cranking cable)
+      "w-alt-155-b",    // 155 TS alternator B+ → battery (future, same as w-alt-b for the K6+ swap)
+      "w-alt-155-gnd",  // 155 TS alternator case → gnd-eng (future)
+      "w-starter-155-30", // 155 TS starter B+ (future)
+    ]);
+    const orphanWires: string[] = [];
+    for (const w of resolvedWires) {
+      // Wires with explicit module ownership are intentionally module-internal;
+      // the circle-diagram skips them in foreign modules' views.
+      if (w.module) continue;
+      if (ALLOWED_DIRECT_CABLES.has(w.id)) continue;
+      const modA = moduleOf(w.from.component);
+      const modB = moduleOf(w.to.component);
+      if (!modA || !modB || modA === modB) continue;
+      const ownedA = new Set(moduleConnectors[modA] ?? []);
+      const ownedB = new Set(moduleConnectors[modB] ?? []);
+      const viaOk = (w.via ?? []).some((v) => ownedA.has(v) || ownedB.has(v));
+      const termOk = ownedA.has(w.from.component) || ownedA.has(w.to.component)
+                  || ownedB.has(w.from.component) || ownedB.has(w.to.component);
+      if (!viaOk && !termOk) {
+        orphanWires.push(
+          `${w.id}: ${w.from.component} (${modA}) → ${w.to.component} (${modB}) — neither endpoint nor via references a bulkhead owned by ${modA} or ${modB}`,
+        );
+      }
+    }
+    expect(
+      orphanWires,
+      `cross-module wires that bypass any owned bulkhead — they'd render as stranded external boxes in the circle-module diagram. Either add a 'via' entry naming the bulkhead the wire crosses, or add to ALLOWED_DIRECT_CABLES if intentional:\n  ${orphanWires.join("\n  ")}`,
+    ).toEqual([]);
   });
 
   // Catches the kind of bug we found during the headlight architecture refactor:

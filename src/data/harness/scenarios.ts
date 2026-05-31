@@ -772,12 +772,12 @@ export const scenarios: Scenario[] = [
   },
   {
     id: "ground-front-strap-broken-headlights-dead",
-    story: "w-gnd-front broken → front ground stud floats. CRITICAL: rly-low and rly-high coils ground at gnd-front (not gnd-eng), so blowing this single strap kills the headlight relays' coil-ground path — neither can energise even with the switch at High and the bulb feeds live. Also front lamps + horns lose their ground.",
+    story: "w-gnd-front broken → front-clip ground stud floats. After the 2026-05-31 PDM-into-main-loom refactor, the BEAM RELAY COILS now ground at gnd-eng (main-loom hub) instead of gnd-front (front-clip) — so the relays still ENERGISE on broken gnd-front. But the headlight BULB FILAMENTS, front parking lamps, front turn signals, side repeaters, and horns ALL ground via the front-clip housing bond at gnd-front, so they go dark even with the relays clicking on. Test confirms the asymmetry: relays alive, lamps dead via floating ground at the bulb side.",
     state: { ignition: "run", switches: { "sw-headlight": "High" }, brokenWire: "w-gnd-front" },
     expect: {
-      floating: [["rly-low", "85"], ["rly-high", "85"], ["hl-L", "g"], ["hl-R", "g"], ["horn-hi", "g"]],
-      relaysOff: ["rly-low", "rly-high"], // coil ground gone → no energise
-      dead: [["hl-L", "56a"], ["hl-R", "56a"]], // and therefore high-beam outputs dead too
+      floating: [["hl-L", "g"], ["hl-R", "g"], ["horn-hi", "g"], ["horn-lo", "g"]], // front lamps + horns lose their case-ground bond
+      relaysOn: ["rly-high"], // high-beam relay STILL energises at switch High — coil now grounds at gnd-eng per 2026-05-31 refactor
+      // Headlight bulb FEEDS still live (relay output → bulb +) but the lamp can't complete the circuit (case ground floating).
     },
   },
   {
