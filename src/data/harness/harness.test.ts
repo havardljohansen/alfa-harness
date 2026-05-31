@@ -21,6 +21,49 @@ describe("model integrity", () => {
     expect(errors, errors.map((e) => `${e.where}: ${e.message}`).join("\n")).toEqual([]);
   });
 
+  // Weak consistency check for hand-coded vias: at least ONE of the connector's
+  // two zones must be in the wire's route (or be the zone of one of the wire's
+  // endpoint components). Catches the egregious "via points to a connector
+  // that doesn't touch the wire's path at all" bug (the PDM/Veglia/wiper stale
+  // via pattern) without nitpicking the model author's deliberate choice to
+  // route a wire through an extra zone via one bulkhead vs another.
+  it("via entries reference connectors that touch at least one of the wire's zones", () => {
+    // Build zone lookup for each component (incl. fuse-blocks + relays via mountedIn)
+    const zoneOf = new Map<string, string>();
+    for (const c of allNodes) zoneOf.set(c.id, c.zone);
+    for (const fb of fuseBlocks) zoneOf.set(fb.id, fb.zone);
+    for (const r of relays) {
+      const z = zoneOf.get(r.mountedIn);
+      if (z) zoneOf.set(r.id, z);
+    }
+    const violations: string[] = [];
+    for (const w of resolvedWires) {
+      if (!w.via || w.via.length === 0) continue;
+      const wireZones = new Set<string>([
+        ...w.route,
+        ...(zoneOf.get(w.from.component) ? [zoneOf.get(w.from.component)!] : []),
+        ...(zoneOf.get(w.to.component) ? [zoneOf.get(w.to.component)!] : []),
+      ]);
+      for (const viaId of w.via) {
+        const conn = logicalBulkheads.find((b) => b.id === viaId);
+        if (!conn) {
+          violations.push(`${w.id}: via [${viaId}] — unknown connector id`);
+          continue;
+        }
+        const touches = wireZones.has(conn.zoneA) || wireZones.has(conn.zoneB);
+        if (!touches) {
+          violations.push(
+            `${w.id}: via [${viaId}] (bridges ${conn.zoneA}↔${conn.zoneB}) doesn't touch any of the wire's zones [${[...wireZones].join(",")}]`,
+          );
+        }
+      }
+    }
+    expect(
+      violations,
+      `vias that reference irrelevant connectors — wire likely had an endpoint move modules/zones and the via wasn't updated:\n  ${violations.join("\n  ")}`,
+    ).toEqual([]);
+  });
+
   it("wire IDs are unique (no silent overwrites between wires.ts entries)", () => {
     const seen = new Map<string, number>();
     for (const w of resolvedWires) seen.set(w.id, (seen.get(w.id) ?? 0) + 1);
