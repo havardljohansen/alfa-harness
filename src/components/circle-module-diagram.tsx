@@ -120,10 +120,20 @@ export function CircleModuleDiagram({ moduleId }: { moduleId: string }) {
     // external component as a last resort.
     const resolve = (comp: string, w: { from: { component: string }; to: { component: string }; via?: string[] }) => {
       if (inModule.has(comp)) return displayId(comp);
+      // PREFER a connector the current module owns (its own bulkhead boundary).
       const fromVia = (w.via ?? []).find((v) => ownedConn.has(v));
       if (fromVia) return fromVia;
       const other = w.from.component === comp ? w.to.component : w.from.component;
       if (ownedConn.has(other)) return other; // wire ends at one of our connectors → collapse external to that connector
+      // FALLBACK: any connector in the via list is still a real boundary for
+      // this wire, even if THIS module doesn't own it. Collapsing to that
+      // foreign-owned connector is better than dragging the external component
+      // into our diagram — the wire physically transits the connector, so
+      // visually it terminates there from our POV. Example: a wire through
+      // `wa` (washer-adapter's connector) seen from dashboard's view —
+      // dashboard doesn't own wa, but the wire still passes through it.
+      const anyVia = (w.via ?? []).find((v) => isConnector(v));
+      if (anyVia) return anyVia;
       // External cavity occupant (relay or mounted component like the LED
       // flasher) → show its mounting fuse-block instead. From this module's
       // POV the wire physically lands at the PDM / RTMR housing, not at the
