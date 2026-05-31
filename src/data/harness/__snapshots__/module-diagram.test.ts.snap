@@ -146,12 +146,12 @@ exports[`module-diagram topology — per-module snapshots > dashboard 1`] = `
     {
       "a": "firewall",
       "b": "sw-horn",
-      "wireCount": 2,
+      "wireCount": 1,
     },
     {
       "a": "firewall",
       "b": "sw-turn",
-      "wireCount": 3,
+      "wireCount": 2,
     },
     {
       "a": "firewall",
@@ -202,6 +202,16 @@ exports[`module-diagram topology — per-module snapshots > dashboard 1`] = `
       "a": "sw-hazard",
       "b": "sw-turn",
       "wireCount": 2,
+    },
+    {
+      "a": "sw-headlight",
+      "b": "sw-horn",
+      "wireCount": 1,
+    },
+    {
+      "a": "sw-turn",
+      "b": "sw3",
+      "wireCount": 1,
     },
     {
       "a": "wa",
@@ -984,12 +994,12 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
     {
       "a": "firewall",
       "b": "rtmr-const",
-      "wireCount": 9,
+      "wireCount": 8,
     },
     {
       "a": "firewall",
       "b": "rtmr-ign",
-      "wireCount": 14,
+      "wireCount": 13,
     },
     {
       "a": "jct-turn-tell",
@@ -1226,7 +1236,7 @@ exports[`module-diagram topology — per-module snapshots > switch-cluster 1`] =
     {
       "a": "sw-wiper",
       "b": "sw3",
-      "wireCount": 3,
+      "wireCount": 4,
     },
     {
       "a": "sw-wiper",

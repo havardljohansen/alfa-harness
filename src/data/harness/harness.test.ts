@@ -122,6 +122,7 @@ describe("model integrity", () => {
       "pdm.f-pdm-5",        // Spare / future front fog
       "rtmr-const.f-con-7", // Spare (was cigar lighter, removed)
       "rtmr-const.f-con-8", // Spare (was flasher feed, freed when flasher moved into cavity 5)
+      "rtmr-ign.f-ign-4",   // Spare (was Turn-signal coil select, freed when sw-turn moved to share f-ign-9 via dash-internal jumper, 2026-05-31)
       // EM1 spare pins (no engine uses them; reserved for future expansion)
       "em1.pin-3",          // Was tach signal; both engines drive tach mechanically (cable). Pin reserved spare in case of future electric-tach upgrade.
       "em1.pin-12",         // Sealed spare on both engine modules (O2 is chassis-side, doesn't need an EM1 pin).
