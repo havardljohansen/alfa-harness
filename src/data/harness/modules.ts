@@ -9,6 +9,28 @@ export interface HarnessModule {
   name: string;
   summary: string;
   /**
+   * Architectural role:
+   *   - "main" — one of the two trunk looms the entire harness is built around:
+   *     the ENGINE LOOM (everything in front of the firewall) and the
+   *     DASHBOARD LOOM (everything behind the firewall). The firewall plugs
+   *     (bh1 + bh2) are conceptually ONE big connector between them, just
+   *     split into multiple physical plugs for ease of handling.
+   *   - "sub" — a detachable sub-assembly that connects to ONE of the two
+   *     main looms via its own service-break connector. Every sub-module
+   *     MUST declare its `parent` main module so ownership is unambiguous.
+   *     Sub-modules NEVER cross the firewall themselves — if a sub on the
+   *     dash side needs to drive a load in the engine bay (or vice versa),
+   *     its parent main loom carries the signal across bh1/bh2.
+   * Enforced in harness.test.ts.
+   */
+  kind: "main" | "sub";
+  /**
+   * Required when `kind === "sub"`. Names the main module this sub-harness
+   * plugs into. The sub's service-break connector mates with the parent's
+   * loom; the parent then carries any cross-firewall traffic via bh1/bh2.
+   */
+  parent?: string;
+  /**
    * The model component IDs this module owns — the pinpoint map. Every node in
    * the model belongs to exactly one module (asserted in harness.test.ts), so a
    * change to a wire/component resolves to the module sheet(s) that must be
@@ -27,12 +49,23 @@ export interface HarnessModule {
   steps: string[];
 }
 
+/** IDs of the two main looms. Single source of truth — referenced by the
+ *  validation tests and the UI badge rendering on /modules. */
+export const MAIN_MODULE_IDS = ["main-loom", "dashboard"] as const;
+export type MainModuleId = (typeof MAIN_MODULE_IDS)[number];
+
+/** The firewall is conceptually ONE big connector between engine and
+ *  dashboard, split across these physical plugs for ergonomics. Any wire
+ *  that crosses the firewall passes through exactly one of these. */
+export const FIREWALL_CONNECTORS = ["bh1", "bh2"] as const;
+
 export const harnessModules: HarnessModule[] = [
   {
     id: "main-loom",
-    name: "Main loom (engine-bay hub)",
+    name: "Engine loom (main — everything in front of the firewall)",
+    kind: "main",
     summary:
-      "The trunk everything else plugs into: the two bussed RTMRs (constant + ignition bus), the headlight PDM, every relay, the two PWM modules, and the engine-mounted devices fed directly from the bus. The whole power-distribution cluster (battery + 2 RTMRs + PDM) mounts on the LEFT side of the engine bay near the front cross-member, so the firewall plugs land on the left and the front-clip umbilical (bh4) carries only the load wires forward to the lamps + horns.",
+      "MAIN loom — one of the two trunk harnesses the whole car is built around. Carries everything in front of the firewall: the two bussed RTMRs (constant + ignition bus), the headlight PDM, every relay, both PWM modules, and the engine-mounted devices fed directly from the bus. The whole power-distribution cluster (battery + 2 RTMRs + PDM) mounts on the LEFT side of the engine bay near the front cross-member, so the firewall plugs land on the left and the front-clip umbilical (bh4) carries only the load wires forward to the lamps + horns. Mates with the dashboard loom across the firewall via bh1 + bh2 (conceptually one connector, physically split for handling).",
     componentIds: [
       "rtmr-ign", "rtmr-const", "pdm", "battery", "flasher", "em1", "fc", "dl",
       // wiper MOVED to dashboard 2026-05-31 — sits on the cabin side of the
@@ -85,6 +118,8 @@ export const harnessModules: HarnessModule[] = [
   {
     id: "front-clip",
     name: "Front-clip module (front harness / front loom — lamps + horns only)",
+    kind: "sub",
+    parent: "main-loom",
     summary:
       "Everything ahead of the LH front-fender power-distribution cluster as one pull-out unit: the headlights, front position lamps, front turn signals + side repeaters, and the horns. The PDM + beam relays were moved into main-loom on 2026-05-31 — they're physically co-located with the RTMRs and battery in the LH front-fender cluster, NOT at the headlight bracket. BH4 now carries PDM beam outputs + turn-relay outputs + horn-relay output + position-feed forward to the front of the car.",
     componentIds: [
@@ -117,9 +152,10 @@ export const harnessModules: HarnessModule[] = [
   },
   {
     id: "dashboard",
-    name: "Dashboard module",
+    name: "Dashboard loom (main — everything behind the firewall)",
+    kind: "main",
     summary:
-      "The whole dash pulls out behind two plugs: instruments, tell-tales, the column/dash switches, the ignition switch and the interior-light feed.",
+      "MAIN loom — the cabin-side counterpart to the engine loom. Carries instruments, tell-tales, the column/dash switches, the ignition switch, the interior-light feed, the wiper motor, and every sub-harness that lives behind the firewall (gauge modules, switch cluster, fan adapter, washer adapter, dim adapter). Mates with the engine loom across the firewall via bh1 + bh2 (conceptually one connector, physically split for handling).",
     componentIds: [
       "ign-switch", "sw-headlight", "sw-flash", "sw-turn", "sw-hazard", "sw-horn",
       "sw-door-l", "sw-door-r",
@@ -178,6 +214,8 @@ export const harnessModules: HarnessModule[] = [
   {
     id: "rear-boot",
     name: "Rear / boot module",
+    kind: "sub",
+    parent: "main-loom",
     summary:
       "The tail of the car on one plug: rear tail/brake/turn lamps, plate lights, reverse lamp, the electric fuel pump and the tank sender.",
     componentIds: [
@@ -213,6 +251,8 @@ export const harnessModules: HarnessModule[] = [
   {
     id: "engine-nord",
     name: "Engine module — OPTION A: original 1300 Nord (today's build)",
+    kind: "sub",
+    parent: "main-loom",
     summary:
       "Everything physically on the original Nord engine, behind the EM1 connector. Detaches with the engine as one assembly. Today's active configuration.",
     componentIds: [
@@ -253,6 +293,8 @@ export const harnessModules: HarnessModule[] = [
   {
     id: "engine-155ts",
     name: "Engine module — OPTION B: 155 Twin Spark on carbs (future swap)",
+    kind: "sub",
+    parent: "main-loom",
     summary:
       "Documented-only — the future replacement engine and its Alfaholics 3D Mapped Ignition Kit (Emerald K6+). The kit ships with its own pre-fitted loom; our chassis harness needs zero modification at swap day, just plug the kit loom into the existing EM1 and bump f-ign-1's blade from 10 A to 20 A. See ARCHITECTURE.md for the full design.",
     componentIds: [
@@ -292,6 +334,8 @@ export const harnessModules: HarnessModule[] = [
   {
     id: "fan-adapter",
     name: "Fan adapter module (3-wire heater fan)",
+    kind: "sub",
+    parent: "dashboard",
     summary:
       "Detachable sub-harness behind the fc 4-pin connector that adapts the chassis loom's universal 4-pin (12V / GND / HIGH-sig / LOW-sig) to whichever fan is fitted. Today: 3-wire fan (GND + HIGH winding + LOW winding) with a single SPDT relay doing speed select. Swap-in compatible with: a 2-wire fan (use pins 1+2 only, cap 3+4), or a future 4-wire smart fan (pass all 4 through to the fan's matching connector).",
     componentIds: ["heater-fan", "rly-fa"],
@@ -323,6 +367,8 @@ export const harnessModules: HarnessModule[] = [
   {
     id: "dim-adapter",
     name: "Dashboard-illumination adapter module (PWM today, passthrough optional)",
+    kind: "sub",
+    parent: "dashboard",
     summary:
       "Tiny detachable sub-harness behind the dl 4-pin connector that controls the dashboard gauge / panel illumination. Today: PWM variant — a small dimmer module (instr-pwm) driven by the switch's DIM / BRIGHT preset signals. Swap-in compatible with a PASSTHROUGH variant (no PWM, switch positions both = full brightness via dl pin 1). Controls DASHBOARD ILLUMINATION ONLY — gauge faces, warning-lamp legends, panel symbols. The interior dome light is a completely separate circuit (constant-bus + door-switch ground); this connector and module have no relation to it.",
     componentIds: ["instr-pwm"],
@@ -352,9 +398,11 @@ export const harnessModules: HarnessModule[] = [
   },
   {
     id: "switch-cluster",
-    name: "3-way switch cluster (firewall)",
+    name: "3-way switch cluster (mates with dashboard loom)",
+    kind: "sub",
+    parent: "dashboard",
     summary:
-      "The three vintage 3-way switches (wipers / instrument-lights / heater-fan) as a small detachable cluster at the firewall — pure low-current signal back to the main loom.",
+      "The three vintage 3-way switches (wipers / instrument-lights / heater-fan) as a small detachable cluster on the dashboard. sw3 connector mates with the dashboard loom; signals continue across bh1/bh2 to reach main-loom relays.",
     componentIds: ["sw-wiper", "sw-instr", "sw-heaterfan"],
     contains: ["Wiper switch", "Instrument-light switch", "Heater-fan switch"],
     interfaces: [
@@ -383,6 +431,8 @@ export const harnessModules: HarnessModule[] = [
   {
     id: "g-fuel-module",
     name: "Fuel gauge (Veglia bi-metal)",
+    kind: "sub",
+    parent: "dashboard",
     summary:
       "The Veglia fuel gauge as a detachable unit with its own 5-pin GT 150 sealed connector. Bi-metal heater architecture per the original factory schematic — see ARCHITECTURE.md § Dash gauge architecture. The connector kit (Aptiv 13519053/13519051) includes 5 pin/socket contacts + 5 seals so no separate terminal order needed.",
     componentIds: ["g-fuel"],
@@ -408,6 +458,8 @@ export const harnessModules: HarnessModule[] = [
   {
     id: "g-temp-module",
     name: "Temp gauge (Veglia)",
+    kind: "sub",
+    parent: "dashboard",
     summary:
       "The Veglia coolant temperature gauge as a detachable unit with its own 4-pin GT 150 sealed connector. Simple resistance-sense (vs the fuel gauge's bi-metal heater loop) — sender resistance varies with temperature, gauge reads it.",
     componentIds: ["g-temp"],
@@ -430,6 +482,8 @@ export const harnessModules: HarnessModule[] = [
   {
     id: "g-tach-module",
     name: "Tach gauge (Veglia multi-function: tach + oil pressure + oil warning)",
+    kind: "sub",
+    parent: "dashboard",
     summary:
       "The Veglia tachometer is a multi-function gauge housing: tach mechanism + oil-pressure gauge (g-oil) + low-oil-pressure tell-tale (wl-oil). All three live inside the same bezel — g-oil and wl-oil are modelled as separate components but mountedIn: 'g-tach'. 6-way GT 280 sealed connector at the back (existing in BOM from order 280336112).",
     componentIds: ["g-tach", "g-oil", "wl-oil"],
@@ -455,6 +509,8 @@ export const harnessModules: HarnessModule[] = [
   },
   {
     id: "g-speedo-module",
+    kind: "sub",
+    parent: "dashboard",
     name: "Speedo gauge (Veglia multi-function: speedo + GENERAT + RISCALD)",
     summary:
       "The Veglia speedometer is a multi-function gauge housing: speedo + odometer mechanism + GENERAT (alternator charge warning) + RISCALD (heater-fan-on indicator). wl-charge and wl-heater-fan are modelled as separate components but mountedIn: 'g-speedo'. 6-way GT 280 sealed connector at the back (existing in BOM).",
@@ -482,6 +538,8 @@ export const harnessModules: HarnessModule[] = [
   {
     id: "parking-lamps",
     name: "Front parking lamps (L + R)",
+    kind: "sub",
+    parent: "main-loom",
     summary:
       "The two front parking/position lamps as a detachable sub-unit. Wires through a single 4-pin GT 150 sealed connector — feed (with PARK override OR'd in), L lamp signal, R lamp signal (jumpered off L per factory piggyback), ground. Moved out of the front-clip module 2026-05-31 to give the parking lamps their own service-break.",
     componentIds: ["park-fl", "park-fr"],
@@ -509,6 +567,8 @@ export const harnessModules: HarnessModule[] = [
   {
     id: "washer-adapter",
     name: "Washer-adapter module (mechanical foot pump + electric pump in parallel)",
+    kind: "sub",
+    parent: "dashboard",
     summary:
       "Detachable foot-pump assembly that unplugs from the chassis loom behind a single 6-pin GT 150 connector (wa). Contains both the period-correct mechanical foot pump (whose built-in W/Washer Switch contact assembly fires the wiper-park self-cycle and triggers the electric pump) and the modern electric pump installed in parallel for redundancy — if either fails, swap the fluid tubes between them and the other carries the duty. The mechanical pump's pedal is the ONLY driver; there is no separate dash washer button after the 2026-05-31 refactor.",
     componentIds: ["washer-pump-switch", "washer-pump"],

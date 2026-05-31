@@ -5,7 +5,7 @@ import { validateModel, resolvedWires, allNodes } from "./index";
 import { relays, fuseBlocks } from "./relays";
 import { fuses } from "./fuses";
 import { ownedParts } from "./parts";
-import { harnessModules, moduleOf, moduleConnectors } from "./modules";
+import { harnessModules, moduleOf, moduleConnectors, MAIN_MODULE_IDS } from "./modules";
 import { switchComponents } from "./components";
 import { logicalBulkheads } from "./connectors";
 import { wires } from "./wires";
@@ -315,6 +315,40 @@ describe("model integrity", () => {
   // refactor accidentally adds a second connector to a leaf module (which
   // usually means the module's scope is wrong and the work belongs in a
   // sibling or a new module).
+  // Architectural categorization: every harness module is either a MAIN loom
+  // (engine or dashboard — the two trunk harnesses the whole car is built
+  // around) or a SUB-harness that plugs into exactly one main. This rule
+  // makes ownership unambiguous: no module can drift to belonging "kind of
+  // to both", which was the source of the sw3 / fc placement confusion.
+  it("every module declares kind = main|sub, and sub modules name a valid main parent", () => {
+    const mainIds = new Set<string>(MAIN_MODULE_IDS);
+    const violations: string[] = [];
+    let mainCount = 0;
+    for (const m of harnessModules) {
+      if (m.kind === "main") {
+        mainCount++;
+        if (!mainIds.has(m.id)) {
+          violations.push(`${m.id}: kind=main but id is not in MAIN_MODULE_IDS [${[...mainIds].join(",")}]`);
+        }
+        if (m.parent !== undefined) {
+          violations.push(`${m.id}: kind=main must NOT have a parent (got "${m.parent}")`);
+        }
+      } else if (m.kind === "sub") {
+        if (!m.parent) {
+          violations.push(`${m.id}: kind=sub MUST declare a parent main module`);
+        } else if (!mainIds.has(m.parent)) {
+          violations.push(`${m.id}: parent "${m.parent}" is not a valid main module — expected one of [${[...mainIds].join(",")}]`);
+        }
+      } else {
+        violations.push(`${m.id}: missing or invalid kind (got ${JSON.stringify((m as { kind?: unknown }).kind)})`);
+      }
+    }
+    if (mainCount !== mainIds.size) {
+      violations.push(`expected exactly ${mainIds.size} main modules, found ${mainCount}`);
+    }
+    expect(violations, `module categorization violations:\n  ${violations.join("\n  ")}`).toEqual([]);
+  });
+
   it("each leaf module owns ≤1 connector (only main-loom + dashboard are hubs)", () => {
     const HUBS_ALLOWED_MANY = new Set(["main-loom", "dashboard"]);
     const violations: string[] = [];

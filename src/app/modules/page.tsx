@@ -68,7 +68,16 @@ export default function ModulesPage() {
         <section key={m.id} data-module-id={m.id} className="rounded-lg border bg-panel break-inside-avoid">
           <div className="px-3 py-2 border-b flex items-baseline justify-between gap-2 flex-wrap">
             <div>
-              <h2 className="font-semibold">{m.name}</h2>
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2 className="font-semibold">{m.name}</h2>
+                {m.kind === "main" ? (
+                  <span className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded border bg-accent-2/15 text-accent-2 border-accent-2/40 whitespace-nowrap">main loom</span>
+                ) : (
+                  <span className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded border bg-panel-2 text-muted border-zinc-700 whitespace-nowrap" title={`Sub-harness of ${m.parent}`}>
+                    sub → {harnessModules.find((x) => x.id === m.parent)?.name ?? m.parent}
+                  </span>
+                )}
+              </div>
               <p className="text-xs text-muted mt-0.5">{m.summary}</p>
             </div>
             {(() => {
