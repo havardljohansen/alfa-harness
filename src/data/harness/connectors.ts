@@ -139,13 +139,13 @@ export const logicalBulkheads: LogicalBulkhead[] = [
   },
   {
     id: "fc",
-    name: "Fan-adapter interface (chassis loom ↔ fan adapter)",
-    zoneA: "engine-front",
-    zoneB: "engine-rear",
+    name: "Fan-adapter interface (mates with dashboard loom)",
+    zoneA: "dash",
+    zoneB: "dash",
     ways: 4,
     expectedPlugs: 1,
     purpose:
-      "Boundary connector between the chassis loom and whatever heater-fan adapter is fitted. Aptiv 4-way GT 280 sealed pair (male 13521461 / female 13521459) — same in-family as the existing bulkhead plugs, uses the same GT 280 terminals + seals you already own. 4 pins fixed on the chassis side regardless of which fan variant is used: pin 1 = gated 12V (~15 A from Bussmann rly-fan); pin 2 = ground (carries motor return + coil ground); pin 3 = HIGH-position signal (low current); pin 4 = LOW-position signal (low current). Today's adapter (3-wire fan = GND + HIGH winding + LOW winding) contains a single SPDT and uses pins 1/2/3 — pin 4 is provisioned for forward-compat with a future 4-wire smart fan. Swapping to a 2-wire fan: build an adapter using only pins 1+2 and capping 3+4. 4-way TPA (15430898 grey) is optional but recommended for vibration. PNs sourced via Custom Connector Kits 2026-05-29; verify in person before crimping.",
+      "Boundary connector between the dashboard loom and the heater-fan adapter. The heater fan + adapter live ON the cabin side of the firewall (the heater box is mounted to the firewall from the inside), so fc mates with the dashboard loom — moved 2026-05-31 from a direct engine-loom interface to a dash-loom interface. Cross-firewall traffic (fan power feed from rly-fan in the engine bay) rides the dashboard loom across bh2 to reach fc. Aptiv 4-way GT 280 sealed pair (male 13521461 / female 13521459) — same in-family as the existing bulkhead plugs, uses the same GT 280 terminals + seals you already own. 4 pins fixed on the chassis side regardless of which fan variant is used: pin 1 = gated 12V (~15 A from Bussmann rly-fan); pin 2 = ground (carries motor return + coil ground); pin 3 = HIGH-position signal (low current); pin 4 = LOW-position signal (low current). Today's adapter (3-wire fan = GND + HIGH winding + LOW winding) contains a single SPDT and uses pins 1/2/3 — pin 4 is provisioned for forward-compat with a future 4-wire smart fan. Swapping to a 2-wire fan: build an adapter using only pins 1+2 and capping 3+4. 4-way TPA (15430898 grey) is optional but recommended for vibration. PNs sourced via Custom Connector Kits 2026-05-29; verify in person before crimping.",
   },
   {
     id: "wa",

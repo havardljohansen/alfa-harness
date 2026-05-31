@@ -67,7 +67,10 @@ export const harnessModules: HarnessModule[] = [
     summary:
       "MAIN loom — one of the two trunk harnesses the whole car is built around. Carries everything in front of the firewall: the two bussed RTMRs (constant + ignition bus), the headlight PDM, every relay, both PWM modules, and the engine-mounted devices fed directly from the bus. The whole power-distribution cluster (battery + 2 RTMRs + PDM) mounts on the LEFT side of the engine bay near the front cross-member, so the firewall plugs land on the left and the front-clip umbilical (bh4) carries only the load wires forward to the lamps + horns. Mates with the dashboard loom across the firewall via bh1 + bh2 (conceptually one connector, physically split for handling).",
     componentIds: [
-      "rtmr-ign", "rtmr-const", "pdm", "battery", "flasher", "em1", "fc", "dl",
+      "rtmr-ign", "rtmr-const", "pdm", "battery", "flasher", "em1", "dl",
+      // fc removed 2026-05-31 — moved with the fc relocation to dashboard
+      // (heater fan is cabin-side, fc mates with the dashboard loom). See
+      // dashboard.componentIds below.
       // wiper MOVED to dashboard 2026-05-31 — sits on the cabin side of the
       // firewall, very close to the dash loom; short wires + matches physical install.
       "sw-brake", "sw-brake-2", "sw-reverse", "o2-sensor",
@@ -173,6 +176,11 @@ export const harnessModules: HarnessModule[] = [
       // washer-pump-switch + washer-pump moved to the washer-adapter module
       // 2026-05-31 (task #32 complete) — they form a detachable foot-pump
       // assembly behind the wa 6-pin GT 150 connector.
+      // fc moved to dashboard 2026-05-31 — the heater fan + adapter live on
+      // the cabin side of the firewall (heater box is mounted to the
+      // firewall from the inside), so fc mates with the dashboard loom.
+      // Fan-power feed crosses bh2 to reach fc from rly-fan in the engine bay.
+      "fc",
     ],
     contains: [
       "Ignition switch",
@@ -621,13 +629,15 @@ export const harnessModules: HarnessModule[] = [
 /** The bulkhead/cluster connector(s) each module plugs through — its boundary
  *  in a per-module diagram (wires to other modules terminate here). */
 export const moduleConnectors: Record<string, string[]> = {
-  "main-loom": ["bh1", "bh2", "bh3", "bh4", "em1", "fc", "dl"],
+  "main-loom": ["bh1", "bh2", "bh3", "bh4", "em1", "dl"],
   "front-clip": ["bh4"],
-  // sw3 moved to dashboard ownership 2026-05-31: the 3-way switch cluster
-  // physically sits ON the dashboard, so its connector mates with the dash
-  // loom (not directly with main-loom). Wires then continue across bh1/bh2
-  // to reach main-loom relays — see via=[sw3, bh1|bh2] on the affected wires.
-  dashboard: ["bh1", "bh2", "sw3"],
+  // sw3 + fc moved to dashboard ownership 2026-05-31: the 3-way switch
+  // cluster sits ON the dashboard, and the heater-fan / fan-adapter sits
+  // on the cabin side of the firewall (heater box is mounted to the
+  // firewall from the inside). Both connectors mate with the dash loom;
+  // any cross-firewall traffic (e.g. fan-power feed from rly-fan in the
+  // engine bay) rides bh1/bh2 between the engine loom and the dash loom.
+  dashboard: ["bh1", "bh2", "sw3", "fc"],
   "rear-boot": ["bh3"],
   "switch-cluster": ["sw3"],
   "engine-nord": ["em1"],

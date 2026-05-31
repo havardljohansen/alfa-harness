@@ -5,6 +5,11 @@ exports[`module-diagram topology — per-module snapshots > dashboard 1`] = `
   "boxes": [
     {
       "external": false,
+      "id": "fc",
+      "role": "connector",
+    },
+    {
+      "external": false,
       "id": "firewall",
       "role": "connector",
     },
@@ -70,6 +75,11 @@ exports[`module-diagram topology — per-module snapshots > dashboard 1`] = `
     },
     {
       "external": false,
+      "id": "sw3",
+      "role": "connector",
+    },
+    {
+      "external": false,
       "id": "usb-charge",
       "role": "device",
     },
@@ -98,6 +108,16 @@ exports[`module-diagram topology — per-module snapshots > dashboard 1`] = `
     "gnd-dash",
   ],
   "pairs": [
+    {
+      "a": "fc",
+      "b": "firewall",
+      "wireCount": 1,
+    },
+    {
+      "a": "fc",
+      "b": "sw3",
+      "wireCount": 2,
+    },
     {
       "a": "firewall",
       "b": "g-afr",
@@ -820,11 +840,6 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
     },
     {
       "external": false,
-      "id": "fc",
-      "role": "connector",
-    },
-    {
-      "external": false,
       "id": "firewall",
       "role": "connector",
     },
@@ -942,16 +957,6 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
       "wireCount": 2,
     },
     {
-      "a": "fc",
-      "b": "firewall",
-      "wireCount": 2,
-    },
-    {
-      "a": "fc",
-      "b": "rtmr-ign",
-      "wireCount": 1,
-    },
-    {
       "a": "firewall",
       "b": "o2-sensor",
       "wireCount": 1,
@@ -969,7 +974,7 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
     {
       "a": "firewall",
       "b": "rtmr-ign",
-      "wireCount": 13,
+      "wireCount": 14,
     },
     {
       "a": "pdm",
