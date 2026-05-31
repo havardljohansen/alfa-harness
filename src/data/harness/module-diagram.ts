@@ -7,7 +7,7 @@
 import { resolvedWires, allNodes } from "./index";
 import { harnessModules, moduleConnectors } from "./modules";
 import { relays } from "./relays";
-import { logicalBulkheads } from "./connectors";
+import { logicalBulkheads, connectorGroups, groupOf, isConnectorGroup } from "./connectors";
 
 const node = new Map(allNodes.map((n) => [n.id, n]));
 const relayBlock = new Map(relays.map((r) => [r.id, r.mountedIn]));
@@ -17,10 +17,18 @@ const componentBlock = new Map(
   ),
 );
 const connSet = new Set(logicalBulkheads.map((b) => b.id));
+const groupSet = new Set(connectorGroups.map((g) => g.id));
 
 export const displayId = (comp: string) =>
   relayBlock.get(comp) ?? componentBlock.get(comp) ?? comp;
-export const isConnector = (id: string) => connSet.has(id);
+// A "connector" in the diagram is either an individual logical bulkhead
+// (bh1, bh2, sw3, etc.) OR a connector-group id ("firewall") that represents
+// multiple bulkheads collapsed for visualization.
+export const isConnector = (id: string) => connSet.has(id) || groupSet.has(id);
+// Collapse an owned-connector reference to its visualization id: if the
+// connector belongs to a group, use the group; otherwise the connector id
+// itself.
+const toVisual = (connId: string) => groupOf(connId);
 export const isBlock = (id: string) => {
   const k = node.get(id)?.kind;
   return k === "fuse-block" || k === "distribution";
@@ -65,13 +73,18 @@ export function deriveModuleTopology(moduleId: string): ModuleTopology {
     w: { from: { component: string }; to: { component: string }; via?: string[] },
   ): string => {
     if (inModule.has(comp)) return displayId(comp);
+    // PREFER a connector THIS module owns — collapsed to its group if the
+    // connector is part of one (e.g. bh1 and bh2 both → "firewall" so the
+    // diagram shows ONE box for the conceptually-single firewall connection
+    // even though it's split into multiple physical plug pairs).
     const fromVia = (w.via ?? []).find((v) => ownedConn.has(v));
-    if (fromVia) return fromVia;
+    if (fromVia) return toVisual(fromVia);
     const other =
       w.from.component === comp ? w.to.component : w.from.component;
-    if (ownedConn.has(other)) return other;
+    if (ownedConn.has(other)) return toVisual(other);
+    // FALLBACK: any connector in via, even foreign-owned. Same group collapse.
     const anyVia = (w.via ?? []).find((v) => isConnector(v));
-    if (anyVia) return anyVia;
+    if (anyVia) return toVisual(anyVia);
     return displayId(comp);
   };
 

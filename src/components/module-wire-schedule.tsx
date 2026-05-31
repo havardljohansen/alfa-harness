@@ -13,7 +13,7 @@
  */
 import { resolvedWires } from "@/data/harness";
 import { modulesForWire } from "@/data/harness/modules";
-import { logicalBulkheads } from "@/data/harness/connectors";
+import { logicalBulkheads, connectorGroups } from "@/data/harness/connectors";
 import { diodes } from "@/data/harness/diodes";
 import { allNodes } from "@/data/harness";
 import { parseWireColor, swatchBackground } from "@/data/harness/wire-colors";
@@ -22,6 +22,10 @@ const nodeName = new Map(allNodes.map((n) => [n.id, n.name]));
 const bulkheadName = new Map(logicalBulkheads.map((b) => [b.id, b.name]));
 const diodeWireIds = new Set(diodes.map((d) => d.onWire));
 const mountedIn = new Map(allNodes.filter((n) => n.mountedIn).map((n) => [n.id, n.mountedIn!]));
+// When the user selects a connector GROUP id (e.g. "firewall") in the
+// diagram, expand it to its member bulkheads so wires whose via lists
+// reference the individual bulkheads also count as "touching" the group.
+const groupMembers = new Map(connectorGroups.map((g) => [g.id, g.memberIds]));
 
 const endLabel = (comp: string, term: string) => {
   const name = nodeName.get(comp);
@@ -38,13 +42,21 @@ function wireTouchesSelection(
   selection: Set<string>,
 ): boolean {
   if (selection.size === 0) return false;
+  // Expand group selections to their member bulkheads — a wire crossing
+  // bh1 (which is part of the "firewall" group) should count as touching
+  // when the user selected "firewall" in the diagram.
+  const expanded = new Set(selection);
+  for (const id of selection) {
+    const members = groupMembers.get(id);
+    if (members) for (const m of members) expanded.add(m);
+  }
   for (const ep of [w.from.component, w.to.component]) {
-    if (selection.has(ep)) return true;
+    if (expanded.has(ep)) return true;
     const host = mountedIn.get(ep);
-    if (host && selection.has(host)) return true;
+    if (host && expanded.has(host)) return true;
   }
   for (const v of w.via ?? []) {
-    if (selection.has(v)) return true;
+    if (expanded.has(v)) return true;
   }
   return false;
 }

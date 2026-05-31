@@ -40,7 +40,41 @@ interface LogicalBulkhead {
    *  the model-integrity test catches overflow into an extra plug as a
    *  refactor regression. */
   expectedPlugs?: number;
+  /** Optional GROUP this bulkhead belongs to. Multiple logical bulkheads can
+   *  share the same group id when they constitute ONE conceptual connection
+   *  that's been physically split for assembly reasons — e.g. the firewall
+   *  is logically one big dashboard↔engine connector, split across bh1+bh2
+   *  for handling. The module-page visualization collapses grouped bulkheads
+   *  to a single box keyed by the group id; the build sheets + wire schedule
+   *  + pin layouts still reference each bulkhead individually since they ARE
+   *  separate physical plugs. See `connectorGroups` below for group metadata.
+   */
+  partOf?: string;
 }
+
+/** Logical connector groups — multiple physical bulkheads that represent one
+ *  conceptual connection. The diagram collapses them; everything else (BOM,
+ *  wire schedule, pin layouts, build sheet) keeps the per-bulkhead detail.
+ */
+export const connectorGroups: { id: string; name: string; memberIds: string[]; purpose: string }[] = [
+  {
+    id: "firewall",
+    name: "Firewall (engine ↔ dashboard)",
+    memberIds: ["bh1", "bh2"],
+    purpose:
+      "The single conceptual connection between the engine loom and the dashboard loom — split across multiple physical plug pairs for ease of handling, but treated as ONE connector in the visualization so the diagram doesn't show two boxes for what's structurally one boundary. Members ride through the same firewall hole(s) and disconnect together when separating the dash from the engine loom.",
+  },
+];
+
+const groupByMember = new Map<string, string>();
+for (const g of connectorGroups) for (const m of g.memberIds) groupByMember.set(m, g.id);
+
+/** Returns the group id if this bulkhead belongs to one, otherwise the id itself.
+ *  Used by the diagram-topology helper to collapse split-for-assembly connector
+ *  pairs into a single visual box. */
+export const groupOf = (bulkheadId: string) => groupByMember.get(bulkheadId) ?? bulkheadId;
+/** Is this id a connector-group id (as opposed to an individual bulkhead)? */
+export const isConnectorGroup = (id: string) => connectorGroups.some((g) => g.id === id);
 
 export const logicalBulkheads: LogicalBulkhead[] = [
   {
@@ -50,6 +84,7 @@ export const logicalBulkheads: LogicalBulkhead[] = [
     zoneB: "dash",
     ways: 12,
     expectedPlugs: 2,
+    partOf: "firewall",
     purpose:
       "Ignition feeds, sender signals (temp/oil/tach), charge lamp, dash power, wiper coil feeds + wiper-motor outputs (after wiper moved to dashboard module 2026-05-31), heater-fan tell-tale (RISCALD), headlight switch constant feed, flash constant feed, Veglia fuel-gauge bi-metal loop. Main firewall crossing — bumped from 2× 10-way (20 cavities, fully populated) to 2× 12-way (24 cavities, ~22 wires used) to fit the wiper outputs + future washer-pump output across BH1.",
   },
@@ -60,6 +95,7 @@ export const logicalBulkheads: LogicalBulkhead[] = [
     zoneB: "dash",
     ways: 12,
     expectedPlugs: 2,
+    partOf: "firewall",
     purpose:
       "Relay-coil triggers and low-current lighting from the dash switches: headlight enable/low/high, turn L/R, hazard, horn, position feed, tell-tales, plus the PARK key-off override leg (sw-headlight.58 → bh2 → main-loom → bh3/bh4 → front parking + rear tails, added 2026-05-31 with the dashboard-to-outside-lamp routing rule). Bumped from 1× 12-way to 2× 12-way (24 cavities, 13 wires used) to fit the PARK-override pair — matches the bh1 layout and gives the firewall symmetric 2×12-way headers.",
   },

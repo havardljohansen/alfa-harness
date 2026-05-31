@@ -6,7 +6,7 @@ import { circuits } from "@/data/harness/circuits";
 import { harnessModules } from "@/data/harness/modules";
 import { relays, fuseBlocks } from "@/data/harness/relays";
 import { fuses } from "@/data/harness/fuses";
-import { connectors, logicalBulkheads } from "@/data/harness/connectors";
+import { connectors, logicalBulkheads, connectorGroups } from "@/data/harness/connectors";
 import { gaugeSpecs, lengthBands } from "@/data/harness/zones";
 import { BlockGrid, ConnectorGrid } from "@/components/layout-grids";
 import type { CircuitGroup, GaugeClass } from "@/data/harness/types";
@@ -21,8 +21,22 @@ const cutByBand = new Map(lengthBands.map((b) => [b.id, b.cutMm] as const));
 const circuitGroup = new Map(circuits.map((c) => [c.id, c.group]));
 const node = new Map(allNodes.map((n) => [n.id, n]));
 const moduleName = new Map(harnessModules.flatMap((m) => m.componentIds.map((c) => [c, m.name] as const)));
-const connName = new Map(logicalBulkheads.map((c) => [c.id, c.name]));
-const physForLogical = (id: string) => connectors.filter((c) => c.id === id || c.id.startsWith(id + "-"));
+// Display name for connectors AND connector groups. Groups collapse multiple
+// physical bulkheads (e.g. bh1+bh2 → "firewall") into a single visual box.
+const connName = new Map<string, string>([
+  ...logicalBulkheads.map((c) => [c.id, c.name] as const),
+  ...connectorGroups.map((g) => [g.id, g.name] as const),
+]);
+const groupMembers = new Map(connectorGroups.map((g) => [g.id, g.memberIds]));
+// For a focused box, find every physical connector to display. If the box
+// is a connector GROUP id (e.g. "firewall"), expand to every member's
+// physical plugs so the user sees all of them stacked. Otherwise return
+// the plugs matching that single logical bulkhead.
+const physForLogical = (id: string) => {
+  const members = groupMembers.get(id);
+  const ids = members ?? [id];
+  return connectors.filter((c) => ids.some((m) => c.id === m || c.id.startsWith(m + "-")));
+};
 const wireById = new Map(resolvedWires.map((w) => [w.id, w] as const));
 
 // Categorical fallback for connections whose first wire has no `color` set

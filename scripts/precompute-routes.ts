@@ -17,21 +17,28 @@
 import { writeFileSync } from "node:fs";
 import { resolvedWires, allNodes } from "../src/data/harness";
 import { harnessModules, moduleConnectors } from "../src/data/harness/modules";
+import { logicalBulkheads, groupOf } from "../src/data/harness/connectors";
 import { solveCircleUncached, optimalOrder, type REdge, type Routed } from "../src/lib/circle-route";
 
 const node = new Map(allNodes.map((n) => [n.id, n]));
 const isGround = (id: string) => node.get(id)?.kind === "ground";
+const isConnector = (id: string) => logicalBulkheads.some((b) => b.id === id);
 
 function buildSubgraph(moduleId: string) {
   const mod = harnessModules.find((m) => m.id === moduleId)!;
   const inModule = new Set(mod.componentIds);
   const ownedConn = new Set(moduleConnectors[moduleId] ?? []);
+  // Mirror module-diagram.ts resolve(): prefer owned connector (collapsed
+  // to its group if it has one), then any-via-connector fallback, then
+  // the raw external component.
   const resolve = (comp: string, w: { from: { component: string }; to: { component: string }; via?: string[] }) => {
     if (inModule.has(comp)) return comp;
     const fromVia = (w.via ?? []).find((v) => ownedConn.has(v));
-    if (fromVia) return fromVia;
+    if (fromVia) return groupOf(fromVia);
     const other = w.from.component === comp ? w.to.component : w.from.component;
-    if (ownedConn.has(other)) return other;
+    if (ownedConn.has(other)) return groupOf(other);
+    const anyVia = (w.via ?? []).find((v) => isConnector(v));
+    if (anyVia) return groupOf(anyVia);
     return comp;
   };
   const idx = new Map<string, number>();

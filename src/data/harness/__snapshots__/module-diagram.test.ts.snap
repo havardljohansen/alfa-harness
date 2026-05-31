@@ -5,12 +5,7 @@ exports[`module-diagram topology — per-module snapshots > dashboard 1`] = `
   "boxes": [
     {
       "external": false,
-      "id": "bh1",
-      "role": "connector",
-    },
-    {
-      "external": false,
-      "id": "bh2",
+      "id": "firewall",
       "role": "connector",
     },
     {
@@ -104,82 +99,62 @@ exports[`module-diagram topology — per-module snapshots > dashboard 1`] = `
   ],
   "pairs": [
     {
-      "a": "bh1",
+      "a": "firewall",
       "b": "g-afr",
       "wireCount": 1,
     },
     {
-      "a": "bh1",
+      "a": "firewall",
       "b": "ign-switch",
       "wireCount": 3,
     },
     {
-      "a": "bh1",
+      "a": "firewall",
       "b": "int-light",
       "wireCount": 1,
     },
     {
-      "a": "bh1",
+      "a": "firewall",
       "b": "sw-flash",
-      "wireCount": 1,
-    },
-    {
-      "a": "bh1",
-      "b": "sw-hazard",
-      "wireCount": 1,
-    },
-    {
-      "a": "bh1",
-      "b": "sw-headlight",
-      "wireCount": 1,
-    },
-    {
-      "a": "bh1",
-      "b": "sw-turn",
-      "wireCount": 1,
-    },
-    {
-      "a": "bh1",
-      "b": "usb-charge",
-      "wireCount": 1,
-    },
-    {
-      "a": "bh1",
-      "b": "wiper",
-      "wireCount": 3,
-    },
-    {
-      "a": "bh2",
-      "b": "sw-flash",
-      "wireCount": 1,
-    },
-    {
-      "a": "bh2",
-      "b": "sw-hazard",
       "wireCount": 2,
     },
     {
-      "a": "bh2",
-      "b": "sw-headlight",
-      "wireCount": 4,
+      "a": "firewall",
+      "b": "sw-hazard",
+      "wireCount": 3,
     },
     {
-      "a": "bh2",
+      "a": "firewall",
+      "b": "sw-headlight",
+      "wireCount": 5,
+    },
+    {
+      "a": "firewall",
       "b": "sw-horn",
       "wireCount": 2,
     },
     {
-      "a": "bh2",
+      "a": "firewall",
       "b": "sw-turn",
-      "wireCount": 2,
+      "wireCount": 3,
     },
     {
-      "a": "bh2",
+      "a": "firewall",
+      "b": "usb-charge",
+      "wireCount": 1,
+    },
+    {
+      "a": "firewall",
+      "b": "wiper",
+      "wireCount": 3,
+    },
+    {
+      "a": "firewall",
       "b": "wl-main",
       "wireCount": 1,
     },
     {
-      "a": "bh2",
+      "a": "firewall",
       "b": "wl-turn",
       "wireCount": 2,
     },
@@ -658,12 +633,12 @@ exports[`module-diagram topology — per-module snapshots > g-fuel-module 1`] = 
   "boxes": [
     {
       "external": false,
-      "id": "bh1",
+      "id": "bh3",
       "role": "connector",
     },
     {
       "external": false,
-      "id": "bh3",
+      "id": "firewall",
       "role": "connector",
     },
     {
@@ -687,14 +662,14 @@ exports[`module-diagram topology — per-module snapshots > g-fuel-module 1`] = 
   ],
   "pairs": [
     {
-      "a": "bh1",
-      "b": "g-fuel",
-      "wireCount": 2,
-    },
-    {
       "a": "bh3",
       "b": "g-fuel",
       "wireCount": 1,
+    },
+    {
+      "a": "firewall",
+      "b": "g-fuel",
+      "wireCount": 2,
     },
     {
       "a": "g-afr",
@@ -715,7 +690,7 @@ exports[`module-diagram topology — per-module snapshots > g-speedo-module 1`] 
   "boxes": [
     {
       "external": false,
-      "id": "bh1",
+      "id": "firewall",
       "role": "connector",
     },
     {
@@ -732,7 +707,7 @@ exports[`module-diagram topology — per-module snapshots > g-speedo-module 1`] 
   "grounds": [],
   "pairs": [
     {
-      "a": "bh1",
+      "a": "firewall",
       "b": "g-speedo",
       "wireCount": 2,
     },
@@ -750,7 +725,7 @@ exports[`module-diagram topology — per-module snapshots > g-tach-module 1`] = 
   "boxes": [
     {
       "external": false,
-      "id": "bh1",
+      "id": "firewall",
       "role": "connector",
     },
     {
@@ -772,7 +747,7 @@ exports[`module-diagram topology — per-module snapshots > g-tach-module 1`] = 
   "grounds": [],
   "pairs": [
     {
-      "a": "bh1",
+      "a": "firewall",
       "b": "g-tach",
       "wireCount": 2,
     },
@@ -795,7 +770,7 @@ exports[`module-diagram topology — per-module snapshots > g-temp-module 1`] = 
   "boxes": [
     {
       "external": false,
-      "id": "bh1",
+      "id": "firewall",
       "role": "connector",
     },
     {
@@ -807,7 +782,7 @@ exports[`module-diagram topology — per-module snapshots > g-temp-module 1`] = 
   "grounds": [],
   "pairs": [
     {
-      "a": "bh1",
+      "a": "firewall",
       "b": "g-temp",
       "wireCount": 1,
     },
@@ -822,16 +797,6 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
       "external": false,
       "id": "battery",
       "role": "device",
-    },
-    {
-      "external": false,
-      "id": "bh1",
-      "role": "connector",
-    },
-    {
-      "external": false,
-      "id": "bh2",
-      "role": "connector",
     },
     {
       "external": false,
@@ -856,6 +821,11 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
     {
       "external": false,
       "id": "fc",
+      "role": "connector",
+    },
+    {
+      "external": false,
+      "id": "firewall",
       "role": "connector",
     },
     {
@@ -912,51 +882,6 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
       "wireCount": 2,
     },
     {
-      "a": "bh1",
-      "b": "em1",
-      "wireCount": 4,
-    },
-    {
-      "a": "bh1",
-      "b": "external-engine-front",
-      "wireCount": 2,
-    },
-    {
-      "a": "bh1",
-      "b": "o2-sensor",
-      "wireCount": 1,
-    },
-    {
-      "a": "bh1",
-      "b": "rtmr-const",
-      "wireCount": 6,
-    },
-    {
-      "a": "bh1",
-      "b": "rtmr-ign",
-      "wireCount": 9,
-    },
-    {
-      "a": "bh2",
-      "b": "fc",
-      "wireCount": 2,
-    },
-    {
-      "a": "bh2",
-      "b": "pdm",
-      "wireCount": 4,
-    },
-    {
-      "a": "bh2",
-      "b": "rtmr-const",
-      "wireCount": 8,
-    },
-    {
-      "a": "bh2",
-      "b": "rtmr-ign",
-      "wireCount": 4,
-    },
-    {
       "a": "bh3",
       "b": "rtmr-const",
       "wireCount": 2,
@@ -993,6 +918,11 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
     },
     {
       "a": "em1",
+      "b": "firewall",
+      "wireCount": 4,
+    },
+    {
+      "a": "em1",
       "b": "rtmr-const",
       "wireCount": 1,
     },
@@ -1003,13 +933,43 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
     },
     {
       "a": "external-engine-front",
+      "b": "firewall",
+      "wireCount": 2,
+    },
+    {
+      "a": "external-engine-front",
       "b": "rtmr-ign",
+      "wireCount": 2,
+    },
+    {
+      "a": "fc",
+      "b": "firewall",
       "wireCount": 2,
     },
     {
       "a": "fc",
       "b": "rtmr-ign",
       "wireCount": 1,
+    },
+    {
+      "a": "firewall",
+      "b": "o2-sensor",
+      "wireCount": 1,
+    },
+    {
+      "a": "firewall",
+      "b": "pdm",
+      "wireCount": 4,
+    },
+    {
+      "a": "firewall",
+      "b": "rtmr-const",
+      "wireCount": 14,
+    },
+    {
+      "a": "firewall",
+      "b": "rtmr-ign",
+      "wireCount": 13,
     },
     {
       "a": "pdm",
