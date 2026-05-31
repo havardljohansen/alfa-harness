@@ -71,12 +71,12 @@ export const logicalBulkheads: LogicalBulkhead[] = [
   },
   {
     id: "bh4",
-    name: "Front clip — lighting, blinkers & horn",
+    name: "Front clip — lamps + horn (downstream of PDM in main-loom)",
     zoneA: "engine-rear",
     zoneB: "engine-front",
     ways: 12,
     purpose:
-      "The whole front-of-car module unplugs here: headlight PDM + beams, front position lamps + PARK key-off override, front turn signals + side repeaters, and the horns. Beam-relay triggers and the main-beam tell-tale pass through from the dash; the turn/horn relay outputs come from the main loom. Piggybacks keep the pin count down: one front-position feed (RH jumpers off LH), and the side repeaters jumper off the front indicators. The PDM's battery feed (ring) and the front-clip ground trunk are separate heavy cables, so this one 12-way signal plug frees the front clip. (Bumped from 8-way to 12-way after the headlight refactor added w-park-override-fr — 9 wires in an 8-way overflowed to 2 plugs, defeating the 'one plug frees the clip' design intent.)",
+      "Front-of-car lamps + horns unplug here. Carries PDM beam outputs (rly-low.87 + rly-high.87) forward to the headlights, main-beam tell-tale return back to the dash, plus turn-relay outputs ×2 + horn-relay output + front-position feed + PARK key-off override leg. Piggybacks keep the pin count down: one front-position feed (RH jumpers off LH), and the side repeaters jumper off the front indicators. The front-clip ground trunk is a separate heavy cable, not through BH4. REFACTORED 2026-05-31: the PDM + beam relays were moved into the main-loom module — they physically cluster with the RTMRs + battery in the LH front fender — so BH4 is now strictly the loom→front-lamps umbilical, not the loom→PDM+lamps boundary. (Bumped from 8-way to 12-way during the 2026-05 headlight refactor after w-park-override-fr was added.)",
   },
   {
     id: "em1",
