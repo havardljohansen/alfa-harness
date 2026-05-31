@@ -160,11 +160,13 @@ export const wires: Wire[] = [
   // =========================================================================
   { id: "w-g-fuel-i", label: "GAUGE.+I", name: "Ignition bus → gauges feed", circuit: "c-instruments", from: { component: "rtmr-ign", terminal: "f-ign-2" }, to: { component: "g-fuel", terminal: "+" }, gaugeClass: "signal", route: ["engine-front", "dash"], via: ["bh1"], color: "Pink" },
   // Veglia bi-metal fuel gauge heater loop — TWO wires (out + back) between
-  // gauge and sender, both crossing BH3. Distinct IDs from w-fuel-out (the
-  // fuel-relay output to the pump, line ~290 below). See ARCHITECTURE.md
-  // § Dash gauge architecture.
-  { id: "w-fuel-loop-out", label: "FUEL.LOOP.OUT", name: "Fuel gauge heater-loop OUT → tank sender", circuit: "c-instruments", from: { component: "g-fuel", terminal: "out" }, to: { component: "snd-fuel", terminal: "in" }, gaugeClass: "signal", route: ["dash", "rear"], via: ["bh3"], color: "Yellow/Black" },
-  { id: "w-fuel-loop-back", label: "FUEL.LOOP.BACK", name: "Tank sender → fuel gauge heater-loop BACK", circuit: "c-instruments", from: { component: "snd-fuel", terminal: "out" }, to: { component: "g-fuel", terminal: "back" }, gaugeClass: "signal", route: ["rear", "dash"], via: ["bh3"], color: "Yellow/Black" },
+  // gauge and sender. PHYSICAL routing: dash → BH1 (firewall) → main-loom
+  // transit → BH3 → rear (under-floor). Both connectors annotated in `via`
+  // so the connector audit + validator reflect true cavity pressure.
+  // Distinct IDs from w-fuel-out (the fuel-relay output to the pump, line
+  // ~290 below). See ARCHITECTURE.md § Dash gauge architecture.
+  { id: "w-fuel-loop-out", label: "FUEL.LOOP.OUT", name: "Fuel gauge heater-loop OUT → tank sender", circuit: "c-instruments", from: { component: "g-fuel", terminal: "out" }, to: { component: "snd-fuel", terminal: "in" }, gaugeClass: "signal", route: ["dash", "engine-front", "rear"], via: ["bh1", "bh3"], color: "Yellow/Black" },
+  { id: "w-fuel-loop-back", label: "FUEL.LOOP.BACK", name: "Tank sender → fuel gauge heater-loop BACK", circuit: "c-instruments", from: { component: "snd-fuel", terminal: "out" }, to: { component: "g-fuel", terminal: "back" }, gaugeClass: "signal", route: ["rear", "engine-front", "dash"], via: ["bh3", "bh1"], color: "Yellow/Black" },
   // === EM1 pin 4 — coolant temp signal ===
   { id: "w-em1-tsig-chassis", label: "TEMP.SIG", name: "EM1 pin 4 → temp gauge", circuit: "c-instruments", from: { component: "em1", terminal: "pin-4" }, to: { component: "g-temp", terminal: "s" }, gaugeClass: "signal", route: ["engine-rear", "dash"], via: ["bh1"], color: "White/Black" },
   { id: "w-em1-tsig-engine-nord", label: "TEMP.S", name: "Nord temp sender → EM1 pin 4", circuit: "c-instruments", from: { component: "snd-temp", terminal: "s" }, to: { component: "em1", terminal: "pin-4" }, gaugeClass: "signal", route: ["engine-rear"], color: "White/Black" },
