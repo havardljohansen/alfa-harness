@@ -536,21 +536,49 @@ export const bomGaps: BomGap[] = [
   },
   {
     id: "service-break-connectors",
-    item: "Service-break connectors at engine-bay devices — mix of 2-way GT 280 + 1-way MP 280",
-    qty: "5× 2-way GT 280 sealed pairs + 4× 1-way MP 280 sealed pairs (housings only — terminals/seals from existing stock)",
+    item: "Service-break connectors — chassis-loom inline disconnects (3-family mix after 2026-05-31 refactor)",
+    qty: "2× 2-way GT 280 + 3× 2-way GT 150 + 2× 1-way MP 280 = 7 connector pairs",
     category: "connector-housing",
     reason:
-      "Inline sealed connectors at devices that are routinely replaced or environmentally exposed — unplug for swap instead of cut-and-recrimp. Indicator-spare pairs (front turns + side repeaters) DROPPED per design review 2026-05-29 (can be added later if needed). Refined to use the right connector size per actual wire count: true 2-wire devices get 2-way GT 280, single-wire-with-case-ground devices (senders + narrowband O2) get 1-way MP 280. No more capped cavities — when a cavity will permanently be unused, use the smaller housing instead.",
+      "Inline sealed connectors at devices that are routinely replaced or environmentally exposed — unplug for swap instead of cut-and-recrimp. REFACTORED 2026-05-31: engine sensors (snd-temp, snd-oil, sw-oillight, o2-sensor) NO LONGER get service-breaks — the entire engine pigtail unplugs as a unit at em1, no per-sensor break needed. Right-sized to actual wire count: fuel-pump stays GT 280 (high current ~5 A); brake + reverse switches move to the lighter GT 150 family (signal-gauge wires fit GT 150's 1.5 mm tab); front blinkers (turn-fl, turn-fr) use 1-way MP 280 (case-grounded at the fender, single signal feed).",
     suggestion:
-      "Two-way GT 280 sealed (for sw-brake, snd-temp, sw-reverse, fuel-pump — all true 2-wire devices + 1 spare pair):\n" +
-      "  829-13518847 × 5 (2-way GT 280 MALE, was 15326678)\n" +
-      "  829-13518845 × 5 (2-way GT 280 FEMALE, was 15326679)\n" +
-      "  829-15430899 × 5 (2-way GT 280 TPA grey)\n" +
-      "\nOne-way MP 280 sealed (for snd-oil, sw-oillight, o2-sensor — single-wire + case-grounded + 1 spare pair):\n" +
-      "  829-12065171 × 4 (1-way MP 280 sealed MALE)\n" +
-      "  829-12065170 × 4 (1-way MP 280 sealed FEMALE — pairing with 12065171 male verified 2026-05-29)\n" +
-      "  (No TPA — 1-way primary lock is sufficient)\n" +
-      "\nTerminals + seals: existing GT 280 + MP 280 stock covers both. 1-way uses MP 280 terminals (12110843/45/847/12129409 owned) and MP 280 single-wire seals (15324982/981/985 owned) — same as the block-rear / device-end crimps. 2-way uses GT 280 terminals + seals from order 280336112 (terminal top-up below covers the incremental draw). NOT modeled as wire-graph nodes — these are physical service-break points the builder inserts during assembly.",
+      "TWO-WAY GT 280 sealed (for fuel-pump only — high current, must stay GT 280):\n" +
+      "  829-13518847 × 2 (2-way GT 280 MALE — fuel-pump + 1 spare)\n" +
+      "  829-13518845 × 2 (2-way GT 280 FEMALE)\n" +
+      "  829-15430899 × 2 (2-way GT 280 TPA grey)\n" +
+      "\nTWO-WAY GT 150 sealed (for sw-brake + sw-reverse — signal-gauge service breaks):\n" +
+      "  829-13510099 × 3 (2-way GT 150 MALE — brake + reverse + 1 spare; volume tier at qty 5 if cart math allows)\n" +
+      "  829-13510085 × 3 (2-way GT 150 FEMALE)\n" +
+      "  829-15355128 × 3 (2-way GT 150 TPA — Corsa GT150.45-TPA-2)\n" +
+      "\nONE-WAY MP 280 sealed (for turn-fl + turn-fr front blinkers — case-grounded at the fender):\n" +
+      "  829-12065171 × 2 (1-way MP 280 MALE)\n" +
+      "  829-12065170 × 2 (1-way MP 280 FEMALE)\n" +
+      "  (No TPA — 1-way primary lock is sufficient. No spare — these are simple, replace from next order if borked.)\n" +
+      "\nTerminals + seals: 2-way GT 280 + 1-way MP 280 use existing GT 280 / MP 280 stock. 2-way GT 150 draws from the consolidated gt150-family-kit entry below (covers dl + sw3 + the 2-way breaks). NOT modeled as wire-graph nodes — these are physical service-break points the builder inserts during assembly.",
+  },
+  {
+    id: "fuel-gauge-connector",
+    item: "Fuel-gauge connector — 5-pin GT 150 sealed kit (NEW per Veglia bi-metal refactor)",
+    qty: "1 connector pair (kit, includes terminals + seals)",
+    category: "connector-housing",
+    reason: "The original Veglia/Jaeger fuel gauge is bi-metal heater architecture with 5 wires at the gauge (+I, heater-loop out, heater-loop back, ill, ground) — NOT the simplified 4-wire voltage-sensing the model assumed pre-2026-05-31. The 5-pin GT 150 sealed kit pair at the gauge gives clean service-breakability without spades. Kits include their own terminals + seals (Corsa Technic confirms GT150.45-5S/5P kits ship with housing + 5 contacts + 5 seals), so no separate terminal draw. See ARCHITECTURE.md § Dash gauge architecture.",
+    suggestion:
+      "  829-13519053 × 1 (5-way GT 150 MALE kit — GT150.45-5P, ships with 5 pin contacts + 5 seals)\n" +
+      "  829-13519051 × 1 (5-way GT 150 FEMALE kit — GT150.45-5S, ships with 5 socket contacts + 5 seals)\n" +
+      "  829-15418547 × 2 (5-way GT 150 TPA — purple, optional but recommended; one per housing half)\n" +
+      "No separate terminal/seal order needed for this connector — kits cover it.",
+  },
+  {
+    id: "bh3-12way-upgrade",
+    item: "Additional 12-way GT 280 sealed pair — BH3 bumped from 8-way after Veglia refactor",
+    qty: "1 extra 12-way pair (was 3 owned, now need 4)",
+    category: "connector-housing",
+    reason: "The 2026-05-31 Veglia bi-metal refactor added a second fuel-loop wire across BH3, overflowing the 8-way (was 8/8 full). BH3 bumps to 12-way (9/12 used) and the owned 8-way pair (15326655/54) becomes a spare. Need 1 more 12-way GT 280 pair (matching the 3 already owned) — 12-way is the right repurposable size since we already stock the terminals + TPAs for it.",
+    suggestion:
+      "  829-15326915 × 1 (12-way GT 280 sealed MALE — matches the 3 owned)\n" +
+      "  829-15326910 × 1 (12-way GT 280 sealed FEMALE)\n" +
+      "  829-15436200 × 1 (12-way GT 280 TPA grey — 1 extra; the 2-spare TPAs from order 280336112 are committed to other slots)\n" +
+      "Terminals + seals: existing GT 280 stock covers (BH3 draws signal + medium gauge — covered by ongoing terminal top-up).",
   },
   {
     id: "service-break-terminals-topup",
