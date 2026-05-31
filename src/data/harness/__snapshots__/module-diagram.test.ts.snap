@@ -222,41 +222,6 @@ exports[`module-diagram topology — per-module snapshots > dashboard 1`] = `
 }
 `;
 
-exports[`module-diagram topology — per-module snapshots > dim-adapter 1`] = `
-{
-  "boxes": [
-    {
-      "external": false,
-      "id": "dl",
-      "role": "connector",
-    },
-    {
-      "external": true,
-      "id": "g-fuel",
-      "role": "device",
-    },
-    {
-      "external": false,
-      "id": "instr-pwm",
-      "role": "device",
-    },
-  ],
-  "grounds": [],
-  "pairs": [
-    {
-      "a": "dl",
-      "b": "instr-pwm",
-      "wireCount": 3,
-    },
-    {
-      "a": "g-fuel",
-      "b": "instr-pwm",
-      "wireCount": 1,
-    },
-  ],
-}
-`;
-
 exports[`module-diagram topology — per-module snapshots > engine-155ts 1`] = `
 {
   "boxes": [

@@ -192,6 +192,11 @@ export const harnessModules: HarnessModule[] = [
       // firewall from the inside), so fc mates with the dashboard loom.
       // Fan-power feed crosses bh2 to reach fc from rly-fan in the engine bay.
       "fc",
+      // instr-pwm moved 2026-05-31 (rev) — the dim-adapter module was
+      // dropped; the PWM dimmer is just a small dashboard component now.
+      // dl service-break connector + wire-level architecture stays as-is
+      // pending follow-up (see task #38).
+      "instr-pwm",
     ],
     contains: [
       "Ignition switch",
@@ -383,38 +388,13 @@ export const harnessModules: HarnessModule[] = [
       "FOR A 4-WIRE SMART FAN SWAP: build a pass-through variant carrying all four fc pins straight to the smart fan's matching 4-pin connector. The smart fan's internal controller interprets the signals.",
     ],
   },
-  {
-    id: "dim-adapter",
-    name: "Dashboard-illumination adapter module (PWM today, passthrough optional)",
-    kind: "sub",
-    parent: "dashboard",
-    summary:
-      "Tiny detachable sub-harness behind the dl 4-pin connector that controls the dashboard gauge / panel illumination. Today: PWM variant — a small dimmer module (instr-pwm) driven by the switch's DIM / BRIGHT preset signals. Swap-in compatible with a PASSTHROUGH variant (no PWM, switch positions both = full brightness via dl pin 1). Controls DASHBOARD ILLUMINATION ONLY — gauge faces, warning-lamp legends, panel symbols. The interior dome light is a completely separate circuit (constant-bus + door-switch ground); this connector and module have no relation to it.",
-    componentIds: ["instr-pwm"],
-    contains: [
-      "PWM dimmer module (instr-pwm) — small low-current dimmer driven by the preset inputs (.lo / .hi). Outputs one daisy-chained PWM feed to every gauge illumination bulb.",
-      "dl female half + adapter-side pigtails (~50–100 mm)",
-      "Small inline plastic enclosure or heat-shrink bundle behind the dashboard",
-    ],
-    interfaces: [
-      "dl — 4-pin GT 280 sealed pair to the chassis side. Pin 1 = gated 12V from the diode-OR (PASSTHROUGH path — unused in PWM variant), pin 2 = ground (local gnd-dash), pin 3 = BRIGHT signal → instr-pwm.hi, pin 4 = DIM signal → instr-pwm.lo. PWM output is a separate daisy-chain wire (w-ill-out) from instr-pwm.out into the gauge cluster.",
-    ],
-    ground: "Local gnd-dash via dl pin 2. The dim adapter sits on the dash side so no firewall crossing is needed for the ground return.",
-    parts: [
-      "PWM dimmer module — aftermarket low-current 12 V dimmer with two preset inputs (DIM + BRIGHT) and a single PWM output (Amazon / eBay / icstation, ~$8–15). NOT Mouser.",
-      "dl connector — 4-way GT 150 sealed pair (PNs TBD — confirm at order time per PHYSICAL-TODO). Chassis-side male, adapter-side female. GT 150 family (1.5 mm tab, signal-only) chosen over GT 280 on 2026-05-30: dl carries no load currents (max ~2 A) and the GT 280 sealed 4-way is stocked out at Mouser. GT 150 terminals + cable seals at 22-20 AWG; do NOT use the GT 280 terminals on hand (different tab width).",
-      "~50–100 mm of signal-gauge wire (4 conductors, mostly 22-20 AWG) for the adapter pigtails.",
-      "Small sealed plastic enclosure or large heat-shrink bundle for the dimmer PCB.",
-      "1 × cavity plug 15305170 if pin 1 unused on the adapter-side female (PWM variant).",
-    ],
-    steps: [
-      "Bench-build the adapter on a small PCB or in a sealed plastic box: mount the dimmer module, run pigtails to the dl female half on one side (pins 2/3/4) and to a single daisy-chain output wire on the other (instr-pwm.out → first gauge.ill).",
-      "Wire: dl pin 2 → dimmer GND, pin 3 → dimmer BRIGHT preset (.hi input), pin 4 → dimmer DIM preset (.lo input), dimmer OUT → daisy-chained gauge .ill terminals. Pin 1 LEAVE UNCONNECTED on the adapter side (cavity plug it).",
-      "Install behind the dashboard, accessible without removing the gauges. Mate dl; route the daisy-chain output to the first gauge, then jumper across to the rest.",
-      "Bench-test: 12V on pin 3 (BRIGHT) should give a bright PWM output to the bulbs; 12V on pin 4 (DIM) should give a dimmer PWM output. Both signals dead → output dead.",
-      "FOR THE PASSTHROUGH VARIANT (no PWM, simpler build): skip the dimmer module. Wire dl pin 1 → first gauge .ill (daisy-chain). Cap pins 3 + 4 on the adapter side. Result: switch DIM and BRIGHT both give full brightness; switch OFF kills the lamps.",
-    ],
-  },
+  // dim-adapter module DROPPED 2026-05-31 (rev): the PWM module (instr-pwm)
+  // is now a plain dashboard component. Its dl service-break connector +
+  // internal wiring are tracked in task #35 for follow-up simplification
+  // (probably drop dl entirely, run direct wires from sw-instr to
+  // instr-pwm, model the gauge ill daisy chain explicitly). Skipping
+  // those wire-level changes for now per "deal with how the module works
+  // later" — this commit just removes the module-level abstraction.
   {
     id: "switch-cluster",
     name: "3-way switch cluster (mates with dashboard loom)",
@@ -624,13 +604,15 @@ export const moduleConnectors: Record<string, string[]> = {
   // firewall from the inside). Both connectors mate with the dash loom;
   // any cross-firewall traffic (e.g. fan-power feed from rly-fan in the
   // engine bay) rides bh1/bh2 between the engine loom and the dash loom.
-  dashboard: ["bh1", "bh2", "sw3", "fc"],
+  dashboard: ["bh1", "bh2", "sw3", "fc", "dl"],
   "rear-boot": ["bh3"],
   "switch-cluster": ["sw3"],
   "engine-nord": ["em1"],
   "engine-155ts": ["em1"],
   "fan-adapter": ["fc"],
-  "dim-adapter": ["dl"],
+  // dim-adapter module dropped 2026-05-31 (rev) — dl now lives as a generic
+  // service-break inside dashboard (instr-pwm is a regular dashboard
+  // component). Wire-level re-architecture queued in task #38.
   // Gauge modules have no logical bulkheads (their own connectors aren't
   // tracked in logicalBulkheads — they're per-gauge service-breaks listed
   // in parts.ts). parking-lamps was merged back into front-clip on
