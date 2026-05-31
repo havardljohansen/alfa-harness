@@ -46,7 +46,14 @@ const relayNodes: DeviceComponent[] = relays.map((r) => {
 });
 
 const blockNodes: DeviceComponent[] = fuseBlocks.map((b) => {
-  const terminals: Terminal[] = [term("BUS", b.bussed ? "Common input stud" : "Input")];
+  const terminals: Terminal[] = [term("BUS", b.bussed ? "Common input stud (fuse-bus side — feeds all 10 fuse inputs)" : "Input")];
+  // Dual-bussed RTMR (15306-2-2-4): SECOND input stud feeds pin 86 of every
+  // installed relay via an internal busbar. Modeled as a RELAY-BUS pseudo
+  // terminal so wires can reach pin 86 without each relay needing its own
+  // explicit cavity feed.
+  if (b.bussed && b.id !== "pdm") {
+    terminals.push(term("RELAY-BUS", "Relay-coil input stud (drives pin 86 of every installed relay via the dual-bussed module's internal busbar — wired to GND externally per the 2026-05-31 high-side coil refactor)"));
+  }
   for (const f of fuses.filter((f) => f.block === b.id)) {
     terminals.push(term(f.id, `F${f.position} ${f.name} (${f.ratingA || "—"} A)`));
   }

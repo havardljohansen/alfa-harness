@@ -740,9 +740,12 @@ export const scenarios: Scenario[] = [
     story: "w-gnd-dash broken → the dash ground stud floats. Gauge cluster, USB ground, horn-button ground, turn tell-tale all lose their return path. The components are still POWERED (live side intact) but won't function. Engine-grounded loads (fuel pump in rear, relay coils on gnd-eng) are unaffected because they ground elsewhere.",
     state: { ignition: "run", switches: {}, brokenWire: "w-gnd-dash" },
     expect: {
-      floating: [["g-fuel", "g"], ["wl-turn", "g"], ["sw-horn", "g"], ["usb-charge", "g"]],
-      grounded: [["fuel-pump", "g"], ["rly-fuel", "85"]], // grounded via rear / engine — unaffected
-      relaysOn: ["rly-ignmain", "rly-fuel"], // both coil-ground at gnd-eng, fine
+      // sw-horn no longer has a `g` terminal after the 2026-05-31 RTMR coil
+      // refactor (horn button flipped to high-side). It now sources +12V from
+      // the constant fuse — unaffected by a dash-ground break.
+      floating: [["g-fuel", "g"], ["wl-turn", "g"], ["usb-charge", "g"]],
+      grounded: [["fuel-pump", "g"], ["rly-fuel", "86"]], // rly-fuel coil-ground side moved from pin 85 (old ground wire) to pin 86 (now bus-tied to GND via rtmr-ign.RELAY-BUS → gnd-eng); grounded via engine bay, dash-strap break doesn't affect it
+      relaysOn: ["rly-ignmain", "rly-fuel"], // both coil-ground via RELAY-BUS → gnd-eng, fine
     },
   },
   {
@@ -770,7 +773,7 @@ export const scenarios: Scenario[] = [
     story: "w-bat-gnd broken (battery − to gnd-eng) → the ENTIRE chassis loses connection to battery negative. Every ground node downstream (gnd-eng / dash / rear / front, all trunked through gnd-eng) floats. No relay can energise, no lamp can complete its circuit. This is the failure mode that a corroded battery-negative terminal causes.",
     state: { ignition: "run", switches: {}, brokenWire: "w-bat-gnd" },
     expect: {
-      floating: [["rly-ignmain", "85"], ["fuel-pump", "g"], ["g-fuel", "g"], ["hl-L", "g"]],
+      floating: [["rly-ignmain", "86"], ["fuel-pump", "g"], ["g-fuel", "g"], ["hl-L", "g"]],
       relaysOff: ["rly-ignmain", "rly-fuel"], // ign-main coil can't ground → entire ign bus stays dark
       dead: [["rtmr-ign", "BUS"], ["coil", "15"], ["fuel-pump", "in"]],
     },

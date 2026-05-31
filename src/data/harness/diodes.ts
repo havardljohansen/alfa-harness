@@ -71,7 +71,7 @@ export const diodes: Diode[] = [
   {
     id: "d-fan-hi-or",
     name: "Fan-gate diode-OR (HIGH leg)",
-    purpose: "Lets the dash switch HIGH position energise the Bussmann rly-fan coil without back-feeding the LOW signal line. Paired with d-fan-lo-or. Without these two diodes, back-feed at the gate-coil junction would make the SPDT in the fan-adapter see HIGH signal whenever the switch is in LOW too, putting 12V on the HIGH winding at both speeds. Anode at sw-heaterfan.high, cathode at rly-fan.86.",
+    purpose: "Lets the dash switch HIGH position energise the Bussmann rly-fan coil without back-feeding the LOW signal line. Paired with d-fan-lo-or. Without these two diodes, back-feed at the gate-coil junction would make the SPDT in the fan-adapter see HIGH signal whenever the switch is in LOW too, putting 12V on the HIGH winding at both speeds. Anode at sw-heaterfan.high, cathode at rly-fan.85 (pin 85 is the switch side per the 2026-05-31 RTMR refactor — pin 86 is bus-tied to GND inside the Bussmann).",
     onWire: "w-fan-trg-hi",
     inline: true,
     currentA: 0.15,
@@ -80,7 +80,7 @@ export const diodes: Diode[] = [
   {
     id: "d-fan-lo-or",
     name: "Fan-gate diode-OR (LOW leg)",
-    purpose: "Mirror of d-fan-hi-or for the LOW switch position. Together the two diodes form a classic diode-OR: gate relay coil sees 12V if EITHER switch position is closed, but neither switch leg back-feeds the other. Anode at sw-heaterfan.low, cathode at rly-fan.86.",
+    purpose: "Mirror of d-fan-hi-or for the LOW switch position. Together the two diodes form a classic diode-OR: gate relay coil sees 12V if EITHER switch position is closed, but neither switch leg back-feeds the other. Anode at sw-heaterfan.low, cathode at rly-fan.85.",
     onWire: "w-fan-trg-lo",
     inline: true,
     currentA: 0.15,

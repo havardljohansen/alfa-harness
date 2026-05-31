@@ -599,11 +599,12 @@ const switches: SwitchComponent[] = [
     name: "Horn button",
     kind: "switch",
     zone: "dash",
-    terminals: [t("in", "From horn-relay coil", "86"), t("g", "Ground", "31")],
+    terminals: [t("in", "From constant fuse (f-con-2 tap, +12V)", "30"), t("out", "→ horn-relay coil pin 85", "")],
     positions: [
       { name: "Released", closes: [] },
-      { name: "Pressed", closes: [["in", "g"]], note: "Grounds the horn-relay coil — switch only carries coil current." },
+      { name: "Pressed", closes: [["in", "out"]], note: "Sources +12V to the horn-relay coil pin 85 — switch carries only coil-trigger current (~150 mA)." },
     ],
+    note: "Refactored 2026-05-31 from low-side (button grounds the relay coil) to high-side (button sources +12V). The dual-bussed Bussmann RTMR (15306-2-2-4) hardwires pin 86 of every relay to the relay bus stud, which we tie to GND externally — so pin 85 must be the switch side. Physically: horn button is a 2-terminal momentary; one terminal goes to the +12V feed (w-horn-btn-feed), the other to the relay coil (w-horn-trg). Functionally identical to the prior low-side wiring from the driver's perspective.",
   },
   {
     id: "sw-washer",

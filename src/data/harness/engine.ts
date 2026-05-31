@@ -86,8 +86,17 @@ const IGN_POSITION_NAME: Record<IgnitionPos, string> = {
   start: "Start",
 };
 
-// Relays whose coil is grounded by the load side (85 = +12, 86 = switched ground).
-const GROUND_TRIGGERED = new Set(["rly-horn"]);
+// Relays whose coil pin 86 sits at GND (relay bus stud externally tied to
+// ground on each dual-bussed Bussmann RTMR) and the switch sources +12V to
+// pin 85. Convention: 85 = switched +12V (HOT), 86 = constant GND.
+//
+// All 9 RTMR-mounted relays follow this after the 2026-05-31 refactor.
+// PDM-mounted relays (rly-low, rly-high) + the external rly-washer use the
+// conventional 85=ground / 86=switched-+12V wiring and are NOT in this set.
+const GROUND_TRIGGERED = new Set([
+  "rly-horn", "rly-turnL", "rly-turnR", "rly-starter",   // rtmr-const
+  "rly-fan", "rly-fuel", "rly-ignmain", "rly-wlow", "rly-whigh", // rtmr-ign
+]);
 
 interface Edge {
   a: string;
