@@ -617,6 +617,23 @@ const switches: SwitchComponent[] = [
     ],
     note: "Period-correct dash button kept as a LOW-CURRENT TRIGGER: it drives rly-washer and the modern electric pump hides behind the relay (vintage look, no load on the button). Factory foot pump retired. Relay + pump install is DEFERRED — provisioned and capped; fitting is plug-in.",
   },
+  {
+    id: "washer-pump-switch",
+    name: "Washer foot-pump switch contact assembly (4-terminal mechanical interlock)",
+    kind: "switch",
+    zone: "dash",
+    terminals: [
+      t("31", "Common ground (DIN 31)", "31"),
+      t("31b", "Switched ground (DIN 31b — closes when foot pump pressed)", "31b"),
+      t("54", "Switched output 1 — to wiper switch interlock contact 1", ""),
+      t("54b", "Switched output 2 — to wiper motor 53a (self-park override)", ""),
+    ],
+    positions: [
+      { name: "Released", closes: [], note: "Foot pump not pressed — all contacts open, wipers obey manual sw-wiper switch only" },
+      { name: "Pressed", closes: [["31", "31b"], ["54", "54b"]], note: "Foot pump depressed — DPST closes both pole pairs; mechanically pumps washer fluid AND electrically triggers wipers (and the future parallel electric pump observes the switch state via the wa connector)" },
+    ],
+    note: "Per factory schematic (Veglia/Bosch foot pump). The mechanical pump pumps washer fluid via the foot pedal AND the switch contact assembly built into the pump body fires the wipers via a 4-terminal DPST interlock — see ARCHITECTURE.md § Washer system. The 4 terminals follow Italian/DIN convention: 31/31b ground pair (one direct, one switched), 54/54b output pair (vendor-repurposed from DIN brake-light meaning to wiper-trigger / wiper-park signals on this specific assembly). 3 wires route to the manual wiper switch (overriding it to wiper-on), 1 wire routes directly to the wiper motor's self-park terminal (so wipers complete a cycle after pump release).",
+  },
 ];
 
 // ===========================================================================
@@ -638,11 +655,11 @@ const motors: DeviceComponent[] = [
   },
   {
     id: "washer-pump",
-    name: "Washer pump (electric — install deferred)",
+    name: "Washer pump (electric, DEFERRED — install when motor purchased)",
     kind: "pump",
     zone: "engine-rear",
-    future: true,
-    terminals: [t("53c", "Power (from washer relay)", "53c"), t("g", "Ground", "31")],
+    terminals: [t("53c", "Power input (from rly-washer.87)", "53c"), t("31", "Ground", "31")],
+    note: "Pump install deferred. Wired up but not energised until install. Future task #32 will move this to a washer-adapter module wired in parallel to the mechanical foot pump (redundant pumping; foot pump's W/Washer Switch fires it via wa connector).",
   },
   {
     id: "heater-fan",

@@ -110,6 +110,17 @@ export const logicalBulkheads: LogicalBulkhead[] = [
       "Boundary connector between the chassis loom and whatever heater-fan adapter is fitted. Aptiv 4-way GT 280 sealed pair (male 13521461 / female 13521459) — same in-family as the existing bulkhead plugs, uses the same GT 280 terminals + seals you already own. 4 pins fixed on the chassis side regardless of which fan variant is used: pin 1 = gated 12V (~15 A from Bussmann rly-fan); pin 2 = ground (carries motor return + coil ground); pin 3 = HIGH-position signal (low current); pin 4 = LOW-position signal (low current). Today's adapter (3-wire fan = GND + HIGH winding + LOW winding) contains a single SPDT and uses pins 1/2/3 — pin 4 is provisioned for forward-compat with a future 4-wire smart fan. Swapping to a 2-wire fan: build an adapter using only pins 1+2 and capping 3+4. 4-way TPA (15430898 grey) is optional but recommended for vibration. PNs sourced via Custom Connector Kits 2026-05-29; verify in person before crimping.",
   },
   {
+    id: "wa",
+    name: "Washer-adapter interface (chassis loom ↔ mechanical foot pump's W/Washer Switch + future parallel electric pump)",
+    zoneA: "dash",
+    zoneB: "dash",
+    family: "gt150",
+    ways: 4,
+    expectedPlugs: 1,
+    purpose:
+      "Boundary connector between the chassis dashboard loom and the washer-adapter sub-module (mechanical foot pump's W/Washer Switch + optional future parallel electric pump). 4 pins emulate the factory wiring: 3 of the 4 wires interlock with the manual wiper switch (so wipers run when foot pump is pressed), 1 wire goes directly to the wiper motor 53a (self-park override). On the chassis side these wires terminate at sw-wiper + wiper components in the dashboard module; on the adapter side they connect to the foot pump's 4-terminal contact assembly (31, 31b, 54, 54b — Italian DIN convention). When the electric pump is fitted, an in-adapter relay (or transistor) senses the switch state via one of the 4 wires and fires the electric pump in parallel — no extra wa pin needed, no chassis-loom changes.",
+  },
+  {
     id: "sw3",
     name: "3-way switch cluster (firewall)",
     zoneA: "engine-rear",
