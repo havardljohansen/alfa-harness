@@ -742,6 +742,22 @@ const instruments: DeviceComponent[] = [
     note: "7-pin GT 150 service-break for the Veglia tach housing. Five \"input\" pins land at the housing's spades (or sub-component spades for g-oil + wl-oil per their mountedIn relationship). Two \"pass-through\" output pins (6 + 7) loop the ill + +12V daisies through the gauge so each cavity stays single-wire — the 2-wire piggyback happens INSIDE the housing at the shared ill / +12V spades (vintage spades take 2 wires natively). Same loop-through pattern is intended for the other gauges in the cluster (g-fuel, g-temp, g-speedo) as we work through them one by one.",
   },
   {
+    id: "g-speedo-c",
+    name: "Speedo gauge connector (Veglia multi-function housing — speedo + GENERAT + RISCALD)",
+    kind: "connector",
+    zone: "dash",
+    terminals: [
+      t("pin-1", "Ground (housing case bond, jumpers to gnd-dash cluster rail)", ""),
+      t("pin-2", "Ins light + (in — from g-tach-c.pin-6)", ""),
+      t("pin-3", "RISCALD signal (from rly-fan.85 — heater-fan tell-tale tap)", ""),
+      t("pin-4", "GENERAT signal (from em1.pin-8 — alternator D+ ground sensing)", ""),
+      t("pin-5", "+12V (in — from g-tach-c.pin-7)", ""),
+      t("pin-6", "Ins light + (out — pass-through to g-fuel)", ""),
+      t("pin-7", "+12V (out — pass-through to g-fuel; extends the +12V daisy beyond the warning-lamp cluster)", ""),
+    ],
+    note: "7-pin active in an 8-way GT 150 (8th cavity sealed). Service-break for the Veglia speedo housing. Three \"input\" signals (RISCALD + GENERAT + ill) land on the gauge-housing or sub-component spades via short housing-internal jumpers — wl-charge + wl-heater-fan are mountedIn g-speedo and share the housing +12V spade. The +12V daisy passes through this housing for the first time (tach + speedo are the only gauges that historically needed +12V on this rail — fuel, coolant, AFR now get tapped off the daisy via pin-7 instead of separate fuse runs).",
+  },
+  {
     id: "wl-oil",
     name: "Warning — oil pressure (OLIO)",
     kind: "warning-light",

@@ -518,8 +518,8 @@ export const harnessModules: HarnessModule[] = [
     parent: "dashboard",
     name: "Speedo gauge (Veglia multi-function: speedo + GENERAT + RISCALD)",
     summary:
-      "The Veglia speedometer is a multi-function gauge housing: speedo + odometer mechanism + GENERAT (alternator charge warning) + RISCALD (heater-fan-on indicator). wl-charge and wl-heater-fan are modelled as separate components but mountedIn: 'g-speedo'. 6-way GT 280 sealed connector at the back (existing in BOM).",
-    componentIds: ["g-speedo", "wl-charge", "wl-heater-fan"],
+      "The Veglia speedometer is a multi-function gauge housing: speedo + odometer mechanism + GENERAT (alternator charge warning) + RISCALD (heater-fan-on indicator). wl-charge and wl-heater-fan are modelled as separate components but mountedIn: 'g-speedo'. Service-break via g-speedo-c (7-pin active + 1 spare GT 150) at the back of the housing — same loop-through pattern as g-tach-c.",
+    componentIds: ["g-speedo", "wl-charge", "wl-heater-fan", "g-speedo-c"],
     contains: [
       "Veglia speedometer + odometer mechanism (cable-driven from gearbox — no electrical speedo signal)",
       "GENERAT alternator charge warning (wl-charge) — fed from alternator D+ via EM1 pin 8",
@@ -626,9 +626,9 @@ export const moduleConnectors: Record<string, string[]> = {
   "washer-adapter": ["wa"],
   "g-fuel-module": [],
   "g-temp-module": [],
-  // Per-gauge GT 150 connectors added 2026-06-01 — tach first.
+  // Per-gauge GT 150 connectors added 2026-06-01 — tach + speedo.
   "g-tach-module": ["g-tach-c"],
-  "g-speedo-module": [],
+  "g-speedo-module": ["g-speedo-c"],
 };
 
 const componentToModule: Map<string, string> = (() => {

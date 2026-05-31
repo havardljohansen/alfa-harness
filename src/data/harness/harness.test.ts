@@ -258,6 +258,17 @@ describe("model integrity", () => {
       "w-tach-c-int-5", // pin-5 → wl-oil.s
       "w-tach-c-int-6", // pin-6 → g-tach.ill (ill out leg)
       "w-tach-c-int-7", // pin-7 → wl-oil.+ (shared +12V spade — out leg)
+      // Speedo connector housing-internals (2026-06-01) — same pattern as tach.
+      "w-speedo-c-gnd",   // g-speedo-c.pin-1 → gnd-dash
+      "w-speedo-c-int-1", // pin-1 → g-speedo.g
+      "w-speedo-c-int-2", // pin-2 → g-speedo.ill
+      "w-speedo-c-int-3", // pin-3 → wl-heater-fan.s
+      "w-speedo-c-int-4", // pin-4 → wl-charge.d
+      "w-speedo-c-int-5", // pin-5 → wl-charge.+ (shared +12V spade — in leg)
+      "w-speedo-c-int-6", // pin-6 → g-speedo.ill (out leg)
+      "w-speedo-c-int-7", // pin-7 → wl-charge.+ (shared +12V spade — out leg)
+      // +12V daisy continuation past warning-lamp cluster (2026-06-01).
+      "w-12v-daisy-fuel", // g-speedo-c.pin-7 → g-fuel.+ (will reroute to g-fuel-c.pin-4 later)
     ]);
     const orphanWires: string[] = [];
     for (const w of resolvedWires) {
@@ -442,6 +453,9 @@ describe("model integrity", () => {
       // two cavities per pin) — exact same pattern as em1 + fc.
       "g-tach-c.pin-1", "g-tach-c.pin-2", "g-tach-c.pin-3", "g-tach-c.pin-4",
       "g-tach-c.pin-5", "g-tach-c.pin-6", "g-tach-c.pin-7",
+      // Speedo gauge service-break (2026-06-01).
+      "g-speedo-c.pin-1", "g-speedo-c.pin-2", "g-speedo-c.pin-3", "g-speedo-c.pin-4",
+      "g-speedo-c.pin-5", "g-speedo-c.pin-6", "g-speedo-c.pin-7",
       // --- Known existing pigtails that should be resolved via external
       //     distribution post / junction BEFORE production. Track in
       //     FUSE-RELAY-LAYOUT.md § Future cleanup. These entries unblock

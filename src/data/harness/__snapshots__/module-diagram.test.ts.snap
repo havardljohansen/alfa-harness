@@ -722,9 +722,9 @@ exports[`module-diagram topology — per-module snapshots > g-fuel-module 1`] = 
       "role": "device",
     },
     {
-      "external": true,
-      "id": "g-speedo",
-      "role": "device",
+      "external": false,
+      "id": "g-speedo-c",
+      "role": "connector",
     },
     {
       "external": false,
@@ -758,8 +758,8 @@ exports[`module-diagram topology — per-module snapshots > g-fuel-module 1`] = 
     },
     {
       "a": "g-fuel",
-      "b": "g-speedo",
-      "wireCount": 1,
+      "b": "g-speedo-c",
+      "wireCount": 2,
     },
     {
       "a": "g-fuel",
@@ -780,41 +780,21 @@ exports[`module-diagram topology — per-module snapshots > g-speedo-module 1`] 
   "boxes": [
     {
       "external": false,
-      "id": "firewall",
-      "role": "connector",
-    },
-    {
-      "external": true,
-      "id": "g-fuel",
-      "role": "device",
-    },
-    {
-      "external": false,
       "id": "g-speedo",
       "role": "device",
     },
     {
       "external": false,
-      "id": "g-tach-c",
+      "id": "g-speedo-c",
       "role": "connector",
     },
   ],
   "grounds": [],
   "pairs": [
     {
-      "a": "firewall",
-      "b": "g-speedo",
-      "wireCount": 2,
-    },
-    {
-      "a": "g-fuel",
-      "b": "g-speedo",
-      "wireCount": 1,
-    },
-    {
       "a": "g-speedo",
-      "b": "g-tach-c",
-      "wireCount": 2,
+      "b": "g-speedo-c",
+      "wireCount": 7,
     },
   ],
 }

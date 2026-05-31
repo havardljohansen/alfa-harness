@@ -154,6 +154,17 @@ export const logicalBulkheads: LogicalBulkhead[] = [
       "Service-break for the Veglia tach housing. 7 active pins + 1 spare (8-way is a standard GT 150 size; 7-way isn't). Pins: 1=gnd, 2=ill in, 3=oil-pressure signal, 4=+12V in, 5=oil-pressure-warning ground (from sw-oillight), 6=ill out (pass-through), 7=+12V out (pass-through). Inside the housing, the in/out pin pairs (2+6, 4+7) BOTH crimp onto the same vintage spade on the gauge (ill spade for 2+6, +12V spade for 4+7) — that's how the daisy continues without violating GT 150's single-wire-per-cavity rule on the loom side. Same pattern is being rolled out across all gauge modules.",
   },
   {
+    id: "g-speedo-c",
+    name: "Speedo gauge connector (Veglia multi-function housing — speedo + GENERAT + RISCALD)",
+    zoneA: "dash",
+    zoneB: "dash",
+    family: "gt150",
+    ways: 8,
+    expectedPlugs: 1,
+    purpose:
+      "Service-break for the Veglia speedo housing. 7 active pins + 1 spare. Pins: 1=gnd, 2=ill in (from tach pin-6), 3=RISCALD signal, 4=GENERAT signal, 5=+12V in (from tach pin-7), 6=ill out (to fuel), 7=+12V out (to fuel — first time the +12V daisy continues past the warning-lamp cluster). Same in/out spade-sharing pattern as g-tach-c: pin-2+pin-6 land on the housing's ill spade, pin-5+pin-7 land on the shared +12V spade (where wl-charge.+ lives).",
+  },
+  {
     id: "wa",
     name: "Washer-adapter interface (chassis loom ↔ mechanical foot pump's W/Washer Switch + parallel electric pump)",
     zoneA: "dash",
