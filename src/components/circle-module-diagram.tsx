@@ -390,7 +390,11 @@ export function CircleModuleDiagram({
               const bw = routed.box;
               return (
                 <g key={orig} transform={`translate(${p.x},${p.y})`} onClick={() => setFocus(foc ? null : orig)} style={{ cursor: "pointer" }}>
-                  <title>{box.id} · {box.name}{box.external ? ` · ↗ ${moduleName.get(box.id)}` : ""}</title>
+                  {/* React 19 requires <title> children to be a SINGLE string;
+                      multi-child JSX (text + interpolations) hydrates as an
+                      array and causes a hydration mismatch. Always template-
+                      literal the content here. */}
+                  <title>{`${box.id} · ${box.name}${box.external ? ` · ↗ ${moduleName.get(box.id)}` : ""}`}</title>
                   <g transform={`rotate(${p.rot} ${bw / 2} ${bw / 2})`}>
                     <rect width={bw} height={bw} rx={6}
                       fill={foc ? "#243042" : box.role === "connector" ? "#1c2530" : box.external ? "#10141b" : "#161d28"}

@@ -17,11 +17,37 @@ import { harnessModules } from "../src/data/harness/modules";
 import { deriveModuleTopology } from "../src/data/harness/module-diagram";
 
 test.describe("modules page — rendered diagram matches model topology", () => {
+  // Collect console errors per test. Hydration mismatches surface as console
+  // errors during React hydration ("Hydration failed because..."), so any
+  // such message in this list = a real bug to flag in CI.
+  let pageErrors: string[] = [];
+
   test.beforeEach(async ({ page }) => {
+    pageErrors = [];
+    page.on("console", (msg) => {
+      if (msg.type() === "error") pageErrors.push(msg.text());
+    });
+    page.on("pageerror", (err) => {
+      pageErrors.push(err.message);
+    });
     await page.goto("/modules/");
     // Wait for client hydration — the diagram is a client component and the
     // initial server-rendered HTML may not be hydrated yet.
     await page.waitForLoadState("networkidle");
+  });
+
+  test.afterEach(async () => {
+    // Filter to ONLY the kind of errors we care about (hydration mismatches
+    // + React-thrown runtime errors). Don't fail on benign console.error()
+    // calls from app code — only the framework-level signals.
+    const fatal = pageErrors.filter((m) =>
+      /hydrat|server[- ]rendered html|cannot read prop|undefined is not/i.test(m),
+    );
+    if (fatal.length) {
+      throw new Error(
+        `React hydration / runtime errors fired during this test:\n  ${fatal.join("\n  ")}`,
+      );
+    }
   });
 
   for (const mod of harnessModules) {
