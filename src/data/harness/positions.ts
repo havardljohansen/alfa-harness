@@ -44,6 +44,7 @@ export const componentPositions: Record<string, { x: number; y: number }> = {
   "rtmr-const":  { x: -470, y: 560 },  // Bussmann constant-bus RTMR
   "rtmr-ign":    { x: -470, y: 660 },  // Bussmann ignition-bus RTMR (below rtmr-const)
   "gnd-eng":     { x: -400, y: 720 },  // engine-bay HUB ground (on the RTMR plate's M-stud)
+  "jct-turn-tell": { x: -420, y: 600 },  // heat-shrink butt-splice in the loom, ~5 cm from the two turn relays in rtmr-const
   "gnd-front":   { x: -280, y: 480 },  // front-clip chassis ground stud, adjacent
 
   // ----- Engine bay (Y ≈ 800-1700) -----------------------------------------

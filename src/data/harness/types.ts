@@ -80,7 +80,8 @@ export type ComponentKind =
   | "audio" // stereo / amplifier head unit
   | "diode" // signal-path isolation / suppression diode
   | "resistor" // fan-speed dropping resistor / PWM module
-  | "connector"; // inline bulkhead connector
+  | "connector" // inline bulkhead connector
+  | "junction"; // passive splice — all terminals always electrically joined; models a heat-shrink butt-splice or similar in-loom merge point used when Aptiv cavities prevent ending two wires at the same pin
 
 export interface Terminal {
   id: string; // unique within the component, e.g. "30", "87", "53a", "B+"

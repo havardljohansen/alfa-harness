@@ -899,6 +899,27 @@ const future: DeviceComponent[] = [
   },
 ];
 
+// Junction components — passive splice points where the loom physically
+// merges multiple wires into a single cable. Modeled as a node with N
+// terminals that are ALL internally connected (see engine.ts staticEdges
+// — junction edges). Used wherever Aptiv single-wire-per-cavity rules
+// prevent landing two wires at the same pin, so an external heat-shrink
+// butt-splice is the only physical option.
+const junctions: DeviceComponent[] = [
+  {
+    id: "jct-turn-tell",
+    name: "Turn tell-tale OR-junction (engine-side splice)",
+    kind: "junction",
+    zone: "engine-front",
+    terminals: [
+      t("in-L", "From rly-turnL.87 (via d-tell-L)", ""),
+      t("in-R", "From rly-turnR.87 (via d-tell-R)", ""),
+      t("out", "To wl-turn tell-tale (single firewall crossing via bh2)", ""),
+    ],
+    note: "Heat-shrink butt-splice in the engine-bay loom near the two turn relays. Each turn relay's pin 87 cavity is single-wire (Aptiv Metri-Pack 280) so the tell-tale OR-join can't happen at the cavity itself — it sits ~5 cm out from the RTMR. Diodes d-tell-L and d-tell-R remain inline on the input legs, preventing one turn relay from back-feeding the other through the tell-tale node. Replaces the previous architecture where both rly-turnL.87 and rly-turnR.87 wires crossed the firewall separately and merged at wl-turn.in's spade — that worked electrically but burned an extra cavity at bh2. Net: -1 firewall wire, +1 in-loom splice. Refactor 2026-05-31, firewall-reduction #6.",
+  },
+];
+
 export const components: DeviceComponent[] = [
   ...power,
   ignitionSwitch,
@@ -909,6 +930,7 @@ export const components: DeviceComponent[] = [
   ...instruments,
   ...comfort,
   ...future,
+  ...junctions,
 ];
 
 export const switchComponents = components.filter(

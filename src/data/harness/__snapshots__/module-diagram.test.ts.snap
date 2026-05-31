@@ -171,7 +171,7 @@ exports[`module-diagram topology — per-module snapshots > dashboard 1`] = `
     {
       "a": "firewall",
       "b": "wl-turn",
-      "wireCount": 2,
+      "wireCount": 1,
     },
     {
       "a": "g-afr",
@@ -850,6 +850,11 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
     },
     {
       "external": false,
+      "id": "jct-turn-tell",
+      "role": "device",
+    },
+    {
+      "external": false,
       "id": "o2-sensor",
       "role": "device",
     },
@@ -963,6 +968,11 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
     },
     {
       "a": "firewall",
+      "b": "jct-turn-tell",
+      "wireCount": 1,
+    },
+    {
+      "a": "firewall",
       "b": "o2-sensor",
       "wireCount": 1,
     },
@@ -974,12 +984,17 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
     {
       "a": "firewall",
       "b": "rtmr-const",
-      "wireCount": 11,
+      "wireCount": 9,
     },
     {
       "a": "firewall",
       "b": "rtmr-ign",
       "wireCount": 14,
+    },
+    {
+      "a": "jct-turn-tell",
+      "b": "rtmr-const",
+      "wireCount": 2,
     },
     {
       "a": "pdm",

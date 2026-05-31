@@ -13,7 +13,7 @@ import { wires } from "./wires";
 import { diodes } from "./diodes";
 import { relays, fuseBlocks } from "./relays";
 import { fuses } from "./fuses";
-import { switchComponents } from "./components";
+import { switchComponents, components } from "./components";
 import { harnessModules } from "./modules";
 
 export type IgnitionPos = "off" | "run" | "start";
@@ -177,6 +177,24 @@ function staticEdges(engine: "nord" | "155"): Edge[] {
   // output is exposed at the cavity's 87 pin and jumpered to the turn-relay
   // commons across the RTMR back panel (see w-turnL-30).
   edges.push({ a: ep("flasher", "49"), b: ep("flasher", "49a"), directed: false });
+
+  // --- Junctions: passive splice — all terminals always electrically joined ----
+  // A junction component models a heat-shrink butt-splice or similar in-loom
+  // merge point. Every pair of terminals is internally connected, both
+  // directions. Used where Aptiv cavities prevent landing 2 wires at the
+  // same pin so an external splice is the only way to merge.
+  for (const c of components) {
+    if (c.kind !== "junction") continue;
+    for (let i = 0; i < c.terminals.length; i++) {
+      for (let j = i + 1; j < c.terminals.length; j++) {
+        edges.push({
+          a: ep(c.id, c.terminals[i].id),
+          b: ep(c.id, c.terminals[j].id),
+          directed: false,
+        });
+      }
+    }
+  }
 
   // --- Instrument-light PWM dimmer: either preset input feeds the lamp out ---
   // Directed (input -> output): the module's output is electronically isolated

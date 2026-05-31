@@ -79,6 +79,10 @@ export const harnessModules: HarnessModule[] = [
       // pumping.
       "rly-horn", "rly-fan", "rly-fuel", "rly-ignmain", "rly-turnL", "rly-turnR",
       "rly-wlow", "rly-whigh", "rly-low", "rly-high", "rly-starter", "rly-washer", "gnd-eng",
+      // Engine-side splice point added 2026-05-31 (firewall-reduction #6):
+      // OR-junction for the turn tell-tale (rly-turnL.87 + rly-turnR.87 →
+      // wl-turn.in) so only one wire crosses bh2 instead of two.
+      "jct-turn-tell",
     ],
     contains: [
       "RTMR constant bus + RTMR ignition bus",
