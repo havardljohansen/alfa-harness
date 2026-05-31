@@ -196,12 +196,15 @@ function staticEdges(engine: "nord" | "155"): Edge[] {
     }
   }
 
-  // --- Instrument-light PWM dimmer: either preset input feeds the lamp out ---
+  // --- Instrument-light PWM dimmer: either input drives the lamp out ---
   // Directed (input -> output): the module's output is electronically isolated
-  // from its control inputs, so a live output must not backfeed the other
-  // preset. Boolean model — brightness level isn't represented, just lit/dark.
-  edges.push({ a: ep("instr-pwm", "lo"), b: ep("instr-pwm", "out"), directed: true });
-  edges.push({ a: ep("instr-pwm", "hi"), b: ep("instr-pwm", "out"), directed: true });
+  // from its control inputs, so a live output must not backfeed an input.
+  // Boolean model — brightness level isn't represented, just lit/dark.
+  // 2026-06-01 refactor: terminals renamed from lo/hi → on/brt. `on` is the
+  // OR'd ON signal (hot in DIM or BRIGHT), `brt` is the BRIGHT-only mode
+  // override. Either input being hot lights the output.
+  edges.push({ a: ep("instr-pwm", "on"), b: ep("instr-pwm", "out"), directed: true });
+  edges.push({ a: ep("instr-pwm", "brt"), b: ep("instr-pwm", "out"), directed: true });
 
   // Relay coil terminal 85 used to be wired here implicitly (gnd-eng for most,
   // rtmr-const.BUS for the ground-triggered horn relay). Now defined as

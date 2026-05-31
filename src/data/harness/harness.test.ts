@@ -236,10 +236,23 @@ describe("model integrity", () => {
       // Illumination daisy + PWM wiring added 2026-05-31 (task #38). All
       // dash-internal jumpers — sw-instr → instr-pwm directly, then PWM
       // output daisies through every gauge .ill terminal.
-      "w-instr-or-dim",       // sw-instr.dim → jct-instr-or (cluster → dash, diode-OR leg)
-      "w-instr-or-brt",       // sw-instr.bright → jct-instr-or (cluster → dash, diode-OR leg)
-      "w-instr-sig-dim",      // sw-instr.dim → instr-pwm.lo (mode signal, cluster → dash)
-      "w-instr-sig-brt",      // sw-instr.bright → instr-pwm.hi (mode signal, cluster → dash)
+      "w-instr-on",           // sw3.pin-2 → instr-pwm.on (OR'd ON signal, cluster → dash)
+      "w-instr-brt",          // sw3.pin-3 → instr-pwm.brt (BRIGHT-override, cluster → dash)
+      // sw3 cluster — housing-internal jumpers (2026-06-01)
+      "w-sw3-int-1",          // sw3.pin-1 → sw-wiper.in (rail entry)
+      "w-sw3-int-3",          // sw3.pin-3 → sw-instr.bright (direct BRIGHT tap)
+      "w-sw3-int-4",          // sw3.pin-4 → sw-wiper.low
+      "w-sw3-int-5",          // sw3.pin-5 → sw-wiper.high
+      "w-sw3-int-7",          // sw3.pin-7 → sw-heaterfan.high (direct HIGH tap)
+      "w-sw3-int-8",          // sw3.pin-8 → sw-heaterfan.in (rail exit)
+      // sw3 cluster — diode-OR junction wires (cluster-internal)
+      "w-sw3-or-instr-dim",   // sw-instr.dim → jct-sw3-instr-or.in-dim (with diode)
+      "w-sw3-or-instr-brt",   // sw-instr.bright → jct-sw3-instr-or.in-brt (with diode)
+      "w-sw3-or-instr-out",   // jct-sw3-instr-or.out → sw3.pin-2
+      "w-sw3-or-fan-hi",      // sw-heaterfan.high → jct-sw3-fan-or.in-hi (with diode)
+      "w-sw3-or-fan-lo",      // sw-heaterfan.low → jct-sw3-fan-or.in-lo (with diode)
+      "w-sw3-or-fan-gate",    // jct-sw3-fan-or.out-gate → sw3.pin-6
+      "w-sw3-or-fan-riscald", // jct-sw3-fan-or.out-riscald → sw3.pin-9
       "w-ill-out",            // instr-pwm.out → g-tach.ill (PWM output to first gauge — tach is closest to the PWM mount)
       "w-ill-daisy-speedo",   // g-tach.ill → g-speedo.ill (dash-bezel spade jumper)
       "w-ill-daisy-fuel",     // g-speedo.ill → g-fuel.ill (dash-bezel spade jumper)
@@ -447,6 +460,13 @@ describe("model integrity", () => {
       //     (the mating pair has two cavities per pin number) ---
       "em1.pin-1", "em1.pin-2", "em1.pin-4", "em1.pin-6", "em1.pin-7", "em1.pin-8", "em1.pin-9", // engine boundary: 1 chassis-side + 1 engine-side wire per fitted variant (engine-nord OR engine-155 — mutually exclusive)
       "fc.pin-1", "fc.pin-2", "fc.pin-3", // fan-adapter boundary: 1 chassis-side + 1 fan-adapter-internal wire per pin
+      // sw3 cluster service-break (2026-06-01 refactor, task #39): 8-pin
+      // GT 150 → 10-way, 9 active pins. Same chassis/device pattern as em1
+      // — every pin has 1 loom-side wire + 1 cluster-internal wire (housing
+      // jumper or OR-junction leg), in physically different cavities of
+      // the mating pair.
+      "sw3.pin-1", "sw3.pin-2", "sw3.pin-3", "sw3.pin-4", "sw3.pin-5",
+      "sw3.pin-6", "sw3.pin-7", "sw3.pin-8", "sw3.pin-9",
       // Tach gauge service-break (2026-06-01): GT 150 connector at back of
       // the Veglia housing. Loom-side wire + housing-internal jumper land at
       // each pin number but in physically different cavities (mating pair has
@@ -531,7 +551,7 @@ describe("model integrity", () => {
       { at: "g-speedo-c.pin-1", otherEnd: "g-speedo.g",      role: "speedo pin-1: housing ground spade" },
       { at: "g-speedo-c.pin-2", otherEnd: "g-tach-c.pin-6",  role: "speedo pin-2: ill in from tach" },
       { at: "g-speedo-c.pin-2", otherEnd: "g-speedo.ill",    role: "speedo pin-2: ill spade landing (in leg)" },
-      { at: "g-speedo-c.pin-3", otherEnd: "rly-fan.85",      role: "speedo pin-3: RISCALD from heater-fan relay coil" },
+      { at: "g-speedo-c.pin-3", otherEnd: "sw3.pin-9",       role: "speedo pin-3: RISCALD from sw3.pin-9 (dash-only, no firewall round-trip)" },
       { at: "g-speedo-c.pin-3", otherEnd: "wl-heater-fan.s", role: "speedo pin-3: wl-heater-fan signal spade" },
       { at: "g-speedo-c.pin-4", otherEnd: "em1.pin-8",       role: "speedo pin-4: GENERAT from alt D+ via EM1" },
       { at: "g-speedo-c.pin-4", otherEnd: "wl-charge.d",     role: "speedo pin-4: wl-charge D+ spade" },
@@ -580,6 +600,82 @@ describe("model integrity", () => {
     expect(
       violations,
       `gauge connector wiring contract violated. The pin-level interface of each gauge module is locked here so it can't silently regress. Either fix the wire, or update PIN_CONTRACTS / EXPECTED_WAYS if the change is intentional:\n  ${violations.join("\n  ")}`,
+    ).toEqual([]);
+  });
+
+  // 3-way switch cluster (sw3) connector wiring contract (task #39, 2026-06-01).
+  //
+  // Same pattern as the gauge module contract above. Locks the pin-level
+  // interface of the sw3 cluster so it can't silently regress. The cluster
+  // contains 3 switches (sw-wiper / sw-instr / sw-heaterfan) + 2 cluster-
+  // internal OR-junctions (instr + fan) + 4 diodes physically inside the
+  // bracket. The dashboard loom can change freely, but every pin's
+  // endpoint contract holds.
+  it("sw3 cluster wiring contract — per-pin endpoints locked", () => {
+    type PinContract = { at: string; otherEnd: string; role: string };
+    const PIN_CONTRACTS: PinContract[] = [
+      // ===== sw3 (10-way GT 150, 9 active pins) =====
+      // pin-1: +12V in from RTMR ignition fuse + jumper to cluster rail
+      { at: "sw3.pin-1", otherEnd: "rtmr-ign.f-ign-9",        role: "sw3 pin-1: +12V in from ignition fuse" },
+      { at: "sw3.pin-1", otherEnd: "sw-wiper.in",             role: "sw3 pin-1: cluster +12V rail entry (housing jumper)" },
+
+      // pin-2: Inst ON (OR'd) — loom to PWM, cluster from OR-junction
+      { at: "sw3.pin-2", otherEnd: "instr-pwm.on",            role: "sw3 pin-2: Inst ON → PWM" },
+      { at: "sw3.pin-2", otherEnd: "jct-sw3-instr-or.out",    role: "sw3 pin-2: from cluster-internal OR-junction" },
+
+      // pin-3: Inst BRIGHT-only — loom to PWM, cluster direct tap on sw-instr.bright
+      { at: "sw3.pin-3", otherEnd: "instr-pwm.brt",           role: "sw3 pin-3: BRIGHT-only → PWM" },
+      { at: "sw3.pin-3", otherEnd: "sw-instr.bright",         role: "sw3 pin-3: direct tap on sw-instr.bright (no diode)" },
+
+      // pin-4: Wiper LOW — loom via bh2 to relay coil, cluster direct from switch
+      { at: "sw3.pin-4", otherEnd: "rly-wlow.85",             role: "sw3 pin-4: Wiper LOW → rly-wlow.85 via bh2" },
+      { at: "sw3.pin-4", otherEnd: "sw-wiper.low",            role: "sw3 pin-4: direct from sw-wiper.low" },
+
+      // pin-5: Wiper HIGH — loom via bh2 to relay coil, cluster direct from switch
+      { at: "sw3.pin-5", otherEnd: "rly-whigh.85",            role: "sw3 pin-5: Wiper HIGH → rly-whigh.85 via bh2" },
+      { at: "sw3.pin-5", otherEnd: "sw-wiper.high",           role: "sw3 pin-5: direct from sw-wiper.high" },
+
+      // pin-6: Heater fan OR'd gate — loom via bh2 to gate relay coil, cluster from OR-junction
+      { at: "sw3.pin-6", otherEnd: "rly-fan.85",              role: "sw3 pin-6: gate trigger → rly-fan.85 via bh2" },
+      { at: "sw3.pin-6", otherEnd: "jct-sw3-fan-or.out-gate", role: "sw3 pin-6: from cluster-internal fan OR-junction (gate output)" },
+
+      // pin-7: Heater fan HIGH-only — loom to fc.pin-3 (dash-side), cluster direct from sw-heaterfan.high
+      { at: "sw3.pin-7", otherEnd: "fc.pin-3",                role: "sw3 pin-7: HIGH-only → fan-adapter SPDT" },
+      { at: "sw3.pin-7", otherEnd: "sw-heaterfan.high",       role: "sw3 pin-7: direct tap on sw-heaterfan.high (no diode)" },
+
+      // pin-8: +12V out to sw-turn (loop-through to column-mounted switch)
+      { at: "sw3.pin-8", otherEnd: "sw-turn.in",              role: "sw3 pin-8: +12V out → sw-turn.in (column-mounted)" },
+      { at: "sw3.pin-8", otherEnd: "sw-heaterfan.in",         role: "sw3 pin-8: cluster +12V rail exit point" },
+
+      // pin-9: RISCALD signal — loom to speedo (dash-only), cluster from same fan OR-junction
+      { at: "sw3.pin-9", otherEnd: "g-speedo-c.pin-3",        role: "sw3 pin-9: RISCALD → g-speedo-c.pin-3 (dash-only)" },
+      { at: "sw3.pin-9", otherEnd: "jct-sw3-fan-or.out-riscald", role: "sw3 pin-9: from cluster-internal fan OR-junction (RISCALD output, same node as out-gate)" },
+    ];
+
+    // Connector ways check
+    const sw3Conn = logicalBulkheads.find((lb) => lb.id === "sw3");
+    const violations: string[] = [];
+    if (!sw3Conn) violations.push("sw3: missing from logicalBulkheads");
+    else if (sw3Conn.ways !== 10) violations.push(`sw3: declared ${sw3Conn.ways}-way, contract requires 10-way`);
+
+    // Per-pin endpoint check
+    for (const c of PIN_CONTRACTS) {
+      const [atComp, atTerm] = c.at.split(".");
+      const [otherComp, otherTerm] = c.otherEnd.split(".");
+      const found = resolvedWires.some((w) =>
+        (w.from.component === atComp && w.from.terminal === atTerm &&
+         w.to.component === otherComp && w.to.terminal === otherTerm) ||
+        (w.from.component === otherComp && w.from.terminal === otherTerm &&
+         w.to.component === atComp && w.to.terminal === atTerm),
+      );
+      if (!found) {
+        violations.push(`missing wire ${c.at} ↔ ${c.otherEnd}  (${c.role})`);
+      }
+    }
+
+    expect(
+      violations,
+      `sw3 cluster wiring contract violated. The pin-level interface of the 3-way switch cluster is locked here. Either fix the wire, or update PIN_CONTRACTS if the change is intentional:\n  ${violations.join("\n  ")}`,
     ).toEqual([]);
   });
 

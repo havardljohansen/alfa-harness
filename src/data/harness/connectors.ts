@@ -177,13 +177,14 @@ export const logicalBulkheads: LogicalBulkhead[] = [
   },
   {
     id: "sw3",
-    name: "3-way switch cluster (mates with dashboard loom)",
+    name: "3-way switch cluster connector (mates with dashboard loom)",
     zoneA: "dash",
     zoneB: "dash",
     family: "gt150",
     ways: 10,
+    expectedPlugs: 1,
     purpose:
-      "The three vintage 3-way switches (wipers / instrument-lights / heater-fan) plug in here. The switches sit ON the dashboard, so sw3 mates with the DASHBOARD loom (not directly with the main-loom firewall plug) — moved 2026-05-31 from a direct main-loom interface to a dash-loom interface, matching the switches' physical location. Wires then continue across bh1/bh2 to reach main-loom relays. Unplug sw3 alone = drop the switch cluster; unplug bh1+bh2 = drop the whole dashboard (with the cluster attached). 9 low-current pins used today (1 piggybacked feed + 8 outputs: wiper LOW/HIGH/WASH, instr DIM/BRIGHT, heater-fan HIGH/LOW signal pair × 2 destinations — gate diode-OR + fan-adapter SPDT); 10-way connector fits with 1 spare for a shared ground pin if the switches are ever swapped for illuminated ones. GT 150 sealed pair — 1.5 mm tab series, signal-only, ≤10 A per cavity, perfect fit for these low-current trigger lines. (PNs TBD, confirm at order time per PHYSICAL-TODO.)",
+      "Service-break between the dashboard loom and the 3-switch bracket (wipers / instrument-lights / heater-fan). Switches mount on the dash; sw3 mates with the dashboard loom (moved 2026-05-31 from a direct main-loom interface). 9 active pins + 1 spare: 1=+12V in, 2=Inst ON (OR'd), 3=Inst BRIGHT-only, 4=Wiper LOW, 5=Wiper HIGH, 6=Heater OR'd (gate to rly-fan), 7=Heater HIGH-only (to fc), 8=+12V out to sw-turn, 9=RISCALD (heater OR'd, dash-only second output to g-speedo-c). OR-inside-cluster pattern (refactor 2026-06-01) puts the diode-OR for both heater fan and instrument lights INSIDE the bracket — each pin carries exactly 1 wire on the loom side. GT 150 sealed pair — 1.5 mm tab series, signal-only, ≤10 A per cavity. (PNs TBD per PHYSICAL-TODO.)",
   },
 ];
 

@@ -50,11 +50,6 @@ exports[`module-diagram topology — per-module snapshots > dashboard 1`] = `
     },
     {
       "external": false,
-      "id": "jct-instr-or",
-      "role": "device",
-    },
-    {
-      "external": false,
       "id": "stereo",
       "role": "device",
     },
@@ -86,11 +81,6 @@ exports[`module-diagram topology — per-module snapshots > dashboard 1`] = `
     {
       "external": false,
       "id": "sw-horn",
-      "role": "device",
-    },
-    {
-      "external": true,
-      "id": "sw-instr",
       "role": "device",
     },
     {
@@ -137,11 +127,6 @@ exports[`module-diagram topology — per-module snapshots > dashboard 1`] = `
       "a": "fc",
       "b": "firewall",
       "wireCount": 1,
-    },
-    {
-      "a": "fc",
-      "b": "sw3",
-      "wireCount": 2,
     },
     {
       "a": "firewall",
@@ -215,12 +200,7 @@ exports[`module-diagram topology — per-module snapshots > dashboard 1`] = `
     },
     {
       "a": "instr-pwm",
-      "b": "jct-instr-or",
-      "wireCount": 1,
-    },
-    {
-      "a": "instr-pwm",
-      "b": "sw-instr",
+      "b": "sw3",
       "wireCount": 2,
     },
     {
@@ -232,11 +212,6 @@ exports[`module-diagram topology — per-module snapshots > dashboard 1`] = `
       "a": "int-light",
       "b": "sw-door-r",
       "wireCount": 1,
-    },
-    {
-      "a": "jct-instr-or",
-      "b": "sw-instr",
-      "wireCount": 2,
     },
     {
       "a": "stereo",
@@ -1044,7 +1019,7 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
     {
       "a": "firewall",
       "b": "rtmr-ign",
-      "wireCount": 13,
+      "wireCount": 11,
     },
     {
       "a": "jct-turn-tell",
@@ -1191,13 +1166,13 @@ exports[`module-diagram topology — per-module snapshots > switch-cluster 1`] =
 {
   "boxes": [
     {
-      "external": true,
-      "id": "instr-pwm",
+      "external": false,
+      "id": "jct-sw3-fan-or",
       "role": "device",
     },
     {
-      "external": true,
-      "id": "jct-instr-or",
+      "external": false,
+      "id": "jct-sw3-instr-or",
       "role": "device",
     },
     {
@@ -1229,14 +1204,24 @@ exports[`module-diagram topology — per-module snapshots > switch-cluster 1`] =
   "grounds": [],
   "pairs": [
     {
-      "a": "instr-pwm",
+      "a": "jct-sw3-fan-or",
+      "b": "sw-heaterfan",
+      "wireCount": 2,
+    },
+    {
+      "a": "jct-sw3-fan-or",
+      "b": "sw3",
+      "wireCount": 2,
+    },
+    {
+      "a": "jct-sw3-instr-or",
       "b": "sw-instr",
       "wireCount": 2,
     },
     {
-      "a": "jct-instr-or",
-      "b": "sw-instr",
-      "wireCount": 2,
+      "a": "jct-sw3-instr-or",
+      "b": "sw3",
+      "wireCount": 1,
     },
     {
       "a": "sw-heaterfan",
@@ -1246,7 +1231,7 @@ exports[`module-diagram topology — per-module snapshots > switch-cluster 1`] =
     {
       "a": "sw-heaterfan",
       "b": "sw3",
-      "wireCount": 4,
+      "wireCount": 2,
     },
     {
       "a": "sw-instr",
@@ -1254,9 +1239,14 @@ exports[`module-diagram topology — per-module snapshots > switch-cluster 1`] =
       "wireCount": 1,
     },
     {
+      "a": "sw-instr",
+      "b": "sw3",
+      "wireCount": 1,
+    },
+    {
       "a": "sw-wiper",
       "b": "sw3",
-      "wireCount": 4,
+      "wireCount": 3,
     },
     {
       "a": "sw-wiper",

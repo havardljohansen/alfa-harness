@@ -236,10 +236,9 @@ const power: DeviceComponent[] = [
     terminals: [
       t("pin-1", "Gated 12V — from rly-fan.87 (HIGH gauge, ~15 A)", ""),
       t("pin-2", "Ground — chassis return (HIGH gauge, motor return + coil ground)", ""),
-      t("pin-3", "HIGH-signal — from sw-heaterfan.high (signal gauge)", ""),
-      t("pin-4", "LOW-signal — from sw-heaterfan.low (signal gauge, unused in 3-wire adapter)", ""),
+      t("pin-3", "HIGH-signal — from sw-heaterfan.high via sw3.pin-7 (signal gauge; absence = LOW mode)", ""),
     ],
-    note: "4-pin Metri-Pack 280 boundary between the chassis loom and the fan-adapter module. Chassis side = MALE (permanent, protected); adapter side = FEMALE (swappable for fan variant). Pin functions FIXED on the chassis side — three fan-adapter variants (3-wire today, 2-wire fallback, 4-wire smart-fan future) all consume the same chassis pin assignments differently. PN PHYSICAL-TODO: confirm an exact 4-way MP 280 / GT 280 PN with high-current terminals + cable seals for pin 1.",
+    note: "3-pin Metri-Pack 280 boundary between the chassis loom and the fan-adapter module. Chassis side = MALE (permanent, protected); adapter side = FEMALE (swappable for fan variant). Reduced from 4-pin to 3-pin 2026-06-01: the LOW-signal pin (pin-4) was forward-compat for a hypothetical 4-wire smart-fan, but the 3-wire adapter we use derives LOW from the absence of HIGH (SPDT default position), so the LOW signal was redundant. PN PHYSICAL-TODO: confirm an exact 3-way MP 280 / GT 280 PN with high-current terminals + cable seals for pin 1.",
   },
   // dl connector component DROPPED 2026-05-31 (task #38) — dim-adapter
   // sub-module is gone; instr-pwm is a plain dashboard component with
@@ -666,13 +665,12 @@ const motors: DeviceComponent[] = [
     kind: "resistor",
     zone: "dash",
     terminals: [
-      t("in", "+12V supply (from sw-instr OR'd via diodes — hot whenever switch is in DIM or BRIGHT)", "58"),
+      t("on", "ON signal — OR'd from sw-instr DIM+BRIGHT via diodes inside sw3 cluster. Hot whenever switch is in DIM or BRIGHT. Acts as BOTH supply AND default-DIM mode trigger.", "58"),
       t("out", "PWM output to panel illumination — single feed that daisy-chains every gauge's illumination lamp", "58"),
-      t("lo", "Mode signal — DIM preset (from sw-instr.dim, high-impedance into PWM)", ""),
-      t("hi", "Mode signal — BRIGHT preset (from sw-instr.bright, high-impedance into PWM)", ""),
+      t("brt", "BRIGHT-override signal — hot only when sw-instr is in BRIGHT position. When hot, PWM switches from DIM duty cycle to BRIGHT duty cycle.", ""),
       t("g", "Ground reference", "31"),
     ],
-    note: "Small dashboard component (mounts behind the dash). Takes a single +12V supply at `in` (sourced from the OR'd dim+bright signals via jct-instr-or so the supply is hot whenever the switch is in DIM or BRIGHT position). Two separate mode-signal wires (hi/lo) tell the PWM which brightness preset to output. PWM output at `out` daisies through every lit gauge bulb. BYPASS OPTION (if you decide not to use a PWM and want full brightness on a single setting): jump `in` to `out` and leave `hi` + `lo` unconnected — the gauges will be at full brightness whenever the switch is on. The mode signals are ignored in bypass mode; both switch positions give the same brightness.",
+    note: "Small dashboard component (mounts behind the dash). Two-wire input from sw3 cluster: `on` carries the OR'd DIM+BRIGHT signal (via diodes inside the sw3 bracket — hot in either active position) and `brt` carries the BRIGHT-only signal. PWM is self-OR-ing: it's powered whenever `on` is hot, derives mode from whether `brt` is also hot. Three-state encoding: OFF (both cold) / DIM (on hot, brt cold) / BRIGHT (both hot). Internal logic — a couple of mosfets + a comparator. PWM output at `out` daisies through every lit gauge bulb. BYPASS OPTION (no PWM, full brightness only): jump `on` to `out` and leave `brt` unconnected — the gauges will be at full brightness whenever the switch is on. Refactor 2026-06-01: dropped the separate `in` supply input + jct-instr-or in the dashboard loom; OR moved inside sw3 cluster.",
   },
 ];
 
@@ -942,17 +940,52 @@ const junctions: DeviceComponent[] = [
     ],
     note: "Heat-shrink butt-splice in the engine-bay loom near the two turn relays. Each turn relay's pin 87 cavity is single-wire (Aptiv Metri-Pack 280) so the tell-tale OR-join can't happen at the cavity itself — it sits ~5 cm out from the RTMR. Diodes d-tell-L and d-tell-R remain inline on the input legs, preventing one turn relay from back-feeding the other through the tell-tale node. Replaces the previous architecture where both rly-turnL.87 and rly-turnR.87 wires crossed the firewall separately and merged at wl-turn.in's spade — that worked electrically but burned an extra cavity at bh2. Net: -1 firewall wire, +1 in-loom splice. Refactor 2026-05-31, firewall-reduction #6.",
   },
+  // jct-instr-or REMOVED 2026-06-01 — OR moved inside sw3 cluster bracket.
+  // The two diodes (d-instr-or-dim + d-instr-or-brt) now sit between the
+  // switch's vintage spades and the OR-node at sw3.pin-2. The PWM is
+  // self-OR-ing on its `on` input — no external supply rail needed.
   {
-    id: "jct-instr-or",
-    name: "Instrument-light supply OR-junction (dash-side splice)",
+    id: "jct-sw3-instr-or",
+    name: "Inst-light diode-OR junction (inside sw3 cluster bracket)",
     kind: "junction",
     zone: "dash",
     terminals: [
-      t("in-dim", "From sw-instr.dim (via d-instr-or-dim diode)", ""),
-      t("in-brt", "From sw-instr.bright (via d-instr-or-brt diode)", ""),
-      t("out", "To instr-pwm.in (PWM supply rail)", ""),
+      t("in-dim", "From sw-instr.dim via d-instr-or-dim diode", ""),
+      t("in-brt", "From sw-instr.bright via d-instr-or-brt diode", ""),
+      t("out", "To sw3.pin-2 (Inst ON, single wire to PWM)", ""),
     ],
-    note: "Dash-side heat-shrink butt-splice that ORs the switch's DIM and BRIGHT outputs into a single +12V supply rail for the PWM dimmer. Diodes prevent the dim/bright outputs from back-feeding each other when the switch is in either position. Refactor 2026-05-31 (task #38): replaces the previous dl-connector-and-passthrough architecture; the PWM now hangs directly off this junction without a sub-module wrapper.",
+    note: "Heat-shrink butt-splice INSIDE the sw3 cluster bracket. ORs sw-instr's DIM + BRIGHT outputs into a single ON signal that exits the cluster at sw3.pin-2. Diodes prevent the dim/bright outputs from back-feeding each other when one position is closed. Moved here from the dashboard loom 2026-06-01 — the diodes are physically inside the bracket near the switches, not inline in the loom.",
+  },
+  {
+    id: "jct-sw3-fan-or",
+    name: "Heater-fan diode-OR junction (inside sw3 cluster bracket)",
+    kind: "junction",
+    zone: "dash",
+    terminals: [
+      t("in-hi", "From sw-heaterfan.high via d-fan-hi-or diode", ""),
+      t("in-lo", "From sw-heaterfan.low via d-fan-lo-or diode", ""),
+      t("out-gate", "To sw3.pin-6 (Heater fan gate, → bh2 → rly-fan.85)", ""),
+      t("out-riscald", "To sw3.pin-9 (RISCALD signal, dash-only → g-speedo-c.pin-3)", ""),
+    ],
+    note: "Heat-shrink butt-splice INSIDE the sw3 cluster bracket. ORs sw-heaterfan's HIGH + LOW outputs into ONE electrical node from which TWO wires diverge — one to the gate relay coil (via bh2), one dash-only to the RISCALD tell-tale. Single splice point, two output legs (vintage splice can hold multiple wires). Refactor 2026-06-01 added out-riscald to save a bh1 firewall crossing for the RISCALD signal (was tapping at rly-fan.85 in the engine bay → returning via bh1). The HIGH-only signal exits the cluster separately via sw3.pin-7 → fc.pin-3.",
+  },
+  {
+    id: "sw3",
+    name: "3-way switch cluster connector (mates dashboard loom ↔ switch bracket)",
+    kind: "connector",
+    zone: "dash",
+    terminals: [
+      t("pin-1", "+12V in (from rtmr-ign.f-ign-9 via bh1) — shared supply for sw-wiper, sw-instr, sw-heaterfan via cluster-internal spade jumpers", ""),
+      t("pin-2", "Inst ON (OR'd from sw-instr.dim + sw-instr.bright via 2 diodes inside cluster) → instr-pwm.on", ""),
+      t("pin-3", "Inst BRIGHT-only (raw from sw-instr.bright direct spade tap) → instr-pwm.brt", ""),
+      t("pin-4", "Wiper LOW → rly-wlow.85 via bh2", ""),
+      t("pin-5", "Wiper HIGH → rly-whigh.85 via bh2", ""),
+      t("pin-6", "Heater fan OR'd (gate trigger, OR'd from sw-heaterfan.high + .low via 2 diodes inside cluster) → rly-fan.85 via bh2", ""),
+      t("pin-7", "Heater fan HIGH-only (raw from sw-heaterfan.high direct spade tap) → fc.pin-3 (fan-adapter SPDT mode select)", ""),
+      t("pin-8", "+12V out (pass-through to sw-turn.in) — pairs with pin-1 on the shared cluster +12V rail spade. Lets sw-turn share the cluster supply without a dashboard-loom splice or a second firewall crossing.", ""),
+      t("pin-9", "RISCALD signal — second output of the heater-fan OR junction. Goes dash-only to g-speedo-c.pin-3 → wl-heater-fan.s. Avoids the bh1 firewall round-trip that the previous rly-fan.85-tap had.", ""),
+    ],
+    note: "10-way GT 150 sealed pair (1.5 mm tab, signal-only, ≤10 A per cavity). 9 cavities active + 1 spare. The OR-inside-cluster pattern means each pin carries exactly ONE wire on the loom side (and 1 or 2 wires on the cluster side at the switches' vintage spades, which take 2 wires natively). Three-state encoding for both sw-instr and sw-heaterfan: OFF (both pins cold) / LOW/DIM (OR pin hot, raw pin cold) / HIGH/BRIGHT (both pins hot). Downstream loads (PWM, fan-adapter SPDT) self-decode mode from the two inputs without needing a third 'OFF' signal. Refactor 2026-06-01: was via=[sw3] reference + multiple dual-use pins; now pin-level model with diode-OR moved inside the cluster bracket and no dashboard-loom junctions for sw3 outputs. RISCALD signal sources dash-only via pin-9 instead of tapping rly-fan.85 in the engine bay (saves a bh1 firewall crossing).",
   },
 ];
 

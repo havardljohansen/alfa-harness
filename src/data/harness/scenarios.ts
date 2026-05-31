@@ -64,20 +64,21 @@ export const scenarios: Scenario[] = [
   },
   {
     id: "instr-lights-bright",
-    story: "Key in Run, instrument-light switch Bright → the PWM dimmer feeds one circuit to all gauge illumination.",
+    story: "Key in Run, instrument-light switch Bright → the PWM dimmer feeds one circuit to all gauge illumination (BRIGHT duty).",
     state: { ignition: "run", switches: { "sw-instr": "Bright" } },
     expect: {
-      live: [["instr-pwm", "hi"], ["instr-pwm", "out"], ["g-fuel", "ill"]],
-      dead: [["instr-pwm", "lo"]],
+      // BRIGHT closed: both ON (via OR-junction) and BRT (direct tap) are hot
+      live: [["instr-pwm", "on"], ["instr-pwm", "brt"], ["instr-pwm", "out"], ["g-fuel", "ill"]],
     },
   },
   {
     id: "instr-lights-dim",
-    story: "Key in Run, instrument-light switch Dim → the dimmer feeds the same single illumination circuit (at the dim preset).",
+    story: "Key in Run, instrument-light switch Dim → the dimmer feeds the same single illumination circuit (at the DIM preset).",
     state: { ignition: "run", switches: { "sw-instr": "Dim" } },
     expect: {
-      live: [["instr-pwm", "lo"], ["instr-pwm", "out"], ["g-fuel", "ill"]],
-      dead: [["instr-pwm", "hi"]],
+      // DIM closed: ON hot (via OR-junction), BRT cold (BRT is the BRIGHT-only direct tap)
+      live: [["instr-pwm", "on"], ["instr-pwm", "out"], ["g-fuel", "ill"]],
+      dead: [["instr-pwm", "brt"]],
     },
   },
   {

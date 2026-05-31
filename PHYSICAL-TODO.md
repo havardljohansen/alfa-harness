@@ -122,12 +122,36 @@ bug. See `components.ts` sw-flash for the in-code note.
 
 ## Wiper motor — choose 4-wire over 3-wire
 
-### `[ ]` Confirm wiper motor topology before sourcing
-**Why:** harness wired for the **full 4-wire Bosch DIN-72552** pinout
-(53/53a/53b/31). Self-park works correctly via rly-wlow's NC contact
-(87a → 53a → motor's internal park-cam contact). A 3-wire motor missing
-the 53a pin will work but loses external self-park (motor stops wherever
-the switch was released).
+### `[x]` Wiper motor topology — Architecture A confirmed 2026-06-01
+
+**Verified:** Bosch 4-wire DIN-72552 motor has TWO separate +12V supply
+terminals (53 + 53b) for the two speeds, with a small dropping resistor
+bolted to the motor body that creates the LOW-speed voltage drop on one
+of the two paths. Both supply terminals carry the FULL motor current
+(~5–10 A) when their respective speed is selected. Activation is
+mutually exclusive — only one terminal hot at a time.
+
+| Terminal | Function |
+|---|---|
+| `53` | LOW-speed supply (full current, voltage reduced by external dropping resistor) |
+| `53b` | HIGH-speed supply (full current, direct armature feed) |
+| `53a` | External park-cam contact (4-wire variant only — internal switch closed during mid-cycle) |
+| `31` | Common ground |
+
+The "shunt winding" wording in the DIN-72552 spec refers to the older
+internal-shunt-field architecture; modern Bosch motors of this era
+implement the same terminal labels via an **external bolted dropping
+resistor** between the supply paths. Same behavior, different mechanism.
+
+Sources (task #40):
+- doityourself.com forum thread on 4-wire wiper motor wiring: "Two extra
+  wires go to a resistor that bolts to the motor to give you the 2 speeds."
+- User-recall: ordered 4-wire motor included a small component (resistor)
+  to bridge two of the wires — matches the dropping-resistor pattern.
+
+Self-park works via rly-wlow's NC contact (87a → 53a → motor's internal
+park-cam contact). A 3-wire motor missing the 53a pin will work but
+loses external self-park (motor stops wherever the switch was released).
 
 **Recommendation:** 4-wire replacement motor. The modern aftermarket
 options for 105/115 cars (Classic Alfa, Alfaholics, Centerline) all expose

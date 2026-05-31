@@ -71,8 +71,8 @@ export const diodes: Diode[] = [
   {
     id: "d-fan-hi-or",
     name: "Fan-gate diode-OR (HIGH leg)",
-    purpose: "Lets the dash switch HIGH position energise the Bussmann rly-fan coil without back-feeding the LOW signal line. Paired with d-fan-lo-or. Without these two diodes, back-feed at the gate-coil junction would make the SPDT in the fan-adapter see HIGH signal whenever the switch is in LOW too, putting 12V on the HIGH winding at both speeds. Anode at sw-heaterfan.high, cathode at rly-fan.85 (pin 85 is the switch side per the 2026-05-31 RTMR refactor — pin 86 is bus-tied to GND inside the Bussmann).",
-    onWire: "w-fan-trg-hi",
+    purpose: "Lets the dash switch HIGH position energise the heater-fan gate without back-feeding the LOW signal line. Paired with d-fan-lo-or. Without these two diodes, back-feed at the OR-junction node would put 12V on the LOW spade whenever HIGH is closed (and vice versa). Anode at sw-heaterfan.high, cathode at jct-sw3-fan-or.in-hi. Refactor 2026-06-01 (task #39, sw3): diode moved INSIDE the sw3 cluster bracket — previously inline on w-fan-trg-hi between the switch and rly-fan.85 in the engine bay.",
+    onWire: "w-sw3-or-fan-hi",
     inline: true,
     currentA: 0.15,
     suggestion: "1N4007 (1 A / 1000 V) — generic black-stripe diode, every parts drawer has them. 1N4148 also fine at this current. Mounted inline near the rly-fan socket where the two legs join.",
@@ -80,8 +80,8 @@ export const diodes: Diode[] = [
   {
     id: "d-fan-lo-or",
     name: "Fan-gate diode-OR (LOW leg)",
-    purpose: "Mirror of d-fan-hi-or for the LOW switch position. Together the two diodes form a classic diode-OR: gate relay coil sees 12V if EITHER switch position is closed, but neither switch leg back-feeds the other. Anode at sw-heaterfan.low, cathode at rly-fan.85.",
-    onWire: "w-fan-trg-lo",
+    purpose: "Mirror of d-fan-hi-or for the LOW switch position. Together the two diodes form a classic diode-OR at jct-sw3-fan-or: gate relay coil + RISCALD lamp both see +12V if EITHER switch position is closed, but neither switch leg back-feeds the other. Anode at sw-heaterfan.low, cathode at jct-sw3-fan-or.in-lo. Refactor 2026-06-01: moved inside sw3 cluster bracket.",
+    onWire: "w-sw3-or-fan-lo",
     inline: true,
     currentA: 0.15,
     suggestion: "1N4007 — pair with d-fan-hi-or. Anode at sw-heaterfan.low.",
@@ -89,8 +89,8 @@ export const diodes: Diode[] = [
   {
     id: "d-instr-or-dim",
     name: "Dash-light gate diode-OR (DIM leg)",
-    purpose: "Isolates sw-instr.dim's output so the BRIGHT output doesn't back-feed into the DIM contact when the switch is in BRIGHT position. Together with d-instr-or-brt forms the diode-OR feeding jct-instr-or's output — the PWM supply rail (instr-pwm.in). Anode at sw-instr.dim, cathode at jct-instr-or.in-dim. Refactor 2026-05-31 (task #38): was Anode→dl.pin-1 splice; the dl connector + passthrough variant were dropped; only PWM mode remains.",
-    onWire: "w-instr-or-dim",
+    purpose: "Isolates sw-instr.dim's output so the BRIGHT output doesn't back-feed into the DIM contact when the switch is in BRIGHT position. Together with d-instr-or-brt forms the diode-OR feeding jct-sw3-instr-or — the cluster-internal OR-node whose output exits sw3.pin-2 to drive instr-pwm.on. Anode at sw-instr.dim, cathode at jct-sw3-instr-or.in-dim. Refactor 2026-06-01 (task #39): moved INSIDE the sw3 cluster bracket from the dashboard loom.",
+    onWire: "w-sw3-or-instr-dim",
     inline: true,
     currentA: 2.0, level: "power",
     suggestion: "1N5822 (3 A / 40 V Schottky — already in BOM for park-iso). Anode at sw-instr.dim. 3 of 5 currently spare in stock, 2 used here.",
@@ -98,8 +98,8 @@ export const diodes: Diode[] = [
   {
     id: "d-instr-or-brt",
     name: "Dash-light gate diode-OR (BRIGHT leg)",
-    purpose: "Mirror of d-instr-or-dim for the BRIGHT switch position.",
-    onWire: "w-instr-or-brt",
+    purpose: "Mirror of d-instr-or-dim for the BRIGHT switch position. Anode at sw-instr.bright, cathode at jct-sw3-instr-or.in-brt. Refactor 2026-06-01: moved inside sw3 cluster bracket.",
+    onWire: "w-sw3-or-instr-brt",
     inline: true,
     currentA: 2.0, level: "power",
     suggestion: "1N5822 (3 A / 40 V Schottky). Anode at sw-instr.bright.",

@@ -199,10 +199,8 @@ export const harnessModules: HarnessModule[] = [
       // closed the wire-level work: dl connector dropped, direct dash
       // wires from sw-instr to instr-pwm, ill daisy through every gauge.
       "instr-pwm",
-      // OR-junction that combines sw-instr.dim + sw-instr.bright (via
-      // diodes) into a single +12V supply rail for instr-pwm.in. Heat-
-      // shrink butt-splice in the dash loom.
-      "jct-instr-or",
+      // jct-instr-or REMOVED 2026-06-01 — OR moved inside sw3 cluster bracket
+      // (jct-sw3-instr-or). The PWM is now self-OR-ing on its `on` input.
     ],
     contains: [
       "Ignition switch",
@@ -408,16 +406,18 @@ export const harnessModules: HarnessModule[] = [
     parent: "dashboard",
     summary:
       "The three vintage 3-way switches (wipers / instrument-lights / heater-fan) as a small detachable cluster on the dashboard. sw3 connector mates with the dashboard loom; signals continue across bh1/bh2 to reach main-loom relays.",
-    componentIds: ["sw-wiper", "sw-instr", "sw-heaterfan"],
-    contains: ["Wiper switch", "Instrument-light switch", "Heater-fan switch"],
+    componentIds: ["sw-wiper", "sw-instr", "sw-heaterfan", "sw3", "jct-sw3-instr-or", "jct-sw3-fan-or"],
+    contains: ["Wiper switch", "Instrument-light switch", "Heater-fan switch", "2× diode-OR junction (sw-instr + sw-heaterfan)"],
     interfaces: [
-      "SW3 — one connector: a single piggybacked signal+ feed in, plus six low-current outputs (wiper low/high, dimmer dim/bright, fan high + low-enable)",
+      "SW3 — one 8-pin GT 150 connector: pin-1 +12V in, pin-2 Inst ON (OR'd), pin-3 Inst BRIGHT-only, pin-4 Wiper LOW, pin-5 Wiper HIGH, pin-6 Heater OR'd (gate), pin-7 Heater HIGH-only, pin-8 +12V out to sw-turn",
       "No ground (the switches are pass-through; not illuminated)",
     ],
     ground: "None — the switches only pass the +supply to relay coils / PWM select lines, which ground themselves.",
     parts: [
-      "SW3 connector — 10-way GT 150 sealed pair (PNs TBD — confirm at order time per PHYSICAL-TODO). Locked to GT 150 family on 2026-05-30 (was generic 'small low-current 9-12 way' until then). GT 150 terminals + cable seals at 22-20 AWG (all wires through SW3 are signal-gauge).",
-      "Two short jumper leads for the piggyback feed",
+      "SW3 connector — 8-way GT 150 sealed pair (PNs TBD — confirm at order time per PHYSICAL-TODO). All 8 cavities active, no spare. Refactor 2026-06-01 reduced from 10-way + dual-use loom wires to 8-way + OR-inside-cluster.",
+      "4× signal diodes inside the bracket — d-instr-or-dim, d-instr-or-brt (1N5822 Schottky), d-fan-hi-or, d-fan-lo-or (1N4007)",
+      "2× heat-shrink butt-splice junctions (the OR-nodes for sw-instr + sw-heaterfan)",
+      "Cluster-internal jumper leads for the +12V rail (sw-wiper.in → sw-instr.in → sw-heaterfan.in)",
       "187 spade terminals for the switch tags",
     ],
     steps: [

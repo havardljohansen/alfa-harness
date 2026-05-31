@@ -97,7 +97,9 @@ export const componentPositions: Record<string, { x: number; y: number }> = {
   // ----- Dashboard (Y ≈ 1900-2150) -----------------------------------------
   // dl connector dropped 2026-05-31 (task #38) — instr-pwm wires direct now
   "instr-pwm":   { x:  -80, y: 1990 }, // small PWM module mounted behind the dash
-  "jct-instr-or": { x: -40, y: 1980 }, // heat-shrink butt-splice next to instr-pwm in the dash loom
+  // jct-instr-or REMOVED 2026-06-01 (task #39) — OR moved inside sw3 cluster
+  "jct-sw3-instr-or": { x: -440, y: 2020 }, // OR-junction inside sw3 cluster bracket (instr lights)
+  "jct-sw3-fan-or":   { x: -440, y: 2070 }, // OR-junction inside sw3 cluster bracket (heater fan)
   "gnd-dash":    { x: -450, y: 1960 }, // dash ground hub (steering column boss)
 
   // Instrument cluster — gauges arranged centre-of-dash
