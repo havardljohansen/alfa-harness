@@ -606,18 +606,12 @@ const switches: SwitchComponent[] = [
     ],
     note: "Refactored 2026-05-31 from low-side (button grounds the relay coil) to high-side (button sources +12V). The dual-bussed Bussmann RTMR (15306-2-2-4) hardwires pin 86 of every relay to the relay bus stud, which we tie to GND externally — so pin 85 must be the switch side. Physically: horn button is a 2-terminal momentary; one terminal goes to the +12V feed (w-horn-btn-feed), the other to the relay coil (w-horn-trg). Functionally identical to the prior low-side wiring from the driver's perspective.",
   },
-  {
-    id: "sw-washer",
-    name: "Washer push button (momentary, period-correct)",
-    kind: "switch",
-    zone: "dash",
-    terminals: [t("in", "Ignition feed (low current)", ""), t("out", "→ washer-pump relay coil", "")],
-    positions: [
-      { name: "Released", closes: [] },
-      { name: "Pressed", closes: [["in", "out"]], note: "Triggers the washer-pump relay coil only — the vintage button carries no load." },
-    ],
-    note: "Period-correct dash button kept as a LOW-CURRENT TRIGGER: it drives rly-washer and the modern electric pump hides behind the relay (vintage look, no load on the button). Factory foot pump retired. Relay + pump install is DEFERRED — provisioned and capped; fitting is plug-in.",
-  },
+  // sw-washer (dash push button) DROPPED 2026-05-31 (task #32 washer-adapter
+  // refactor): the mechanical foot pump's W/Washer Switch contact assembly
+  // (washer-pump-switch in the washer-adapter module) replaces it as the
+  // washer trigger. No dash-button equivalent — pressing the foot pedal both
+  // pumps washer fluid AND fires the electric pump in parallel (via the wa
+  // 4-pin GT 150 connector).
   {
     id: "washer-pump-switch",
     name: "Washer foot-pump switch contact assembly (4-terminal mechanical interlock)",
@@ -656,11 +650,12 @@ const motors: DeviceComponent[] = [
   },
   {
     id: "washer-pump",
-    name: "Washer pump (electric, DEFERRED — install when motor purchased)",
+    name: "Washer pump (electric, deferred — mounted in cabin next to the mechanical foot pump for parallel-redundant pumping)",
     kind: "pump",
-    zone: "engine-rear",
+    zone: "dash",
+    future: true,
     terminals: [t("53c", "Power input (from rly-washer.87)", "53c"), t("31", "Ground", "31")],
-    note: "Pump install deferred. Wired up but not energised until install. Future task #32 will move this to a washer-adapter module wired in parallel to the mechanical foot pump (redundant pumping; foot pump's W/Washer Switch fires it via wa connector).",
+    note: "Lives in the washer-adapter module alongside the mechanical foot-pump assembly. Runs whenever the foot pump is pressed (the foot-pump's W/Washer Switch grounds rly-washer.85 via the wa connector, firing the relay). If either pump fails (electric motor dies or foot-pump pedal sticks), the other still works — swap the fluid tubes between them to recover.",
   },
   {
     id: "heater-fan",

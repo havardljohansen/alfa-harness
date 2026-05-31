@@ -844,12 +844,12 @@ export const scenarios: Scenario[] = [
   },
   {
     id: "washer-not-wipers",
-    story: "Key Run, washer button pressed → the washer-pump relay closes; the WIPERS must NOT run (washer is its own relay, not the wiper trigger).",
-    state: { ignition: "run", switches: { "sw-washer": "Pressed" } },
+    story: "Key Run, foot-pump pressed → the washer-pump relay closes AND the wiper motor does a self-park cycle (via the 54↔54b interlock to wiper.53a); the wiper-LOW + wiper-HIGH relays must STAY OFF (the foot pump bypasses them and drives 53a directly).",
+    state: { ignition: "run", switches: { "washer-pump-switch": "Pressed" } },
     expect: {
       relaysOn: ["rly-washer"],
       relaysOff: ["rly-wlow", "rly-whigh"],
-      dead: [["wiper", "53"], ["wiper", "53b"]],
+      dead: [["wiper", "53"], ["wiper", "53b"]], // motor's main speed inputs stay dead — only 53a gets the pulsed park-cycle feed
     },
   },
   {
@@ -1043,8 +1043,8 @@ export const scenarios: Scenario[] = [
   },
   {
     id: "washer-pump-runs",
-    story: "Key Run, washer button pressed → washer relay closes, pump runs (period-correct dash button carries only the relay-coil trigger, modern electric pump carried by the relay).",
-    state: { ignition: "run", switches: { "sw-washer": "Pressed" } },
+    story: "Key Run, foot-pump pressed → washer relay closes, electric pump runs (in parallel with the mechanical pump's own fluid output). The foot-pump switch's 31↔31b closure grounds rly-washer.85 via the wa connector; pin 86 sits at +12V from the wiper/washer fuse permanently when key is on.",
+    state: { ignition: "run", switches: { "washer-pump-switch": "Pressed" } },
     expect: {
       relaysOn: ["rly-washer"],
       live: [["washer-pump", "53c"]],

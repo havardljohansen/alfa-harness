@@ -569,6 +569,18 @@ export const bomGaps: BomGap[] = [
       "No separate terminal/seal order needed for this connector — kits cover it.",
   },
   {
+    id: "washer-adapter-connector",
+    item: "Washer-adapter (wa) connector — 6-pin GT 150 sealed kit (NEW per task #32 foot-pump refactor)",
+    qty: "1 connector pair (kit, includes terminals + seals)",
+    category: "connector-housing",
+    reason: "The wa connector is the service-break between the chassis loom and the foot-pump assembly. Bumped from 4-pin to 6-pin 2026-05-31 to fit the 4 W/Washer Switch contacts (31, 31b, 54, 54b) PLUS the parallel electric pump's power + ground (washer-pump.53c + .31). 6-pin is a standard GT 150 size — kit PNs to be confirmed at order time (Aptiv 6-pin GT 150 sealed kits exist in the catalog; verify the current 829-XXXXXXX equivalent at Mouser).",
+    suggestion:
+      "  6-way GT 150 sealed MALE kit × 1 (PN TBD — check Mouser for the current 6-pin GT 150 sealed kit; ships with 6 pin contacts + 6 seals)\n" +
+      "  6-way GT 150 sealed FEMALE kit × 1 (matching female half)\n" +
+      "  6-way GT 150 TPA × 2 (one per housing half — purple, optional but recommended)\n" +
+      "No separate terminal/seal order needed for this connector — kits cover it.",
+  },
+  {
     id: "bh3-12way-upgrade",
     item: "Additional 12-way GT 280 sealed pair — BH3 bumped from 8-way after Veglia refactor",
     qty: "1 extra 12-way pair (was 3 owned, now need 4)",

@@ -78,11 +78,14 @@ to GND via short ground strap (`w-rly-bus-ign-gnd`)
 ```
 
 **Cavity pigtail watch:** `f-ign-5` outputs to FOUR downstream loads
-(wiper-LOW common + wiper-HIGH common + washer button supply + washer relay
-common). One cavity = one wire. The single 14 AWG out of the cavity should
-land on a small M6 distribution post mounted next to the Bussmann; the four
-loads stack as ring terminals on the post. Industry consensus is 1:2 fine
-inline, 1:3 borderline, **1:4+ → distribution post**.
+(wiper-LOW relay common + wiper-HIGH relay common + washer relay common +
+washer relay coil +12V). One cavity = one wire. The single 14 AWG out of the
+cavity should land on a small M6 distribution post mounted next to the
+Bussmann; the four loads stack as ring terminals on the post. Industry
+consensus is 1:2 fine inline, 1:3 borderline, **1:4+ → distribution post**.
+(The set of 4 loads changed 2026-05-31 with the foot-pump refactor — sw-washer
+dropped, but rly-washer's coil now needs an explicit +12V feed, so the count
+stays at 4.)
 
 ---
 
@@ -134,7 +137,7 @@ forward-routed instead of dragging them across the engine bay.
 | rly-whigh     | rtmr-ign    | R5     | sw-wiper.high               | 85           | 86 (bus)     |
 | rly-low       | pdm         | R1     | sw-headlight LOW            | 86           | 85 (gnd)     |
 | rly-high      | pdm         | R2     | sw-headlight HIGH + sw-flash| 86           | 85 (gnd)     |
-| rly-washer    | external    | —      | sw-washer (future)          | 86           | 85 (gnd)     |
+| rly-washer    | external    | —      | washer-pump-switch (foot)   | 86 (+12V)    | 85 (sw-gnd)  |
 
 ---
 

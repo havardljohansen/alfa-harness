@@ -113,11 +113,11 @@ export const logicalBulkheads: LogicalBulkhead[] = [
   },
   {
     id: "wa",
-    name: "Washer-adapter interface (chassis loom ↔ mechanical foot pump's W/Washer Switch + future parallel electric pump)",
+    name: "Washer-adapter interface (chassis loom ↔ mechanical foot pump's W/Washer Switch + parallel electric pump)",
     zoneA: "dash",
     zoneB: "dash",
     family: "gt150",
-    ways: 4,
+    ways: 6,
     expectedPlugs: 1,
     purpose:
       "Boundary connector between the chassis dashboard loom and the washer-adapter sub-module (mechanical foot pump's W/Washer Switch + optional future parallel electric pump). 4 pins emulate the factory wiring: 3 of the 4 wires interlock with the manual wiper switch (so wipers run when foot pump is pressed), 1 wire goes directly to the wiper motor 53a (self-park override). On the chassis side these wires terminate at sw-wiper + wiper components in the dashboard module; on the adapter side they connect to the foot pump's 4-terminal contact assembly (31, 31b, 54, 54b — Italian DIN convention). When the electric pump is fitted, an in-adapter relay (or transistor) senses the switch state via one of the 4 wires and fires the electric pump in parallel — no extra wa pin needed, no chassis-loom changes.",

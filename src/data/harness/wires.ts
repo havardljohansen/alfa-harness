@@ -269,11 +269,38 @@ export const wires: Wire[] = [
   { id: "w-wpark-out", label: "WIPE.53a", name: "Wiper-LOW relay NC → motor 53a (self-park)", circuit: "c-wipers", from: { component: "rly-wlow", terminal: "87a" }, to: { component: "wiper", terminal: "53a" }, gaugeClass: "medium", route: ["engine-front", "dash"], via: ["bh1"], color: "White/Black", note: "Bosch convention for the park return — confirm against your motor if it differs." },
   { id: "w-whigh-out", label: "WIPE.53b", name: "Wiper-HIGH relay → motor 53b", circuit: "c-wipers", from: { component: "rly-whigh", terminal: "87" }, to: { component: "wiper", terminal: "53b" }, gaugeClass: "high", route: ["engine-front", "dash"], via: ["bh1"], color: "Red", note: "Bosch convention for the high-speed feed — confirm against your motor if it differs." },
   { id: "w-wipe-gnd", label: "WIPE.31", name: "Wiper motor ground (local to dash hub)", circuit: "c-wipers", from: { component: "wiper", terminal: "31" }, to: { component: "gnd-dash", terminal: "g" }, gaugeClass: "medium", route: ["dash"], color: "Black", note: "Re-pointed from gnd-eng to gnd-dash 2026-05-31 along with the wiper move to dashboard module." },
-  { id: "w-wash-feed", label: "WASH.+I", name: "Ignition bus → washer button (trigger supply)", circuit: "c-wipers", from: { component: "rtmr-ign", terminal: "f-ign-5" }, to: { component: "sw-washer", terminal: "in" }, gaugeClass: "signal", route: ["engine-front", "dash"], via: ["bh1"], color: "Blue", note: "Vintage washer button fed key-on off the wiper/washer fuse — coil-trigger current only." },
-  { id: "w-wash-trg", label: "WASH.TRG", name: "Washer button → washer-pump relay coil", circuit: "c-wipers", from: { component: "sw-washer", terminal: "out" }, to: { component: "rly-washer", terminal: "86" }, gaugeClass: "signal", route: ["dash", "engine-front"], via: ["bh1"], color: "Blue/Black", note: "Button only triggers the relay coil — the relay carries the pump." },
+  // -----------------------------------------------------------------------
+  // WASHER — foot-pump architecture (task #32 refactor, 2026-05-31)
+  // -----------------------------------------------------------------------
+  // The mechanical foot pump (washer-pump-switch) lives in the cabin under
+  // the dash; its 4-terminal switch contact assembly fires both the wiper
+  // motor's self-park (factory original) AND triggers a future electric
+  // washer pump (washer-pump) sitting next to it for redundancy. The wa
+  // 4-pin GT 150 connector is the service-break between the chassis loom
+  // and the foot-pump assembly.
+  //
+  // sw-washer (the dash button) is GONE — the foot pump replaces it.
+  // rly-washer is still on the chassis loom (external relay socket next to
+  // the RTMRs); the electric pump install is deferred but provisioned.
+  //
+  // Coil convention for rly-washer: pin 86 = constant +12V (from f-ign-5),
+  // pin 85 = grounded by the foot-pump switch when pressed. NOT in
+  // GROUND_TRIGGERED — uses the standard hot=86, gnd=85 default but with
+  // the ground path SWITCHED instead of permanent.
+
+  // Relay supply (unchanged from before — pump load on the relay output)
   { id: "w-wash-com", label: "WASH.+B", name: "Wiper/washer fuse → washer-pump relay common", circuit: "c-wipers", from: { component: "rtmr-ign", terminal: "f-ign-5" }, to: { component: "rly-washer", terminal: "30" }, gaugeClass: "medium", route: ["engine-front"], color: "Lime", note: "Relay common (pump feed) on the wiper/washer fuse — key-on." },
-  { id: "w-wash-out", label: "WASH.OUT", name: "Washer relay → electric washer pump", circuit: "c-wipers", from: { component: "rly-washer", terminal: "87" }, to: { component: "washer-pump", terminal: "53c" }, gaugeClass: "medium", route: ["engine-front", "engine-rear"], future: true, color: "Lime", note: "Capped at the pump connector until the (deferred) electric pump is fitted — then it's plug-in. Pump location TBD — see task #32 (washer-adapter module refactor) which will likely move washer-pump to a dash-side adapter with a new wa connector." },
-  { id: "w-wash-gnd", label: "WASH.31", name: "Washer pump ground", circuit: "c-wipers", from: { component: "washer-pump", terminal: "31" }, to: { component: "gnd-eng", terminal: "g" }, gaugeClass: "medium", route: ["engine-rear"], future: true, color: "Black", note: "Local ground at engine-rear (washer pump's current zone — see task #32 for the dash-side rework)." },
+  { id: "w-wash-coil-pwr", label: "WASH.COIL.+B", name: "Wiper/washer fuse → washer-pump relay coil pin 86 (+12V)", circuit: "c-wipers", from: { component: "rtmr-ign", terminal: "f-ign-5" }, to: { component: "rly-washer", terminal: "86" }, gaugeClass: "signal", route: ["engine-front"], color: "Red", note: "Coil HOT side. Conventional non-RTMR relay wiring: pin 86 sits at +12V constant when key is on; pin 85 is grounded by the foot-pump switch (via wa connector) when pressed. Pigtails off the same f-ign-5 cavity as w-wash-com — both go to the same relay so a blown fuse drops both the coil AND the pump-feed simultaneously, which is fine." },
+
+  // Relay output → electric pump (deferred install, pump lives next to foot pump in dash zone)
+  { id: "w-wash-out", label: "WASH.OUT", name: "Washer relay → electric washer pump", circuit: "c-wipers", from: { component: "rly-washer", terminal: "87" }, to: { component: "washer-pump", terminal: "53c" }, gaugeClass: "medium", route: ["engine-front", "dash"], via: ["bh1", "wa"], future: true, color: "Lime", note: "Capped at the pump connector until the (deferred) electric pump is fitted — then it's plug-in. Pump physically lives in the dash zone NEXT TO the mechanical foot pump for redundancy (swap tubes if one fails). Wire crosses bh1 (firewall) then wa (washer-adapter service-break)." },
+  { id: "w-wash-gnd", label: "WASH.31", name: "Washer pump ground (through wa connector → dash hub)", circuit: "c-wipers", from: { component: "washer-pump", terminal: "31" }, to: { component: "gnd-dash", terminal: "g" }, gaugeClass: "medium", route: ["dash"], via: ["wa"], future: true, color: "Black", note: "Ground leaves the washer-adapter assembly via wa and lands on the dash ground stud — short jumper since both ends are on the cabin side of the firewall." },
+
+  // Foot-pump switch contacts → chassis loom (through the wa 4-pin connector)
+  { id: "w-foot-pump-31", label: "FOOT.31", name: "Foot-pump switch common (DIN 31) → dash ground", circuit: "c-wipers", from: { component: "washer-pump-switch", terminal: "31" }, to: { component: "gnd-dash", terminal: "g" }, gaugeClass: "signal", route: ["dash"], via: ["wa"], color: "Black", note: "Chassis ground reference. When the foot pump is pressed, the DPST closes 31↔31b — that's what GROUNDS the rly-washer.85 line below (the electric-pump trigger)." },
+  { id: "w-foot-pump-31b", label: "FOOT.31b", name: "Foot-pump switched ground (DIN 31b) → rly-washer.85 coil", circuit: "c-wipers", from: { component: "washer-pump-switch", terminal: "31b" }, to: { component: "rly-washer", terminal: "85" }, gaugeClass: "signal", route: ["dash", "engine-front"], via: ["wa", "bh1"], color: "Black/White", note: "Electric-pump trigger path. Foot pump pressed → 31↔31b closes → grounds rly-washer.85 → coil energises (pin 86 already at +12V from w-wash-coil-pwr) → pump runs in parallel with the mechanical pump. Foot pump released → coil de-energises immediately; the electric pump only runs while the pedal is held." },
+  { id: "w-foot-pump-54", label: "FOOT.54", name: "Foot-pump switch input (factory wiper-interlock leg) ← sw-wiper.in", circuit: "c-wipers", from: { component: "sw-wiper", terminal: "in" }, to: { component: "washer-pump-switch", terminal: "54" }, gaugeClass: "signal", route: ["engine-rear", "dash"], via: ["wa"], color: "Orange/Black", note: "Taps the wiper switch's ignition supply (f-ign-9 → sw-wiper.in) and routes it to the foot pump's 54 contact. Factory-original interlock: pressing the foot pump bridges 54↔54b, sending the ignition feed to wiper.53a (next wire) for a self-park cycle. DIN-numbered 54 but VENDOR-REPURPOSED on this assembly — not brake-light related." },
+  { id: "w-foot-pump-54b", label: "FOOT.54b", name: "Foot-pump switch output (wiper-park override) → wiper.53a", circuit: "c-wipers", from: { component: "washer-pump-switch", terminal: "54b" }, to: { component: "wiper", terminal: "53a" }, gaugeClass: "signal", route: ["dash"], via: ["wa"], diodes: ["d-foot-pump-iso"], color: "Orange", note: "Self-park override. When 54↔54b closes (foot pump pressed), +12V from the wiper-switch ignition supply (via 54) reaches wiper.53a, which kicks the motor's internal park cam into one wipe cycle. Diode d-foot-pump-iso blocks back-feed from 53a → 54b → 54 → sw-wiper.in when the motor's cam transients during a normal wipe cycle would otherwise back-feed onto the switch-cluster bus." },
 
   // =========================================================================
   // HEATER FAN
@@ -374,5 +401,8 @@ export const wires: Wire[] = [
   // --- PDM-mounted + external relays — conventional 85=GND wiring (unchanged)
   { id: "w-rly-low-gnd", label: "RLY.LO.85", name: "Low-beam relay coil ground (inside PDM cavity → main-loom hub gnd)", circuit: "c-headlights", from: { component: "rly-low", terminal: "85" }, to: { component: "gnd-eng", terminal: "g" }, gaugeClass: "signal", route: ["engine-front"], color: "Black", note: "PDM does NOT share the RTMR's dual-bussed coil topology — PDM-mounted relays use conventional 85=ground / 86=switched +12V wiring." },
   { id: "w-rly-high-gnd", label: "RLY.HI.85", name: "High-beam relay coil ground (inside PDM cavity → main-loom hub gnd)", circuit: "c-headlights", from: { component: "rly-high", terminal: "85" }, to: { component: "gnd-eng", terminal: "g" }, gaugeClass: "signal", route: ["engine-front"], color: "Black" },
-  { id: "w-rly-washer-gnd", label: "RLY.WASH.85", name: "Washer-pump relay coil ground (future, external relay socket)", circuit: "c-wipers", from: { component: "rly-washer", terminal: "85" }, to: { component: "gnd-eng", terminal: "g" }, gaugeClass: "signal", route: ["engine-front"], future: true, color: "Black", note: "rly-washer is EXTERNALLY mounted (next to the RTMRs but in its own socket, not in either Bussmann), so conventional 85=ground." },
+  // w-rly-washer-gnd DROPPED 2026-05-31 (task #32): pin 85 is no longer
+  // permanently grounded. The foot-pump switch (w-foot-pump-31b) grounds it
+  // only when pressed — that's what makes the electric pump fire only while
+  // the pedal is held.
 ];

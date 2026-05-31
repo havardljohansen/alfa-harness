@@ -89,7 +89,7 @@ export const componentPositions: Record<string, { x: number; y: number }> = {
   // Wiper motor (firewall LH-centre)
   "wiper":       { x: -200, y: 1830 },
   // Washer pump (typical 105 is firewall-mounted, LH)
-  "washer-pump": { x: -350, y: 1820 },
+  // washer-pump moved 2026-05-31 to the foot-pump cluster — see line below.
   // Heater fan motor (in heater box, centred on firewall — MEASURED 2026-05-29)
   "heater-fan":  { x:    0, y: 1850 },
 
@@ -114,7 +114,9 @@ export const componentPositions: Record<string, { x: number; y: number }> = {
   // Dash switches — clustered to the LH of the steering column
   "sw-headlight":{ x: -380, y: 2030 },
   "sw-hazard":   { x: -300, y: 2030 },
-  "sw-washer":   { x: -440, y: 2080 },
+  "washer-pump-switch": { x: -440, y: 2080 },  // foot pump under the dash — replaced sw-washer 2026-05-31
+  "washer-pump":  { x: -480, y: 2080 },  // electric pump mounted next to the foot pump in the cabin
+
   // The 3-way switch cluster (wiper / instr-lights / heater-fan) is mounted
   // as a small detachable sub-assembly at (-450, 1060) — MEASURED 2026-05-29.
   // The switches sit forward, on a sub-panel in the engine-bay area; their
