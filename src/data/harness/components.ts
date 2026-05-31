@@ -578,22 +578,11 @@ const switches: SwitchComponent[] = [
     ],
     note: "Future-provisioned twin to sw-brake. Wired in parallel — same input from f-con-3, same output to the brake-lamp feed. Period-correct safety redundancy: factory 105/115 has BOTH switches so a single hydraulic-circuit failure (front OR rear) still triggers the brake lamps via the surviving circuit. Harness today: jumper wires w-brake-in-2 + w-brake-out-2 are pre-run from sw-brake's spades to where this second switch will sit, terminated with sealed caps. When the second pressure switch is bought (modern hydraulic-pressure switch sized for ~5 bar, two-spade), it plugs in — no harness cuts needed.",
   },
-  {
-    id: "sw-brake-diff",
-    name: "Brake-failure differential pressure switch (future / master cylinder)",
-    kind: "switch",
-    zone: "engine-rear",
-    future: true,
-    terminals: [
-      t("in", "From wl-brake.s (lamp ground side)", ""),
-      t("out", "Chassis ground (closes when circuits diverge)", "31"),
-    ],
-    positions: [
-      { name: "OK", closes: [], note: "Brake circuits in normal balance — differential piston centred, switch open." },
-      { name: "Failed", closes: [["in", "out"]], note: "One brake circuit has lost pressure — differential piston off-centre, switch closed, lamp grounded → wl-brake lights." },
-    ],
-    note: "Period-correct brake-failure warning: a piston in the master-cylinder body senses pressure differential between the two hydraulic circuits. If one fails, the piston shifts off-centre and closes the switch, lighting wl-brake on the dash. Future-provisioned — the sense wire w-wlbrake-sense + ground wire w-brakediff-gnd are pre-run; switch (typically a brass body that screws into the master cylinder differential bore) plugs in when fitted.",
-  },
+  // sw-brake-diff (master-cylinder differential pressure switch) DROPPED
+  // 2026-05-31 — user's original 1969 Giulia GT 1300 Junior dashboard has
+  // no brake-failure warning lamp, so the supporting switch isn't needed
+  // either. wl-brake also dropped from dashboard. Pre-run wires
+  // (w-wlbrake-feed, w-wlbrake-sense, w-brakediff-gnd) deleted from wires.ts.
   {
     id: "sw-reverse",
     name: "Reverse switch (gearbox)",
@@ -709,6 +698,7 @@ const instruments: DeviceComponent[] = [
   },
   {
     id: "g-oil",
+    mountedIn: "g-tach", // physically inside the Veglia tach housing (multi-function gauge)
     name: "Oil-pressure gauge",
     kind: "gauge",
     zone: "dash",
@@ -732,27 +722,32 @@ const instruments: DeviceComponent[] = [
   },
   {
     id: "wl-oil",
-    name: "Warning — oil pressure",
+    name: "Warning — oil pressure (OLIO)",
     kind: "warning-light",
     zone: "dash",
+    mountedIn: "g-tach", // OLIO tell-tale physically inside the Veglia tach housing
     terminals: [t("+", "Ignition feed", "15"), t("s", "From oil-pressure switch", "")],
   },
-  {
-    id: "wl-brake",
-    name: "Warning — brake failure (future)",
-    kind: "warning-light",
-    zone: "dash",
-    future: true,
-    terminals: [t("+", "Ignition feed (daisy off wl-charge.+)", "15"), t("s", "To brake-failure differential pressure switch (lamp ground side)", "")],
-    note: "Future-provisioned brake-failure warning lamp. Lights red when sw-brake-diff (master-cylinder differential pressure switch) closes — i.e. one of the two hydraulic circuits has lost pressure. Feed daisy-chains off the existing warning-lamp jumper at the dash (wl-charge.+ → wl-brake.+ via w-wlbrake-feed); sense wire crosses bh1 to sw-brake-diff on the master cylinder. Lamp + switch + wires pre-provisioned today; lamp is a standard red dash-warning unit (e.g. Veglia 24 mm red lens or modern LED equivalent).",
-  },
+  // wl-brake DROPPED 2026-05-31 — user's original 1969 Giulia GT 1300 Junior
+  // dashboard has no brake-failure warning lamp. sw-brake-diff also dropped
+  // (the engine-side switch that would have driven this lamp).
   {
     id: "wl-charge",
-    name: "Warning — charge (alternator)",
+    name: "Warning — charge (GENERAT — alternator)",
     kind: "warning-light",
     zone: "dash",
+    mountedIn: "g-speedo", // GENERAT tell-tale physically inside the Veglia speedo housing
     terminals: [t("+", "Ignition feed", "15"), t("d", "To alternator D+", "D+")],
     note: "Excites the alternator and lights until it charges.",
+  },
+  {
+    id: "wl-heater-fan",
+    name: "Warning — heater fan on (RISCALD)",
+    kind: "warning-light",
+    zone: "dash",
+    mountedIn: "g-speedo", // RISCALD tell-tale physically inside the Veglia speedo housing
+    terminals: [t("s", "From rly-fan coil trigger (lights when sw-heaterfan at LOW or HIGH)", ""), t("g", "Case ground via speedo housing", "31")],
+    note: "Veglia speedometer integrates a RISCALD (riscaldamento = heating) tell-tale that indicates the cabin heater fan is being signalled to run. Taps the rly-fan coil-trigger node (rly-fan.86) which is diode-OR'd downstream of sw-heaterfan's LOW + HIGH positions — so the lamp lights whenever the switch is in LOW or HIGH, regardless of whether the fan-adapter on the other side is the 2-wire or 3-wire variant. Lamp grounds via the speedo housing (no dedicated ground wire).",
   },
   {
     id: "wl-main",

@@ -119,6 +119,8 @@ describe("model integrity", () => {
       "g-oil.+", "g-oil.ill", "g-oil.g",
       "g-speedo.ill", "g-speedo.g",   // (speedo has no +/sender — mechanical cable)
       "g-tach.+", "g-tach.ill", "g-tach.g",
+      // wl-heater-fan: RISCALD tell-tale inside the speedo housing. Grounds via case mount, no dedicated wire.
+      "wl-heater-fan.g",
     ]);
     const isReservedTerminal = (componentId: string, terminalId: string) => {
       // Switch internals are wired by closing contacts, not by external wires.

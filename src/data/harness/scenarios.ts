@@ -641,24 +641,9 @@ export const scenarios: Scenario[] = [
       live: [["tail-rl", "54"], ["tail-rr", "54"]],
     },
   },
-  {
-    id: "brake-failure-warning-lamp",
-    story: "Key RUN, master-cylinder pressure differential switch (sw-brake-diff) closes — one hydraulic circuit has lost pressure. The warning lamp's ground side gets grounded via sw-brake-diff, lighting wl-brake. Proves the future brake-failure warning circuit works when fitted.",
-    state: { ignition: "run", switches: { "sw-brake-diff": "Failed" } },
-    expect: {
-      live: [["wl-brake", "+"]],     // feed side live via wl-charge daisy chain
-      grounded: [["wl-brake", "s"]], // sense side reaches ground via sw-brake-diff → gnd-eng
-    },
-  },
-  {
-    id: "brake-failure-lamp-dark-when-ok",
-    story: "Key RUN, diff switch at default OK (both brake circuits balanced) → wl-brake stays dark even though its feed side is live. Confirms the differential switch is the gate, not a permanent ground.",
-    state: { ignition: "run", switches: {} },
-    expect: {
-      live: [["wl-brake", "+"]],
-      floating: [["wl-brake", "s"]], // sense side has no path to ground when sw-brake-diff is open
-    },
-  },
+  // brake-failure-warning-lamp + brake-failure-lamp-dark-when-ok DROPPED
+  // 2026-05-31 along with wl-brake + sw-brake-diff — the original 1969
+  // Giulia GT 1300 Junior dashboard has no brake-failure warning lamp.
 
   // -------------------------------------------------------------------------
   // FAULT INJECTION — blown fuses + broken ground straps (2026-05-28).

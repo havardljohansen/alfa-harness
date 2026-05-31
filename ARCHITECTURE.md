@@ -292,7 +292,9 @@ This affects wire counts at the gauge:
 |-------|----------------|--------------|
 | **`g-fuel`** | **5 wires** | Bi-metal heater loop: `+I`, `out` (heater current to sender), `back` (current returning from sender), `ill`, `g`. The `out` + `back` wires form a current loop through the variable resistance of the tank-float sender — sender position modulates current → heater bends bi-metal → needle moves. `out` and `back` are typically same colour because they're two ends of the same loop. |
 | **`g-temp`** | 4 wires (?) | Simpler resistance-sense (`+I`, `s`, `ill`, `g`) per the user's read of the original schematic. The temp sender appears to be a 1-wire device (case-grounded), with the gauge reading the sender's resistance directly rather than running a heater loop. Less critical to verify than the fuel gauge — but worth re-checking if any temp-reading flakiness appears at build time. |
-| `g-oil`, `g-tach`, `g-speedo` | varies | Out of scope of this section — they have their own conventions. |
+| `g-tach` | **Multi-function gauge** | Houses 3 internal devices: the tach mechanism + the oil-pressure gauge + the OLIO (low-oil-pressure warning) tell-tale. `g-oil` and `wl-oil` are modelled as separate components but marked `mountedIn: "g-tach"` — they share the gauge housing, the +I feed, the illumination, and the case ground. The 6-way GT 280 connector at the back of the tach is fully populated (6 of 6 used): +I, tach signal, oil-pressure signal, oil-warning signal, ill, ground. |
+| `g-speedo` | **Multi-function gauge** | Houses 4 internal devices: speedo + odometer mechanism + GENERAT (charge warning) tell-tale + RISCALD (heater-fan-on) tell-tale. `wl-charge` and the new `wl-heater-fan` are separate components but marked `mountedIn: "g-speedo"`. RISCALD signal taps the gate-relay coil node (rly-fan.86, post-diode-OR) so the lamp lights whenever sw-heaterfan is at LOW or HIGH, regardless of which fan-adapter variant is downstream. |
+| `g-oil` | (inside g-tach) | DIN signal in to a thermal/bi-metal pressure gauge inside the tach housing. |
 
 ## Why this matters for the harness
 
