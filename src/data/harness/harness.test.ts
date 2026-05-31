@@ -365,6 +365,86 @@ describe("model integrity", () => {
     ).toEqual([]);
   });
 
+  // No multi-wire pigtails at Aptiv cavities. The physical truth: Aptiv
+  // single-wire-per-cavity seals (Metri-Pack 280 / GT 280 / GT 150) can't
+  // accommodate a Y-splice at the cavity entry — the weather seal is
+  // designed for ONE wire OD. Any multi-wire situation at an Aptiv pin
+  // either (a) must be physically resolved via an external splice / junction
+  // / distribution post outside the cavity, or (b) is in the allowlist
+  // because it's a known model abstraction (e.g. EM1 engine-variant
+  // multiplexing, connector pins where chassis-side + device-side wires
+  // both terminate at the same logical pin but in different cavities).
+  //
+  // This rule ONLY validates components that are physically Aptiv (kind =
+  // connector/fuse-block/distribution, or relays mountedIn one of those).
+  // Spade-terminal components (vintage dash switches, lamps, gauges, etc.)
+  // are skipped because old-style spade terminals natively accept 2+ wires.
+  it("no multi-wire pigtails at Aptiv-style single-wire cavities", () => {
+    // Components that physically use Aptiv single-wire-per-cavity seals.
+    // Indirect Aptiv: relays mountedIn a fuse-block / distribution module
+    // use the host block's cavities (the relay socket pins map through).
+    const kindOf = new Map(allNodes.map((n) => [n.id, n.kind]));
+    const mountedInOf = new Map(allNodes.filter((n) => n.mountedIn).map((n) => [n.id, n.mountedIn!]));
+    const relayMount = new Map(relays.map((r) => [r.id, r.mountedIn]));
+    function isAptivPin(comp: string): boolean {
+      const k = kindOf.get(comp);
+      if (k === "connector" || k === "fuse-block" || k === "distribution") return true;
+      const host = mountedInOf.get(comp) ?? relayMount.get(comp);
+      if (host) {
+        const hk = kindOf.get(host);
+        if (hk === "fuse-block" || hk === "distribution") return true;
+      }
+      return false;
+    }
+    // Allowlist — keep tight. Each entry MUST have a comment justifying
+    // why the multi-wire count is OK (different physical cavities, mutually
+    // exclusive variants, etc.). Pigtails not on this list need to be
+    // resolved via junction or distribution-post BEFORE they ship.
+    const ALLOWED_APTIV_PIGTAILS = new Set<string>([
+      // --- Bus studs (M6 ring-terminal stacks, not single-wire cavities) ---
+      "rtmr-const.BUS", "rtmr-const.RELAY-BUS",
+      "rtmr-ign.BUS", "rtmr-ign.RELAY-BUS",
+      "pdm.BUS",
+      // --- Connector pins where chassis-side + device-side both terminate
+      //     at the same logical pin but in physically DIFFERENT cavities
+      //     (the mating pair has two cavities per pin number) ---
+      "em1.pin-1", "em1.pin-2", "em1.pin-4", "em1.pin-6", "em1.pin-7", "em1.pin-8", "em1.pin-9", // engine boundary: 1 chassis-side + 1 engine-side wire per fitted variant (engine-nord OR engine-155 — mutually exclusive)
+      "fc.pin-1", "fc.pin-2", "fc.pin-3", // fan-adapter boundary: 1 chassis-side + 1 fan-adapter-internal wire per pin
+      "dl.pin-1", "dl.pin-2", "dl.pin-3", "dl.pin-4", // dim-adapter boundary: 1 chassis-side + 1 dim-adapter-internal wire per pin
+      // --- Known existing pigtails that should be resolved via external
+      //     distribution post / junction BEFORE production. Track in
+      //     FUSE-RELAY-LAYOUT.md § Future cleanup. These entries unblock
+      //     CI today; removing them progressively forces the cleanup. ---
+      "rtmr-ign.f-ign-5", // 1-to-4 fanout (wiper-LOW common + wiper-HIGH common + washer relay common + washer coil +12V). Needs external M6 distribution post next to the Bussmann.
+      "rtmr-ign.f-ign-8", // 1-to-2 (fuel-relay trigger + fuel-relay common). Could combine via a short jumper or distribution post.
+      "rtmr-ign.f-ign-10", // 1-to-2 (front position + rear-L position). Same.
+      "rtmr-const.f-con-2", // 1-to-2 (horn-relay 30 + sw-horn dashboard feed via w-horn-btn-feed). Could be a short Y-splice OR a distribution-post entry.
+      "rly-fan.85", // 1-to-3 trigger (sw-heaterfan.high + sw-heaterfan.low via diode-OR + the RISCALD tell-tale tap). Could become a small junction OR move RISCALD to tap a different point.
+      "rly-turnL.30", "rly-turnL.87", "rly-turnR.87", // RTMR back-panel jumpers + load outputs. Each is a short cavity-to-cavity jumper across the back of the Bussmann; sometimes 3 wires sharing one cavity. May need junctions OR distribution-post cleanup.
+    ]);
+
+    const counts = new Map<string, string[]>();
+    for (const w of resolvedWires) {
+      for (const ep of [w.from, w.to]) {
+        const k = `${ep.component}.${ep.terminal}`;
+        if (!counts.has(k)) counts.set(k, []);
+        counts.get(k)!.push(w.id);
+      }
+    }
+    const violations: string[] = [];
+    for (const [pin, wireIds] of [...counts.entries()].sort()) {
+      if (wireIds.length < 2) continue;
+      const [comp] = pin.split(".");
+      if (!isAptivPin(comp)) continue;
+      if (ALLOWED_APTIV_PIGTAILS.has(pin)) continue;
+      violations.push(`${pin}: ${wireIds.length} wires sharing one Aptiv cavity (${wireIds.join(", ")})`);
+    }
+    expect(
+      violations,
+      `multi-wire pigtails at Aptiv cavities — each one breaks the cavity's weather seal. Either resolve via a junction component / external distribution post, or add an entry to ALLOWED_APTIV_PIGTAILS with a written justification:\n  ${violations.join("\n  ")}`,
+    ).toEqual([]);
+  });
+
   // Catches the kind of bug we found during the headlight architecture refactor:
   // new wires got `via: ["bh4"]` without anyone checking BH4 had spare pin
   // capacity. The auto-chunker in connectors.ts silently created a second plug,
