@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { resolvedWires, allNodes } from "@/data/harness";
 import { circuits } from "@/data/harness/circuits";
-import { harnessModules, moduleConnectors } from "@/data/harness/modules";
+import { harnessModules } from "@/data/harness/modules";
 import { relays, fuseBlocks } from "@/data/harness/relays";
 import { fuses } from "@/data/harness/fuses";
 import { connectors, logicalBulkheads } from "@/data/harness/connectors";
@@ -13,6 +13,7 @@ import type { CircuitGroup, GaugeClass } from "@/data/harness/types";
 import { solveCircle, optimalOrder, type REdge } from "@/lib/circle-route";
 import { parseWireColor, swatchBackground, FALLBACK as COLOR_FALLBACK } from "@/data/harness/wire-colors";
 import { Plug, Cpu, Lightbulb, Volume2, Battery, BatteryCharging, ToggleRight, Gauge, Fan, Rainbow, Zap, SoapDispenserDroplet } from "lucide-react";
+import { deriveModuleTopology, isConnector, isBlock } from "@/data/harness/module-diagram";
 
 const gauge = new Map(gaugeSpecs.map((g) => [g.class, g] as const));
 const cutByBand = new Map(lengthBands.map((b) => [b.id, b.cutMm] as const));
@@ -20,21 +21,9 @@ const cutByBand = new Map(lengthBands.map((b) => [b.id, b.cutMm] as const));
 const circuitGroup = new Map(circuits.map((c) => [c.id, c.group]));
 const node = new Map(allNodes.map((n) => [n.id, n]));
 const moduleName = new Map(harnessModules.flatMap((m) => m.componentIds.map((c) => [c, m.name] as const)));
-const relayBlock = new Map(relays.map((r) => [r.id, r.mountedIn]));
-// Components can ALSO live inside a fuse-block (the LED flasher, etc.).
-// Collapse those to their host block too — same treatment as relays.
-const componentBlock = new Map(
-  [...node.entries()].flatMap(([id, n]) =>
-    n.mountedIn ? [[id, n.mountedIn] as const] : [],
-  ),
-);
-const displayId = (comp: string) =>
-  relayBlock.get(comp) ?? componentBlock.get(comp) ?? comp;
 const connName = new Map(logicalBulkheads.map((c) => [c.id, c.name]));
 const physForLogical = (id: string) => connectors.filter((c) => c.id === id || c.id.startsWith(id + "-"));
-const isConnector = (id: string) => connName.has(id);
-const isBlock = (id: string) => { const k = node.get(id)?.kind; return k === "fuse-block" || k === "distribution"; };
-const isGround = (id: string) => node.get(id)?.kind === "ground";
+const wireById = new Map(resolvedWires.map((w) => [w.id, w] as const));
 
 // Categorical fallback for connections whose first wire has no `color` set
 // (currently only the 3 modernised HL switching wires that need a colour
@@ -106,82 +95,48 @@ function connTitle(boxes: Box[], c: Conn) {
 }
 
 export function CircleModuleDiagram({ moduleId }: { moduleId: string }) {
-  // ---- derive boxes + connections for this module ----
+  // Topology (boxes + grounds + pairs) is derived by the shared helper in
+  // data/harness/module-diagram.ts so the test harness can snapshot it. Here
+  // we just layer color/gauge enrichment on top of each pair for rendering.
   const base = useMemo(() => {
-    const mod = harnessModules.find((m) => m.id === moduleId);
-    if (!mod) return { boxes: [] as Box[], conns: [] as Conn[], grounds: [] as string[] };
-    const inModule = new Set(mod.componentIds);
-    const ownedConn = new Set(moduleConnectors[moduleId] ?? []);
-    // Resolve a wire endpoint to either: (a) the component itself if it's in
-    // this module, (b) a `via:` connector boundary if the wire is annotated
-    // with one this module owns, (c) the OTHER endpoint if it's a module-owned
-    // connector (covers em1 after the refactor — wires terminate AT em1 rather
-    // than passing through it, so the routing isn't a `via`), or (d) the raw
-    // external component as a last resort.
-    const resolve = (comp: string, w: { from: { component: string }; to: { component: string }; via?: string[] }) => {
-      if (inModule.has(comp)) return displayId(comp);
-      // PREFER a connector the current module owns (its own bulkhead boundary).
-      const fromVia = (w.via ?? []).find((v) => ownedConn.has(v));
-      if (fromVia) return fromVia;
-      const other = w.from.component === comp ? w.to.component : w.from.component;
-      if (ownedConn.has(other)) return other; // wire ends at one of our connectors → collapse external to that connector
-      // FALLBACK: any connector in the via list is still a real boundary for
-      // this wire, even if THIS module doesn't own it. Collapsing to that
-      // foreign-owned connector is better than dragging the external component
-      // into our diagram — the wire physically transits the connector, so
-      // visually it terminates there from our POV. Example: a wire through
-      // `wa` (washer-adapter's connector) seen from dashboard's view —
-      // dashboard doesn't own wa, but the wire still passes through it.
-      const anyVia = (w.via ?? []).find((v) => isConnector(v));
-      if (anyVia) return anyVia;
-      // External cavity occupant (relay or mounted component like the LED
-      // flasher) → show its mounting fuse-block instead. From this module's
-      // POV the wire physically lands at the PDM / RTMR housing, not at the
-      // device sitting in one cavity inside it.
-      return displayId(comp);
-    };
-    const idIndex = new Map<string, number>();
-    const boxes: Box[] = [];
-    const addBox = (id: string) => {
-      if (!idIndex.has(id)) {
-        idIndex.set(id, boxes.length);
-        boxes.push({
-          id,
-          name: isConnector(id) ? (connName.get(id) ?? id) : shortName(node.get(id)?.name ?? id),
-          role: isConnector(id) ? "connector" : isBlock(id) ? "block" : "device",
-          external: !isConnector(id) && !inModule.has(id),
-          kind: node.get(id)?.kind ?? "",
-        });
-      }
-      return idIndex.get(id)!;
-    };
-    const pairs = new Map<string, Conn>();
-    const grounds = new Set<string>();
-    for (const w of resolvedWires) {
-      if (!(inModule.has(w.from.component) || inModule.has(w.to.component))) continue;
-      // Explicit ownership override: heavy cross-module stud cables (alt B+,
-      // starter B+) build with the engine pigtail and detach with the engine,
-      // even though they terminate at a main-loom component (battery). Skip
-      // them in other modules' views so main-loom doesn't drag engine-side
-      // boxes back in. They still appear in their owning module's diagram.
-      if (w.module && w.module !== moduleId) continue;
-      const s = resolve(w.from.component, w), t = resolve(w.to.component, w);
-      if (s === t) continue;
-      if (isGround(s)) { grounds.add(s); continue; }
-      if (isGround(t)) { grounds.add(t); continue; }
-      const ai = addBox(s), bi = addBox(t);
-      const a = Math.min(ai, bi), b = Math.max(ai, bi);
-      const key = `${a}|${b}`;
-      if (!pairs.has(key)) {
-        const stroke = parseWireColor(w.color);
-        const base = stroke?.base ?? GROUP_COLOR[circuitGroup.get(w.circuit)!] ?? COLOR_FALLBACK;
-        const bg = stroke ? swatchBackground(w.color) : base;
-        pairs.set(key, { idx: pairs.size, a, b, color: base, stripe: stroke?.stripe, colorBg: bg, label: w.label, wires: [] });
-      }
-      const g = gauge.get(w.gaugeClass);
-      pairs.get(key)!.wires.push({ id: w.id, label: w.label, cls: w.gaugeClass, mm2: g?.mm2 ?? 0, awg: g?.awg ?? 0, cutMm: cutByBand.get(w.lengthBandId) ?? w.lengthMm, color: w.color, colorBg: swatchBackground(w.color) });
-    }
-    return { boxes, conns: [...pairs.values()], grounds: [...grounds] };
+    const topo = deriveModuleTopology(moduleId);
+    const idIndex = new Map<string, number>(topo.boxes.map((b, i) => [b.id, i]));
+    const boxes: Box[] = topo.boxes.map((tb) => ({
+      id: tb.id,
+      name: tb.role === "connector"
+        ? (connName.get(tb.id) ?? tb.id)
+        : shortName(node.get(tb.id)?.name ?? tb.id),
+      role: tb.role,
+      external: tb.external,
+      kind: tb.kind,
+    }));
+    const conns: Conn[] = topo.pairs.map((p, idx) => {
+      const wires: WireInfo[] = p.wireIds.map((wid) => {
+        const w = wireById.get(wid)!;
+        const g = gauge.get(w.gaugeClass);
+        return {
+          id: w.id,
+          label: w.label,
+          cls: w.gaugeClass,
+          mm2: g?.mm2 ?? 0,
+          awg: g?.awg ?? 0,
+          cutMm: cutByBand.get(w.lengthBandId) ?? w.lengthMm,
+          color: w.color,
+          colorBg: swatchBackground(w.color),
+        };
+      });
+      const lead = wireById.get(p.wireIds[0])!;
+      const stroke = parseWireColor(lead.color);
+      const base = stroke?.base ?? GROUP_COLOR[circuitGroup.get(lead.circuit)!] ?? COLOR_FALLBACK;
+      const bg = stroke ? swatchBackground(lead.color) : base;
+      // a/b are box-array indices (the rest of the file uses Math.min/max
+      // ordering for the key, but with sorted boxes that's already (a < b)).
+      const ai = idIndex.get(p.a)!;
+      const bi = idIndex.get(p.b)!;
+      const [a, b] = ai < bi ? [ai, bi] : [bi, ai];
+      return { idx, a, b, color: base, stripe: stroke?.stripe, colorBg: bg, label: lead.label, wires };
+    });
+    return { boxes, conns, grounds: topo.grounds };
   }, [moduleId]);
 
   const { boxes, conns, grounds } = base;

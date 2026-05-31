@@ -1,0 +1,1293 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`module-diagram topology — per-module snapshots > dashboard 1`] = `
+{
+  "boxes": [
+    {
+      "external": false,
+      "id": "bh1",
+      "role": "connector",
+    },
+    {
+      "external": false,
+      "id": "bh2",
+      "role": "connector",
+    },
+    {
+      "external": false,
+      "id": "g-afr",
+      "role": "device",
+    },
+    {
+      "external": true,
+      "id": "g-fuel",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "ign-switch",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "int-light",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "stereo",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "sw-door-l",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "sw-door-r",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "sw-flash",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "sw-hazard",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "sw-headlight",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "sw-horn",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "sw-turn",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "usb-charge",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "wa",
+      "role": "connector",
+    },
+    {
+      "external": false,
+      "id": "wiper",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "wl-main",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "wl-turn",
+      "role": "device",
+    },
+  ],
+  "grounds": [
+    "gnd-dash",
+  ],
+  "pairs": [
+    {
+      "a": "bh1",
+      "b": "g-afr",
+      "wireCount": 1,
+    },
+    {
+      "a": "bh1",
+      "b": "ign-switch",
+      "wireCount": 3,
+    },
+    {
+      "a": "bh1",
+      "b": "int-light",
+      "wireCount": 1,
+    },
+    {
+      "a": "bh1",
+      "b": "sw-flash",
+      "wireCount": 1,
+    },
+    {
+      "a": "bh1",
+      "b": "sw-hazard",
+      "wireCount": 1,
+    },
+    {
+      "a": "bh1",
+      "b": "sw-headlight",
+      "wireCount": 1,
+    },
+    {
+      "a": "bh1",
+      "b": "sw-turn",
+      "wireCount": 1,
+    },
+    {
+      "a": "bh1",
+      "b": "usb-charge",
+      "wireCount": 1,
+    },
+    {
+      "a": "bh1",
+      "b": "wiper",
+      "wireCount": 3,
+    },
+    {
+      "a": "bh2",
+      "b": "sw-flash",
+      "wireCount": 1,
+    },
+    {
+      "a": "bh2",
+      "b": "sw-hazard",
+      "wireCount": 2,
+    },
+    {
+      "a": "bh2",
+      "b": "sw-headlight",
+      "wireCount": 4,
+    },
+    {
+      "a": "bh2",
+      "b": "sw-horn",
+      "wireCount": 2,
+    },
+    {
+      "a": "bh2",
+      "b": "sw-turn",
+      "wireCount": 2,
+    },
+    {
+      "a": "bh2",
+      "b": "wl-main",
+      "wireCount": 1,
+    },
+    {
+      "a": "bh2",
+      "b": "wl-turn",
+      "wireCount": 2,
+    },
+    {
+      "a": "g-afr",
+      "b": "g-fuel",
+      "wireCount": 1,
+    },
+    {
+      "a": "int-light",
+      "b": "sw-door-l",
+      "wireCount": 1,
+    },
+    {
+      "a": "int-light",
+      "b": "sw-door-r",
+      "wireCount": 1,
+    },
+    {
+      "a": "stereo",
+      "b": "usb-charge",
+      "wireCount": 1,
+    },
+    {
+      "a": "wa",
+      "b": "wiper",
+      "wireCount": 1,
+    },
+  ],
+}
+`;
+
+exports[`module-diagram topology — per-module snapshots > dim-adapter 1`] = `
+{
+  "boxes": [
+    {
+      "external": false,
+      "id": "dl",
+      "role": "connector",
+    },
+    {
+      "external": true,
+      "id": "g-fuel",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "instr-pwm",
+      "role": "device",
+    },
+  ],
+  "grounds": [],
+  "pairs": [
+    {
+      "a": "dl",
+      "b": "instr-pwm",
+      "wireCount": 3,
+    },
+    {
+      "a": "g-fuel",
+      "b": "instr-pwm",
+      "wireCount": 1,
+    },
+  ],
+}
+`;
+
+exports[`module-diagram topology — per-module snapshots > engine-155ts 1`] = `
+{
+  "boxes": [
+    {
+      "external": false,
+      "id": "alternator-155",
+      "role": "device",
+    },
+    {
+      "external": true,
+      "id": "battery",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "em1",
+      "role": "connector",
+    },
+    {
+      "external": false,
+      "id": "k6plus-amp-1",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "k6plus-amp-2",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "k6plus-coil-1",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "k6plus-coil-2",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "k6plus-cps",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "k6plus-ecu",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "k6plus-tps",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "snd-oil-155",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "snd-temp-155",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "starter-155",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "sw-oillight-155",
+      "role": "device",
+    },
+  ],
+  "grounds": [
+    "gnd-eng",
+  ],
+  "pairs": [
+    {
+      "a": "alternator-155",
+      "b": "battery",
+      "wireCount": 1,
+    },
+    {
+      "a": "alternator-155",
+      "b": "em1",
+      "wireCount": 1,
+    },
+    {
+      "a": "battery",
+      "b": "starter-155",
+      "wireCount": 1,
+    },
+    {
+      "a": "em1",
+      "b": "k6plus-ecu",
+      "wireCount": 4,
+    },
+    {
+      "a": "em1",
+      "b": "snd-oil-155",
+      "wireCount": 1,
+    },
+    {
+      "a": "em1",
+      "b": "snd-temp-155",
+      "wireCount": 1,
+    },
+    {
+      "a": "em1",
+      "b": "starter-155",
+      "wireCount": 1,
+    },
+    {
+      "a": "em1",
+      "b": "sw-oillight-155",
+      "wireCount": 1,
+    },
+    {
+      "a": "k6plus-amp-1",
+      "b": "k6plus-coil-1",
+      "wireCount": 1,
+    },
+    {
+      "a": "k6plus-amp-1",
+      "b": "k6plus-ecu",
+      "wireCount": 3,
+    },
+    {
+      "a": "k6plus-amp-2",
+      "b": "k6plus-coil-2",
+      "wireCount": 1,
+    },
+    {
+      "a": "k6plus-amp-2",
+      "b": "k6plus-ecu",
+      "wireCount": 3,
+    },
+    {
+      "a": "k6plus-cps",
+      "b": "k6plus-ecu",
+      "wireCount": 3,
+    },
+    {
+      "a": "k6plus-ecu",
+      "b": "k6plus-tps",
+      "wireCount": 3,
+    },
+    {
+      "a": "k6plus-ecu",
+      "b": "snd-oil-155",
+      "wireCount": 1,
+    },
+    {
+      "a": "k6plus-ecu",
+      "b": "snd-temp-155",
+      "wireCount": 1,
+    },
+    {
+      "a": "k6plus-ecu",
+      "b": "sw-oillight-155",
+      "wireCount": 1,
+    },
+  ],
+}
+`;
+
+exports[`module-diagram topology — per-module snapshots > engine-nord 1`] = `
+{
+  "boxes": [
+    {
+      "external": false,
+      "id": "alternator",
+      "role": "device",
+    },
+    {
+      "external": true,
+      "id": "battery",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "coil",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "dist",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "em1",
+      "role": "connector",
+    },
+    {
+      "external": false,
+      "id": "snd-oil",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "snd-temp",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "starter",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "sw-oillight",
+      "role": "device",
+    },
+  ],
+  "grounds": [
+    "gnd-eng",
+  ],
+  "pairs": [
+    {
+      "a": "alternator",
+      "b": "battery",
+      "wireCount": 1,
+    },
+    {
+      "a": "alternator",
+      "b": "em1",
+      "wireCount": 1,
+    },
+    {
+      "a": "battery",
+      "b": "starter",
+      "wireCount": 1,
+    },
+    {
+      "a": "coil",
+      "b": "dist",
+      "wireCount": 1,
+    },
+    {
+      "a": "coil",
+      "b": "em1",
+      "wireCount": 1,
+    },
+    {
+      "a": "em1",
+      "b": "snd-oil",
+      "wireCount": 1,
+    },
+    {
+      "a": "em1",
+      "b": "snd-temp",
+      "wireCount": 1,
+    },
+    {
+      "a": "em1",
+      "b": "starter",
+      "wireCount": 1,
+    },
+    {
+      "a": "em1",
+      "b": "sw-oillight",
+      "wireCount": 1,
+    },
+  ],
+}
+`;
+
+exports[`module-diagram topology — per-module snapshots > fan-adapter 1`] = `
+{
+  "boxes": [
+    {
+      "external": true,
+      "id": "fan-adapter",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "fc",
+      "role": "connector",
+    },
+    {
+      "external": false,
+      "id": "heater-fan",
+      "role": "device",
+    },
+  ],
+  "grounds": [],
+  "pairs": [
+    {
+      "a": "fan-adapter",
+      "b": "fc",
+      "wireCount": 3,
+    },
+    {
+      "a": "fan-adapter",
+      "b": "heater-fan",
+      "wireCount": 2,
+    },
+    {
+      "a": "fc",
+      "b": "heater-fan",
+      "wireCount": 1,
+    },
+  ],
+}
+`;
+
+exports[`module-diagram topology — per-module snapshots > front-clip 1`] = `
+{
+  "boxes": [
+    {
+      "external": false,
+      "id": "bh4",
+      "role": "connector",
+    },
+    {
+      "external": false,
+      "id": "hl-L",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "hl-R",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "horn-hi",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "horn-lo",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "side-l",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "side-r",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "turn-fl",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "turn-fr",
+      "role": "device",
+    },
+  ],
+  "grounds": [
+    "gnd-front",
+  ],
+  "pairs": [
+    {
+      "a": "bh4",
+      "b": "hl-L",
+      "wireCount": 2,
+    },
+    {
+      "a": "bh4",
+      "b": "hl-R",
+      "wireCount": 2,
+    },
+    {
+      "a": "bh4",
+      "b": "horn-hi",
+      "wireCount": 1,
+    },
+    {
+      "a": "bh4",
+      "b": "turn-fl",
+      "wireCount": 1,
+    },
+    {
+      "a": "bh4",
+      "b": "turn-fr",
+      "wireCount": 1,
+    },
+    {
+      "a": "horn-hi",
+      "b": "horn-lo",
+      "wireCount": 1,
+    },
+    {
+      "a": "side-l",
+      "b": "turn-fl",
+      "wireCount": 1,
+    },
+    {
+      "a": "side-r",
+      "b": "turn-fr",
+      "wireCount": 1,
+    },
+  ],
+}
+`;
+
+exports[`module-diagram topology — per-module snapshots > g-fuel-module 1`] = `
+{
+  "boxes": [
+    {
+      "external": false,
+      "id": "bh1",
+      "role": "connector",
+    },
+    {
+      "external": false,
+      "id": "bh3",
+      "role": "connector",
+    },
+    {
+      "external": true,
+      "id": "g-afr",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "g-fuel",
+      "role": "device",
+    },
+    {
+      "external": true,
+      "id": "g-tach",
+      "role": "device",
+    },
+  ],
+  "grounds": [
+    "gnd-dash",
+  ],
+  "pairs": [
+    {
+      "a": "bh1",
+      "b": "g-fuel",
+      "wireCount": 2,
+    },
+    {
+      "a": "bh3",
+      "b": "g-fuel",
+      "wireCount": 1,
+    },
+    {
+      "a": "g-afr",
+      "b": "g-fuel",
+      "wireCount": 1,
+    },
+    {
+      "a": "g-fuel",
+      "b": "g-tach",
+      "wireCount": 1,
+    },
+  ],
+}
+`;
+
+exports[`module-diagram topology — per-module snapshots > g-speedo-module 1`] = `
+{
+  "boxes": [
+    {
+      "external": false,
+      "id": "bh1",
+      "role": "connector",
+    },
+    {
+      "external": false,
+      "id": "g-speedo",
+      "role": "device",
+    },
+    {
+      "external": true,
+      "id": "g-tach",
+      "role": "device",
+    },
+  ],
+  "grounds": [],
+  "pairs": [
+    {
+      "a": "bh1",
+      "b": "g-speedo",
+      "wireCount": 2,
+    },
+    {
+      "a": "g-speedo",
+      "b": "g-tach",
+      "wireCount": 1,
+    },
+  ],
+}
+`;
+
+exports[`module-diagram topology — per-module snapshots > g-tach-module 1`] = `
+{
+  "boxes": [
+    {
+      "external": false,
+      "id": "bh1",
+      "role": "connector",
+    },
+    {
+      "external": true,
+      "id": "g-fuel",
+      "role": "device",
+    },
+    {
+      "external": true,
+      "id": "g-speedo",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "g-tach",
+      "role": "device",
+    },
+  ],
+  "grounds": [],
+  "pairs": [
+    {
+      "a": "bh1",
+      "b": "g-tach",
+      "wireCount": 2,
+    },
+    {
+      "a": "g-fuel",
+      "b": "g-tach",
+      "wireCount": 1,
+    },
+    {
+      "a": "g-speedo",
+      "b": "g-tach",
+      "wireCount": 1,
+    },
+  ],
+}
+`;
+
+exports[`module-diagram topology — per-module snapshots > g-temp-module 1`] = `
+{
+  "boxes": [
+    {
+      "external": false,
+      "id": "bh1",
+      "role": "connector",
+    },
+    {
+      "external": false,
+      "id": "g-temp",
+      "role": "device",
+    },
+  ],
+  "grounds": [],
+  "pairs": [
+    {
+      "a": "bh1",
+      "b": "g-temp",
+      "wireCount": 1,
+    },
+  ],
+}
+`;
+
+exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
+{
+  "boxes": [
+    {
+      "external": false,
+      "id": "battery",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "bh1",
+      "role": "connector",
+    },
+    {
+      "external": false,
+      "id": "bh2",
+      "role": "connector",
+    },
+    {
+      "external": false,
+      "id": "bh3",
+      "role": "connector",
+    },
+    {
+      "external": false,
+      "id": "bh4",
+      "role": "connector",
+    },
+    {
+      "external": false,
+      "id": "em1",
+      "role": "connector",
+    },
+    {
+      "external": true,
+      "id": "external-engine-front",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "fc",
+      "role": "connector",
+    },
+    {
+      "external": false,
+      "id": "o2-sensor",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "pdm",
+      "role": "block",
+    },
+    {
+      "external": false,
+      "id": "rtmr-const",
+      "role": "block",
+    },
+    {
+      "external": false,
+      "id": "rtmr-ign",
+      "role": "block",
+    },
+    {
+      "external": false,
+      "id": "sw-brake",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "sw-brake-2",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "sw-reverse",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "sw3",
+      "role": "connector",
+    },
+  ],
+  "grounds": [
+    "gnd-dash",
+    "gnd-eng",
+    "gnd-front",
+    "gnd-rear",
+  ],
+  "pairs": [
+    {
+      "a": "battery",
+      "b": "pdm",
+      "wireCount": 1,
+    },
+    {
+      "a": "battery",
+      "b": "rtmr-const",
+      "wireCount": 2,
+    },
+    {
+      "a": "bh1",
+      "b": "em1",
+      "wireCount": 4,
+    },
+    {
+      "a": "bh1",
+      "b": "external-engine-front",
+      "wireCount": 2,
+    },
+    {
+      "a": "bh1",
+      "b": "o2-sensor",
+      "wireCount": 1,
+    },
+    {
+      "a": "bh1",
+      "b": "rtmr-const",
+      "wireCount": 6,
+    },
+    {
+      "a": "bh1",
+      "b": "rtmr-ign",
+      "wireCount": 8,
+    },
+    {
+      "a": "bh2",
+      "b": "pdm",
+      "wireCount": 4,
+    },
+    {
+      "a": "bh2",
+      "b": "rtmr-const",
+      "wireCount": 8,
+    },
+    {
+      "a": "bh3",
+      "b": "rtmr-const",
+      "wireCount": 2,
+    },
+    {
+      "a": "bh3",
+      "b": "rtmr-ign",
+      "wireCount": 2,
+    },
+    {
+      "a": "bh3",
+      "b": "sw-brake",
+      "wireCount": 1,
+    },
+    {
+      "a": "bh3",
+      "b": "sw-reverse",
+      "wireCount": 1,
+    },
+    {
+      "a": "bh4",
+      "b": "pdm",
+      "wireCount": 4,
+    },
+    {
+      "a": "bh4",
+      "b": "rtmr-const",
+      "wireCount": 3,
+    },
+    {
+      "a": "bh4",
+      "b": "rtmr-ign",
+      "wireCount": 1,
+    },
+    {
+      "a": "em1",
+      "b": "rtmr-const",
+      "wireCount": 1,
+    },
+    {
+      "a": "em1",
+      "b": "rtmr-ign",
+      "wireCount": 1,
+    },
+    {
+      "a": "external-engine-front",
+      "b": "rtmr-ign",
+      "wireCount": 2,
+    },
+    {
+      "a": "fc",
+      "b": "rtmr-ign",
+      "wireCount": 1,
+    },
+    {
+      "a": "fc",
+      "b": "sw3",
+      "wireCount": 2,
+    },
+    {
+      "a": "pdm",
+      "b": "rtmr-ign",
+      "wireCount": 1,
+    },
+    {
+      "a": "rtmr-const",
+      "b": "rtmr-ign",
+      "wireCount": 2,
+    },
+    {
+      "a": "rtmr-const",
+      "b": "sw-brake",
+      "wireCount": 1,
+    },
+    {
+      "a": "rtmr-ign",
+      "b": "sw-reverse",
+      "wireCount": 1,
+    },
+    {
+      "a": "rtmr-ign",
+      "b": "sw3",
+      "wireCount": 5,
+    },
+    {
+      "a": "sw-brake",
+      "b": "sw-brake-2",
+      "wireCount": 2,
+    },
+  ],
+}
+`;
+
+exports[`module-diagram topology — per-module snapshots > parking-lamps 1`] = `
+{
+  "boxes": [
+    {
+      "external": false,
+      "id": "bh4",
+      "role": "connector",
+    },
+    {
+      "external": false,
+      "id": "park-fl",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "park-fr",
+      "role": "device",
+    },
+  ],
+  "grounds": [],
+  "pairs": [
+    {
+      "a": "bh4",
+      "b": "park-fl",
+      "wireCount": 2,
+    },
+    {
+      "a": "park-fl",
+      "b": "park-fr",
+      "wireCount": 1,
+    },
+  ],
+}
+`;
+
+exports[`module-diagram topology — per-module snapshots > rear-boot 1`] = `
+{
+  "boxes": [
+    {
+      "external": false,
+      "id": "bh3",
+      "role": "connector",
+    },
+    {
+      "external": false,
+      "id": "fuel-pump",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "plate",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "plate-r",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "reverse",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "snd-fuel",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "tail-rl",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "tail-rr",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "turn-rl",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "turn-rr",
+      "role": "device",
+    },
+  ],
+  "grounds": [
+    "gnd-rear",
+  ],
+  "pairs": [
+    {
+      "a": "bh3",
+      "b": "fuel-pump",
+      "wireCount": 1,
+    },
+    {
+      "a": "bh3",
+      "b": "reverse",
+      "wireCount": 1,
+    },
+    {
+      "a": "bh3",
+      "b": "snd-fuel",
+      "wireCount": 2,
+    },
+    {
+      "a": "bh3",
+      "b": "tail-rl",
+      "wireCount": 3,
+    },
+    {
+      "a": "bh3",
+      "b": "turn-rl",
+      "wireCount": 1,
+    },
+    {
+      "a": "bh3",
+      "b": "turn-rr",
+      "wireCount": 1,
+    },
+    {
+      "a": "plate",
+      "b": "tail-rl",
+      "wireCount": 1,
+    },
+    {
+      "a": "plate-r",
+      "b": "tail-rr",
+      "wireCount": 1,
+    },
+    {
+      "a": "tail-rl",
+      "b": "tail-rr",
+      "wireCount": 2,
+    },
+  ],
+}
+`;
+
+exports[`module-diagram topology — per-module snapshots > switch-cluster 1`] = `
+{
+  "boxes": [
+    {
+      "external": false,
+      "id": "dl",
+      "role": "connector",
+    },
+    {
+      "external": false,
+      "id": "sw-heaterfan",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "sw-instr",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "sw-wiper",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "sw3",
+      "role": "connector",
+    },
+    {
+      "external": false,
+      "id": "wa",
+      "role": "connector",
+    },
+  ],
+  "grounds": [],
+  "pairs": [
+    {
+      "a": "dl",
+      "b": "sw-instr",
+      "wireCount": 4,
+    },
+    {
+      "a": "sw-heaterfan",
+      "b": "sw-instr",
+      "wireCount": 1,
+    },
+    {
+      "a": "sw-heaterfan",
+      "b": "sw3",
+      "wireCount": 4,
+    },
+    {
+      "a": "sw-instr",
+      "b": "sw-wiper",
+      "wireCount": 1,
+    },
+    {
+      "a": "sw-wiper",
+      "b": "sw3",
+      "wireCount": 3,
+    },
+    {
+      "a": "sw-wiper",
+      "b": "wa",
+      "wireCount": 1,
+    },
+  ],
+}
+`;
+
+exports[`module-diagram topology — per-module snapshots > washer-adapter 1`] = `
+{
+  "boxes": [
+    {
+      "external": false,
+      "id": "wa",
+      "role": "connector",
+    },
+    {
+      "external": false,
+      "id": "washer-pump",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "washer-pump-switch",
+      "role": "device",
+    },
+  ],
+  "grounds": [],
+  "pairs": [
+    {
+      "a": "wa",
+      "b": "washer-pump",
+      "wireCount": 2,
+    },
+    {
+      "a": "wa",
+      "b": "washer-pump-switch",
+      "wireCount": 4,
+    },
+  ],
+}
+`;

@@ -66,7 +66,7 @@ export default function ModulesPage() {
       </section>
 
       {harnessModules.map((m) => (
-        <section key={m.id} className="rounded-lg border bg-panel break-inside-avoid">
+        <section key={m.id} data-module-id={m.id} className="rounded-lg border bg-panel break-inside-avoid">
           <div className="px-3 py-2 border-b flex items-baseline justify-between gap-2 flex-wrap">
             <div>
               <h2 className="font-semibold">{m.name}</h2>
