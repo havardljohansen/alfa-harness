@@ -8,10 +8,15 @@ import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
   testDir: "./e2e",
-  fullyParallel: true,
+  // Serial execution. Parallel workers cause transient hydration mismatches
+  // against the dev server (HMR + multiple in-flight SSR requests = stale
+  // bundle race), making the test suite non-deterministic. Run-against-dev
+  // is the right choice for catching real renderer issues, but only one
+  // worker at a time. 13 modules × ~2s each = ~25s total — acceptable.
+  fullyParallel: false,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 1 : undefined,
+  workers: 1,
   reporter: process.env.CI ? "github" : "list",
   use: {
     baseURL: "http://localhost:3000",
