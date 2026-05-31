@@ -626,7 +626,8 @@ export const moduleConnectors: Record<string, string[]> = {
   "washer-adapter": ["wa"],
   "g-fuel-module": [],
   "g-temp-module": [],
-  "g-tach-module": [],
+  // Per-gauge GT 150 connectors added 2026-06-01 — tach first.
+  "g-tach-module": ["g-tach-c"],
   "g-speedo-module": [],
 };
 

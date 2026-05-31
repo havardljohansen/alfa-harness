@@ -105,6 +105,7 @@ export const componentPositions: Record<string, { x: number; y: number }> = {
   "g-temp":   { x:  280, y: 1970 },
   "g-speedo": { x: -150, y: 1980 },
   "g-tach":   { x:  150, y: 1980 },
+  "g-tach-c": { x:  220, y: 2040 }, // service-break GT 150 connector at back of tach housing
   "g-oil":    { x:  340, y: 1970 },
   "g-afr":    { x: -340, y: 1970 }, // permanently-fitted wideband AFR (EM1.12)
   "wl-main":  { x:    0, y: 1950 },

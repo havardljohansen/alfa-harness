@@ -24,9 +24,9 @@ exports[`module-diagram topology — per-module snapshots > dashboard 1`] = `
       "role": "device",
     },
     {
-      "external": true,
-      "id": "g-tach",
-      "role": "device",
+      "external": false,
+      "id": "g-tach-c",
+      "role": "connector",
     },
     {
       "external": true,
@@ -209,7 +209,7 @@ exports[`module-diagram topology — per-module snapshots > dashboard 1`] = `
       "wireCount": 1,
     },
     {
-      "a": "g-tach",
+      "a": "g-tach-c",
       "b": "instr-pwm",
       "wireCount": 1,
     },
@@ -727,9 +727,9 @@ exports[`module-diagram topology — per-module snapshots > g-fuel-module 1`] = 
       "role": "device",
     },
     {
-      "external": true,
-      "id": "g-tach",
-      "role": "device",
+      "external": false,
+      "id": "g-tach-c",
+      "role": "connector",
     },
     {
       "external": true,
@@ -763,7 +763,7 @@ exports[`module-diagram topology — per-module snapshots > g-fuel-module 1`] = 
     },
     {
       "a": "g-fuel",
-      "b": "g-tach",
+      "b": "g-tach-c",
       "wireCount": 1,
     },
     {
@@ -794,9 +794,9 @@ exports[`module-diagram topology — per-module snapshots > g-speedo-module 1`] 
       "role": "device",
     },
     {
-      "external": true,
-      "id": "g-tach",
-      "role": "device",
+      "external": false,
+      "id": "g-tach-c",
+      "role": "connector",
     },
   ],
   "grounds": [],
@@ -813,7 +813,7 @@ exports[`module-diagram topology — per-module snapshots > g-speedo-module 1`] 
     },
     {
       "a": "g-speedo",
-      "b": "g-tach",
+      "b": "g-tach-c",
       "wireCount": 2,
     },
   ],
@@ -825,51 +825,21 @@ exports[`module-diagram topology — per-module snapshots > g-tach-module 1`] = 
   "boxes": [
     {
       "external": false,
-      "id": "firewall",
-      "role": "connector",
-    },
-    {
-      "external": true,
-      "id": "g-fuel",
-      "role": "device",
-    },
-    {
-      "external": true,
-      "id": "g-speedo",
-      "role": "device",
-    },
-    {
-      "external": false,
       "id": "g-tach",
       "role": "device",
     },
     {
-      "external": true,
-      "id": "instr-pwm",
-      "role": "device",
+      "external": false,
+      "id": "g-tach-c",
+      "role": "connector",
     },
   ],
   "grounds": [],
   "pairs": [
     {
-      "a": "firewall",
-      "b": "g-tach",
-      "wireCount": 2,
-    },
-    {
-      "a": "g-fuel",
-      "b": "g-tach",
-      "wireCount": 1,
-    },
-    {
-      "a": "g-speedo",
-      "b": "g-tach",
-      "wireCount": 2,
-    },
-    {
       "a": "g-tach",
-      "b": "instr-pwm",
-      "wireCount": 1,
+      "b": "g-tach-c",
+      "wireCount": 7,
     },
   ],
 }

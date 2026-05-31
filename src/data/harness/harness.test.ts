@@ -245,6 +245,19 @@ describe("model integrity", () => {
       "w-ill-daisy-fuel",     // g-speedo.ill → g-fuel.ill (dash-bezel spade jumper)
       "w-ill-daisy-temp",     // g-fuel.ill → g-temp.ill (dash-bezel spade jumper)
       "w-ill-daisy-afr",      // g-temp.ill → g-afr.ill (dash-bezel spade jumper)
+      // Tach connector housing-internals (2026-06-01) — 7 short spade jumpers
+      // between the GT 150 connector pins and the gauge's vintage spades,
+      // inside the tach bezel. Modeled cross-module because g-tach-c lives
+      // in g-tach-module but the gauge sub-components (g-tach, g-oil, wl-oil)
+      // currently aren't in moduleConnectors. Cluster-internal in reality.
+      "w-tach-c-gnd",   // g-tach-c.pin-1 → gnd-dash (cluster ground rail entry)
+      "w-tach-c-int-1", // pin-1 → g-tach.g
+      "w-tach-c-int-2", // pin-2 → g-tach.ill (ill in leg of the shared spade)
+      "w-tach-c-int-3", // pin-3 → g-oil.s
+      "w-tach-c-int-4", // pin-4 → wl-oil.+ (shared +12V spade — in leg)
+      "w-tach-c-int-5", // pin-5 → wl-oil.s
+      "w-tach-c-int-6", // pin-6 → g-tach.ill (ill out leg)
+      "w-tach-c-int-7", // pin-7 → wl-oil.+ (shared +12V spade — out leg)
     ]);
     const orphanWires: string[] = [];
     for (const w of resolvedWires) {
@@ -423,7 +436,12 @@ describe("model integrity", () => {
       //     (the mating pair has two cavities per pin number) ---
       "em1.pin-1", "em1.pin-2", "em1.pin-4", "em1.pin-6", "em1.pin-7", "em1.pin-8", "em1.pin-9", // engine boundary: 1 chassis-side + 1 engine-side wire per fitted variant (engine-nord OR engine-155 — mutually exclusive)
       "fc.pin-1", "fc.pin-2", "fc.pin-3", // fan-adapter boundary: 1 chassis-side + 1 fan-adapter-internal wire per pin
-      "dl.pin-1", "dl.pin-2", "dl.pin-3", "dl.pin-4", // dim-adapter boundary: 1 chassis-side + 1 dim-adapter-internal wire per pin
+      // Tach gauge service-break (2026-06-01): GT 150 connector at back of
+      // the Veglia housing. Loom-side wire + housing-internal jumper land at
+      // each pin number but in physically different cavities (mating pair has
+      // two cavities per pin) — exact same pattern as em1 + fc.
+      "g-tach-c.pin-1", "g-tach-c.pin-2", "g-tach-c.pin-3", "g-tach-c.pin-4",
+      "g-tach-c.pin-5", "g-tach-c.pin-6", "g-tach-c.pin-7",
       // --- Known existing pigtails that should be resolved via external
       //     distribution post / junction BEFORE production. Track in
       //     FUSE-RELAY-LAYOUT.md § Future cleanup. These entries unblock
