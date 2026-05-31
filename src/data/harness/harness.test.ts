@@ -21,6 +21,13 @@ describe("model integrity", () => {
     expect(errors, errors.map((e) => `${e.where}: ${e.message}`).join("\n")).toEqual([]);
   });
 
+  it("wire IDs are unique (no silent overwrites between wires.ts entries)", () => {
+    const seen = new Map<string, number>();
+    for (const w of resolvedWires) seen.set(w.id, (seen.get(w.id) ?? 0) + 1);
+    const dups = [...seen.entries()].filter(([, n]) => n > 1).map(([id, n]) => `${id} ×${n}`);
+    expect(dups, `duplicate wire IDs: ${dups.join(", ")}`).toEqual([]);
+  });
+
   it("uses no more relays than owned (6 SPST + 5 SPDT) — provisioned/future relays excluded", () => {
     // future relays (e.g. the deferred washer pump's) take a slot but aren't bought yet.
     const spdt = relays.filter((r) => r.type === "SPDT" && !r.future).length;
