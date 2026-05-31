@@ -490,6 +490,99 @@ describe("model integrity", () => {
     ).toEqual([]);
   });
 
+  // Per-gauge GT 150 connector wiring contract (task #39, 2026-06-01).
+  //
+  // Each gauge module's connector pins are CONTRACTS: the dashboard loom
+  // must deliver specific signals at specific pins, and the housing must
+  // jumper each pin to a specific sub-component spade inside the bezel.
+  //
+  // Internal dashboard routing (which wire IDs, what splices, what
+  // intermediate junctions) can change freely. But the *endpoint* at the
+  // connector pin is locked here — if someone rewires `em1.pin-6` to
+  // terminate somewhere other than `g-tach-c.pin-3`, this test fails until
+  // either (a) the wire is fixed or (b) the contract is intentionally
+  // updated here.
+  //
+  // Format: each row asserts that at least one wire exists between the
+  // two endpoints. Each gauge has two rows per pin — one for the LOOM-side
+  // wire's external endpoint, one for the HOUSING-INTERNAL jumper's
+  // sub-component spade landing.
+  it("gauge module wiring contract — per-pin endpoints locked", () => {
+    type PinContract = { at: string; otherEnd: string; role: string };
+    const PIN_CONTRACTS: PinContract[] = [
+      // ===== g-tach-c (Veglia tach housing: tach + g-oil + wl-oil) =====
+      { at: "g-tach-c.pin-1", otherEnd: "gnd-dash.g",       role: "tach pin-1: ground via cluster rail" },
+      { at: "g-tach-c.pin-1", otherEnd: "g-tach.g",         role: "tach pin-1: housing ground spade" },
+      { at: "g-tach-c.pin-2", otherEnd: "instr-pwm.out",    role: "tach pin-2: ill in from PWM (start of ill daisy)" },
+      { at: "g-tach-c.pin-2", otherEnd: "g-tach.ill",       role: "tach pin-2: ill spade landing (in leg)" },
+      { at: "g-tach-c.pin-3", otherEnd: "em1.pin-6",        role: "tach pin-3: oil-pressure signal from EM1" },
+      { at: "g-tach-c.pin-3", otherEnd: "g-oil.s",          role: "tach pin-3: g-oil sender input" },
+      { at: "g-tach-c.pin-4", otherEnd: "g-fuel.+",         role: "tach pin-4: +12V in from fuel-side daisy (legacy; will reroute when source-from-fuse refactor lands)" },
+      { at: "g-tach-c.pin-4", otherEnd: "wl-oil.+",         role: "tach pin-4: shared +12V spade landing (in leg)" },
+      { at: "g-tach-c.pin-5", otherEnd: "em1.pin-7",        role: "tach pin-5: oil-warn ground from EM1" },
+      { at: "g-tach-c.pin-5", otherEnd: "wl-oil.s",         role: "tach pin-5: wl-oil ground spade" },
+      { at: "g-tach-c.pin-6", otherEnd: "g-speedo-c.pin-2", role: "tach pin-6: ill daisy out to speedo" },
+      { at: "g-tach-c.pin-6", otherEnd: "g-tach.ill",       role: "tach pin-6: ill spade landing (out leg — pair with pin-2)" },
+      { at: "g-tach-c.pin-7", otherEnd: "g-speedo-c.pin-5", role: "tach pin-7: +12V daisy out to speedo" },
+      { at: "g-tach-c.pin-7", otherEnd: "wl-oil.+",         role: "tach pin-7: shared +12V spade landing (out leg — pair with pin-4)" },
+
+      // ===== g-speedo-c (Veglia speedo housing: speedo + wl-charge + wl-heater-fan) =====
+      { at: "g-speedo-c.pin-1", otherEnd: "gnd-dash.g",      role: "speedo pin-1: ground via cluster rail" },
+      { at: "g-speedo-c.pin-1", otherEnd: "g-speedo.g",      role: "speedo pin-1: housing ground spade" },
+      { at: "g-speedo-c.pin-2", otherEnd: "g-tach-c.pin-6",  role: "speedo pin-2: ill in from tach" },
+      { at: "g-speedo-c.pin-2", otherEnd: "g-speedo.ill",    role: "speedo pin-2: ill spade landing (in leg)" },
+      { at: "g-speedo-c.pin-3", otherEnd: "rly-fan.85",      role: "speedo pin-3: RISCALD from heater-fan relay coil" },
+      { at: "g-speedo-c.pin-3", otherEnd: "wl-heater-fan.s", role: "speedo pin-3: wl-heater-fan signal spade" },
+      { at: "g-speedo-c.pin-4", otherEnd: "em1.pin-8",       role: "speedo pin-4: GENERAT from alt D+ via EM1" },
+      { at: "g-speedo-c.pin-4", otherEnd: "wl-charge.d",     role: "speedo pin-4: wl-charge D+ spade" },
+      { at: "g-speedo-c.pin-5", otherEnd: "g-tach-c.pin-7",  role: "speedo pin-5: +12V in from tach" },
+      { at: "g-speedo-c.pin-5", otherEnd: "wl-charge.+",     role: "speedo pin-5: shared +12V spade landing (in leg)" },
+      { at: "g-speedo-c.pin-6", otherEnd: "g-fuel.ill",      role: "speedo pin-6: ill out — currently to gauge spade (will reroute via g-fuel-c.pin-3 when fuel gets its connector)" },
+      { at: "g-speedo-c.pin-6", otherEnd: "g-speedo.ill",    role: "speedo pin-6: ill spade landing (out leg — pair with pin-2)" },
+      { at: "g-speedo-c.pin-7", otherEnd: "g-fuel.+",        role: "speedo pin-7: +12V out — currently to gauge spade (will reroute via g-fuel-c.pin-4 when fuel gets its connector)" },
+      { at: "g-speedo-c.pin-7", otherEnd: "wl-charge.+",     role: "speedo pin-7: shared +12V spade landing (out leg — pair with pin-5)" },
+
+      // g-fuel-c, g-temp-c, g-afr-c contracts to be added when those
+      // connectors land (tasks within #39).
+    ];
+    const EXPECTED_WAYS: Record<string, number> = {
+      "g-tach-c": 8,
+      "g-speedo-c": 8,
+      // "g-fuel-c": 8,
+      // "g-temp-c": 6,
+      // "g-afr-c": 4,
+    };
+
+    const violations: string[] = [];
+
+    // 1. Connector ways match contract
+    for (const [id, ways] of Object.entries(EXPECTED_WAYS)) {
+      const conn = logicalBulkheads.find((lb) => lb.id === id);
+      if (!conn) { violations.push(`${id}: missing from logicalBulkheads`); continue; }
+      if (conn.ways !== ways) violations.push(`${id}: declared ${conn.ways}-way, contract requires ${ways}-way`);
+    }
+
+    // 2. Each pin contract has a wire connecting the two endpoints
+    for (const c of PIN_CONTRACTS) {
+      const [atComp, atTerm] = c.at.split(".");
+      const [otherComp, otherTerm] = c.otherEnd.split(".");
+      const found = resolvedWires.some((w) =>
+        (w.from.component === atComp && w.from.terminal === atTerm &&
+         w.to.component === otherComp && w.to.terminal === otherTerm) ||
+        (w.from.component === otherComp && w.from.terminal === otherTerm &&
+         w.to.component === atComp && w.to.terminal === atTerm),
+      );
+      if (!found) {
+        violations.push(`missing wire ${c.at} ↔ ${c.otherEnd}  (${c.role})`);
+      }
+    }
+
+    expect(
+      violations,
+      `gauge connector wiring contract violated. The pin-level interface of each gauge module is locked here so it can't silently regress. Either fix the wire, or update PIN_CONTRACTS / EXPECTED_WAYS if the change is intentional:\n  ${violations.join("\n  ")}`,
+    ).toEqual([]);
+  });
+
   // Catches the kind of bug we found during the headlight architecture refactor:
   // new wires got `via: ["bh4"]` without anyone checking BH4 had spare pin
   // capacity. The auto-chunker in connectors.ts silently created a second plug,
