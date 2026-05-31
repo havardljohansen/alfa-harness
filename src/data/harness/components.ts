@@ -874,12 +874,12 @@ const comfort: (DeviceComponent | SwitchComponent)[] = [
 const future: DeviceComponent[] = [
   {
     id: "o2-sensor",
-    name: "Wideband O2 sensor (future — in exhaust)",
+    name: "Narrow-band O2 sensor (future — in exhaust, 1-wire)",
     kind: "sensor",
     zone: "engine-rear",
     future: true,
-    terminals: [t("htr+", "Heater +", ""), t("htr-", "Heater −", ""), t("sig", "Signal to AFR gauge", ""), t("g", "Ground", "31")],
-    note: "Mounted in the EXHAUST manifold / downpipe. The exhaust system stays with the car (it bolts to the chassis, not the engine), so the O2 sensor is a CHASSIS component — not part of either engine module. Single sensor regardless of which engine is fitted. Wired direct to the AFR gauge via BH1 (the gauge contains the wideband controller; sensor signal goes straight to gauge.sig). Capped pigtail until fitted.",
+    terminals: [t("sig", "Signal to AFR gauge (0-1V swing)", "")],
+    note: "Mounted in the EXHAUST manifold / downpipe. The exhaust system stays with the car (it bolts to the chassis, not the engine), so the O2 sensor is a CHASSIS component — not part of either engine module. Single sensor regardless of which engine is fitted. 1-WIRE narrow-band variant per 2026-05-31 simplification: signal output only; sensor BODY grounds via threaded exhaust mount → manifold → engine block → chassis. No dedicated ground wire, no heater (cold-start AFR readings will be inaccurate for the first few seconds until exhaust temp brings the sensor to operating range — typical narrow-band limitation). Wired direct to the AFR gauge via BH1 (gauge.sig). Capped pigtail until fitted.",
   },
   {
     id: "g-afr",

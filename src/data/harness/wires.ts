@@ -372,7 +372,8 @@ export const wires: Wire[] = [
   { id: "w-o2-feed", label: "O2.+I", name: "Gauges feed → AFR gauge (future; jumper at the dash)", circuit: "c-future-o2", from: { component: "g-fuel", terminal: "+" }, to: { component: "g-afr", terminal: "+" }, gaugeClass: "low", route: ["dash"], future: true, color: "Magenta", note: "Future AFR gauge taps the instruments feed at the dash (its old dedicated ign slot, f-ign-10, was reassigned to the running lights — O2 on a carb is speculative)." },
   // === O2 sensor — chassis component (exhaust stays with the car through engine swaps) ===
   { id: "w-o2-sig", label: "O2.SIG", name: "O2 sensor → AFR gauge (direct chassis path, BH1)", circuit: "c-future-o2", from: { component: "o2-sensor", terminal: "sig" }, to: { component: "g-afr", terminal: "sig" }, gaugeClass: "signal", route: ["engine-rear", "dash"], via: ["bh1"], future: true, color: "Magenta" },
-  { id: "w-o2-gnd", label: "O2.GND", name: "O2 sensor ground (chassis ground stud)", circuit: "c-future-o2", from: { component: "o2-sensor", terminal: "g" }, to: { component: "gnd-eng", terminal: "g" }, gaugeClass: "signal", route: ["engine-rear", "engine-front"], future: true, color: "Black" },
+  // w-o2-gnd DROPPED 2026-05-31 — o2-sensor went 4-wire wideband → 1-wire
+  // narrow-band; body grounds via threaded exhaust mount, no dedicated wire.
 
   // =========================================================================
   // RELAY COIL POWER / GROUND
