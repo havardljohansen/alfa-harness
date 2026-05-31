@@ -21,15 +21,58 @@ import { parseWireColor, swatchBackground } from "@/data/harness/wire-colors";
 const nodeName = new Map(allNodes.map((n) => [n.id, n.name]));
 const bulkheadName = new Map(logicalBulkheads.map((b) => [b.id, b.name]));
 const diodeWireIds = new Set(diodes.map((d) => d.onWire));
+const mountedIn = new Map(allNodes.filter((n) => n.mountedIn).map((n) => [n.id, n.mountedIn!]));
 
 const endLabel = (comp: string, term: string) => {
   const name = nodeName.get(comp);
   return name ? `${name} · ${term}` : `${comp} · ${term}`;
 };
 
-export function ModuleWireSchedule({ moduleId }: { moduleId: string }) {
+// Does this wire physically involve one of the selected box ids? A wire
+// "touches" a selection if either endpoint matches (directly OR via the
+// component's mountedIn block — selecting PDM should highlight wires to
+// any relay mountedIn PDM), or the wire's via list contains the box id
+// (selecting bh1 should highlight every wire that crosses it).
+function wireTouchesSelection(
+  w: (typeof resolvedWires)[number],
+  selection: Set<string>,
+): boolean {
+  if (selection.size === 0) return false;
+  for (const ep of [w.from.component, w.to.component]) {
+    if (selection.has(ep)) return true;
+    const host = mountedIn.get(ep);
+    if (host && selection.has(host)) return true;
+  }
+  for (const v of w.via ?? []) {
+    if (selection.has(v)) return true;
+  }
+  return false;
+}
+
+export function ModuleWireSchedule({
+  moduleId,
+  selectedBoxIds,
+}: {
+  moduleId: string;
+  // Box IDs currently selected in the diagram above (component ids /
+  // connector ids / mountedIn block ids). Wires that touch any of these
+  // sort to the TOP and render at full opacity; the rest stay in their
+  // original order but get dimmed. Empty/undefined = no highlighting.
+  selectedBoxIds?: Set<string>;
+}) {
   const wires = resolvedWires.filter((w) => modulesForWire(w).includes(moduleId));
   if (wires.length === 0) return null;
+  const selection = selectedBoxIds ?? new Set<string>();
+  const hasSelection = selection.size > 0;
+  // Stable sort that keeps original order WITHIN each group but pulls
+  // selection-matching wires to the top.
+  const displayWires = hasSelection
+    ? [...wires].sort((a, b) => {
+        const ta = wireTouchesSelection(a, selection) ? 0 : 1;
+        const tb = wireTouchesSelection(b, selection) ? 0 : 1;
+        return ta - tb;
+      })
+    : wires;
 
   // Aggregate cut-length per buy-tier gauge for the materials summary.
   const byTier = new Map<string, { mm2: number; mm: number; count: number }>();
@@ -66,12 +109,22 @@ export function ModuleWireSchedule({ moduleId }: { moduleId: string }) {
             </tr>
           </thead>
           <tbody>
-            {wires.map((w) => {
+            {displayWires.map((w) => {
               const colour = parseWireColor(w.color);
               const bg = w.color ? swatchBackground(w.color) : undefined;
               const via = (w.via ?? []).map((v) => bulkheadName.get(v) ?? v).join(", ");
+              const touches = hasSelection && wireTouchesSelection(w, selection);
+              // Two dimming sources compose: future wires are always
+              // 0.55-dimmed; non-matching wires (when a selection is active)
+              // get an EXTRA 0.4× dim on top.
+              const opacity =
+                hasSelection && !touches
+                  ? (w.future ? 0.55 * 0.45 : 0.35)
+                  : w.future
+                    ? 0.55
+                    : undefined;
               return (
-                <tr key={w.id} className="border-t" style={w.future ? { opacity: 0.55 } : undefined}>
+                <tr key={w.id} className="border-t" style={opacity !== undefined ? { opacity } : undefined}>
                   <td className="px-2 py-1 font-mono whitespace-nowrap">{w.label}</td>
                   <td className="px-2 py-1 text-muted">{endLabel(w.from.component, w.from.terminal)}</td>
                   <td className="px-2 py-1 text-muted">{endLabel(w.to.component, w.to.terminal)}</td>

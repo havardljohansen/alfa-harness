@@ -1,6 +1,5 @@
 import { harnessModules } from "@/data/harness/modules";
-import { CircleModuleDiagram } from "@/components/circle-module-diagram";
-import { ModuleWireSchedule } from "@/components/module-wire-schedule";
+import { ModuleSectionBody } from "@/components/module-section-body";
 import { ModuleBuildSteps } from "@/components/module-build-steps";
 import { resolvedWires, allNodes } from "@/data/harness";
 import { modulesForWire } from "@/data/harness/modules";
@@ -78,10 +77,11 @@ export default function ModulesPage() {
             })()}
           </div>
 
-          {/* Circular routing diagram + toggles + per-component detail */}
+          {/* Circular routing diagram + toggles + per-component detail.
+              Selecting a box in the diagram highlights its wires in the
+              schedule below (see ModuleSectionBody). */}
           <div className="p-3 border-b">
-            <CircleModuleDiagram moduleId={m.id} />
-            <ModuleWireSchedule moduleId={m.id} />
+            <ModuleSectionBody moduleId={m.id} />
           </div>
 
           {/* Build */}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { resolvedWires, allNodes } from "@/data/harness";
 import { circuits } from "@/data/harness/circuits";
 import { harnessModules } from "@/data/harness/modules";
@@ -94,7 +94,18 @@ function connTitle(boxes: Box[], c: Conn) {
   return [head, ...lines].join("\n");
 }
 
-export function CircleModuleDiagram({ moduleId }: { moduleId: string }) {
+export function CircleModuleDiagram({
+  moduleId,
+  onSelectionChange,
+}: {
+  moduleId: string;
+  // Called whenever the user's box selection changes. The set contains the
+  // RESOLVED box ids (component ids, connector ids, or mounting-block ids
+  // for collapsed relays/flasher) that are currently focused or isolated.
+  // Empty set = no selection. Used by sibling components (e.g. the wire
+  // schedule) to highlight rows touching these boxes.
+  onSelectionChange?: (boxIds: Set<string>) => void;
+}) {
   // Topology (boxes + grounds + pairs) is derived by the shared helper in
   // data/harness/module-diagram.ts so the test harness can snapshot it. Here
   // we just layer color/gauge enrichment on top of each pair for rendering.
@@ -152,6 +163,17 @@ export function CircleModuleDiagram({ moduleId }: { moduleId: string }) {
   const toggleWire = (idx: number) => setWsel((s) => { const next = new Set(s); if (next.has(idx)) next.delete(idx); else next.add(idx); return next; });
   const wireActive = (idx: number) => wsel.size === 0 || wsel.has(idx);
   const isolating = sel.size > 0;
+
+  // Surface the active selection (focus single + sel multi, deduped) as box
+  // IDs to the parent so the wire schedule below can highlight matching
+  // rows. Empty set = no active selection = no highlighting.
+  useEffect(() => {
+    if (!onSelectionChange) return;
+    const ids = new Set<string>();
+    if (focus !== null && boxes[focus]) ids.add(boxes[focus].id);
+    for (const i of sel) if (boxes[i]) ids.add(boxes[i].id);
+    onSelectionChange(ids);
+  }, [focus, sel, boxes, onSelectionChange]);
 
   // ---- lay out only the SHOWN boxes (all, or the isolated selection) ----
   const L = useMemo(() => {
