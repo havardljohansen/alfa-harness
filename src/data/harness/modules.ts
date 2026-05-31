@@ -35,7 +35,9 @@ export const harnessModules: HarnessModule[] = [
       "The trunk everything else plugs into: the two bussed RTMRs (constant + ignition bus), the headlight PDM, every relay, the two PWM modules, and the engine-mounted devices fed directly from the bus. The whole power-distribution cluster (battery + 2 RTMRs + PDM) mounts on the LEFT side of the engine bay near the front cross-member, so the firewall plugs land on the left and the front-clip umbilical (bh4) carries only the load wires forward to the lamps + horns.",
     componentIds: [
       "rtmr-ign", "rtmr-const", "pdm", "battery", "flasher", "em1", "fc", "dl",
-      "wiper", "washer-pump",
+      // wiper + washer-pump MOVED to dashboard 2026-05-31 — they sit on the cabin
+      // side of the firewall, very close to the dash loom; routing them as part of
+      // dashboard keeps the wires short and matches the physical install.
       "sw-brake", "sw-brake-2", "sw-reverse", "o2-sensor",
       "rly-horn", "rly-fan", "rly-fuel", "rly-ignmain", "rly-turnL", "rly-turnR",
       "rly-wlow", "rly-whigh", "rly-low", "rly-high", "rly-starter", "rly-washer", "gnd-eng",
@@ -121,6 +123,10 @@ export const harnessModules: HarnessModule[] = [
       "sw-washer", "sw-door-l", "sw-door-r", "g-fuel", "g-temp", "g-oil", "g-speedo",
       "g-tach", "g-afr", "wl-oil", "wl-charge", "wl-heater-fan", "wl-main", "wl-turn",
       "int-light", "usb-charge", "stereo", "gnd-dash",
+      // MOVED 2026-05-31 from main-loom — wiper motor sits on the cabin side of
+      // the firewall, very close to the dash loom, so the wires routing to it
+      // come from the dashboard harness across BH1 (BH1 bumped to 2× 12-way).
+      "wiper", "washer-pump",
     ],
     contains: [
       "Ignition switch",

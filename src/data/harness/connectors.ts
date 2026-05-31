@@ -48,10 +48,10 @@ export const logicalBulkheads: LogicalBulkhead[] = [
     name: "Power & instruments",
     zoneA: "engine-rear",
     zoneB: "dash",
-    ways: 10,
+    ways: 12,
     expectedPlugs: 2,
     purpose:
-      "Ignition feeds, sender signals (temp/oil/tach), charge lamp, dash power, wiper/fan coil feeds, headlight switch constant feed (post-refactor), flash constant feed (post-refactor). The main firewall crossing — 19 wires across two 10-way GT 280 plugs (10 + 9).",
+      "Ignition feeds, sender signals (temp/oil/tach), charge lamp, dash power, wiper coil feeds + wiper-motor outputs (after wiper moved to dashboard module 2026-05-31), heater-fan tell-tale (RISCALD), headlight switch constant feed, flash constant feed, Veglia fuel-gauge bi-metal loop. Main firewall crossing — bumped from 2× 10-way (20 cavities, fully populated) to 2× 12-way (24 cavities, ~22 wires used) to fit the wiper outputs + future washer-pump output across BH1.",
   },
   {
     id: "bh2",
