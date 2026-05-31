@@ -58,8 +58,10 @@ export const logicalBulkheads: LogicalBulkhead[] = [
     name: "Lighting & signal triggers",
     zoneA: "engine-front",
     zoneB: "dash",
+    ways: 12,
+    expectedPlugs: 2,
     purpose:
-      "Relay-coil triggers and low-current lighting from the dash switches: headlight enable/low/high, turn L/R, hazard, horn, position feed, tell-tales.",
+      "Relay-coil triggers and low-current lighting from the dash switches: headlight enable/low/high, turn L/R, hazard, horn, position feed, tell-tales, plus the PARK key-off override leg (sw-headlight.58 → bh2 → main-loom → bh3/bh4 → front parking + rear tails, added 2026-05-31 with the dashboard-to-outside-lamp routing rule). Bumped from 1× 12-way to 2× 12-way (24 cavities, 13 wires used) to fit the PARK-override pair — matches the bh1 layout and gives the firewall symmetric 2×12-way headers.",
   },
   {
     id: "bh3",
@@ -195,15 +197,15 @@ const SIZE_USE: Record<number, string> = {
   4: "FC fan-adapter boundary (verified via Custom Connector Kits 2026-05-29). DL dim-adapter boundary was also 4-way GT 280 until 2026-05-30 — moved to GT 150 (signal only) because the GT 280 sealed 4-way is stocked out at Mouser and DL doesn't need the heavier family.",
   6: "Speedo + tach gauge plugs (1 cavity blanked)",
   8: "(unused after Veglia bi-metal fuel-gauge refactor 2026-05-31 — BH3 bumped from 8-way to 12-way to fit the extra fuel-loop wire. The owned 8-way pair (15326655/54) is now a spare. BH4 also uses 12-way per existing config.)",
-  10: "BH1 dash power (two plugs: 10 + 7)",
-  12: "BH2 dash lighting · BH3 rear loom · BH4 front clip · EM1 engine boundary (4 plugs total)",
+  10: "(unused — bh1 was 2× 10-way until 2026-05-31, bumped to 2× 12-way to fit wiper outputs + future washer-pump output. Owned 10-way pair kept as spare.)",
+  12: "BH1 dash power (2 plugs) · BH2 dash lighting (2 plugs — bumped 2026-05-31 to fit PARK-override pair + give the firewall symmetric 2×12 layout) · BH3 rear loom · BH4 front clip · EM1 engine boundary",
 };
 /** Owned housing pairs by size (across orders 77657766 + 280336112). */
 const OWNED_PAIRS: Record<number, number> = {
   6: 2,   // gauge connectors (speedo + tach) — 15326640 M + 13521467 F × 2
   8: 1,   // SPARE after 2026-05-31 Veglia refactor — bh3 was 8-way, now 12-way. Pair kept as a spare.
-  10: 2,  // bh1 dash power (two plugs) — 15326661 M + 15326660 F × 2
-  12: 3,  // bh2 + bh4 + em1 — 15326915 M + 15326910 F × 3. NEED 1 MORE for bh3 after 2026-05-31 Veglia refactor → 4 total.
+  10: 2,  // SPARE — bh1 was 2× 10-way until 2026-05-31, bumped to 2× 12-way. Owned pair kept on the shelf.
+  12: 3,  // 15326915 M + 15326910 F × 3 on hand. Demand is now 7 (bh1 ×2 + bh2 ×2 + bh3 ×1 + bh4 ×1 + em1 ×1) — need to BUY 4 more pairs (was 1, then 4 after Veglia, now 4 after bh2 bump 2026-05-31).
   // 4: 0 — fan-adapter (fc connector) STILL TO BUY (13521461 + 13521459)
   // 2: 0 — service-break connectors STILL TO BUY (13518847 + 13518845 for fuel-pump only after engine-bay simplification)
 };
@@ -228,6 +230,9 @@ export const connectorBom: ConnectorBuy[] = (() => {
   // the 10-way GT 280 stock — false-positive 'buy 1 more'.)
   for (const c of connectors) {
     if (c.family === "cluster") continue;
+    // `connectors` is already exploded one-entry-per-physical-plug by the
+    // flatMap above (chunks wires into `ways`-sized groups), so each entry
+    // here is one physical plug pair.
     need.set(c.ways, (need.get(c.ways) ?? 0) + 1);
   }
   need.set(6, (need.get(6) ?? 0) + 2); // two device-side gauge 6-ways

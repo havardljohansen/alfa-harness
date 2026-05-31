@@ -259,6 +259,55 @@ describe("model integrity", () => {
     ).toEqual([]);
   });
 
+  // No wire may shortcut from a dashboard component to a lamp physically
+  // outside the cabin (front-clip, parking-lamps, rear-boot) on a single
+  // bulkhead crossing — that would model a wire that magically skips the
+  // firewall + the main-loom trunk. Physical reality: dash-origin wires going
+  // to an outside lamp MUST cross BOTH (a) a dashboard-side bulkhead (bh1 or
+  // bh2 — the firewall plugs) AND (b) the destination-side bulkhead (bh4 for
+  // front-clip, pl for parking-lamps, bh3 for rear-boot).
+  //
+  // Architectural intent: dashboard module owns dash switches + tell-tales +
+  // gauges only — never a direct hop to an outside-lamp socket. Any wire that
+  // appears to make that hop is either missing a bulkhead in `via` (most
+  // common bug) or, less often, indicates a circuit that should be re-routed
+  // through a main-loom node.
+  it("dashboard-to-outside-lamp wires cross BOTH a dashboard-side AND an outside-side bulkhead (no firewall skips)", () => {
+    // Dashboard owns bh1 + bh2 — the two firewall plugs. Any wire leaving
+    // the cabin to drive an outside lamp must traverse one of them.
+    const DASH_BULKHEADS = new Set(moduleConnectors["dashboard"] ?? []);
+    const OUTSIDE_LAMP_MODULES = new Set(["front-clip", "parking-lamps", "rear-boot"]);
+    const violations: string[] = [];
+    for (const w of resolvedWires) {
+      const fromMod = moduleOf(w.from.component);
+      const toMod = moduleOf(w.to.component);
+      const fromKind = allNodes.find((n) => n.id === w.from.component)?.kind;
+      const toKind = allNodes.find((n) => n.id === w.to.component)?.kind;
+      let dashEnd: string | null = null;
+      let outsideEnd: string | null = null;
+      let outsideMod: string | null = null;
+      if (fromMod === "dashboard" && toMod && OUTSIDE_LAMP_MODULES.has(toMod) && toKind === "lamp") {
+        dashEnd = w.from.component; outsideEnd = w.to.component; outsideMod = toMod;
+      } else if (toMod === "dashboard" && fromMod && OUTSIDE_LAMP_MODULES.has(fromMod) && fromKind === "lamp") {
+        dashEnd = w.to.component; outsideEnd = w.from.component; outsideMod = fromMod;
+      }
+      if (!dashEnd || !outsideEnd || !outsideMod) continue;
+      const outsideBulkheads = new Set(moduleConnectors[outsideMod] ?? []);
+      const vias = new Set(w.via ?? []);
+      const hasDashSide = [...vias].some((v) => DASH_BULKHEADS.has(v));
+      const hasOutsideSide = [...vias].some((v) => outsideBulkheads.has(v));
+      if (!hasDashSide || !hasOutsideSide) {
+        violations.push(
+          `${w.id}: ${dashEnd} (dashboard) → ${outsideEnd} (${outsideMod}) — via=[${[...vias].join(",")}]; needs at least one of {${[...DASH_BULKHEADS].join(",")}} AND one of {${[...outsideBulkheads].join(",")}}`,
+        );
+      }
+    }
+    expect(
+      violations,
+      `dashboard-to-outside-lamp wires that skip the firewall or the destination bulkhead — physically impossible routing:\n  ${violations.join("\n  ")}`,
+    ).toEqual([]);
+  });
+
   // Catches the kind of bug we found during the headlight architecture refactor:
   // new wires got `via: ["bh4"]` without anyone checking BH4 had spare pin
   // capacity. The auto-chunker in connectors.ts silently created a second plug,
