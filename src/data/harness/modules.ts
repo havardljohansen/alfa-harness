@@ -86,12 +86,12 @@ export const harnessModules: HarnessModule[] = [
     summary:
       "Everything ahead of the LH front-fender power-distribution cluster as one pull-out unit: the headlights, front position lamps, front turn signals + side repeaters, and the horns. The PDM + beam relays were moved into main-loom on 2026-05-31 — they're physically co-located with the RTMRs and battery in the LH front-fender cluster, NOT at the headlight bracket. BH4 now carries PDM beam outputs + turn-relay outputs + horn-relay output + position-feed forward to the front of the car.",
     componentIds: [
-      "hl-L", "hl-R", "park-fl", "park-fr",
+      "hl-L", "hl-R",
+      // park-fl + park-fr moved to parking-lamps module 2026-05-31
       "turn-fl", "turn-fr", "side-l", "side-r", "horn-hi", "horn-lo", "gnd-front",
     ],
     contains: [
       "Headlights L/R (H4)",
-      "Front parking lamps L/R",
       "Front turn signals L/R + side repeaters L/R",
       "Twin horns",
     ],
@@ -120,12 +120,15 @@ export const harnessModules: HarnessModule[] = [
       "The whole dash pulls out behind two plugs: instruments, tell-tales, the column/dash switches, the ignition switch and the interior-light feed.",
     componentIds: [
       "ign-switch", "sw-headlight", "sw-flash", "sw-turn", "sw-hazard", "sw-horn",
-      "sw-washer", "sw-door-l", "sw-door-r", "g-fuel", "g-temp", "g-oil", "g-speedo",
-      "g-tach", "g-afr", "wl-oil", "wl-charge", "wl-heater-fan", "wl-main", "wl-turn",
+      "sw-washer", "sw-door-l", "sw-door-r",
+      // The 5 gauges + 3 mountedIn warning lamps moved to their own modules
+      // 2026-05-31 (g-fuel, g-temp, g-tach with g-oil + wl-oil, g-speedo with
+      // wl-charge + wl-heater-fan).
+      "g-afr",  // AFR gauge stays — different sourcing path (modern aftermarket, not a Veglia bi-metal multi-function gauge)
+      "wl-main", "wl-turn",  // standalone tell-tales on the dash (not inside any gauge housing)
       "int-light", "usb-charge", "stereo", "gnd-dash",
-      // MOVED 2026-05-31 from main-loom — wiper motor sits on the cabin side of
-      // the firewall, very close to the dash loom, so the wires routing to it
-      // come from the dashboard harness across BH1 (BH1 bumped to 2× 12-way).
+      // MOVED 2026-05-31 from main-loom — wiper motor sits on the cabin side
+      // of the firewall, very close to the dash loom.
       "wiper", "washer-pump",
     ],
     contains: [
@@ -364,6 +367,138 @@ export const harnessModules: HarnessModule[] = [
       "Bench-test: each switch position pulls the right select line / coil; nothing carries load current.",
     ],
   },
+  // -------------------------------------------------------------------------
+  // Per-gauge modules — each Veglia gauge is its own detachable unit with its
+  // own service-break connector. Added 2026-05-31 alongside the wl-brake drop
+  // + mountedIn refactor. Each module's componentIds includes the gauge plus
+  // any tell-tales that physically live inside that gauge housing.
+  // -------------------------------------------------------------------------
+  {
+    id: "g-fuel-module",
+    name: "Fuel gauge (Veglia bi-metal)",
+    summary:
+      "The Veglia fuel gauge as a detachable unit with its own 5-pin GT 150 sealed connector. Bi-metal heater architecture per the original factory schematic — see ARCHITECTURE.md § Dash gauge architecture. The connector kit (Aptiv 13519053/13519051) includes 5 pin/socket contacts + 5 seals so no separate terminal order needed.",
+    componentIds: ["g-fuel"],
+    contains: ["Veglia fuel gauge (bi-metal heater, 5 wires: +I, heater-loop out, heater-loop back, ill, ground)"],
+    interfaces: [
+      "5-pin GT 150 sealed pair (Aptiv 13519053 male / 13519051 female) — kits include their own terminals + seals",
+      "Daisy-chained illumination + ground at the back of the gauge cluster (jumpers internal to the dash bezel, not separate harness wires)",
+    ],
+    ground: "Case ground via dash mounting (gnd-dash) — pin 5 of the gauge connector",
+    parts: [
+      "Aptiv 13519053 + 13519051 (5-pin GT 150 sealed kit pair, +1 spare pair recommended)",
+      "Aptiv 15418547 5-pin GT 150 TPA × 2 (one per kit)",
+    ],
+    steps: [
+      "Bench-build the gauge pigtail: 5 wires from the GT 150 connector to the gauge terminals (+I, out, back, ill, g).",
+      "Pin 1 (+I) jumpers to neighbouring gauges' +I terminals inside the cluster bezel.",
+      "Pin 4 (ill) jumpers to neighbouring gauges' ill terminals.",
+      "Pin 5 (g) jumpers to the cluster's ground stud (gnd-dash).",
+      "Pins 2 + 3 (out + back) are the heater current loop — wired with same-coloured signal wire (per factory convention, both ends carry the same modulated current).",
+      "Plug in and bench-test against varying tank-float resistance — needle should deflect smoothly.",
+    ],
+  },
+  {
+    id: "g-temp-module",
+    name: "Temp gauge (Veglia)",
+    summary:
+      "The Veglia coolant temperature gauge as a detachable unit with its own 4-pin GT 150 sealed connector. Simple resistance-sense (vs the fuel gauge's bi-metal heater loop) — sender resistance varies with temperature, gauge reads it.",
+    componentIds: ["g-temp"],
+    contains: ["Veglia temp gauge (4 wires: +I, sender signal, ill, ground)"],
+    interfaces: [
+      "4-pin GT 150 sealed pair (Aptiv 15487755 male / 15487756 female) — kits include their own terminals + seals",
+      "Jumpered into the cluster's +I / ill / g rails inside the bezel",
+    ],
+    ground: "Case ground via dash mounting (gnd-dash)",
+    parts: [
+      "Aptiv 15487755 + 15487756 (4-pin GT 150 sealed kit pair, +1 spare pair recommended)",
+      "Aptiv 15418546 4-pin GT 150 TPA × 2",
+    ],
+    steps: [
+      "Bench-build the gauge pigtail: 4 wires from the GT 150 connector to the gauge terminals.",
+      "Daisy-chain the +I / ill / g rails at the cluster bezel.",
+      "Plug in and bench-test against varying coolant-temp-sender resistance.",
+    ],
+  },
+  {
+    id: "g-tach-module",
+    name: "Tach gauge (Veglia multi-function: tach + oil pressure + oil warning)",
+    summary:
+      "The Veglia tachometer is a multi-function gauge housing: tach mechanism + oil-pressure gauge (g-oil) + low-oil-pressure tell-tale (wl-oil). All three live inside the same bezel — g-oil and wl-oil are modelled as separate components but mountedIn: 'g-tach'. 6-way GT 280 sealed connector at the back (existing in BOM from order 280336112).",
+    componentIds: ["g-tach", "g-oil", "wl-oil"],
+    contains: [
+      "Veglia tachometer mechanism (cable-driven from camshaft — no electrical tach signal)",
+      "Oil pressure gauge (g-oil) — fed from sender on engine block via EM1 pin 6",
+      "OLIO low-oil-pressure warning lamp (wl-oil) — fed from oil pressure switch via EM1 pin 7",
+    ],
+    interfaces: [
+      "6-way GT 280 sealed pair (Aptiv 15326640 male / 13521467 female) — already in BOM",
+      "6 cavities fully used: pin 1 = +I, pin 2 = ill, pin 3 = ground, pin 4 = oil pressure signal in, pin 5 = oil warning signal in, pin 6 = (was tach electrical signal — unused since tach is mechanical, kept as spare)",
+    ],
+    ground: "Case ground via dash mounting (gnd-dash)",
+    parts: [
+      "Existing 6-way GT 280 pair from order 280336112",
+      "Aptiv 15436198 6-way TPA grey (already in BOM)",
+    ],
+    steps: [
+      "Bench-build the gauge pigtail: 6 wires from the GT 280 connector to the gauge terminals (gauge supports oil pressure + warning lamp).",
+      "Cable from camshaft drives the tach mechanically (separate, not part of harness).",
+      "Plug in and bench-test against varying oil pressure (gauge needle) and a grounded oil-warning input (lamp lights).",
+    ],
+  },
+  {
+    id: "g-speedo-module",
+    name: "Speedo gauge (Veglia multi-function: speedo + GENERAT + RISCALD)",
+    summary:
+      "The Veglia speedometer is a multi-function gauge housing: speedo + odometer mechanism + GENERAT (alternator charge warning) + RISCALD (heater-fan-on indicator). wl-charge and wl-heater-fan are modelled as separate components but mountedIn: 'g-speedo'. 6-way GT 280 sealed connector at the back (existing in BOM).",
+    componentIds: ["g-speedo", "wl-charge", "wl-heater-fan"],
+    contains: [
+      "Veglia speedometer + odometer mechanism (cable-driven from gearbox — no electrical speedo signal)",
+      "GENERAT alternator charge warning (wl-charge) — fed from alternator D+ via EM1 pin 8",
+      "RISCALD heater-fan-on tell-tale (wl-heater-fan) — taps the gate-relay coil node (rly-fan.86) so the lamp lights whenever sw-heaterfan is at LOW or HIGH",
+    ],
+    interfaces: [
+      "6-way GT 280 sealed pair (Aptiv 15326640 male / 13521467 female) — already in BOM",
+      "6 cavities fully used: pin 1 = +I, pin 2 = ill, pin 3 = ground, pin 4 = D+ from alternator (charge lamp signal), pin 5 = RISCALD tap from rly-fan.86, pin 6 = spare",
+    ],
+    ground: "Case ground via dash mounting (gnd-dash)",
+    parts: [
+      "Existing 6-way GT 280 pair from order 280336112",
+      "Aptiv 15436198 6-way TPA grey (already in BOM)",
+    ],
+    steps: [
+      "Bench-build the gauge pigtail: 6 wires from the GT 280 connector.",
+      "Cable from gearbox drives the speedo mechanically.",
+      "Plug in and bench-test: alternator D+ floats with key off (lamp dark when self-excited), goes to ground at key-on pre-running (lamp lit), goes to +12V when alternator charges (lamp dark). RISCALD lights when heater-fan switch is at LOW or HIGH.",
+    ],
+  },
+  {
+    id: "parking-lamps",
+    name: "Front parking lamps (L + R)",
+    summary:
+      "The two front parking/position lamps as a detachable sub-unit. Wires through a single 4-pin GT 150 sealed connector — feed (with PARK override OR'd in), L lamp signal, R lamp signal (jumpered off L per factory piggyback), ground. Moved out of the front-clip module 2026-05-31 to give the parking lamps their own service-break.",
+    componentIds: ["park-fl", "park-fr"],
+    contains: [
+      "Front LEFT parking lamp (park-fl)",
+      "Front RIGHT parking lamp (park-fr) — fed by jumper from the LEFT lamp's 58 terminal",
+    ],
+    interfaces: [
+      "4-pin GT 150 sealed pair (Aptiv 15487755 male / 15487756 female) — kit form",
+      "Aptiv 15418546 4-pin GT 150 TPA × 2",
+    ],
+    ground: "Case ground via headlight-housing bond at the front-clip ground hub (gnd-front)",
+    parts: [
+      "Aptiv 15487755 + 15487756 (4-pin GT 150 sealed kit pair)",
+      "Aptiv 15418546 4-pin GT 150 TPA × 2",
+      "Two short jumper leads at the front for L→R piggyback",
+    ],
+    steps: [
+      "Wire pin 1 to park-fl.58 (feed in — combines the ign-bus running-light + PARK key-off override via diode-OR upstream).",
+      "Wire pin 2 to park-fl.31 (ground — back to gnd-front).",
+      "Pins 3, 4 = spare (could carry separate L+R feeds in the future if the L→R jumper is dropped).",
+      "Bench-test: lamp lights when running-light feed is +12V (key on) OR when sw-headlight is at PARK (key off).",
+    ],
+  },
 ];
 
 // ---------------------------------------------------------------------------
@@ -391,6 +526,15 @@ export const moduleConnectors: Record<string, string[]> = {
   "engine-155ts": ["em1"],
   "fan-adapter": ["fc"],
   "dim-adapter": ["dl"],
+  // New sub-modules (2026-05-31) — parking-lamps shares bh4 with front-clip
+  // (the parking lamp feed comes through bh4 from main-loom). Gauge modules
+  // have no logical bulkheads (their own connectors aren't tracked in
+  // logicalBulkheads — they're per-gauge service-breaks listed in parts.ts).
+  "parking-lamps": ["bh4"],
+  "g-fuel-module": [],
+  "g-temp-module": [],
+  "g-tach-module": [],
+  "g-speedo-module": [],
 };
 
 const componentToModule: Map<string, string> = (() => {

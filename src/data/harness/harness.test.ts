@@ -223,6 +223,15 @@ describe("model integrity", () => {
       "w-alt-155-b",    // 155 TS alternator B+ → battery (future, same as w-alt-b for the K6+ swap)
       "w-alt-155-gnd",  // 155 TS alternator case → gnd-eng (future)
       "w-starter-155-30", // 155 TS starter B+ (future)
+      // Gauge-cluster internal spade jumpers — physical jumpers at the back
+      // of the dash bezel between adjacent gauges/tell-tales. Not routed
+      // through a 12-way bulkhead; just short spade-to-spade jumpers inside
+      // the cluster assembly. After 2026-05-31 per-gauge module split, these
+      // cross modules but they remain "cluster-internal" wires.
+      "w-wl-i",       // g-fuel.+ → wl-oil.+ (warning-lamp feed daisy chain)
+      "w-wl-charge",  // wl-oil.+ → wl-charge.+ (continues the daisy)
+      "w-g-gnd",      // g-fuel.g → gnd-dash (cluster ground bond — short jumper)
+      "w-o2-feed",    // g-fuel.+ → g-afr.+ (AFR gauge taps the +I daisy at the dash bezel)
     ]);
     const orphanWires: string[] = [];
     for (const w of resolvedWires) {
