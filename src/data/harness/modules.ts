@@ -594,9 +594,11 @@ export const harnessModules: HarnessModule[] = [
       "Local dash-ground stud bond and the wa 2-pin connector",
     ],
     interfaces: [
-      "wa — 2-pin GT 150 sealed connector pair",
+      "wa — 4-pin GT 150 sealed connector pair (3 active + 1 spare)",
       "pin-1: +12V in (ign-fused via f-ign-5, capable of driving ~5 A peak)",
       "pin-2: ground return to gnd-dash",
+      "pin-3 (OPTIONAL): foot-pump trigger OUT — hot when the foot pump is pressed. Connect to sw3.pin-10 if you want the foot pump to also kick the wiper-LOW relay (one-cycle behavior via the motor's self-park). Cap with a sealing plug if you don't.",
+      "pin-4: spare cavity (4-way is the smallest standard GT 150 size that fits 3 active pins; 3-way doesn't exist)",
     ],
     ground: "gnd-dash (the foot pump, relay, and electric pump all ground locally via wa.pin-2; no separate engine-bay ground needed)",
     parts: [

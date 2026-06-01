@@ -203,10 +203,10 @@ export const logicalBulkheads: LogicalBulkhead[] = [
     zoneA: "dash",
     zoneB: "dash",
     family: "gt150",
-    ways: 2,
+    ways: 4,
     expectedPlugs: 1,
     purpose:
-      "Simplified 2026-06-01: was 6-pin (4 active for the DPST wiper interlock). Now a 2-pin clean interface — pin-1 = +12V (ign-fused via f-ign-5, capable of driving the pump motor ~5 A peak), pin-2 = ground. All washer logic lives INSIDE the module (foot-pump momentary switch + rly-washer + electric pump). No more wiper coupling; sw-wiper alone runs the wipers. 2-way is the smallest GT 150 size.",
+      "4-pin GT 150 (was 2-pin until foot-pump-trigger-out leg added). pin-1 = +12V supply (ign-fused via f-ign-5), pin-2 = ground, pin-3 = optional foot-pump trigger OUT (mirrors washer-pump-switch state — hot when pressed), pin-4 = spare. Variable-build modularity: cap pin-3 if you only want the washer; bring it out if you want foot-press to also kick the wiper LOW relay (one-cycle behavior via the motor's self-park).",
   },
   {
     id: "sw3",
@@ -217,7 +217,7 @@ export const logicalBulkheads: LogicalBulkhead[] = [
     ways: 10,
     expectedPlugs: 1,
     purpose:
-      "Service-break between the dashboard loom and the 3-switch bracket (wipers / instrument-lights / heater-fan). Switches mount on the dash; sw3 mates with the dashboard loom (moved 2026-05-31 from a direct main-loom interface). 9 active pins + 1 spare: 1=+12V in, 2=Inst ON (OR'd), 3=Inst BRIGHT-only, 4=Wiper LOW, 5=Wiper HIGH, 6=Heater OR'd (gate to rly-fan), 7=Heater HIGH-only (to fc), 8=+12V out to sw-turn, 9=RISCALD (heater OR'd, dash-only second output to g-speedo-c). OR-inside-cluster pattern (refactor 2026-06-01) puts the diode-OR for both heater fan and instrument lights INSIDE the bracket — each pin carries exactly 1 wire on the loom side. GT 150 sealed pair — 1.5 mm tab series, signal-only, ≤10 A per cavity. (PNs TBD per PHYSICAL-TODO.)",
+      "Service-break between the dashboard loom and the 3-switch bracket (wipers / instrument-lights / heater-fan). Switches mount on the dash; sw3 mates with the dashboard loom. All 10 pins active: 1=+12V in, 2=Inst ON (OR'd), 3=Inst BRIGHT-only, 4=Wiper LOW, 5=Wiper HIGH, 6=Heater OR'd (gate to rly-fan), 7=Heater HIGH-only (to fc), 8=+12V out to sw-turn, 9=RISCALD (heater OR'd dash-only output to g-speedo-c), 10=Foot-pump → wiper-LOW trigger merge (joins sw-wiper.low spade inside the cluster). OR-inside-cluster pattern (refactor 2026-06-01) puts the diode-OR for both heater fan and instrument lights INSIDE the bracket — each pin carries exactly 1 wire on the loom side. GT 150 sealed pair — 1.5 mm tab series, signal-only, ≤10 A per cavity. (PNs TBD per PHYSICAL-TODO.)",
   },
 ];
 

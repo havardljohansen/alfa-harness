@@ -115,6 +115,9 @@ describe("model integrity", () => {
       // Future AFR gauge — illumination + ground will be wired when the gauge
       // is physically fitted (w-o2-feed is the only AFR wire so far, marked future).
       "g-afr.ill", "g-afr.g",
+      // wa.pin-4 — spare cavity (wa is 4-way; only 3 active pins. Capped with
+      // a sealing plug at build time, like every other spare connector cavity).
+      "wa.pin-4",
       // Flasher feed (DIN 49) — fed from the rtmr-const bus stud through the
       // ISO-280 cavity (no chassis wire). Handled by an engine.ts static edge
       // (flasher.49 ↔ rtmr-const.BUS). See the flasher-cavity describe block.
@@ -254,6 +257,8 @@ describe("model integrity", () => {
       "w-sw3-or-fan-lo",      // sw-heaterfan.low → jct-sw3-fan-or.in-lo (with diode)
       "w-sw3-or-fan-gate",    // jct-sw3-fan-or.out-gate → sw3.pin-6
       "w-sw3-or-fan-riscald", // jct-sw3-fan-or.out-riscald → sw3.pin-9
+      "w-foot-wiper-trg",     // wa.pin-3 → sw3.pin-10 (foot-pump → wiper trigger, dashboard loom)
+      "w-sw3-int-10",         // sw3.pin-10 → sw-wiper.low (cluster-internal merge)
       "w-ill-out",            // instr-pwm.out → g-tach.ill (PWM output to first gauge — tach is closest to the PWM mount)
       "w-ill-daisy-speedo",   // g-tach.ill → g-speedo.ill (dash-bezel spade jumper)
       "w-ill-daisy-fuel",     // g-speedo.ill → g-fuel.ill (dash-bezel spade jumper)
@@ -493,14 +498,14 @@ describe("model integrity", () => {
       // (Y-splice inside the bracket since pin-1 feeds both the switch input
       // AND the relay common, and pin-2 is the shared ground for the relay
       // coil + the pump return).
-      "wa.pin-1", "wa.pin-2",
+      "wa.pin-1", "wa.pin-2", "wa.pin-3",
       // sw3 cluster service-break (2026-06-01 refactor, task #39): 8-pin
       // GT 150 → 10-way, 9 active pins. Same chassis/device pattern as em1
       // — every pin has 1 loom-side wire + 1 cluster-internal wire (housing
       // jumper or OR-junction leg), in physically different cavities of
       // the mating pair.
       "sw3.pin-1", "sw3.pin-2", "sw3.pin-3", "sw3.pin-4", "sw3.pin-5",
-      "sw3.pin-6", "sw3.pin-7", "sw3.pin-8", "sw3.pin-9",
+      "sw3.pin-6", "sw3.pin-7", "sw3.pin-8", "sw3.pin-9", "sw3.pin-10",
       // Tach gauge service-break (2026-06-01): GT 150 connector at back of
       // the Veglia housing. Loom-side wire + housing-internal jumper land at
       // each pin number but in physically different cavities (mating pair has
@@ -731,13 +736,17 @@ describe("model integrity", () => {
       // pin-9: RISCALD signal — loom to speedo (dash-only), cluster from same fan OR-junction
       { at: "sw3.pin-9", otherEnd: "g-speedo-c.pin-3",        role: "sw3 pin-9: RISCALD → g-speedo-c.pin-3 (dash-only)" },
       { at: "sw3.pin-9", otherEnd: "jct-sw3-fan-or.out-riscald", role: "sw3 pin-9: from cluster-internal fan OR-junction (RISCALD output, same node as out-gate)" },
+
+      // pin-10: Foot-pump → wiper-LOW trigger merge — loom from wa.pin-3, cluster to sw-wiper.low spade
+      { at: "sw3.pin-10", otherEnd: "wa.pin-3",               role: "sw3 pin-10: foot-pump trigger in from washer-adapter module" },
+      { at: "sw3.pin-10", otherEnd: "sw-wiper.low",           role: "sw3 pin-10: cluster-internal merge with sw-wiper.low spade (shares wire to rly-wlow.85 via sw3.pin-4 + bh2)" },
     ];
 
     // Connector ways check
     const sw3Conn = logicalBulkheads.find((lb) => lb.id === "sw3");
     const violations: string[] = [];
     if (!sw3Conn) violations.push("sw3: missing from logicalBulkheads");
-    else if (sw3Conn.ways !== 10) violations.push(`sw3: declared ${sw3Conn.ways}-way, contract requires 10-way`);
+    else if (sw3Conn.ways !== 10) violations.push(`sw3: declared ${sw3Conn.ways}-way, contract requires 10-way (all pins active)`);
 
     // Per-pin endpoint check
     for (const c of PIN_CONTRACTS) {

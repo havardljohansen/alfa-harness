@@ -844,13 +844,13 @@ export const scenarios: Scenario[] = [
     },
   },
   {
-    id: "washer-not-wipers",
-    story: "Key Run, foot-pump pressed → the washer-pump relay closes; the wipers DO NOT run (the 2026-06-01 simplification dropped the wiper interlock — sw-wiper alone runs the wipers now).",
+    id: "washer-and-wipe-one-cycle",
+    story: "Key Run, foot-pump pressed → washer relay closes (electric pump runs in parallel with the mechanical pump's fluid action) AND the wiper-LOW relay closes (one wipe cycle via the motor's self-park after release). New 2026-06-01 feature — foot-pump trigger merges with sw-wiper.low's signal inside sw3 via the optional wa.pin-3 leg.",
     state: { ignition: "run", switches: { "washer-pump-switch": "Pressed" } },
     expect: {
-      relaysOn: ["rly-washer"],
-      relaysOff: ["rly-wlow", "rly-whigh"],
-      dead: [["wiper", "53"], ["wiper", "53b"]], // motor's main speed inputs stay dead — no foot-pump interlock anymore. Note: wiper.53a is hot via rly-wlow.87a NC when sw-wiper is OFF (self-park feed), so it's NOT in the dead list.
+      relaysOn: ["rly-washer", "rly-wlow"],
+      relaysOff: ["rly-whigh"],
+      live: [["wiper", "53"]], // LOW winding hot — motor running
     },
   },
   {

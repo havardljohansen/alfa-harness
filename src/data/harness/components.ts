@@ -248,8 +248,10 @@ const power: DeviceComponent[] = [
     terminals: [
       t("pin-1", "+12V supply (ign-fused via f-ign-5, capable of driving the pump motor ~5 A peak)", ""),
       t("pin-2", "Ground", ""),
+      t("pin-3", "Foot-pump trigger OUT — hot only when the foot pump is pressed. Tap to drive an external load (typically the wiper-LOW relay coil for one-cycle-per-press behaviour, but the contract is just \"+12V pulse on press\"). Leave unconnected (or cap with a sealing plug) if you don't want this feature.", ""),
+      t("pin-4", "Spare cavity (4-way is the next standard GT 150 size up from 2-way; 3-way isn't stocked)", ""),
     ],
-    note: "2-pin GT 150 boundary. Simplified 2026-06-01 from 6-pin DPST wiper-interlock architecture. The washer module is now self-contained — foot-pump momentary switch + rly-washer + electric pump all live inside the module, with only +12V and ground crossing the connector. PN PHYSICAL-TODO: confirm an exact 2-way GT 150 PN.",
+    note: "4-pin GT 150 boundary. pin-1/pin-2 carry the module's own supply + ground (mandatory). pin-3 is an OPTIONAL trigger-out tap that mirrors the foot-pump switch state — bring it out to the dashboard loom if you want the foot pump to also do something external (wiper one-cycle, hazards strobe, anything else); leave it unconnected if not. The internal washer relay + electric pump always work as long as pin-1/2 are connected, regardless of pin-3. Refactor history: 2026-06-01 simplified from 6-pin DPST wiper-interlock (gone), then re-introduced the wiper-trigger leg here as an explicit optional output rather than an in-cluster interlock.",
   },
   // dl connector component DROPPED 2026-05-31 (task #38) — dim-adapter
   // sub-module is gone; instr-pwm is a plain dashboard component with
@@ -1051,8 +1053,9 @@ const junctions: DeviceComponent[] = [
       t("pin-7", "Heater fan HIGH-only (raw from sw-heaterfan.high direct spade tap) → fc.pin-3 (fan-adapter SPDT mode select)", ""),
       t("pin-8", "+12V out (pass-through to sw-turn.in) — pairs with pin-1 on the shared cluster +12V rail spade. Lets sw-turn share the cluster supply without a dashboard-loom splice or a second firewall crossing.", ""),
       t("pin-9", "RISCALD signal — second output of the heater-fan OR junction. Goes dash-only to g-speedo-c.pin-3 → wl-heater-fan.s. Avoids the bh1 firewall round-trip that the previous rly-fan.85-tap had.", ""),
+      t("pin-10", "Foot-pump → wiper-LOW trigger merge. The wa.pin-3 trigger signal enters here from the dashboard loom; cluster-internal jumper carries it to sw-wiper.low's vintage spade (which already feeds rly-wlow.85 via sw3.pin-4 + bh2). One bh2 cavity covers both sw-wiper.low and the foot-pump trigger.", ""),
     ],
-    note: "10-way GT 150 sealed pair (1.5 mm tab, signal-only, ≤10 A per cavity). 9 cavities active + 1 spare. The OR-inside-cluster pattern means each pin carries exactly ONE wire on the loom side (and 1 or 2 wires on the cluster side at the switches' vintage spades, which take 2 wires natively). Three-state encoding for both sw-instr and sw-heaterfan: OFF (both pins cold) / LOW/DIM (OR pin hot, raw pin cold) / HIGH/BRIGHT (both pins hot). Downstream loads (PWM, fan-adapter SPDT) self-decode mode from the two inputs without needing a third 'OFF' signal. Refactor 2026-06-01: was via=[sw3] reference + multiple dual-use pins; now pin-level model with diode-OR moved inside the cluster bracket and no dashboard-loom junctions for sw3 outputs. RISCALD signal sources dash-only via pin-9 instead of tapping rly-fan.85 in the engine bay (saves a bh1 firewall crossing).",
+    note: "10-way GT 150 sealed pair (1.5 mm tab, signal-only, ≤10 A per cavity). All 10 cavities now active. The OR-inside-cluster pattern means each pin carries exactly ONE wire on the loom side (and 1 or 2 wires on the cluster side at the switches' vintage spades, which take 2 wires natively). Three-state encoding for both sw-instr and sw-heaterfan: OFF (both pins cold) / LOW/DIM (OR pin hot, raw pin cold) / HIGH/BRIGHT (both pins hot). Downstream loads (PWM, fan-adapter SPDT) self-decode mode from the two inputs without needing a third 'OFF' signal. Refactor 2026-06-01: was via=[sw3] reference + multiple dual-use pins; now pin-level model with diode-OR moved inside the cluster bracket and no dashboard-loom junctions for sw3 outputs. RISCALD signal sources dash-only via pin-9 instead of tapping rly-fan.85 in the engine bay (saves a bh1 firewall crossing).",
   },
 ];
 

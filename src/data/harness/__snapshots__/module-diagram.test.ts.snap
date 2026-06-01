@@ -1139,7 +1139,7 @@ exports[`module-diagram topology — per-module snapshots > switch-cluster 1`] =
     {
       "a": "sw-wiper",
       "b": "sw3",
-      "wireCount": 3,
+      "wireCount": 4,
     },
   ],
 }
@@ -1194,7 +1194,7 @@ exports[`module-diagram topology — per-module snapshots > washer-adapter 1`] =
     {
       "a": "wa",
       "b": "washer-pump-switch",
-      "wireCount": 1,
+      "wireCount": 2,
     },
   ],
 }
