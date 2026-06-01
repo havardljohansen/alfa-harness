@@ -240,6 +240,17 @@ const power: DeviceComponent[] = [
     ],
     note: "3-pin Metri-Pack 280 boundary between the chassis loom and the fan-adapter module. Chassis side = MALE (permanent, protected); adapter side = FEMALE (swappable for fan variant). Reduced from 4-pin to 3-pin 2026-06-01: the LOW-signal pin (pin-4) was forward-compat for a hypothetical 4-wire smart-fan, but the 3-wire adapter we use derives LOW from the absence of HIGH (SPDT default position), so the LOW signal was redundant. PN PHYSICAL-TODO: confirm an exact 3-way MP 280 / GT 280 PN with high-current terminals + cable seals for pin 1.",
   },
+  {
+    id: "wa",
+    name: "Washer-adapter interface (chassis loom ↔ self-contained washer module)",
+    kind: "connector",
+    zone: "dash",
+    terminals: [
+      t("pin-1", "+12V supply (ign-fused via f-ign-5, capable of driving the pump motor ~5 A peak)", ""),
+      t("pin-2", "Ground", ""),
+    ],
+    note: "2-pin GT 150 boundary. Simplified 2026-06-01 from 6-pin DPST wiper-interlock architecture. The washer module is now self-contained — foot-pump momentary switch + rly-washer + electric pump all live inside the module, with only +12V and ground crossing the connector. PN PHYSICAL-TODO: confirm an exact 2-way GT 150 PN.",
+  },
   // dl connector component DROPPED 2026-05-31 (task #38) — dim-adapter
   // sub-module is gone; instr-pwm is a plain dashboard component with
   // direct wires. Bypass instructions (skip the PWM) live in instr-pwm's
@@ -604,20 +615,18 @@ const switches: SwitchComponent[] = [
   // 4-pin GT 150 connector).
   {
     id: "washer-pump-switch",
-    name: "Washer foot-pump switch contact assembly (4-terminal mechanical interlock)",
+    name: "Washer foot-pump switch contact (2-terminal momentary)",
     kind: "switch",
     zone: "dash",
     terminals: [
-      t("31", "Common ground (DIN 31)", "31"),
-      t("31b", "Switched ground (DIN 31b — closes when foot pump pressed)", "31b"),
-      t("54", "Switched output 1 — to wiper switch interlock contact 1", ""),
-      t("54b", "Switched output 2 — to wiper motor 53a (self-park override)", ""),
+      t("in", "+12V signal in", ""),
+      t("out", "+12V signal out (to rly-washer.85 inside the module)", ""),
     ],
     positions: [
-      { name: "Released", closes: [], note: "Foot pump not pressed — all contacts open, wipers obey manual sw-wiper switch only" },
-      { name: "Pressed", closes: [["31", "31b"], ["54", "54b"]], note: "Foot pump depressed — DPST closes both pole pairs; mechanically pumps washer fluid AND electrically triggers wipers (and the future parallel electric pump observes the switch state via the wa connector)" },
+      { name: "Released", closes: [], note: "Foot pump not pressed — contact open, washer + relay idle." },
+      { name: "Pressed", closes: [["in", "out"]], note: "Foot pump depressed — contact closes; the mechanical pump pumps washer fluid AND the electrical contact fires rly-washer to drive the electric pump in parallel." },
     ],
-    note: "Per factory schematic (Veglia/Bosch foot pump). The mechanical pump pumps washer fluid via the foot pedal AND the switch contact assembly built into the pump body fires the wipers via a 4-terminal DPST interlock — see ARCHITECTURE.md § Washer system. The 4 terminals follow Italian/DIN convention: 31/31b ground pair (one direct, one switched), 54/54b output pair (vendor-repurposed from DIN brake-light meaning to wiper-trigger / wiper-park signals on this specific assembly). 3 wires route to the manual wiper switch (overriding it to wiper-on), 1 wire routes directly to the wiper motor's self-park terminal (so wipers complete a cycle after pump release).",
+    note: "Simplified 2026-06-01: was a 4-terminal DPST interlock that also forced the wipers on (54↔54b override into wiper.53a, 31↔31b ground for the relay coil). Per user request the wiper interlock + override are dropped — foot pump becomes a pure momentary switch firing the in-module washer relay. No more wiper coupling via the foot pump (sw-wiper is now the sole way to start the wipers).",
   },
 ];
 
@@ -644,8 +653,8 @@ const motors: DeviceComponent[] = [
     kind: "pump",
     zone: "dash",
     future: true,
-    terminals: [t("53c", "Power input (from rly-washer.87)", "53c"), t("31", "Ground", "31")],
-    note: "Lives in the washer-adapter module alongside the mechanical foot-pump assembly. Runs whenever the foot pump is pressed (the foot-pump's W/Washer Switch grounds rly-washer.85 via the wa connector, firing the relay). If either pump fails (electric motor dies or foot-pump pedal sticks), the other still works — swap the fluid tubes between them to recover.",
+    terminals: [t("+", "Power input (from rly-washer.87 inside the washer-adapter module)", ""), t("-", "Ground (to wa.pin-2 inside the module)", "")],
+    note: "Lives in the washer-adapter module alongside the foot-pump switch + rly-washer. Runs whenever the foot pump is pressed (foot-pump.in/out closes → rly-washer coil energizes → relay common puts +12V on pump.+). If either pump fails (electric motor dies or foot-pump pedal sticks), the other still works.",
   },
   {
     id: "heater-fan",

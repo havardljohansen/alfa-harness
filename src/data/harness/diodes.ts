@@ -104,13 +104,8 @@ export const diodes: Diode[] = [
     currentA: 2.0, level: "power",
     suggestion: "1N5822 (3 A / 40 V Schottky). Anode at sw-instr.bright.",
   },
-  {
-    id: "d-foot-pump-iso",
-    name: "Foot-pump 54b → wiper.53a back-feed isolation",
-    purpose: "Stops the wiper motor's internal park cam from back-feeding +12V onto the foot-pump switch's 54b contact during a normal (non-foot-pump-triggered) wipe cycle. Without this diode, any time the wiper park cam transients ~12V through 53a, that voltage would reach washer-pump-switch.54b — and with the foot-pump-switch released the 54↔54b contact is open so no immediate harm — BUT if the foot pump is pressed while wipers are running normally, the back-fed +12V from 53a could oppose the intentional feed from sw-wiper.in (via 54) and confuse the self-park sequencing. Anode at washer-pump-switch.54b, cathode at wiper.53a (current flows from foot pump TO motor only).",
-    onWire: "w-foot-pump-54b",
-    inline: true,
-    currentA: 1.0, level: "power",
-    suggestion: "1N5822 (3 A / 40 V Schottky — already in BOM for park-iso, instr-OR). Dry cabin install — no Raychem needed; heat-shrink the body. Anode at washer-pump-switch.54b.",
-  },
+  // d-foot-pump-iso DROPPED 2026-06-01 — washer architecture simplified;
+  // foot pump no longer interlocks with the wiper motor's 53a self-park
+  // terminal, so the back-feed isolation diode is no longer needed. The
+  // wiper override path (54↔54b → wiper.53a) is gone entirely.
 ];

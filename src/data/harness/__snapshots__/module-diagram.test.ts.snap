@@ -100,11 +100,6 @@ exports[`module-diagram topology — per-module snapshots > dashboard 1`] = `
     },
     {
       "external": false,
-      "id": "wa",
-      "role": "connector",
-    },
-    {
-      "external": false,
       "id": "wiper",
       "role": "device",
     },
@@ -236,11 +231,6 @@ exports[`module-diagram topology — per-module snapshots > dashboard 1`] = `
     {
       "a": "sw-turn",
       "b": "sw3",
-      "wireCount": 1,
-    },
-    {
-      "a": "wa",
-      "b": "wiper",
       "wireCount": 1,
     },
   ],
@@ -827,11 +817,6 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
       "role": "connector",
     },
     {
-      "external": true,
-      "id": "external-engine-front",
-      "role": "device",
-    },
-    {
       "external": false,
       "id": "firewall",
       "role": "connector",
@@ -945,16 +930,6 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
       "wireCount": 1,
     },
     {
-      "a": "external-engine-front",
-      "b": "firewall",
-      "wireCount": 2,
-    },
-    {
-      "a": "external-engine-front",
-      "b": "rtmr-ign",
-      "wireCount": 2,
-    },
-    {
       "a": "firewall",
       "b": "jct-turn-tell",
       "wireCount": 1,
@@ -977,7 +952,7 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
     {
       "a": "firewall",
       "b": "rtmr-ign",
-      "wireCount": 11,
+      "wireCount": 12,
     },
     {
       "a": "jct-turn-tell",
@@ -1153,11 +1128,6 @@ exports[`module-diagram topology — per-module snapshots > switch-cluster 1`] =
       "id": "sw3",
       "role": "connector",
     },
-    {
-      "external": false,
-      "id": "wa",
-      "role": "connector",
-    },
   ],
   "grounds": [],
   "pairs": [
@@ -1206,11 +1176,6 @@ exports[`module-diagram topology — per-module snapshots > switch-cluster 1`] =
       "b": "sw3",
       "wireCount": 3,
     },
-    {
-      "a": "sw-wiper",
-      "b": "wa",
-      "wireCount": 1,
-    },
   ],
 }
 `;
@@ -1222,6 +1187,11 @@ exports[`module-diagram topology — per-module snapshots > washer-adapter 1`] =
       "external": false,
       "id": "wa",
       "role": "connector",
+    },
+    {
+      "external": true,
+      "id": "washer-adapter",
+      "role": "device",
     },
     {
       "external": false,
@@ -1238,13 +1208,28 @@ exports[`module-diagram topology — per-module snapshots > washer-adapter 1`] =
   "pairs": [
     {
       "a": "wa",
-      "b": "washer-pump",
+      "b": "washer-adapter",
       "wireCount": 2,
     },
     {
       "a": "wa",
+      "b": "washer-pump",
+      "wireCount": 1,
+    },
+    {
+      "a": "wa",
       "b": "washer-pump-switch",
-      "wireCount": 4,
+      "wireCount": 1,
+    },
+    {
+      "a": "washer-adapter",
+      "b": "washer-pump",
+      "wireCount": 1,
+    },
+    {
+      "a": "washer-adapter",
+      "b": "washer-pump-switch",
+      "wireCount": 1,
     },
   ],
 }

@@ -146,10 +146,10 @@ export const relays: RelayAssignment[] = [
   },
   {
     id: "rly-washer",
-    name: "Washer-pump relay (FUTURE / provisioned)",
+    name: "Washer-pump relay (mounts inside the washer-adapter module)",
     type: "SPST",
-    fn: "Keeps the period-correct dash washer button a low-current TRIGGER — the relay carries the modern electric pump. Mounts EXTERNALLY next to the RTMR when the deferred pump is fitted (the LED flasher took the last cavity).",
-    mountedIn: "external-engine-front",
+    fn: "Keeps the foot-pump switch a low-current TRIGGER — the relay carries the electric pump current. Relocated 2026-06-01: was 'external-engine-front' next to the RTMR; now mounts inside the washer-adapter module so the module exposes only +12V + ground at the wa connector.",
+    mountedIn: "washer-adapter",
     partRef: SPST,
     future: true,
     coilFrom: "switched",

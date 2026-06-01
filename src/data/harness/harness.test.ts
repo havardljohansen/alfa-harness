@@ -472,6 +472,12 @@ describe("model integrity", () => {
       //     (the mating pair has two cavities per pin number) ---
       "em1.pin-1", "em1.pin-2", "em1.pin-4", "em1.pin-6", "em1.pin-7", "em1.pin-8", "em1.pin-9", // engine boundary: 1 chassis-side + 1 engine-side wire per fitted variant (engine-nord OR engine-155 — mutually exclusive)
       "fc.pin-1", "fc.pin-2", "fc.pin-3", // fan-adapter boundary: 1 chassis-side + 1 fan-adapter-internal wire per pin
+      // wa boundary (washer-adapter, 2026-06-01 simplification): each pin has
+      // 3 wires — 1 loom-side (w-wa-feed / w-wa-gnd) + 2 module-internal
+      // (Y-splice inside the bracket since pin-1 feeds both the switch input
+      // AND the relay common, and pin-2 is the shared ground for the relay
+      // coil + the pump return).
+      "wa.pin-1", "wa.pin-2",
       // sw3 cluster service-break (2026-06-01 refactor, task #39): 8-pin
       // GT 150 → 10-way, 9 active pins. Same chassis/device pattern as em1
       // — every pin has 1 loom-side wire + 1 cluster-internal wire (housing

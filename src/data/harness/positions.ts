@@ -124,6 +124,8 @@ export const componentPositions: Record<string, { x: number; y: number }> = {
   "sw-hazard":   { x: -300, y: 2030 },
   "washer-pump-switch": { x: -440, y: 2080 },  // foot pump under the dash — replaced sw-washer 2026-05-31
   "washer-pump":  { x: -480, y: 2080 },  // electric pump mounted next to the foot pump in the cabin
+  "wa":           { x: -420, y: 2100 },  // 2-pin GT 150 service-break for the washer module
+  "rly-washer":   { x: -460, y: 2110 },  // small SPST relay inside the washer module bracket
 
   // The 3-way switch cluster (wiper / instr-lights / heater-fan) is mounted
   // as a small detachable sub-assembly at (-450, 1060) — MEASURED 2026-05-29.

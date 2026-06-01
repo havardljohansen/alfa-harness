@@ -80,7 +80,9 @@ export const harnessModules: HarnessModule[] = [
       // in the cabin next to the mechanical foot pump for parallel-redundant
       // pumping.
       "rly-horn", "rly-fan", "rly-fuel", "rly-ignmain", "rly-turnL", "rly-turnR",
-      "rly-wlow", "rly-whigh", "rly-low", "rly-high", "rly-starter", "rly-washer", "gnd-eng",
+      "rly-wlow", "rly-whigh", "rly-low", "rly-high", "rly-starter", "gnd-eng",
+      // rly-washer relocated 2026-06-01 — now mountedIn washer-adapter
+      // module (was external-engine-front, listed here in main-loom).
       // Engine-side splice point added 2026-05-31 (firewall-reduction #6):
       // OR-junction for the turn tell-tale (rly-turnL.87 + rly-turnR.87 →
       // wl-turn.in) so only one wire crosses bh2 instead of two.
@@ -553,37 +555,37 @@ export const harnessModules: HarnessModule[] = [
     kind: "sub",
     parent: "dashboard",
     summary:
-      "Detachable foot-pump assembly that unplugs from the chassis loom behind a single 6-pin GT 150 connector (wa). Contains both the period-correct mechanical foot pump (whose built-in W/Washer Switch contact assembly fires the wiper-park self-cycle and triggers the electric pump) and the modern electric pump installed in parallel for redundancy — if either fails, swap the fluid tubes between them and the other carries the duty. The mechanical pump's pedal is the ONLY driver; there is no separate dash washer button after the 2026-05-31 refactor.",
-    componentIds: ["washer-pump-switch", "washer-pump"],
+      "Self-contained washer module that unplugs from the chassis loom behind a 2-pin GT 150 connector (wa). Simplified 2026-06-01 from the 6-pin DPST wiper-interlock architecture. Foot pump becomes a pure momentary switch; the relay + electric pump are inside the module; only +12V + ground cross the boundary. No more wiper coupling — sw-wiper alone runs the wipers.",
+    componentIds: ["washer-pump-switch", "washer-pump", "rly-washer", "wa"],
     contains: [
-      "Mechanical foot pump with built-in 4-terminal W/Washer Switch (washer-pump-switch — DIN 31 / 31b / 54 / 54b DPST contact assembly)",
-      "Electric washer pump (washer-pump — deferred install, plug-in)",
-      "Local dash-ground stud bond and the wa connector boundary",
+      "Mechanical foot pump with built-in 2-terminal momentary switch (washer-pump-switch — in/out)",
+      "Washer-pump relay (rly-washer — mounted inside the module bracket near the foot pump)",
+      "Electric washer pump (washer-pump — deferred install, in parallel with the mechanical pump)",
+      "Local dash-ground stud bond and the wa 2-pin connector",
     ],
     interfaces: [
-      "wa 6-pin GT 150 sealed connector pair — chassis loom side ↔ foot-pump assembly side. Bumped from 4-pin to 6-pin 2026-05-31 to fit the electric pump's power + ground in addition to the 4 W/Washer Switch contacts.",
-      "Pin 1 (wa.1): chassis ground reference — washer-pump-switch.31 ↔ gnd-dash",
-      "Pin 2 (wa.2): switched ground out — washer-pump-switch.31b ↔ rly-washer.85 (electric-pump trigger)",
-      "Pin 3 (wa.3): ignition-supply tap in — washer-pump-switch.54 ← sw-wiper.in",
-      "Pin 4 (wa.4): wiper self-park override out — washer-pump-switch.54b → wiper.53a (via back-feed-isolation diode d-foot-pump-iso)",
-      "Pin 5 (wa.5): electric-pump power in — washer-pump.53c ← rly-washer.87",
-      "Pin 6 (wa.6): electric-pump ground out — washer-pump.31 → gnd-dash",
+      "wa — 2-pin GT 150 sealed connector pair",
+      "pin-1: +12V in (ign-fused via f-ign-5, capable of driving ~5 A peak)",
+      "pin-2: ground return to gnd-dash",
     ],
-    ground: "gnd-dash (the foot pump and electric pump both ground locally on the cabin side; no separate engine-bay ground needed)",
+    ground: "gnd-dash (the foot pump, relay, and electric pump all ground locally via wa.pin-2; no separate engine-bay ground needed)",
     parts: [
-      "6-pin GT 150 sealed kit pair (PNs TBD at order time — 6-pin is a standard GT 150 size; e.g. Aptiv 13510152 male + 13510153 female or current equivalent — verify before ordering)",
-      "Aptiv 6-pin GT 150 TPA × 2 (matching the 6-pin housing PN)",
-      "Mechanical foot-pump assembly (period-correct Veglia/Bosch — separate sourcing per PHYSICAL-TODO.md)",
-      "12 V electric washer pump (deferred install — universal small in-line motor, ~5 A inrush)",
-      "1× back-feed isolation diode (1N5822 Schottky on the 54b → wiper.53a leg — see diodes.ts d-foot-pump-iso)",
+      "2-pin GT 150 sealed kit pair (smallest GT 150 size — PNs TBD per PHYSICAL-TODO)",
+      "Aptiv 2-pin GT 150 TPA × 2",
+      "Mechanical foot-pump assembly (period-correct Veglia/Bosch — separate sourcing)",
+      "12 V SPST relay (rly-washer — the period-replacement pump relay; mounts on a small bracket inside the module)",
+      "12 V electric washer pump (deferred — universal small in-line motor, ~5 A inrush)",
     ],
     steps: [
-      "Mount the foot pump pedal under the dash near the brake pedal (factory location). Mount the electric pump on a bracket immediately adjacent so the two share fluid lines — short tubes minimise air gaps.",
-      "Bench-build the 4-wire pigtail from the foot-pump's W/Washer Switch terminals (31, 31b, 54, 54b) to the wa female connector half. ~30 cm of signal-gauge wire each.",
-      "Install d-foot-pump-iso inline on the 54b leg (anode toward washer-pump-switch.54b, cathode toward wiper.53a). Heat-shrink the diode body since this sits in the cabin (no Raychem needed here — dry zone).",
-      "Plug the wa male half into the chassis-loom side (sw-wiper.in / wiper.53a / rly-washer.85 / gnd-dash all reach this connector).",
-      "Plug the electric washer-pump's 2-wire pigtail into the rly-washer.87 → washer-pump.53c chassis wire (w-wash-out) and ground at the dash bond (w-wash-gnd).",
-      "Bench-test BEFORE running fluid: key on, press foot pedal → wiper does one park cycle, electric pump motor whirrs, all stops on release. Verify NO wiper relays click — the bypass goes direct to 53a.",
+      "Mount the foot pump pedal under the dash near the brake pedal (factory location). Bracket the rly-washer + electric pump immediately adjacent — keep tubing short between pumps so they share fluid lines.",
+      "Bench-build the module internals:",
+      "  - 1× Y-splice at wa.pin-1 → 2 short jumpers (one to washer-pump-switch.in, one to rly-washer.30)",
+      "  - washer-pump-switch.out → rly-washer.85 (coil trigger)",
+      "  - rly-washer.86 → wa.pin-2 (coil ground reference)",
+      "  - rly-washer.87 → washer-pump.+ (pump motor supply)",
+      "  - washer-pump.- → wa.pin-2 (pump ground)",
+      "Plug the 2-pin wa half into the chassis-loom side (rtmr-ign.f-ign-5 → wa.pin-1; wa.pin-2 → gnd-dash).",
+      "Bench-test BEFORE running fluid: key on, press foot pedal → relay clicks + electric pump whirrs. Release → both immediately stop. Verify NO wiper activity — the wiper interlock is gone (sw-wiper alone controls wipers).",
     ],
   },
 ];
@@ -625,7 +627,7 @@ export const moduleConnectors: Record<string, string[]> = {
   // tracked in logicalBulkheads — they're per-gauge service-breaks listed
   // in parts.ts). parking-lamps was merged back into front-clip on
   // 2026-05-31 (rev) — see front-clip componentIds.
-  "washer-adapter": ["wa"],
+  "washer-adapter": ["wa"], // wa is now a true Component with pin-1 + pin-2 terminals
   // Per-gauge GT 150 connectors added 2026-06-01.
   "g-fuel-module": ["g-fuel-c"],
   "g-temp-module": [],

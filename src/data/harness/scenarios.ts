@@ -845,12 +845,12 @@ export const scenarios: Scenario[] = [
   },
   {
     id: "washer-not-wipers",
-    story: "Key Run, foot-pump pressed → the washer-pump relay closes AND the wiper motor does a self-park cycle (via the 54↔54b interlock to wiper.53a); the wiper-LOW + wiper-HIGH relays must STAY OFF (the foot pump bypasses them and drives 53a directly).",
+    story: "Key Run, foot-pump pressed → the washer-pump relay closes; the wipers DO NOT run (the 2026-06-01 simplification dropped the wiper interlock — sw-wiper alone runs the wipers now).",
     state: { ignition: "run", switches: { "washer-pump-switch": "Pressed" } },
     expect: {
       relaysOn: ["rly-washer"],
       relaysOff: ["rly-wlow", "rly-whigh"],
-      dead: [["wiper", "53"], ["wiper", "53b"]], // motor's main speed inputs stay dead — only 53a gets the pulsed park-cycle feed
+      dead: [["wiper", "53"], ["wiper", "53b"]], // motor's main speed inputs stay dead — no foot-pump interlock anymore. Note: wiper.53a is hot via rly-wlow.87a NC when sw-wiper is OFF (self-park feed), so it's NOT in the dead list.
     },
   },
   {
@@ -1044,11 +1044,11 @@ export const scenarios: Scenario[] = [
   },
   {
     id: "washer-pump-runs",
-    story: "Key Run, foot-pump pressed → washer relay closes, electric pump runs (in parallel with the mechanical pump's own fluid output). The foot-pump switch's 31↔31b closure grounds rly-washer.85 via the wa connector; pin 86 sits at +12V from the wiper/washer fuse permanently when key is on.",
+    story: "Key Run, foot-pump pressed → washer relay closes, electric pump runs. After the 2026-06-01 simplification, the foot-pump switch is a pure momentary switch that puts +12V on rly-washer.85 (coil trigger) when pressed; +12V supply for both the coil + the relay common comes from wa.pin-1 (sourced from rtmr-ign.f-ign-5 via bh1).",
     state: { ignition: "run", switches: { "washer-pump-switch": "Pressed" } },
     expect: {
       relaysOn: ["rly-washer"],
-      live: [["washer-pump", "53c"]],
+      live: [["washer-pump", "+"]],
     },
   },
   {
