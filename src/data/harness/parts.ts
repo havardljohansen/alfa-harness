@@ -621,20 +621,17 @@ export const bomGaps: BomGap[] = [
       "Terminals + seals: existing GT 280 stock covers (signal + medium gauge — already in ongoing terminal top-up).",
   },
   {
-    id: "service-break-terminals-topup",
-    item: "Additional GT 280 terminals + seals — covers service-break connectors + fan-adapter draws on stock",
-    qty: "see per-gauge breakdown",
+    id: "gt280-terminals-topup",
+    item: "GT 280 14-12 AWG FEMALE terminal top-up — the only deficit after the 2026-06-01 firewall refactor",
+    qty: "+15 of 15304720-L (loose piece)",
     category: "terminal",
     reason:
-      "Adding the 11 service-break connectors + the 4-way fan-adapter (fc) pulls more terminations from the GT 280 terminal + seal stock than order 280336112 covered. After both draws the 22-20 lines (female + male + seals) and the 14-12 lines (female + seals) go negative against the bulkhead need + 20% safety margin. This entry tops them up.",
+      "After the 2026-06-01 audit (task #43) + firewall GT 150 refactor, the only GT 280 terminal/seal where supply is short is 14-12 AWG female (own 10, need ~23 with margin). All other tiers (22-20 M/F, 18-16 M/F, 14-12 M, all seal colours) have comfortable surplus. The 14-12 female deficit is driven by em1 + bh4 + fc carrying ~19 high-gauge wires (headlight feeds, fan power, ignition main feed) — each needs a female terminal at the chassis-loom end. The earlier 'AWG ambiguity / order both 15304730 + 15304724' note was wrong: 15304724 is 16-14 AWG UNSEALED (per Custom Connector Kits + Waytek datasheets), NOT a 22-20 alternate. Our 15304730 owned stock IS the correct sealed 22-20 AWG male, no double-order needed.",
     suggestion:
-      "Per gauge (quantities include +20% margin). NOTE: counts updated 2026-05-29 after dropping the 4 indicator-spare connectors AND moving 3 single-wire devices (snd-oil, sw-oillight, o2-sensor) to MP 280 1-way (which uses owned MP 280 terminals, NOT GT 280 stock). Net 22-20 GT 280 reduction: 11 fewer wires than the previous count.\n" +
-      "  22-20 AWG MALE:    BOTH 829-15304730 × +15 AND 829-15304724 × +15 (resolves the PN-to-AWG mapping uncertainty — model says 15304730 = 22-20, Aptiv catalog convention says 15304724 = 22-20. At ~kr 1.14 per terminal, ordering both = +kr 18 surplus to settle the question once the order arrives.)\n" +
-      "  22-20 AWG FEMALE:  829-15304718 × +10 (have 60, need ~64 incl service-break + fc + dl)\n" +
-      "  22-20 SEAL (ORN):  829-15366065 × +15 (have 125, need ~130)\n" +
-      "  14-12 AWG FEMALE:  829-15304720 × +10 (have 10, need ~18)\n" +
-      "  14-12 SEAL (TAN):  829-15366067 × +15 (have 25, need ~36)\n" +
-      "18-16 + 14-12 male margins are comfortable from order 280336112 — no top-up needed there.",
+      "Mouser order:\n" +
+      "  829-15304720 × 15 (GT 280 14-12 AWG sealed FEMALE loose, Aptiv 15304720-L) — ~kr 3-5 each\n" +
+      "Alternative suppliers: Custom Connector Kits, Waytek, Prowire (all in stock at ~$0.35-0.40 USD each).\n" +
+      "All other GT 280 terminal + seal tiers are in surplus per the 2026-06-01 audit — no top-up needed.",
   },
   {
     id: "service-break-strain-relief",
