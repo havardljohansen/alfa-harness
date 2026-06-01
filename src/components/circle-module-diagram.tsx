@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { resolvedWires, allNodes } from "@/data/harness";
 import { circuits } from "@/data/harness/circuits";
 import { harnessModules } from "@/data/harness/modules";
 import { relays, fuseBlocks } from "@/data/harness/relays";
 import { fuses } from "@/data/harness/fuses";
 import { connectors, logicalBulkheads, connectorGroups } from "@/data/harness/connectors";
+import { diodes } from "@/data/harness/diodes";
 import { gaugeSpecs, lengthBands } from "@/data/harness/zones";
 import { BlockGrid, ConnectorGrid } from "@/components/layout-grids";
 import type { CircuitGroup, GaugeClass } from "@/data/harness/types";
@@ -38,6 +39,7 @@ const physForLogical = (id: string) => {
   return connectors.filter((c) => ids.some((m) => c.id === m || c.id.startsWith(m + "-")));
 };
 const wireById = new Map(resolvedWires.map((w) => [w.id, w] as const));
+const diodeById = new Map(diodes.map((d) => [d.id, d] as const));
 
 // Categorical fallback for connections whose first wire has no `color` set
 // (currently only the 3 modernised HL switching wires that need a colour
@@ -172,6 +174,12 @@ export function CircleModuleDiagram({
   const { boxes, conns, grounds } = base;
   const n = boxes.length;
 
+  // Inline-diode markers — measured on each render from the SVG paths (we
+  // need DOM access to compute getPointAtLength). Re-computed whenever the
+  // routed paths change (layout shift, isolation toggle, etc.).
+  const pathRefs = useRef<Map<number, SVGPathElement | null>>(new Map());
+  const [diodeMarkers, setDiodeMarkers] = useState<Array<{ connIdx: number; wireId: string; diodeId: string; x: number; y: number }>>([]);
+
   // Additive selection: empty set = everything active. Toggling a chip starts a
   // selection (first one, then the next, …) — nothing pre-selected.
   const [wsel, setWsel] = useState<Set<number>>(new Set()); // selected connections (empty = all)
@@ -213,6 +221,34 @@ export function CircleModuleDiagram({
   }, [boxes, conns, sel, isolating]);
 
   const { shown, shownSet, sub, internal, boundary, m, boxAtSlot, slotOfSub, routed } = L;
+
+  // Measure diode positions on the rendered SVG paths. Runs after each
+  // routed-paths update; iterates every connection, looks for diode-bearing
+  // wires, places a marker ~30% of the way along the path (close to the
+  // connection's "a" end). Anode-aware positioning is a future iteration.
+  useEffect(() => {
+    if (typeof window === "undefined") return; // SSR safety
+    const markers: Array<{ connIdx: number; wireId: string; diodeId: string; x: number; y: number }> = [];
+    internal.forEach((conn, i) => {
+      const path = pathRefs.current.get(i);
+      if (!path) return;
+      const len = path.getTotalLength?.();
+      if (!len) return;
+      let offset = 0;
+      for (const wireInfo of conn.wires) {
+        const wire = wireById.get(wireInfo.id);
+        if (!wire?.diodes?.length) continue;
+        for (const diodeId of wire.diodes) {
+          // Stagger multiple diodes on the same connection so they don't overlap.
+          const t = 0.3 + offset * 0.12;
+          offset++;
+          const pt = path.getPointAtLength(len * Math.min(t, 0.7));
+          markers.push({ connIdx: i, wireId: wireInfo.id, diodeId, x: pt.x, y: pt.y });
+        }
+      }
+    });
+    setDiodeMarkers(markers);
+  }, [internal, routed]);
 
   // Stubs: short radial dashes at a box's inner edge, indicating a connection
   // that exists but isn't currently routed as a full path. Two cases:
@@ -380,7 +416,12 @@ export function CircleModuleDiagram({
             {routed.rings.map((r, k) => <circle key={k} cx={routed.size / 2} cy={routed.size / 2} r={r} fill="none" stroke="rgba(125,211,252,0.12)" strokeWidth={1} />)}
             {internal.map((c, i) => wireActive(c.idx) ? (
               <g key={c.idx} style={{ cursor: "help" }}>
-                <path d={routed.paths[i]} fill="none" stroke={c.color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+                <path
+                  ref={(el) => {
+                    if (el) pathRefs.current.set(i, el); else pathRefs.current.delete(i);
+                  }}
+                  d={routed.paths[i]} fill="none" stroke={c.color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round"
+                />
                 {c.stripe && (
                   <path d={routed.paths[i]} fill="none" stroke={c.stripe} strokeWidth={2} strokeLinejoin="round" strokeLinecap="butt" strokeDasharray="10 12" />
                 )}
@@ -390,6 +431,20 @@ export function CircleModuleDiagram({
                 </path>
               </g>
             ) : null)}
+            {/* Inline diode markers — small circles on wire paths, hover for
+                the diode's name + purpose. Position computed in the useEffect
+                above via getPointAtLength. */}
+            {diodeMarkers.map((m, k) => {
+              const d = diodeById.get(m.diodeId);
+              if (!d) return null;
+              return (
+                <g key={`d-${k}`} style={{ cursor: "help" }}>
+                  <circle cx={m.x} cy={m.y} r={5} fill="#fbbf24" stroke="#0b1220" strokeWidth={1.5}>
+                    <title>{`${m.diodeId} — ${d.name}\n${d.purpose ?? ""}\nOn wire: ${m.wireId}${d.suggestion ? `\nPart: ${d.suggestion}` : ""}`}</title>
+                  </circle>
+                </g>
+              );
+            })}
             {stubs.map((s) => (
               <g key={`stub-${s.idx}`} style={{ cursor: "help" }}>
                 <path d={s.d} fill="none" stroke={s.color} strokeWidth={2.5} strokeLinecap="round" strokeDasharray="1 3" />
