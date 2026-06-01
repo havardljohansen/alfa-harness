@@ -609,9 +609,9 @@ export const bomGaps: BomGap[] = [
       "Terminals + seals: kits ship with contact + seal counts matching cavity count, so no separate draw from the gt150-family-kit beyond the spare plugs.",
   },
   {
-    id: "bh3-12way-upgrade",
-    item: "Additional 12-way GT 280 sealed pair — BH3 bumped from 8-way after Veglia refactor",
-    qty: "0 extra needed after firewall refactor (was 1)",
+    id: "gt280-12way-topup",
+    item: "Additional 12-way GT 280 sealed pair — 4 needed, 3 owned (em1 / bh3 / bh4 / bh1)",
+    qty: "1 extra pair (was sized for BH3 only; 2026-06-01 firewall refactor revealed em1 / bh4 also share this PN pool)",
     category: "connector-housing",
     reason: "After the 2026-06-01 firewall refactor, bh1 went from 2 pairs to 1 pair of 12-way GT 280 (bh2 switched to GT 150 entirely). Total 12-way GT 280 need is now bh1 (1) + bh3 (1) + bh4 (1) + em1 (1) = 4 pairs. We own 3 12-way GT 280 pairs, so still need 1 MORE 12-way GT 280 pair — but it's for em1 / bh3 / bh4 (any), not exclusively for bh3 anymore.",
     suggestion:
@@ -697,16 +697,18 @@ export const bomGaps: BomGap[] = [
       "  Verify all PNs at order time per PHYSICAL-TODO 'GT 150 PN verification'.\n" +
       "TOOL NOTE: the IWISS IWC-1424B crimper on the bench covers GT 150 22-20 + 20-18 AWG (Metri-Pack 150) AND GT 280 22-20 + 18-16 + 14-12 (Metri-Pack 280). No new crimper needed.",
   },
-  // gauge-connectors — RESOLVED via order 280336112 (15326640 × 2 + 13521467 × 2
-  // + 15436198 × 2 TPA). Both speedo + tach plugs covered with the 6-way GT 280
-  // pair (one cavity blanked each).
-  // instr-dimmer — see `dim-adapter-sub-build` entry above. Per the dim-adapter
-  // refactor 2026-05-29, the PWM module lives behind the dl 4-pin connector
-  // inside the dim-adapter module (not loom-side as before). Aftermarket
-  // sourcing unchanged — still Amazon / eBay / icstation, ~$8–15.
+  // gauge-connectors (OLD 6-way GT 280) — SUPERSEDED 2026-06-01 by the per-gauge
+  // GT 150 connector refactor (task #39). The 2× 6-way GT 280 pairs from order
+  // 280336112 (15326640 + 13521467) are NOW SPARES — see `spare-inventory` at the
+  // bottom of bomGaps. New gauge connectors are GT 150 (3× 8-way + 1× 6-way +
+  // 1× 4-way) per the `per-gauge-connectors` entry above.
   // relay-base-extra — RESOLVED via order 280336112 (1× extra 301-1A-C-R1
-  // SPST). The 7 SPST now owned cover all current allocations + the deferred
-  // washer relay slot.
+  // SPST). The 7 SPST now owned cover all current allocations including the
+  // deferred washer relay (rly-washer moved into washer-adapter module 2026-06-01
+  // but still uses the same SPST).
+  // instr-dimmer — superseded by the `instr-pwm-module` entry above (the
+  // dim-adapter sub-module + dl connector were dropped in the 2026-05-31 PWM
+  // refactor, then the OR-junction moved inside the sw3 cluster 2026-06-01).
   {
     id: "washer",
     item: "Electric washer pump + period-correct dash push button (DEFERRED install)",
@@ -821,6 +823,33 @@ export const bomGaps: BomGap[] = [
     reason:
       "Period-correct brake-failure warning. A differential pressure switch in the master cylinder closes when one of the two hydraulic circuits loses pressure, lighting a red warning lamp on the dash. Harness pre-provisions all three new wires (w-wlbrake-feed daisy off wl-charge, w-wlbrake-sense across bh1, w-brakediff-gnd to engine ground). Bh1 is now at its 20-wire budget — adding more here would push it to a third plug.",
     suggestion: "Lamp: Veglia 24 mm red lens (period-correct) or modern LED equivalent matching the existing dash bezel. Diff switch: matches the brake-master-cylinder port — confirm part number when the master cylinder is in hand.",
+  },
+  {
+    id: "spare-inventory",
+    item: "SPARES — owned parts NOT allocated to the current build (after 2026-06-01 audit)",
+    qty: "see breakdown",
+    category: "component",
+    reason:
+      "Audit 2026-06-01 (task #43) identified these items as surplus to current build needs. They came in from earlier orders for designs that later got refactored away (gauge connectors switched GT 280 → GT 150 per task #39; bh1 went 2× 10-way → 2× 12-way → 1× 12-way per the 2026-06-01 firewall refactor; bh3 was upgraded from 8-way → 12-way). Not dead weight — most have field-replacement / future-expansion value. Knowing what's surplus prevents accidentally re-ordering items we already have.",
+    suggestion:
+      "HOUSINGS (full pairs sitting idle):\n" +
+      "  1 pair × 10-way GT 280 sealed (15326661 male + 15326660 female) — leftover from the 2026-05-31 bh1 upgrade to 12-way; could become a spare front- or rear-clip pair if topology ever shifts that way\n" +
+      "  1 pair × 8-way GT 280 sealed (15326655 male + 15326654 female) — leftover from the 2026-05-31 bh3 upgrade to 12-way after the Veglia bi-metal added the 2nd fuel-loop wire\n" +
+      "  2 pairs × 6-way GT 280 sealed (15326640 male + 13521467 female) — leftover from the per-gauge GT 280 architecture (speedo + tach used to be 6-way GT 280; now both are 8-way GT 150 per task #39). FUTURE USE: could become device-side connectors at any 5-6 wire device.\n" +
+      "\nTPAs:\n" +
+      "  2× 10-way GT 280 TPA (15430900) — match the spare 10-way pair\n" +
+      "  2× 6-way GT 280 TPA (15436198) — match the spare 6-way pairs\n" +
+      "\nTERMINALS (surplus over current build + 20% margin):\n" +
+      "  ~12× GT 280 18-16 AWG male — only 13 needed for build, have 25\n" +
+      "  ~44× GT 280 14-12 AWG male — only 6 needed, have 50 (the 15304730-L 'either-or' order doubled this tier)\n" +
+      "  ~19× GT 280 22-20 AWG female — only 41 needed, have 60\n" +
+      "  ~12× GT 280 18-16 AWG female — only 13 needed, have 25\n" +
+      "  ~4× GT 280 14-12 AWG female — only 6 needed, have 10\n" +
+      "\nSEALS (surplus):\n" +
+      "  ~43× orange 22-20 GT 280 cable seal (have 125, need 82)\n" +
+      "  ~24× yellow 18-16 GT 280 cable seal (have 50, need 26)\n" +
+      "  ~13× tan 14-12 GT 280 cable seal (have 25, need 12)\n" +
+      "\nALL OF THE ABOVE: keep as glovebox / build spares. Not in the active shopping list because no purchase is needed.",
   },
 ];
 
