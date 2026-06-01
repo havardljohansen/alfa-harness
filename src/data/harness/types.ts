@@ -150,7 +150,7 @@ export interface RelayAssignment {
   name: string;
   type: RelayType;
   fn: string; // what it does
-  mountedIn: string; // fuse-block / PDM component id it plugs into
+  mountedIn?: string; // fuse-block / PDM component id it plugs into; omit if the relay mounts on its own bracket inside a sub-module
   partRef: string; // Song Chuan part number
   /** What energises the coil (DIN 86) and the label of that trigger wire. */
   coilFrom: Source;

@@ -1150,13 +1150,13 @@ exports[`module-diagram topology — per-module snapshots > washer-adapter 1`] =
   "boxes": [
     {
       "external": false,
-      "id": "wa",
-      "role": "connector",
+      "id": "rly-washer",
+      "role": "device",
     },
     {
-      "external": true,
-      "id": "washer-adapter",
-      "role": "device",
+      "external": false,
+      "id": "wa",
+      "role": "connector",
     },
     {
       "external": false,
@@ -1172,27 +1172,27 @@ exports[`module-diagram topology — per-module snapshots > washer-adapter 1`] =
   "grounds": [],
   "pairs": [
     {
-      "a": "wa",
-      "b": "washer-adapter",
+      "a": "rly-washer",
+      "b": "wa",
       "wireCount": 2,
     },
     {
-      "a": "wa",
+      "a": "rly-washer",
       "b": "washer-pump",
       "wireCount": 1,
     },
     {
-      "a": "wa",
+      "a": "rly-washer",
       "b": "washer-pump-switch",
       "wireCount": 1,
     },
     {
-      "a": "washer-adapter",
+      "a": "wa",
       "b": "washer-pump",
       "wireCount": 1,
     },
     {
-      "a": "washer-adapter",
+      "a": "wa",
       "b": "washer-pump-switch",
       "wireCount": 1,
     },

@@ -146,10 +146,15 @@ export const relays: RelayAssignment[] = [
   },
   {
     id: "rly-washer",
-    name: "Washer-pump relay (mounts inside the washer-adapter module)",
+    name: "Washer-pump relay (mounts on a small bracket inside the washer-adapter module)",
     type: "SPST",
-    fn: "Keeps the foot-pump switch a low-current TRIGGER — the relay carries the electric pump current. Relocated 2026-06-01: was 'external-engine-front' next to the RTMR; now mounts inside the washer-adapter module so the module exposes only +12V + ground at the wa connector.",
-    mountedIn: "washer-adapter",
+    fn: "Keeps the foot-pump switch a low-current TRIGGER — the relay carries the electric pump current. Relocated 2026-06-01: was 'external-engine-front' next to the RTMR; now mounts inside the washer-adapter module on its own bracket so the module exposes only +12V + ground at the wa connector.",
+    // mountedIn intentionally omitted: the relay sits on a small bracket
+    // inside the module bracket but isn't a fuse-block / PDM occupant. Set
+    // to a real Component ID (e.g. "rtmr-ign") in the future if we add a
+    // washer-bracket component; leaving it unset means the diagram shows
+    // the relay as itself rather than collapsing it to a non-component
+    // host name.
     partRef: SPST,
     future: true,
     coilFrom: "switched",

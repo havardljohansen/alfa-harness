@@ -25,8 +25,8 @@ const relayNodes: DeviceComponent[] = relays.map((r) => {
   // washer-future relay, evicted from rtmr-const when the flasher took its
   // cavity). For external mounts we don't have a block to copy the zone from,
   // so we parse it out of the location string or fall back to engine-front.
-  const block = fuseBlocks.find((b) => b.id === r.mountedIn);
-  const zone = block?.zone ?? (r.mountedIn.includes("dash") ? "dash" : r.mountedIn.includes("rear") ? "rear" : "engine-front");
+  const block = r.mountedIn ? fuseBlocks.find((b) => b.id === r.mountedIn) : undefined;
+  const zone = block?.zone ?? (r.mountedIn?.includes("dash") ? "dash" : r.mountedIn?.includes("rear") ? "rear" : "engine-front");
   const terminals = [
     term("30", "Common", "30"),
     term("85", "Coil −", "85"),

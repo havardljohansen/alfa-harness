@@ -33,6 +33,7 @@ describe("model integrity", () => {
     for (const c of allNodes) zoneOf.set(c.id, c.zone);
     for (const fb of fuseBlocks) zoneOf.set(fb.id, fb.zone);
     for (const r of relays) {
+      if (!r.mountedIn) continue;
       const z = zoneOf.get(r.mountedIn);
       if (z) zoneOf.set(r.id, z);
     }
