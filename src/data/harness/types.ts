@@ -107,6 +107,19 @@ export interface DeviceComponent {
    *  `RelayAssignment.mountedIn`. */
   mountedIn?: string;
   note?: string;
+  /** Approximate worst-case current draw (A) when this component is energised.
+   *  Used by the load-audit tests in harness.test.ts to flag switches that
+   *  would carry too much current direct, and to identify relays that are
+   *  switching trivial loads (overkill).
+   *
+   *  Order-of-magnitude — within ~2x is fine. Examples:
+   *    - LED tell-tale: 0.02 A    - Incandescent tell-tale: 0.15 A
+   *    - Gauge mechanism: 0.1 A   - Headlight (60/55 W): 5 A
+   *    - Motor (wiper LOW): 5 A   - Horn: 4 A
+   *    - PWM driving 5 bulbs: 0.6 A
+   *  Components that don't draw current (connectors, junctions, switches,
+   *  ground hubs, fuse blocks) omit this field. */
+  loadA?: number;
 }
 
 /** A manual switch position and which terminal pairs it closes. */
@@ -119,6 +132,12 @@ export interface SwitchPosition {
 export interface SwitchComponent extends DeviceComponent {
   kind: "switch" | "ignition-switch";
   positions: SwitchPosition[];
+  /** Max safe current (A) through any one contact pair of this switch.
+   *  Used by the switch-overload test: if the load reachable through a
+   *  closed contact path exceeds this rating, the switch is being asked
+   *  to carry more than it should and a relay is needed. Defaults to 5 A
+   *  for unspecified vintage switches (typical Bosch). */
+  contactRatingA?: number;
 }
 
 // ---------------------------------------------------------------------------

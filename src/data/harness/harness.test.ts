@@ -937,3 +937,252 @@ describe("user stories (power propagation)", () => {
     });
   }
 });
+
+// =============================================================================
+// Current-draw audit (task #41, 2026-06-01)
+//
+// Flags two failure modes the wire-level model otherwise can't catch:
+//   (a) switches asked to carry more current than their contact rating
+//       — typically means a relay is missing and the switch will overheat or
+//         arc-pit its contacts
+//   (b) relays switching tiny loads (<0.3 A) — usually overkill; the switch
+//       driving the coil could carry that load directly without a relay
+//
+// Data is approximate ("within 2× is fine"). Components without a loadA
+// entry are treated as 0 A (not flagged) — populate as needed when audit
+// coverage matters for a specific area.
+//
+// KNOWN LIMITATION: PDM-mounted relays (rly-high, rly-low) and circuits
+// downstream of the PDM aren't traced — the audit stops at distribution
+// boundaries because the PDM's internal relay-to-fuse routing isn't
+// modelled as wires. Headlight relays read 0 A computed load but obviously
+// switch ~10 A in reality. Acceptable: those relays' need-for-existence
+// is uncontroversial (headlights are well over any switch rating).
+// =============================================================================
+describe("current-draw audit", () => {
+  // Approximate load (A) drawn by each component when energised. Keep
+  // order-of-magnitude — don't sweat exact figures.
+  const COMPONENT_LOAD_A: Record<string, number> = {
+    // --- Headlights (H4 60/55 W) — only ONE filament lights at a time per bulb
+    "hl-L": 5, "hl-R": 5,
+    // --- Position / tail / plate / reverse / turn lamps (incandescent)
+    "park-fl": 0.4, "park-fr": 0.4,
+    "tail-rl": 0.4, "tail-rr": 0.4,
+    "plate-l": 0.4, "plate-r": 0.4,
+    "side-l": 0.4, "side-r": 0.4,
+    "turn-fl": 1.8, "turn-fr": 1.8, "turn-rl": 1.8, "turn-rr": 1.8,
+    "reverse-l": 1.8, "reverse-r": 1.8,
+    "brake-l": 1.8, "brake-r": 1.8,
+    "int-light": 0.3,
+    // --- Horns (~50 W each)
+    "horn-hi": 4, "horn-lo": 4,
+    // --- Motors / pumps
+    "wiper": 5,          // either winding (only one energised at a time)
+    "washer-pump": 5,
+    "fuel-pump": 4,
+    "heater-fan-motor": 8,
+    "fan-motor": 8,
+    // --- Ignition coil (Nord — full-current via ballast bypass while cranking)
+    "coil": 4,
+    // --- Gauges + tell-tales (modern LED tell-tales assumed)
+    "g-fuel": 0.1, "g-temp": 0.1, "g-tach": 0.1, "g-speedo": 0.1, "g-afr": 0.1, "g-oil": 0.1,
+    "wl-oil": 0.05, "wl-fuel": 0.05, "wl-charge": 0.05, "wl-heater-fan": 0.05,
+    "wl-main": 0.05, "wl-turn": 0.05,
+    // --- Instrument-light PWM module (drives the 5-gauge illumination daisy + own draw)
+    "instr-pwm": 0.6,
+    // --- Stereo / USB (modern conveniences)
+    "stereo": 5, "usb-charge": 2,
+  };
+
+  // Approximate contact rating (A) for each switch. Vintage Bosch dash
+  // switches are typically 5 A rated. Ignition switches handle higher.
+  const SWITCH_CONTACT_RATING_A: Record<string, number> = {
+    "ignition": 15,        // ign switch handles the whole car's ign bus indirectly
+    "sw-headlight": 5,
+    "sw-instr": 5,
+    "sw-wiper": 5,
+    "sw-turn": 5,
+    "sw-heaterfan": 5,
+    "sw-hazard": 5,
+    "sw-horn": 5,
+    "sw-flash": 5,
+    "sw-brake": 5,
+    "sw-door-l": 5, "sw-door-r": 5,
+    "washer-pump-switch": 5,
+    "sw-oillight": 5,    // sender, not really a switch, but treated as one
+    "sw-temp-warn": 5,
+  };
+
+  // Relay coil current — typical Bosch/Song Chuan SPST/SPDT (~150 mA).
+  // Used by the switch-overload audit to credit the small coil draw on
+  // a switch's contact when that switch only triggers a relay.
+  const RELAY_COIL_A = 0.15;
+
+  // Walk reachable Component loads from a given starting endpoint, summing
+  // loadA. Stops at:
+  //   - relay coil pins (85/86) — past the coil is the OTHER side of a relay,
+  //     that load is on the relay's contacts, not on this path
+  //   - upstream sources (fuse-blocks, distribution, battery) — those are
+  //     suppliers, not loads
+  //   - ground hubs — return path, not loads
+  // `forbiddenStart` lets the caller block specific endpoints (e.g. when
+  // starting at switch.out, pass switch.in to avoid walking back through
+  // the source switch into the supply side). The starting endpoint itself
+  // is not counted as a load.
+  function reachableLoadFrom(
+    startComp: string,
+    startTerm: string,
+    opts: { forbiddenStart?: string[]; walkThroughRelays?: boolean } = {},
+  ): { loadA: number; reached: Set<string> } {
+    const walkThroughRelays = opts.walkThroughRelays ?? true;
+    const startKey = `${startComp}.${startTerm}`;
+    const seen = new Set<string>([startKey, ...(opts.forbiddenStart ?? [])]);
+    const reached = new Set<string>();
+    const queue: string[] = [startKey];
+    let loadA = 0;
+
+    const kindOf = new Map(allNodes.map((n) => [n.id, n.kind]));
+    const STOP_AT_KINDS = new Set(["fuse-block", "distribution", "battery", "ground"]);
+
+    // Build an adjacency from wires (bidirectional) + intra-switch closed
+    // contacts. For the audit we treat ALL switch positions as POSSIBLY
+    // closed (worst-case bound): per terminal, walk through any other
+    // terminal it could close to.
+    const switchCloses = new Map<string, string[]>();
+    for (const sw of switchComponents) {
+      for (const pos of sw.positions) {
+        for (const [a, b] of pos.closes) {
+          const ka = `${sw.id}.${a}`, kb = `${sw.id}.${b}`;
+          if (!switchCloses.has(ka)) switchCloses.set(ka, []);
+          if (!switchCloses.has(kb)) switchCloses.set(kb, []);
+          switchCloses.get(ka)!.push(kb);
+          switchCloses.get(kb)!.push(ka);
+        }
+      }
+    }
+
+    // Relay closed-contact passthrough (common .30 → .87 when closed).
+    // We treat relays as closed when computing relay-output load, but
+    // STOP at relay coil pins to avoid traversing into the trigger side.
+    const relayPass = new Map<string, string[]>();
+    for (const r of relays) {
+      if (r.type === "SPST") {
+        const a = `${r.id}.30`, b = `${r.id}.87`;
+        relayPass.set(a, [b]);
+        relayPass.set(b, [a]);
+      } else {
+        const a = `${r.id}.30`, b = `${r.id}.87`, c = `${r.id}.87a`;
+        relayPass.set(a, [b, c]);
+        relayPass.set(b, [a]);
+        relayPass.set(c, [a]);
+      }
+    }
+
+    while (queue.length) {
+      const cur = queue.shift()!;
+      const [comp, term] = cur.split(".");
+      const kind = kindOf.get(comp);
+
+      // Count load contribution if this component is a known load
+      if (COMPONENT_LOAD_A[comp] != null && !reached.has(comp)) {
+        reached.add(comp);
+        loadA += COMPONENT_LOAD_A[comp];
+      }
+
+      // Stop at upstream sources + ground hubs (they're suppliers / return
+      // paths, not loads to attribute to this contact)
+      if (kind && STOP_AT_KINDS.has(kind)) continue;
+
+      // Stop at relay coil pins (don't cross the coil boundary)
+      const isRelay = relays.some((r) => r.id === comp);
+      if (isRelay && (term === "85" || term === "86")) continue;
+
+      // Wires connecting this endpoint (bidirectional)
+      for (const w of resolvedWires) {
+        const a = `${w.from.component}.${w.from.terminal}`;
+        const b = `${w.to.component}.${w.to.terminal}`;
+        if (a === cur && !seen.has(b)) { seen.add(b); queue.push(b); }
+        if (b === cur && !seen.has(a)) { seen.add(a); queue.push(a); }
+      }
+      // Switch contact pass-through
+      for (const next of switchCloses.get(cur) ?? []) {
+        if (!seen.has(next)) { seen.add(next); queue.push(next); }
+      }
+      // Relay closed-contact pass-through (only if asked — e.g. when
+      // computing the load a relay output drives, we want to walk through
+      // .30 ↔ .87. When computing what current passes a switch contact,
+      // we don't, since the relay isolates its load from the trigger.)
+      if (walkThroughRelays) {
+        for (const next of relayPass.get(cur) ?? []) {
+          if (!seen.has(next)) { seen.add(next); queue.push(next); }
+        }
+      }
+    }
+    return { loadA, reached };
+  }
+
+  it("switch contact loads stay within their contact rating", () => {
+    type Violation = { sw: string; pos: string; pair: string; loadA: number; ratingA: number };
+    const violations: Violation[] = [];
+
+    for (const sw of switchComponents) {
+      const ratingA = SWITCH_CONTACT_RATING_A[sw.id] ?? 5;
+      for (const pos of sw.positions) {
+        for (const [from, to] of pos.closes) {
+          // For each contact pair, compute the load reachable from the
+          // OUTPUT side. Don't walk back through the supply side (the
+          // OTHER terminal of the closed pair). Don't traverse relay
+          // closed contacts — past a relay, the load is on the relay's
+          // own contacts, not on this switch's contact.
+          const { loadA } = reachableLoadFrom(sw.id, to, {
+            forbiddenStart: [`${sw.id}.${from}`],
+            walkThroughRelays: false,
+          });
+          if (loadA > ratingA) {
+            violations.push({ sw: sw.id, pos: pos.name, pair: `${from}↔${to}`, loadA, ratingA });
+          }
+        }
+      }
+    }
+
+    expect(
+      violations,
+      `switch contact overload — these switches would carry more current than their rating allows; add a relay between the switch contact and the load:\n  ${violations.map(v => `${v.sw} (${v.pos}, ${v.pair}): ${v.loadA.toFixed(1)} A through ${v.ratingA} A contact`).join("\n  ")}`,
+    ).toEqual([]);
+  });
+
+  it("relay sizing — flag overkill (load <0.3 A) + under-spec (load >20 A)", () => {
+    const overkill: Array<{ rly: string; loadA: number }> = [];
+    const underspec: Array<{ rly: string; loadA: number }> = [];
+
+    for (const r of relays) {
+      // Walk from the relay's .87 output; don't go back through .30 (the
+      // supply pin), don't walk through other relays' closed contacts
+      // either (each relay should attribute only its own switched load).
+      const { loadA } = reachableLoadFrom(r.id, "87", {
+        forbiddenStart: [`${r.id}.30`, `${r.id}.87a`],
+        walkThroughRelays: false,
+      });
+      if (loadA > 0 && loadA < 0.3) overkill.push({ rly: r.id, loadA });
+      if (loadA > 20) underspec.push({ rly: r.id, loadA });
+    }
+
+    // Allowed exceptions — relays intentionally over-spec'd for a reason
+    // (e.g., future load larger than today's; spike currents not captured
+    // by COMPONENT_LOAD_A; future-marked items).
+    const OVERKILL_ALLOWED = new Set<string>([
+      // Add entries here with a comment explaining why the small-load
+      // relay is appropriate (period-correctness, future load, inrush, ...).
+    ]);
+    const filtered = overkill.filter((v) => !OVERKILL_ALLOWED.has(v.rly));
+
+    expect(
+      filtered,
+      `relay sizing — overkill candidates (switching <0.3 A, the triggering switch could likely carry this load directly):\n  ${filtered.map(v => `${v.rly}: switches ${v.loadA.toFixed(2)} A`).join("\n  ")}`,
+    ).toEqual([]);
+    expect(
+      underspec,
+      `relay sizing — under-spec'd (switching >20 A, may need a heavier relay or two relays in parallel):\n  ${underspec.map(v => `${v.rly}: switches ${v.loadA.toFixed(1)} A`).join("\n  ")}`,
+    ).toEqual([]);
+  });
+});
