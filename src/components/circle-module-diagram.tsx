@@ -14,7 +14,7 @@ import { BlockGrid, ConnectorGrid } from "@/components/layout-grids";
 import type { CircuitGroup, GaugeClass } from "@/data/harness/types";
 import { solveCircle, optimalOrder, type REdge } from "@/lib/circle-route";
 import { parseWireColor, swatchBackground, FALLBACK as COLOR_FALLBACK } from "@/data/harness/wire-colors";
-import { Plug, Waypoints, Cpu, Lightbulb, Volume2, Battery, BatteryCharging, ToggleRight, Gauge, Fan, Rainbow, Zap, SoapDispenserDroplet } from "lucide-react";
+import { Plug, Waypoints, Cpu, Lightbulb, Volume2, Battery, BatteryCharging, ToggleRight, Gauge, Fan, Rainbow, Zap, SoapDispenserDroplet, Spline } from "lucide-react";
 import { deriveModuleTopology, isConnector, isBlock } from "@/data/harness/module-diagram";
 
 const gauge = new Map(gaugeSpecs.map((g) => [g.class, g] as const));
@@ -99,6 +99,7 @@ function BoxIcon({ box, bw }: { box: Box; bw: number }) {
   else if (box.id === "wiper") Icon = Rainbow;
   else if (k === "switch" || k === "ignition-switch") Icon = ToggleRight;
   else if (k === "gauge") Icon = Gauge;
+  else if (k === "junction") Icon = Spline; // heat-shrink butt-splice — multiple wires converge at this node
   if (!Icon) return null;
   return (
     <g opacity="0.55" color="#7dd3fc">
@@ -456,26 +457,39 @@ export function CircleModuleDiagram({
             {diodeMarkers.map((m, k) => {
               const d = diodeById.get(m.diodeId);
               if (!d) return null;
+              const conn = internal[m.connIdx];
+              const selected = conn ? wsel.has(conn.idx) : false;
               return (
-                <g key={`d-${k}`} style={{ cursor: "help" }}>
-                  <circle cx={m.x} cy={m.y} r={5} fill="#fbbf24" stroke="#0b1220" strokeWidth={1.5}>
-                    <title>{`${m.diodeId} — ${d.name}\n${d.purpose ?? ""}\nOn wire: ${m.wireId}${d.suggestion ? `\nPart: ${d.suggestion}` : ""}`}</title>
+                <g
+                  key={`d-${k}`}
+                  style={{ cursor: "pointer" }}
+                  onClick={(e) => { e.stopPropagation(); if (conn) toggleWire(conn.idx); }}
+                >
+                  <circle cx={m.x} cy={m.y} r={selected ? 6.5 : 5} fill="#fbbf24" stroke={selected ? "#fff" : "#0b1220"} strokeWidth={selected ? 2 : 1.5}>
+                    <title>{`${m.diodeId} — ${d.name}\n${d.purpose ?? ""}\nOn wire: ${m.wireId}${d.suggestion ? `\nPart: ${d.suggestion}` : ""}\n\nClick to isolate this wire`}</title>
                   </circle>
                 </g>
               );
             })}
             {/* Inline fuse markers — small red rectangles on the wire path
                 (matches the visual of a real blade/MIDI fuse). Hover for
-                rating + purpose + part suggestion. */}
+                rating + purpose + part suggestion. Click isolates the wire. */}
             {fuseMarkers.map((m, k) => {
               const f = inlineFuses.find((x) => x.id === m.fuseId);
               if (!f) return null;
+              const conn = internal[m.connIdx];
+              const selected = conn ? wsel.has(conn.idx) : false;
               const w = 14, h = 9;
               return (
-                <g key={`f-${k}`} style={{ cursor: "help" }} transform={`translate(${m.x - w / 2} ${m.y - h / 2})`}>
-                  <rect width={w} height={h} rx={1.5} ry={1.5} fill="#dc2626" stroke="#0b1220" strokeWidth={1.5} />
+                <g
+                  key={`f-${k}`}
+                  style={{ cursor: "pointer" }}
+                  transform={`translate(${m.x - w / 2} ${m.y - h / 2})`}
+                  onClick={(e) => { e.stopPropagation(); if (conn) toggleWire(conn.idx); }}
+                >
+                  <rect width={w} height={h} rx={1.5} ry={1.5} fill="#dc2626" stroke={selected ? "#fff" : "#0b1220"} strokeWidth={selected ? 2 : 1.5} />
                   <text x={w / 2} y={h / 2 + 0.5} textAnchor="middle" dominantBaseline="central" fontSize={6.5} fontWeight={700} fill="#fff">{f.ratingA}A</text>
-                  <title>{`${m.fuseId} — ${f.name}\n${f.ratingA} A\n${f.purpose}\nOn wire: ${m.wireId}${f.suggestion ? `\nPart: ${f.suggestion}` : ""}`}</title>
+                  <title>{`${m.fuseId} — ${f.name}\n${f.ratingA} A\n${f.purpose}\nOn wire: ${m.wireId}${f.suggestion ? `\nPart: ${f.suggestion}` : ""}\n\nClick to isolate this wire`}</title>
                 </g>
               );
             })}
