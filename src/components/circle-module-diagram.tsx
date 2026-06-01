@@ -8,6 +8,7 @@ import { relays, fuseBlocks } from "@/data/harness/relays";
 import { fuses } from "@/data/harness/fuses";
 import { connectors, logicalBulkheads, connectorGroups } from "@/data/harness/connectors";
 import { diodes } from "@/data/harness/diodes";
+import { inlineFuses } from "@/data/harness/inline-fuses";
 import { gaugeSpecs, lengthBands } from "@/data/harness/zones";
 import { BlockGrid, ConnectorGrid } from "@/components/layout-grids";
 import type { CircuitGroup, GaugeClass } from "@/data/harness/types";
@@ -40,6 +41,11 @@ const physForLogical = (id: string) => {
 };
 const wireById = new Map(resolvedWires.map((w) => [w.id, w] as const));
 const diodeById = new Map(diodes.map((d) => [d.id, d] as const));
+const inlineFuseByWire = new Map<string, typeof inlineFuses>();
+for (const f of inlineFuses) {
+  if (!inlineFuseByWire.has(f.onWire)) inlineFuseByWire.set(f.onWire, []);
+  inlineFuseByWire.get(f.onWire)!.push(f);
+}
 
 // Categorical fallback for connections whose first wire has no `color` set
 // (currently only the 3 modernised HL switching wires that need a colour
@@ -174,11 +180,12 @@ export function CircleModuleDiagram({
   const { boxes, conns, grounds } = base;
   const n = boxes.length;
 
-  // Inline-diode markers — measured on each render from the SVG paths (we
-  // need DOM access to compute getPointAtLength). Re-computed whenever the
-  // routed paths change (layout shift, isolation toggle, etc.).
+  // Inline element markers (diodes + fuses) — measured on each render from
+  // the SVG paths (we need DOM access for getPointAtLength). Re-computed
+  // whenever the routed paths change (layout shift, isolation toggle, etc.).
   const pathRefs = useRef<Map<number, SVGPathElement | null>>(new Map());
   const [diodeMarkers, setDiodeMarkers] = useState<Array<{ connIdx: number; wireId: string; diodeId: string; x: number; y: number }>>([]);
+  const [fuseMarkers, setFuseMarkers] = useState<Array<{ connIdx: number; wireId: string; fuseId: string; x: number; y: number }>>([]);
 
   // Additive selection: empty set = everything active. Toggling a chip starts a
   // selection (first one, then the next, …) — nothing pre-selected.
@@ -228,26 +235,38 @@ export function CircleModuleDiagram({
   // connection's "a" end). Anode-aware positioning is a future iteration.
   useEffect(() => {
     if (typeof window === "undefined") return; // SSR safety
-    const markers: Array<{ connIdx: number; wireId: string; diodeId: string; x: number; y: number }> = [];
+    const dMarkers: Array<{ connIdx: number; wireId: string; diodeId: string; x: number; y: number }> = [];
+    const fMarkers: Array<{ connIdx: number; wireId: string; fuseId: string; x: number; y: number }> = [];
     internal.forEach((conn, i) => {
       const path = pathRefs.current.get(i);
       if (!path) return;
       const len = path.getTotalLength?.();
       if (!len) return;
-      let offset = 0;
+      let dOffset = 0;
+      let fOffset = 0;
       for (const wireInfo of conn.wires) {
         const wire = wireById.get(wireInfo.id);
-        if (!wire?.diodes?.length) continue;
-        for (const diodeId of wire.diodes) {
-          // Stagger multiple diodes on the same connection so they don't overlap.
-          const t = 0.3 + offset * 0.12;
-          offset++;
-          const pt = path.getPointAtLength(len * Math.min(t, 0.7));
-          markers.push({ connIdx: i, wireId: wireInfo.id, diodeId, x: pt.x, y: pt.y });
+        // Diodes: closer to the "a" end (t ≈ 0.3, staggered for multiples).
+        if (wire?.diodes?.length) {
+          for (const diodeId of wire.diodes) {
+            const t = 0.3 + dOffset * 0.12;
+            dOffset++;
+            const pt = path.getPointAtLength(len * Math.min(t, 0.7));
+            dMarkers.push({ connIdx: i, wireId: wireInfo.id, diodeId, x: pt.x, y: pt.y });
+          }
+        }
+        // Inline fuses: midpoint of the wire (t ≈ 0.5, staggered for multiples).
+        const fuses = inlineFuseByWire.get(wireInfo.id) ?? [];
+        for (const f of fuses) {
+          const t = 0.5 + fOffset * 0.1;
+          fOffset++;
+          const pt = path.getPointAtLength(len * Math.min(t, 0.8));
+          fMarkers.push({ connIdx: i, wireId: wireInfo.id, fuseId: f.id, x: pt.x, y: pt.y });
         }
       }
     });
-    setDiodeMarkers(markers);
+    setDiodeMarkers(dMarkers);
+    setFuseMarkers(fMarkers);
   }, [internal, routed]);
 
   // Stubs: short radial dashes at a box's inner edge, indicating a connection
@@ -442,6 +461,21 @@ export function CircleModuleDiagram({
                   <circle cx={m.x} cy={m.y} r={5} fill="#fbbf24" stroke="#0b1220" strokeWidth={1.5}>
                     <title>{`${m.diodeId} — ${d.name}\n${d.purpose ?? ""}\nOn wire: ${m.wireId}${d.suggestion ? `\nPart: ${d.suggestion}` : ""}`}</title>
                   </circle>
+                </g>
+              );
+            })}
+            {/* Inline fuse markers — small red rectangles on the wire path
+                (matches the visual of a real blade/MIDI fuse). Hover for
+                rating + purpose + part suggestion. */}
+            {fuseMarkers.map((m, k) => {
+              const f = inlineFuses.find((x) => x.id === m.fuseId);
+              if (!f) return null;
+              const w = 14, h = 9;
+              return (
+                <g key={`f-${k}`} style={{ cursor: "help" }} transform={`translate(${m.x - w / 2} ${m.y - h / 2})`}>
+                  <rect width={w} height={h} rx={1.5} ry={1.5} fill="#dc2626" stroke="#0b1220" strokeWidth={1.5} />
+                  <text x={w / 2} y={h / 2 + 0.5} textAnchor="middle" dominantBaseline="central" fontSize={6.5} fontWeight={700} fill="#fff">{f.ratingA}A</text>
+                  <title>{`${m.fuseId} — ${f.name}\n${f.ratingA} A\n${f.purpose}\nOn wire: ${m.wireId}${f.suggestion ? `\nPart: ${f.suggestion}` : ""}`}</title>
                 </g>
               );
             })}
