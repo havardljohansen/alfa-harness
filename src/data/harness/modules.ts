@@ -182,7 +182,8 @@ export const harnessModules: HarnessModule[] = [
       // The 5 gauges + 3 mountedIn warning lamps moved to their own modules
       // 2026-05-31 (g-fuel, g-temp, g-tach with g-oil + wl-oil, g-speedo with
       // wl-charge + wl-heater-fan).
-      "g-afr",  // AFR gauge stays — different sourcing path (modern aftermarket, not a Veglia bi-metal multi-function gauge)
+      // g-afr moved 2026-06-01 to its own g-afr-module (consistent with the
+      // other per-gauge connector refactor).
       "wl-main", "wl-turn",  // standalone tell-tales on the dash (not inside any gauge housing)
       "int-light", "usb-charge", "stereo", "gnd-dash",
       // MOVED 2026-05-31 from main-loom — wiper motor sits on the cabin side
@@ -470,22 +471,51 @@ export const harnessModules: HarnessModule[] = [
     kind: "sub",
     parent: "dashboard",
     summary:
-      "The Veglia coolant temperature gauge as a detachable unit with its own 4-pin GT 150 sealed connector. Simple resistance-sense (vs the fuel gauge's bi-metal heater loop) — sender resistance varies with temperature, gauge reads it.",
-    componentIds: ["g-temp"],
-    contains: ["Veglia temp gauge (4 wires: +I, sender signal, ill, ground)"],
+      "The Veglia coolant-temp gauge housing. Service-break via g-temp-c (6-pin GT 150). Simple resistance-sense (vs the fuel gauge's bi-metal heater loop) — sender resistance varies with temperature, gauge reads it. Same loop-through pattern as the other gauge connectors.",
+    componentIds: ["g-temp", "g-temp-c"],
+    contains: ["Veglia coolant-temp gauge mechanism"],
     interfaces: [
-      "4-pin GT 150 sealed pair (Aptiv 15487755 male / 15487756 female) — kits include their own terminals + seals",
-      "Jumpered into the cluster's +I / ill / g rails inside the bezel",
+      "g-temp-c — 6-pin GT 150 sealed pair (PNs TBD per PHYSICAL-TODO)",
+      "Sender side: 1 wire to em1.pin-4 across bh1 (snd-temp is case-grounded on the engine block — no return wire)",
+      "Cluster daisy: pins 2+3 in, pins 5+6 out (ill + +12V pass through to g-afr)",
     ],
-    ground: "Case ground via dash mounting (gnd-dash)",
+    ground: "Case ground via dash mounting (gnd-dash) — g-temp-c.pin-1",
     parts: [
-      "Aptiv 15487755 + 15487756 (4-pin GT 150 sealed kit pair, +1 spare pair recommended)",
-      "Aptiv 15418546 4-pin GT 150 TPA × 2",
+      "Aptiv 6-way GT 150 sealed pair (PNs TBD per PHYSICAL-TODO)",
+      "6× GT 150 terminals + seals (signal-gauge, 22-20 AWG)",
     ],
     steps: [
-      "Bench-build the gauge pigtail: 4 wires from the GT 150 connector to the gauge terminals.",
-      "Daisy-chain the +I / ill / g rails at the cluster bezel.",
-      "Plug in and bench-test against varying coolant-temp-sender resistance.",
+      "Bench-build the gauge pigtail: 6 wires from g-temp-c to g-temp — pin-1 to g-temp.g, pin-2 to g-temp.ill (in leg), pin-3 to g-temp.+ (shared +12V spade), pin-4 to g-temp.s, pin-5 to g-temp.ill (same spade as pin-2 — vintage spade), pin-6 to g-temp.+ (same spade as pin-3).",
+      "Plug into the dashboard loom: pin-2 mates with the ill daisy from g-fuel-c.pin-8, pin-3 with the +12V daisy from g-fuel-c.pin-7, pin-5 + pin-6 continue the daisies out to g-afr.",
+      "Sender side: pin-4 routes through bh1 to em1.pin-4 → snd-temp on the engine block.",
+      "Bench-test: vary the sender resistance — gauge needle should deflect smoothly.",
+    ],
+  },
+  {
+    id: "g-afr-module",
+    name: "AFR gauge (modern wideband, future install)",
+    kind: "sub",
+    parent: "dashboard",
+    summary:
+      "Modern aftermarket AFR (air/fuel ratio) gauge as a detachable unit. Service-break via g-afr-c (4-pin GT 150). End of the cluster ill + +12V daisy. O2 signal sourced from a narrow-band exhaust sensor via em1.pin-12 (the engine boundary). Marked future — gauge isn't installed yet, but the harness is provisioned.",
+    componentIds: ["g-afr", "g-afr-c"],
+    contains: ["Modern aftermarket AFR gauge (future install)"],
+    interfaces: [
+      "g-afr-c — 4-pin GT 150 sealed pair (PNs TBD per PHYSICAL-TODO)",
+      "Sender side: 1 wire to em1.pin-12 across bh1 (o2-sensor is case-grounded via exhaust manifold)",
+      "Cluster daisy: pins 2+3 receive ill + +12V from g-temp-c.pin-5 + .pin-6 — terminus of both daisies",
+    ],
+    ground: "Case ground via dash mounting (gnd-dash) — g-afr-c.pin-1",
+    parts: [
+      "Aptiv 4-way GT 150 sealed pair (PNs TBD per PHYSICAL-TODO)",
+      "4× GT 150 terminals + seals (signal-gauge, 22-20 AWG)",
+      "AFR gauge itself (deferred install — pick a brand later)",
+    ],
+    steps: [
+      "Bench-build the gauge pigtail: 4 wires from g-afr-c to g-afr — pin-1 to g-afr.g, pin-2 to g-afr.ill, pin-3 to g-afr.+, pin-4 to g-afr.sig.",
+      "Plug into the dashboard loom: pin-2 mates with the ill daisy from g-temp-c.pin-5, pin-3 with the +12V daisy from g-temp-c.pin-6.",
+      "Sender side: pin-4 routes through bh1 to em1.pin-12 → o2-sensor in the exhaust.",
+      "Bench-test deferred until the gauge + sensor are sourced.",
     ],
   },
   {
@@ -630,9 +660,10 @@ export const moduleConnectors: Record<string, string[]> = {
   "washer-adapter": ["wa"], // wa is now a true Component with pin-1 + pin-2 terminals
   // Per-gauge GT 150 connectors added 2026-06-01.
   "g-fuel-module": ["g-fuel-c"],
-  "g-temp-module": [],
+  "g-temp-module": ["g-temp-c"],
   "g-tach-module": ["g-tach-c"],
   "g-speedo-module": ["g-speedo-c"],
+  "g-afr-module": ["g-afr-c"],
 };
 
 const componentToModule: Map<string, string> = (() => {

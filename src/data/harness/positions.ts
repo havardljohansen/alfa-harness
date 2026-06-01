@@ -107,12 +107,14 @@ export const componentPositions: Record<string, { x: number; y: number }> = {
   "g-fuel-c": { x: -210, y: 2040 }, // service-break GT 150 connector at back of fuel housing
   "wl-fuel":  { x: -310, y: 1955 }, // low-fuel warning lamp mountedIn g-fuel housing
   "g-temp":   { x:  280, y: 1970 },
+  "g-temp-c": { x:  350, y: 2040 }, // service-break GT 150 connector at back of coolant housing
   "g-speedo": { x: -150, y: 1980 },
   "g-speedo-c": { x: -80, y: 2040 }, // service-break GT 150 connector at back of speedo housing
   "g-tach":   { x:  150, y: 1980 },
   "g-tach-c": { x:  220, y: 2040 }, // service-break GT 150 connector at back of tach housing
   "g-oil":    { x:  340, y: 1970 },
   "g-afr":    { x: -340, y: 1970 }, // permanently-fitted wideband AFR (EM1.12)
+  "g-afr-c":  { x: -380, y: 2040 }, // service-break GT 150 connector at back of AFR housing
   "wl-main":  { x:    0, y: 1950 },
   "wl-charge":{ x:  -30, y: 1955 },
   "wl-oil":   { x:   30, y: 1955 },

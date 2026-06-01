@@ -15,23 +15,8 @@ exports[`module-diagram topology — per-module snapshots > dashboard 1`] = `
     },
     {
       "external": false,
-      "id": "g-afr",
-      "role": "device",
-    },
-    {
-      "external": true,
-      "id": "g-fuel",
-      "role": "device",
-    },
-    {
-      "external": false,
       "id": "g-tach-c",
       "role": "connector",
-    },
-    {
-      "external": true,
-      "id": "g-temp",
-      "role": "device",
     },
     {
       "external": false,
@@ -125,11 +110,6 @@ exports[`module-diagram topology — per-module snapshots > dashboard 1`] = `
     },
     {
       "a": "firewall",
-      "b": "g-afr",
-      "wireCount": 1,
-    },
-    {
-      "a": "firewall",
       "b": "ign-switch",
       "wireCount": 3,
     },
@@ -171,16 +151,6 @@ exports[`module-diagram topology — per-module snapshots > dashboard 1`] = `
     {
       "a": "firewall",
       "b": "wl-turn",
-      "wireCount": 1,
-    },
-    {
-      "a": "g-afr",
-      "b": "g-fuel",
-      "wireCount": 1,
-    },
-    {
-      "a": "g-afr",
-      "b": "g-temp",
       "wireCount": 1,
     },
     {
@@ -663,14 +633,34 @@ exports[`module-diagram topology — per-module snapshots > front-clip 1`] = `
 }
 `;
 
-exports[`module-diagram topology — per-module snapshots > g-fuel-module 1`] = `
+exports[`module-diagram topology — per-module snapshots > g-afr-module 1`] = `
 {
   "boxes": [
     {
-      "external": true,
+      "external": false,
       "id": "g-afr",
       "role": "device",
     },
+    {
+      "external": false,
+      "id": "g-afr-c",
+      "role": "connector",
+    },
+  ],
+  "grounds": [],
+  "pairs": [
+    {
+      "a": "g-afr",
+      "b": "g-afr-c",
+      "wireCount": 4,
+    },
+  ],
+}
+`;
+
+exports[`module-diagram topology — per-module snapshots > g-fuel-module 1`] = `
+{
+  "boxes": [
     {
       "external": false,
       "id": "g-fuel",
@@ -684,11 +674,6 @@ exports[`module-diagram topology — per-module snapshots > g-fuel-module 1`] = 
   ],
   "grounds": [],
   "pairs": [
-    {
-      "a": "g-afr",
-      "b": "g-fuel",
-      "wireCount": 1,
-    },
     {
       "a": "g-fuel",
       "b": "g-fuel-c",
@@ -753,41 +738,21 @@ exports[`module-diagram topology — per-module snapshots > g-temp-module 1`] = 
   "boxes": [
     {
       "external": false,
-      "id": "firewall",
-      "role": "connector",
-    },
-    {
-      "external": true,
-      "id": "g-afr",
-      "role": "device",
-    },
-    {
-      "external": false,
-      "id": "g-fuel-c",
-      "role": "connector",
-    },
-    {
-      "external": false,
       "id": "g-temp",
       "role": "device",
+    },
+    {
+      "external": false,
+      "id": "g-temp-c",
+      "role": "connector",
     },
   ],
   "grounds": [],
   "pairs": [
     {
-      "a": "firewall",
-      "b": "g-temp",
-      "wireCount": 1,
-    },
-    {
-      "a": "g-afr",
-      "b": "g-temp",
-      "wireCount": 1,
-    },
-    {
-      "a": "g-fuel-c",
-      "b": "g-temp",
-      "wireCount": 2,
+      "a": "g-temp",
+      "b": "g-temp-c",
+      "wireCount": 6,
     },
   ],
 }

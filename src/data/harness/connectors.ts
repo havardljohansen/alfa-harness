@@ -176,6 +176,28 @@ export const logicalBulkheads: LogicalBulkhead[] = [
       "Service-break for the Veglia bi-metal fuel gauge housing. 8 active pins, no spare: 1=gnd, 2=low-fuel sig (in from snd-fuel.lo via bh3+bh1), 3=ill in (from speedo.6), 4=+12V in (from speedo.7), 5=heater-loop OUT (to snd-fuel.in via bh1+bh3), 6=heater-loop BACK (from snd-fuel.out via bh3+bh1), 7=+12V out (to g-temp), 8=ill out (to g-temp.ill). Same loop-through pattern as the other gauge connectors. wl-fuel mountedIn g-fuel; its +12V side taps the housing's shared +12V spade where pin-4 + pin-7 also land.",
   },
   {
+    id: "g-temp-c",
+    name: "Coolant gauge connector (Veglia bi-metal temp gauge)",
+    zoneA: "dash",
+    zoneB: "dash",
+    family: "gt150",
+    ways: 6,
+    expectedPlugs: 1,
+    purpose:
+      "Service-break for the coolant-temp gauge housing. 6 active pins, no spare: 1=gnd, 2=ill in (from fuel.8), 3=+12V in (from fuel.7), 4=coolant sender signal (from em1.pin-4 via bh1), 5=ill out (to afr.2), 6=+12V out (to afr.3). Same loop-through pattern as other gauge connectors.",
+  },
+  {
+    id: "g-afr-c",
+    name: "AFR gauge connector (end of cluster daisy)",
+    zoneA: "dash",
+    zoneB: "dash",
+    family: "gt150",
+    ways: 4,
+    expectedPlugs: 1,
+    purpose:
+      "Service-break for the AFR gauge. 4 active pins, no spare: 1=gnd, 2=ill in (from temp.5), 3=+12V in (from temp.6), 4=O2 signal (from o2-sensor via em1+bh1). Terminus of the cluster ill + +12V daisies — no pass-through pins. Smallest standard GT 150 size.",
+  },
+  {
     id: "wa",
     name: "Washer-adapter interface (chassis loom ↔ self-contained washer module)",
     zoneA: "dash",

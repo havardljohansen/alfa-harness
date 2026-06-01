@@ -282,7 +282,8 @@ describe("model integrity", () => {
       "w-speedo-c-int-7", // pin-7 → wl-charge.+ (shared +12V spade — out leg)
       // +12V daisy continuation past warning-lamp cluster (2026-06-01).
       "w-12v-daisy-fuel", // g-speedo-c.pin-7 → g-fuel-c.pin-4
-      "w-12v-daisy-temp", // g-fuel-c.pin-7 → g-temp.+ (will reroute to g-temp-c.pin-3 later)
+      "w-12v-daisy-temp", // g-fuel-c.pin-7 → g-temp-c.pin-3
+      "w-12v-daisy-afr",  // g-temp-c.pin-6 → g-afr-c.pin-3 (terminus)
       // Fuel connector housing-internals (2026-06-01)
       "w-fuel-c-gnd",         // g-fuel-c.pin-1 → gnd-dash
       "w-fuel-c-int-1",       // pin-1 → g-fuel.g
@@ -294,6 +295,20 @@ describe("model integrity", () => {
       "w-fuel-c-int-6",       // pin-6 → g-fuel.back
       "w-fuel-c-int-7",       // pin-7 → wl-fuel.+ (shared spade out leg)
       "w-fuel-c-int-8",       // pin-8 → g-fuel.ill (out leg)
+      // Coolant connector housing-internals (2026-06-01)
+      "w-temp-c-gnd",         // g-temp-c.pin-1 → gnd-dash
+      "w-temp-c-int-1",       // pin-1 → g-temp.g
+      "w-temp-c-int-2",       // pin-2 → g-temp.ill (in leg)
+      "w-temp-c-int-3",       // pin-3 → g-temp.+ (in leg)
+      "w-temp-c-int-4",       // pin-4 → g-temp.s
+      "w-temp-c-int-5",       // pin-5 → g-temp.ill (out leg)
+      "w-temp-c-int-6",       // pin-6 → g-temp.+ (out leg)
+      // AFR connector housing-internals (2026-06-01)
+      "w-afr-c-gnd",          // g-afr-c.pin-1 → gnd-dash
+      "w-afr-c-int-1",        // pin-1 → g-afr.g
+      "w-afr-c-int-2",        // pin-2 → g-afr.ill
+      "w-afr-c-int-3",        // pin-3 → g-afr.+
+      "w-afr-c-int-4",        // pin-4 → g-afr.sig
     ]);
     const orphanWires: string[] = [];
     for (const w of resolvedWires) {
@@ -497,6 +512,11 @@ describe("model integrity", () => {
       // Fuel gauge service-break (2026-06-01).
       "g-fuel-c.pin-1", "g-fuel-c.pin-2", "g-fuel-c.pin-3", "g-fuel-c.pin-4",
       "g-fuel-c.pin-5", "g-fuel-c.pin-6", "g-fuel-c.pin-7", "g-fuel-c.pin-8",
+      // Coolant gauge service-break (2026-06-01).
+      "g-temp-c.pin-1", "g-temp-c.pin-2", "g-temp-c.pin-3",
+      "g-temp-c.pin-4", "g-temp-c.pin-5", "g-temp-c.pin-6",
+      // AFR gauge service-break (2026-06-01).
+      "g-afr-c.pin-1", "g-afr-c.pin-2", "g-afr-c.pin-3", "g-afr-c.pin-4",
       // --- Known existing pigtails that should be resolved via external
       //     distribution post / junction BEFORE production. Track in
       //     FUSE-RELAY-LAYOUT.md § Future cleanup. These entries unblock
@@ -596,19 +616,41 @@ describe("model integrity", () => {
       { at: "g-fuel-c.pin-5", otherEnd: "g-fuel.out",        role: "fuel pin-5: housing-internal to gauge heater OUT terminal" },
       { at: "g-fuel-c.pin-6", otherEnd: "snd-fuel.out",      role: "fuel pin-6: heater-loop BACK from tank sender" },
       { at: "g-fuel-c.pin-6", otherEnd: "g-fuel.back",       role: "fuel pin-6: housing-internal to gauge heater BACK terminal" },
-      { at: "g-fuel-c.pin-7", otherEnd: "g-temp.+",          role: "fuel pin-7: +12V out to coolant (will reroute via g-temp-c.pin-3 later)" },
+      { at: "g-fuel-c.pin-7", otherEnd: "g-temp-c.pin-3",    role: "fuel pin-7: +12V daisy out to coolant" },
       { at: "g-fuel-c.pin-7", otherEnd: "wl-fuel.+",         role: "fuel pin-7: shared +12V spade landing (out leg — pair with pin-4)" },
-      { at: "g-fuel-c.pin-8", otherEnd: "g-temp.ill",        role: "fuel pin-8: ill out to coolant (will reroute via g-temp-c when coolant gets its connector)" },
+      { at: "g-fuel-c.pin-8", otherEnd: "g-temp-c.pin-2",    role: "fuel pin-8: ill daisy out to coolant" },
       { at: "g-fuel-c.pin-8", otherEnd: "g-fuel.ill",        role: "fuel pin-8: ill spade landing (out leg — pair with pin-3)" },
 
-      // g-temp-c, g-afr-c contracts to be added when those connectors land.
+      // ===== g-temp-c (Veglia coolant gauge — single gauge, no mountedIn lamps) =====
+      { at: "g-temp-c.pin-1", otherEnd: "gnd-dash.g",        role: "temp pin-1: ground via cluster rail" },
+      { at: "g-temp-c.pin-1", otherEnd: "g-temp.g",          role: "temp pin-1: housing ground spade" },
+      { at: "g-temp-c.pin-2", otherEnd: "g-fuel-c.pin-8",    role: "temp pin-2: ill in from fuel" },
+      { at: "g-temp-c.pin-2", otherEnd: "g-temp.ill",        role: "temp pin-2: ill spade landing (in leg)" },
+      { at: "g-temp-c.pin-3", otherEnd: "g-fuel-c.pin-7",    role: "temp pin-3: +12V in from fuel" },
+      { at: "g-temp-c.pin-3", otherEnd: "g-temp.+",          role: "temp pin-3: +12V spade landing (in leg)" },
+      { at: "g-temp-c.pin-4", otherEnd: "em1.pin-4",         role: "temp pin-4: coolant signal from snd-temp via em1" },
+      { at: "g-temp-c.pin-4", otherEnd: "g-temp.s",          role: "temp pin-4: housing-internal to gauge sender input" },
+      { at: "g-temp-c.pin-5", otherEnd: "g-afr-c.pin-2",     role: "temp pin-5: ill daisy out to AFR (terminus)" },
+      { at: "g-temp-c.pin-5", otherEnd: "g-temp.ill",        role: "temp pin-5: ill spade landing (out leg — pair with pin-2)" },
+      { at: "g-temp-c.pin-6", otherEnd: "g-afr-c.pin-3",     role: "temp pin-6: +12V daisy out to AFR (terminus)" },
+      { at: "g-temp-c.pin-6", otherEnd: "g-temp.+",          role: "temp pin-6: +12V spade landing (out leg — pair with pin-3)" },
+
+      // ===== g-afr-c (modern AFR gauge — end of daisy) =====
+      { at: "g-afr-c.pin-1", otherEnd: "gnd-dash.g",         role: "afr pin-1: ground via cluster rail" },
+      { at: "g-afr-c.pin-1", otherEnd: "g-afr.g",            role: "afr pin-1: housing ground spade" },
+      { at: "g-afr-c.pin-2", otherEnd: "g-temp-c.pin-5",     role: "afr pin-2: ill in from coolant (terminus of ill daisy)" },
+      { at: "g-afr-c.pin-2", otherEnd: "g-afr.ill",          role: "afr pin-2: ill spade landing" },
+      { at: "g-afr-c.pin-3", otherEnd: "g-temp-c.pin-6",     role: "afr pin-3: +12V in from coolant (terminus of +12V daisy)" },
+      { at: "g-afr-c.pin-3", otherEnd: "g-afr.+",            role: "afr pin-3: +12V spade landing" },
+      { at: "g-afr-c.pin-4", otherEnd: "o2-sensor.sig",      role: "afr pin-4: O2 signal from exhaust sensor" },
+      { at: "g-afr-c.pin-4", otherEnd: "g-afr.sig",          role: "afr pin-4: housing-internal to gauge sender input" },
     ];
     const EXPECTED_WAYS: Record<string, number> = {
       "g-tach-c": 8,
       "g-speedo-c": 8,
       "g-fuel-c": 8,
-      // "g-temp-c": 6,
-      // "g-afr-c": 4,
+      "g-temp-c": 6,
+      "g-afr-c": 4,
     };
 
     const violations: string[] = [];
