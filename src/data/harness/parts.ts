@@ -440,7 +440,7 @@ export const bomGaps: BomGap[] = [
       "  893-301-1C-S-R1-12VD × 1 (SPDT — was 5 owned; current allocation = 6; this makes 7 = +1 spare)\n" +
       "  893-3011ACR1U0312VDC × 1 (SPST — current = 7 owned, 6 active + 1 future washer; this makes 8 = +1 spare)\n" +
       "\nGT 280 housing spare pairs (1× M + 1× F each size in use):\n" +
-      "  829-13518847 + 829-13518845 (2-way GT 280) — order 5 instead of 4 (+1 spare pair) — see service-break-connectors\n" +
+      "  829-15326678 + 829-15326677 (2-way GT 280) — order 5 instead of 4 (+1 spare pair) — see service-break-connectors\n" +
       "  829-12065171 + 829-12065170 (1-way MP 280) — order 4 instead of 3 (+1 spare pair) — for snd-oil + sw-oillight + o2-sensor\n" +
       "  829-13521461 + 829-13521459 (4-way GT 280) — order 3 instead of 2 (+1 spare pair) — fc + dl + spare\n" +
       "  829-15326640 + 829-13521467 (6-way) — order 1 spare pair (you have 2 build-spec)\n" +
@@ -543,8 +543,8 @@ export const bomGaps: BomGap[] = [
       "Inline sealed connectors at devices that are routinely replaced or environmentally exposed — unplug for swap instead of cut-and-recrimp. REFACTORED 2026-05-31: engine sensors (snd-temp, snd-oil, sw-oillight, o2-sensor) NO LONGER get service-breaks — the entire engine pigtail unplugs as a unit at em1, no per-sensor break needed. Right-sized to actual wire count: fuel-pump stays GT 280 (high current ~5 A); brake + reverse switches move to the lighter GT 150 family (signal-gauge wires fit GT 150's 1.5 mm tab); front blinkers (turn-fl, turn-fr) use 1-way MP 280 (case-grounded at the fender, single signal feed).",
     suggestion:
       "TWO-WAY GT 280 sealed (for fuel-pump only — high current, must stay GT 280):\n" +
-      "  829-13518847 × 2 (2-way GT 280 MALE — fuel-pump + 1 spare)\n" +
-      "  829-13518845 × 2 (2-way GT 280 FEMALE)\n" +
+      "  829-15326678 × 2 (2-way GT 280 MALE, PN 15326678, Mouser EU active stock — fuel-pump + 1 spare)\n" +
+      "  829-15326677 × 2 (2-way GT 280 FEMALE, PN 15326677, Mouser EU active stock)\n" +
       "  829-15430899 × 2 (2-way GT 280 TPA grey)\n" +
       "\nTWO-WAY GT 150 sealed (for sw-brake + sw-reverse — signal-gauge service breaks):\n" +
       "  829-13510099 × 3 (2-way GT 150 MALE — brake + reverse + 1 spare; volume tier at qty 5 if cart math allows)\n" +
