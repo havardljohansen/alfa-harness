@@ -596,16 +596,29 @@ export const bomGaps: BomGap[] = [
       "Source: Mouser carries Littelfuse, or any 12V battery accessory supplier (Custom Connector Kits, Vehix127, Amazon).",
   },
   {
+    id: "firewall-gt150-pair",
+    item: "Firewall signal-side — 2× 14-way GT 150 sealed pair (NEW per 2026-06-01 firewall refactor)",
+    qty: "2 connector pairs (kits, include terminals + seals)",
+    category: "connector-housing",
+    reason: "The 2026-06-01 firewall refactor split bh1 + bh2 by gauge family: bh1 keeps GT 280 for the 8 medium/high gauge wires; bh2 switched to GT 150 for the 25 signal/low gauge wires (lighter, cheaper, smaller). bh2 = 2× 14-way GT 150 pairs (28 cavities, 25 used, 3 spare). Net effect: 1 fewer 12-way GT 280 pair to buy (was 2× bh1 + 2× bh2 + bh3 + bh4 = 6 GT 280 pairs; now bh1 + bh3 + bh4 = 3 GT 280 pairs we already own), trade for 2 new GT 150 pairs.",
+    suggestion:
+      "Aptiv 14-way GT 150 sealed MALE × 2 (PN TBD — verify current 829-XXXXXXX equivalent at Mouser; kits ship with 14 contacts + 14 seals each)\n" +
+      "Aptiv 14-way GT 150 sealed FEMALE × 2\n" +
+      "14-way GT 150 TPA × 4 (one per housing half × 2 pairs)\n" +
+      "GT 150 cavity sealing plugs × 6 (3 spare cavities per side)\n" +
+      "Terminals + seals: kits ship with contact + seal counts matching cavity count, so no separate draw from the gt150-family-kit beyond the spare plugs.",
+  },
+  {
     id: "bh3-12way-upgrade",
     item: "Additional 12-way GT 280 sealed pair — BH3 bumped from 8-way after Veglia refactor",
-    qty: "1 extra 12-way pair (was 3 owned, now need 4)",
+    qty: "0 extra needed after firewall refactor (was 1)",
     category: "connector-housing",
-    reason: "The 2026-05-31 Veglia bi-metal refactor added a second fuel-loop wire across BH3, overflowing the 8-way (was 8/8 full). BH3 bumps to 12-way (9/12 used) and the owned 8-way pair (15326655/54) becomes a spare. Need 1 more 12-way GT 280 pair (matching the 3 already owned) — 12-way is the right repurposable size since we already stock the terminals + TPAs for it.",
+    reason: "After the 2026-06-01 firewall refactor, bh1 went from 2 pairs to 1 pair of 12-way GT 280 (bh2 switched to GT 150 entirely). Total 12-way GT 280 need is now bh1 (1) + bh3 (1) + bh4 (1) + em1 (1) = 4 pairs. We own 3 12-way GT 280 pairs, so still need 1 MORE 12-way GT 280 pair — but it's for em1 / bh3 / bh4 (any), not exclusively for bh3 anymore.",
     suggestion:
       "  829-15326915 × 1 (12-way GT 280 sealed MALE — matches the 3 owned)\n" +
       "  829-15326910 × 1 (12-way GT 280 sealed FEMALE)\n" +
       "  829-15436200 × 1 (12-way GT 280 TPA grey — 1 extra; the 2-spare TPAs from order 280336112 are committed to other slots)\n" +
-      "Terminals + seals: existing GT 280 stock covers (BH3 draws signal + medium gauge — covered by ongoing terminal top-up).",
+      "Terminals + seals: existing GT 280 stock covers (signal + medium gauge — already in ongoing terminal top-up).",
   },
   {
     id: "service-break-terminals-topup",

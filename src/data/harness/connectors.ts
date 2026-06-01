@@ -79,25 +79,27 @@ export const isConnectorGroup = (id: string) => connectorGroups.some((g) => g.id
 export const logicalBulkheads: LogicalBulkhead[] = [
   {
     id: "bh1",
-    name: "Power & instruments",
+    name: "Firewall — power & motor outputs (GT 280)",
     zoneA: "engine-rear",
     zoneB: "dash",
+    family: "gt280",
     ways: 12,
-    expectedPlugs: 2,
+    expectedPlugs: 1,
     partOf: "firewall",
     purpose:
-      "Ignition feeds, sender signals (temp/oil/tach), charge lamp, dash power, wiper coil feeds + wiper-motor outputs (after wiper moved to dashboard module 2026-05-31), heater-fan tell-tale (RISCALD), headlight switch constant feed, flash constant feed, Veglia fuel-gauge bi-metal loop. Main firewall crossing — bumped from 2× 10-way (20 cavities, fully populated) to 2× 12-way (24 cavities, ~22 wires used) to fit the wiper outputs + future washer-pump output across BH1.",
+      "Power-side firewall crossing — GT 280 sealed pair carries the medium + high gauge wires (1 mm² and up). Today: 8 wires (6 medium + 2 high) = ignition feed, wiper motor outputs (LOW + PARK + HIGH), washer module supply, headlight switch constant feed, interior light feed, accessory feed, heater-fan high-current output. Reduced from 2× 12-way to 1× 12-way 2026-06-01 by moving all signal + low gauge wires to bh2 (now GT 150). 8/12 used, 4 spare.",
   },
   {
     id: "bh2",
-    name: "Lighting & signal triggers",
+    name: "Firewall — signal triggers & sender signals (GT 150)",
     zoneA: "engine-front",
     zoneB: "dash",
-    ways: 12,
+    family: "gt150",
+    ways: 14,
     expectedPlugs: 2,
     partOf: "firewall",
     purpose:
-      "Relay-coil triggers and low-current lighting from the dash switches: headlight enable/low/high, turn L/R, hazard, horn, position feed, tell-tales, plus the PARK key-off override leg (sw-headlight.58 → bh2 → main-loom → bh3/bh4 → front parking + rear tails, added 2026-05-31 with the dashboard-to-outside-lamp routing rule). Bumped from 1× 12-way to 2× 12-way (24 cavities, 13 wires used) to fit the PARK-override pair — matches the bh1 layout and gives the firewall symmetric 2×12-way headers.",
+      "Signal-side firewall crossing — GT 150 sealed pair carries the signal + low gauge wires (≤0.75 mm²). Today: 25 wires (22 signal + 3 low) = relay-coil triggers from dash switches (hl-lo, hl-hi, turn L/R, fan, horn, wiper LOW/HIGH triggers, ignition-main trigger, starter trigger), sender signals (temp, oil pressure, oil warn, low fuel), charge-lamp + Veglia fuel-gauge bi-metal loop, hazard switch feed, sw3 cluster supply, gauge +12V daisy supply, O2 signal, PARK override pair. Refactor 2026-06-01: switched from GT 280 to GT 150 (lighter, cheaper for signal wires) + bumped from 12-way to 14-way to give 28 cavities (25 used, 3 spare) across 2 pairs.",
   },
   {
     id: "bh3",
@@ -316,7 +318,9 @@ export const connectorBom: ConnectorBuy[] = (() => {
   // (Without this filter, sw3's 10-way ways:10 was being charged against
   // the 10-way GT 280 stock — false-positive 'buy 1 more'.)
   for (const c of connectors) {
-    if (c.family === "cluster") continue;
+    // Skip non-GT-280 families. bh2 became GT 150 in the 2026-06-01 firewall
+    // refactor; sw3, gauge connectors, wa are all GT 150 too.
+    if (c.family !== "gt280") continue;
     // `connectors` is already exploded one-entry-per-physical-plug by the
     // flatMap above (chunks wires into `ways`-sized groups), so each entry
     // here is one physical plug pair.
@@ -325,8 +329,8 @@ export const connectorBom: ConnectorBuy[] = (() => {
   need.set(6, (need.get(6) ?? 0) + 2); // two device-side gauge 6-ways
   need.set(12, (need.get(12) ?? 0) + 1); // EM1 engine-bay boundary (12-way): pin-level model in components.ts, no longer auto-derived via via:em1 since the refactor 2026-05-29. Manual +1 keeps the connector BOM accurate.
   need.set(4, (need.get(4) ?? 0) + 1); // FC fan-adapter boundary (4-way): pin-level model in components.ts; wires terminate AT fc rather than passing via, so the auto-derivation misses it. Manual +1 keeps the connector BOM accurate (added 2026-05-29).
-  need.set(4, (need.get(4) ?? 0) + 1); // DL dim-adapter boundary (4-way): same situation as fc — wires terminate AT dl. Manual +1 (added 2026-05-29).
-  need.set(2, (need.get(2) ?? 0) + 4); // Service-break 2-way GT 280 (×4 build): sw-brake, snd-temp, sw-reverse, fuel-pump. True 2-wire devices. Pure service convenience, not part of the chassis-loom topology. 1-way devices (snd-oil, sw-oillight, o2) use MP 280 1-way instead (12065171/170) — not tracked in connectorBom (different family). Indicator-spare connectors dropped per design review 2026-05-29.
+  // dl (4-way) dropped 2026-05-31 — dim-adapter sub-module gone.
+  need.set(2, (need.get(2) ?? 0) + 4); // Service-break 2-way GT 280 (×4 build): sw-brake, snd-temp, sw-reverse, fuel-pump. True 2-wire devices.
   const mk = (p: string) => ({ mfgPn: p, mouserPn: `829-${p}`, url: mouserUrl(p) });
   return [...need.keys()]
     .sort((a, b) => b - a)
