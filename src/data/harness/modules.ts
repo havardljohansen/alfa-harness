@@ -439,25 +439,27 @@ export const harnessModules: HarnessModule[] = [
     kind: "sub",
     parent: "dashboard",
     summary:
-      "The Veglia fuel gauge as a detachable unit with its own 5-pin GT 150 sealed connector. Bi-metal heater architecture per the original factory schematic — see ARCHITECTURE.md § Dash gauge architecture. The connector kit (Aptiv 13519053/13519051) includes 5 pin/socket contacts + 5 seals so no separate terminal order needed.",
-    componentIds: ["g-fuel"],
-    contains: ["Veglia fuel gauge (bi-metal heater, 5 wires: +I, heater-loop out, heater-loop back, ill, ground)"],
-    interfaces: [
-      "5-pin GT 150 sealed pair (Aptiv 13519053 male / 13519051 female) — kits include their own terminals + seals",
-      "Daisy-chained illumination + ground at the back of the gauge cluster (jumpers internal to the dash bezel, not separate harness wires)",
+      "The Veglia fuel gauge housing as a detachable unit. Holds g-fuel (bi-metal heater mechanism) + wl-fuel (low-fuel warning lamp, mountedIn g-fuel). Service-break via g-fuel-c (8-pin GT 150) at the back of the housing — same loop-through pattern as g-tach-c and g-speedo-c. Factory architecture per ARCHITECTURE.md § Dash gauge architecture.",
+    componentIds: ["g-fuel", "wl-fuel", "g-fuel-c"],
+    contains: [
+      "Veglia bi-metal fuel gauge mechanism (heater coil + needle)",
+      "Low-fuel warning lamp (wl-fuel) — fed by the housing +12V spade, grounded by snd-fuel.lo float-switch when fuel low",
     ],
-    ground: "Case ground via dash mounting (gnd-dash) — pin 5 of the gauge connector",
+    interfaces: [
+      "g-fuel-c — 8-pin GT 150 sealed pair, all cavities active",
+      "Sender side: 3 wires to snd-fuel across bh1 + bh3 (heater-loop OUT, heater-loop BACK, low-fuel signal)",
+      "Cluster daisy: pins 3+4 in, pins 7+8 out (ill + +12V pass through to g-temp)",
+    ],
+    ground: "Case ground via dash mounting (gnd-dash) — g-fuel-c.pin-1",
     parts: [
-      "Aptiv 13519053 + 13519051 (5-pin GT 150 sealed kit pair, +1 spare pair recommended)",
-      "Aptiv 15418547 5-pin GT 150 TPA × 2 (one per kit)",
+      "Aptiv 8-way GT 150 sealed pair (PNs TBD — confirm at order time per PHYSICAL-TODO)",
+      "8× GT 150 terminals + seals (signal-gauge, 22-20 AWG)",
     ],
     steps: [
-      "Bench-build the gauge pigtail: 5 wires from the GT 150 connector to the gauge terminals (+I, out, back, ill, g).",
-      "Pin 1 (+I) jumpers to neighbouring gauges' +I terminals inside the cluster bezel.",
-      "Pin 4 (ill) jumpers to neighbouring gauges' ill terminals.",
-      "Pin 5 (g) jumpers to the cluster's ground stud (gnd-dash).",
-      "Pins 2 + 3 (out + back) are the heater current loop — wired with same-coloured signal wire (per factory convention, both ends carry the same modulated current).",
-      "Plug in and bench-test against varying tank-float resistance — needle should deflect smoothly.",
+      "Bench-build the gauge pigtail: 8 wires from g-fuel-c to the gauge sub-components — pin-1 to g-fuel.g (housing ground), pin-2 to wl-fuel.s (low-fuel signal), pin-3 to g-fuel.ill (ill in), pin-4 to wl-fuel.+ (shared +12V spade), pin-5 to g-fuel.out (heater OUT), pin-6 to g-fuel.back (heater BACK), pin-7 to wl-fuel.+ (same spade as pin-4 — vintage spade holds 2 wires), pin-8 to g-fuel.ill (same spade as pin-3).",
+      "Plug into the dashboard loom: pin-3 mates with the ill daisy from g-speedo-c.pin-6, pin-4 with the +12V daisy from g-speedo-c.pin-7, pin-7 + pin-8 continue the daisies out to g-temp.",
+      "Sender side wires (pins 5/6/2) route through bh1 + bh3 to snd-fuel.in / snd-fuel.out / snd-fuel.lo.",
+      "Bench-test: vary the tank-float resistance — gauge needle should deflect smoothly. Pull the low-fuel float switch to ground — wl-fuel should light.",
     ],
   },
   {
@@ -624,9 +626,9 @@ export const moduleConnectors: Record<string, string[]> = {
   // in parts.ts). parking-lamps was merged back into front-clip on
   // 2026-05-31 (rev) — see front-clip componentIds.
   "washer-adapter": ["wa"],
-  "g-fuel-module": [],
+  // Per-gauge GT 150 connectors added 2026-06-01.
+  "g-fuel-module": ["g-fuel-c"],
   "g-temp-module": [],
-  // Per-gauge GT 150 connectors added 2026-06-01 — tach + speedo.
   "g-tach-module": ["g-tach-c"],
   "g-speedo-module": ["g-speedo-c"],
 };

@@ -677,16 +677,6 @@ exports[`module-diagram topology — per-module snapshots > g-fuel-module 1`] = 
 {
   "boxes": [
     {
-      "external": false,
-      "id": "bh3",
-      "role": "connector",
-    },
-    {
-      "external": false,
-      "id": "firewall",
-      "role": "connector",
-    },
-    {
       "external": true,
       "id": "g-afr",
       "role": "device",
@@ -698,34 +688,12 @@ exports[`module-diagram topology — per-module snapshots > g-fuel-module 1`] = 
     },
     {
       "external": false,
-      "id": "g-speedo-c",
+      "id": "g-fuel-c",
       "role": "connector",
     },
-    {
-      "external": false,
-      "id": "g-tach-c",
-      "role": "connector",
-    },
-    {
-      "external": true,
-      "id": "g-temp",
-      "role": "device",
-    },
   ],
-  "grounds": [
-    "gnd-dash",
-  ],
+  "grounds": [],
   "pairs": [
-    {
-      "a": "bh3",
-      "b": "g-fuel",
-      "wireCount": 1,
-    },
-    {
-      "a": "firewall",
-      "b": "g-fuel",
-      "wireCount": 2,
-    },
     {
       "a": "g-afr",
       "b": "g-fuel",
@@ -733,18 +701,8 @@ exports[`module-diagram topology — per-module snapshots > g-fuel-module 1`] = 
     },
     {
       "a": "g-fuel",
-      "b": "g-speedo-c",
-      "wireCount": 2,
-    },
-    {
-      "a": "g-fuel",
-      "b": "g-tach-c",
-      "wireCount": 1,
-    },
-    {
-      "a": "g-fuel",
-      "b": "g-temp",
-      "wireCount": 1,
+      "b": "g-fuel-c",
+      "wireCount": 8,
     },
   ],
 }
@@ -814,9 +772,9 @@ exports[`module-diagram topology — per-module snapshots > g-temp-module 1`] = 
       "role": "device",
     },
     {
-      "external": true,
-      "id": "g-fuel",
-      "role": "device",
+      "external": false,
+      "id": "g-fuel-c",
+      "role": "connector",
     },
     {
       "external": false,
@@ -837,9 +795,9 @@ exports[`module-diagram topology — per-module snapshots > g-temp-module 1`] = 
       "wireCount": 1,
     },
     {
-      "a": "g-fuel",
+      "a": "g-fuel-c",
       "b": "g-temp",
-      "wireCount": 1,
+      "wireCount": 2,
     },
   ],
 }
@@ -1126,7 +1084,7 @@ exports[`module-diagram topology — per-module snapshots > rear-boot 1`] = `
     {
       "a": "bh3",
       "b": "snd-fuel",
-      "wireCount": 2,
+      "wireCount": 3,
     },
     {
       "a": "bh3",

@@ -165,6 +165,17 @@ export const logicalBulkheads: LogicalBulkhead[] = [
       "Service-break for the Veglia speedo housing. 7 active pins + 1 spare. Pins: 1=gnd, 2=ill in (from tach pin-6), 3=RISCALD signal, 4=GENERAT signal, 5=+12V in (from tach pin-7), 6=ill out (to fuel), 7=+12V out (to fuel — first time the +12V daisy continues past the warning-lamp cluster). Same in/out spade-sharing pattern as g-tach-c: pin-2+pin-6 land on the housing's ill spade, pin-5+pin-7 land on the shared +12V spade (where wl-charge.+ lives).",
   },
   {
+    id: "g-fuel-c",
+    name: "Fuel gauge connector (Veglia bi-metal housing — fuel + wl-fuel)",
+    zoneA: "dash",
+    zoneB: "dash",
+    family: "gt150",
+    ways: 8,
+    expectedPlugs: 1,
+    purpose:
+      "Service-break for the Veglia bi-metal fuel gauge housing. 8 active pins, no spare: 1=gnd, 2=low-fuel sig (in from snd-fuel.lo via bh3+bh1), 3=ill in (from speedo.6), 4=+12V in (from speedo.7), 5=heater-loop OUT (to snd-fuel.in via bh1+bh3), 6=heater-loop BACK (from snd-fuel.out via bh3+bh1), 7=+12V out (to g-temp), 8=ill out (to g-temp.ill). Same loop-through pattern as the other gauge connectors. wl-fuel mountedIn g-fuel; its +12V side taps the housing's shared +12V spade where pin-4 + pin-7 also land.",
+  },
+  {
     id: "wa",
     name: "Washer-adapter interface (chassis loom ↔ mechanical foot pump's W/Washer Switch + parallel electric pump)",
     zoneA: "dash",

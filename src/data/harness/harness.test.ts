@@ -281,7 +281,19 @@ describe("model integrity", () => {
       "w-speedo-c-int-6", // pin-6 → g-speedo.ill (out leg)
       "w-speedo-c-int-7", // pin-7 → wl-charge.+ (shared +12V spade — out leg)
       // +12V daisy continuation past warning-lamp cluster (2026-06-01).
-      "w-12v-daisy-fuel", // g-speedo-c.pin-7 → g-fuel.+ (will reroute to g-fuel-c.pin-4 later)
+      "w-12v-daisy-fuel", // g-speedo-c.pin-7 → g-fuel-c.pin-4
+      "w-12v-daisy-temp", // g-fuel-c.pin-7 → g-temp.+ (will reroute to g-temp-c.pin-3 later)
+      // Fuel connector housing-internals (2026-06-01)
+      "w-fuel-c-gnd",         // g-fuel-c.pin-1 → gnd-dash
+      "w-fuel-c-int-1",       // pin-1 → g-fuel.g
+      "w-fuel-c-int-2",       // pin-2 → wl-fuel.s
+      "w-fuel-c-int-3",       // pin-3 → g-fuel.ill (in leg)
+      "w-fuel-c-int-4",       // pin-4 → wl-fuel.+ (shared spade in leg)
+      "w-fuel-c-int-4-gauge", // wl-fuel.+ → g-fuel.+ (intra-housing spade jumper)
+      "w-fuel-c-int-5",       // pin-5 → g-fuel.out
+      "w-fuel-c-int-6",       // pin-6 → g-fuel.back
+      "w-fuel-c-int-7",       // pin-7 → wl-fuel.+ (shared spade out leg)
+      "w-fuel-c-int-8",       // pin-8 → g-fuel.ill (out leg)
     ]);
     const orphanWires: string[] = [];
     for (const w of resolvedWires) {
@@ -476,6 +488,9 @@ describe("model integrity", () => {
       // Speedo gauge service-break (2026-06-01).
       "g-speedo-c.pin-1", "g-speedo-c.pin-2", "g-speedo-c.pin-3", "g-speedo-c.pin-4",
       "g-speedo-c.pin-5", "g-speedo-c.pin-6", "g-speedo-c.pin-7",
+      // Fuel gauge service-break (2026-06-01).
+      "g-fuel-c.pin-1", "g-fuel-c.pin-2", "g-fuel-c.pin-3", "g-fuel-c.pin-4",
+      "g-fuel-c.pin-5", "g-fuel-c.pin-6", "g-fuel-c.pin-7", "g-fuel-c.pin-8",
       // --- Known existing pigtails that should be resolved via external
       //     distribution post / junction BEFORE production. Track in
       //     FUSE-RELAY-LAYOUT.md § Future cleanup. These entries unblock
@@ -537,7 +552,7 @@ describe("model integrity", () => {
       { at: "g-tach-c.pin-2", otherEnd: "g-tach.ill",       role: "tach pin-2: ill spade landing (in leg)" },
       { at: "g-tach-c.pin-3", otherEnd: "em1.pin-6",        role: "tach pin-3: oil-pressure signal from EM1" },
       { at: "g-tach-c.pin-3", otherEnd: "g-oil.s",          role: "tach pin-3: g-oil sender input" },
-      { at: "g-tach-c.pin-4", otherEnd: "g-fuel.+",         role: "tach pin-4: +12V in from fuel-side daisy (legacy; will reroute when source-from-fuse refactor lands)" },
+      { at: "g-tach-c.pin-4", otherEnd: "rtmr-ign.f-ign-2",  role: "tach pin-4: +12V in (daisy entry from ignition fuse via bh1)" },
       { at: "g-tach-c.pin-4", otherEnd: "wl-oil.+",         role: "tach pin-4: shared +12V spade landing (in leg)" },
       { at: "g-tach-c.pin-5", otherEnd: "em1.pin-7",        role: "tach pin-5: oil-warn ground from EM1" },
       { at: "g-tach-c.pin-5", otherEnd: "wl-oil.s",         role: "tach pin-5: wl-oil ground spade" },
@@ -557,18 +572,35 @@ describe("model integrity", () => {
       { at: "g-speedo-c.pin-4", otherEnd: "wl-charge.d",     role: "speedo pin-4: wl-charge D+ spade" },
       { at: "g-speedo-c.pin-5", otherEnd: "g-tach-c.pin-7",  role: "speedo pin-5: +12V in from tach" },
       { at: "g-speedo-c.pin-5", otherEnd: "wl-charge.+",     role: "speedo pin-5: shared +12V spade landing (in leg)" },
-      { at: "g-speedo-c.pin-6", otherEnd: "g-fuel.ill",      role: "speedo pin-6: ill out — currently to gauge spade (will reroute via g-fuel-c.pin-3 when fuel gets its connector)" },
+      { at: "g-speedo-c.pin-6", otherEnd: "g-fuel-c.pin-3",  role: "speedo pin-6: ill daisy out to fuel" },
       { at: "g-speedo-c.pin-6", otherEnd: "g-speedo.ill",    role: "speedo pin-6: ill spade landing (out leg — pair with pin-2)" },
-      { at: "g-speedo-c.pin-7", otherEnd: "g-fuel.+",        role: "speedo pin-7: +12V out — currently to gauge spade (will reroute via g-fuel-c.pin-4 when fuel gets its connector)" },
+      { at: "g-speedo-c.pin-7", otherEnd: "g-fuel-c.pin-4",  role: "speedo pin-7: +12V daisy out to fuel" },
       { at: "g-speedo-c.pin-7", otherEnd: "wl-charge.+",     role: "speedo pin-7: shared +12V spade landing (out leg — pair with pin-5)" },
 
-      // g-fuel-c, g-temp-c, g-afr-c contracts to be added when those
-      // connectors land (tasks within #39).
+      // ===== g-fuel-c (Veglia bi-metal fuel housing: g-fuel + wl-fuel) =====
+      { at: "g-fuel-c.pin-1", otherEnd: "gnd-dash.g",        role: "fuel pin-1: ground via cluster rail" },
+      { at: "g-fuel-c.pin-1", otherEnd: "g-fuel.g",          role: "fuel pin-1: housing ground spade" },
+      { at: "g-fuel-c.pin-2", otherEnd: "snd-fuel.lo",       role: "fuel pin-2: low-fuel signal from tank float-switch" },
+      { at: "g-fuel-c.pin-2", otherEnd: "wl-fuel.s",         role: "fuel pin-2: wl-fuel signal spade" },
+      { at: "g-fuel-c.pin-3", otherEnd: "g-speedo-c.pin-6",  role: "fuel pin-3: ill in from speedo" },
+      { at: "g-fuel-c.pin-3", otherEnd: "g-fuel.ill",        role: "fuel pin-3: ill spade landing (in leg)" },
+      { at: "g-fuel-c.pin-4", otherEnd: "g-speedo-c.pin-7",  role: "fuel pin-4: +12V in from speedo" },
+      { at: "g-fuel-c.pin-4", otherEnd: "wl-fuel.+",         role: "fuel pin-4: shared +12V spade landing (in leg)" },
+      { at: "g-fuel-c.pin-5", otherEnd: "snd-fuel.in",       role: "fuel pin-5: heater-loop OUT to tank sender" },
+      { at: "g-fuel-c.pin-5", otherEnd: "g-fuel.out",        role: "fuel pin-5: housing-internal to gauge heater OUT terminal" },
+      { at: "g-fuel-c.pin-6", otherEnd: "snd-fuel.out",      role: "fuel pin-6: heater-loop BACK from tank sender" },
+      { at: "g-fuel-c.pin-6", otherEnd: "g-fuel.back",       role: "fuel pin-6: housing-internal to gauge heater BACK terminal" },
+      { at: "g-fuel-c.pin-7", otherEnd: "g-temp.+",          role: "fuel pin-7: +12V out to coolant (will reroute via g-temp-c.pin-3 later)" },
+      { at: "g-fuel-c.pin-7", otherEnd: "wl-fuel.+",         role: "fuel pin-7: shared +12V spade landing (out leg — pair with pin-4)" },
+      { at: "g-fuel-c.pin-8", otherEnd: "g-temp.ill",        role: "fuel pin-8: ill out to coolant (will reroute via g-temp-c when coolant gets its connector)" },
+      { at: "g-fuel-c.pin-8", otherEnd: "g-fuel.ill",        role: "fuel pin-8: ill spade landing (out leg — pair with pin-3)" },
+
+      // g-temp-c, g-afr-c contracts to be added when those connectors land.
     ];
     const EXPECTED_WAYS: Record<string, number> = {
       "g-tach-c": 8,
       "g-speedo-c": 8,
-      // "g-fuel-c": 8,
+      "g-fuel-c": 8,
       // "g-temp-c": 6,
       // "g-afr-c": 4,
     };

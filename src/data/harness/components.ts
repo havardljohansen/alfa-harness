@@ -756,12 +756,38 @@ const instruments: DeviceComponent[] = [
     note: "7-pin active in an 8-way GT 150 (8th cavity sealed). Service-break for the Veglia speedo housing. Three \"input\" signals (RISCALD + GENERAT + ill) land on the gauge-housing or sub-component spades via short housing-internal jumpers — wl-charge + wl-heater-fan are mountedIn g-speedo and share the housing +12V spade. The +12V daisy passes through this housing for the first time (tach + speedo are the only gauges that historically needed +12V on this rail — fuel, coolant, AFR now get tapped off the daisy via pin-7 instead of separate fuse runs).",
   },
   {
+    id: "g-fuel-c",
+    name: "Fuel gauge connector (Veglia bi-metal fuel gauge housing — fuel + wl-fuel)",
+    kind: "connector",
+    zone: "dash",
+    terminals: [
+      t("pin-1", "Ground (housing case bond, jumpers to gnd-dash cluster rail)", ""),
+      t("pin-2", "Low-fuel signal (in — from snd-fuel.lo via bh3, bh1)", ""),
+      t("pin-3", "Ins light + (in — from g-speedo-c.pin-6)", ""),
+      t("pin-4", "+12V (in — from g-speedo-c.pin-7)", ""),
+      t("pin-5", "Heater loop OUT (gauge → sender, via bh1, bh3 → snd-fuel.in)", ""),
+      t("pin-6", "Heater loop BACK (sender → gauge, via bh3, bh1 ← snd-fuel.out)", ""),
+      t("pin-7", "+12V (out — pass-through to g-temp +12V supply)", ""),
+      t("pin-8", "Ins light + (out — pass-through to g-temp.ill)", ""),
+    ],
+    note: "8-pin GT 150, all cavities active. Service-break for the Veglia bi-metal fuel gauge housing. Holds g-fuel (the gauge mechanism) + wl-fuel (low-fuel warning lamp) — wl-fuel is mountedIn g-fuel and shares the housing +12V spade. Three sender-related signals: 2 wires for the bi-metal heater loop (pins 5+6) + 1 wire for the low-fuel float-switch contact (pin 2). All three cross bh1 + bh3 to reach the rear-tank-mounted snd-fuel. The +12V + ill daisies pass through (pins 3→8 ill, 4→7 +12V) on their way to the coolant gauge.",
+  },
+  {
     id: "wl-oil",
     name: "Warning — oil pressure (OLIO)",
     kind: "warning-light",
     zone: "dash",
     mountedIn: "g-tach", // OLIO tell-tale physically inside the Veglia tach housing
     terminals: [t("+", "Ignition feed", "15"), t("s", "From oil-pressure switch", "")],
+  },
+  {
+    id: "wl-fuel",
+    name: "Warning — low fuel",
+    kind: "warning-light",
+    zone: "dash",
+    mountedIn: "g-fuel", // low-fuel tell-tale physically inside the Veglia fuel gauge housing
+    terminals: [t("+", "Ignition feed (shared housing +12V spade)", "15"), t("s", "From snd-fuel.lo (closes to ground when fuel low)", "")],
+    note: "Restored 2026-06-01 per factory architecture. Was dropped in the 2026-05-31 bi-metal refactor that simplified snd-fuel — the low-fuel float switch + warning lamp are part of the period Veglia fuel system. Lamp +12V side shares the g-fuel housing's +12V spade (same pattern as wl-oil in g-tach, wl-charge in g-speedo).",
   },
   // wl-brake DROPPED 2026-05-31 — user's original 1969 Giulia GT 1300 Junior
   // dashboard has no brake-failure warning lamp. sw-brake-diff also dropped
@@ -826,8 +852,12 @@ const instruments: DeviceComponent[] = [
     name: "Fuel-tank sender (bi-metal heater loop)",
     kind: "sender",
     zone: "rear",
-    terminals: [t("in", "Heater-loop in (from g-fuel.out)", ""), t("out", "Heater-loop back (to g-fuel.back)", "")],
-    note: "Vintage Italian (Veglia/Jaeger) bi-metal architecture: NOT a modern voltage-sensing thermistor sender. The gauge's bi-metal heater coil current flows OUT to this sender, through its variable resistance (modulated by the float position), and BACK to the gauge — both legs of the loop are wires through the harness. Case-grounded via the tank mounting flange (no dedicated ground wire). Refactored 2026-05-31 from the simplified s/g model.",
+    terminals: [
+      t("in", "Heater-loop in (from g-fuel.out)", ""),
+      t("out", "Heater-loop back (to g-fuel.back)", ""),
+      t("lo", "Low-fuel float-switch contact — closes to ground (via tank flange) when fuel drops below threshold. Returns to wl-fuel.s on the dash.", ""),
+    ],
+    note: "Vintage Italian (Veglia/Jaeger) bi-metal architecture: NOT a modern voltage-sensing thermistor sender. The gauge's bi-metal heater coil current flows OUT to this sender, through its variable resistance (modulated by the float position), and BACK to the gauge — both legs of the loop are wires through the harness. Case-grounded via the tank mounting flange (no dedicated ground wire). The sender ALSO contains a separate float-actuated low-fuel switch (terminal `lo`) that grounds the wl-fuel warning lamp on the dash. Refactored 2026-05-31 from the simplified s/g model; low-fuel switch restored 2026-06-01 per factory architecture.",
   },
 ];
 
