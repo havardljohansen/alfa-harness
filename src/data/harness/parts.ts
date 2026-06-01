@@ -557,28 +557,43 @@ export const bomGaps: BomGap[] = [
       "\nTerminals + seals: 2-way GT 280 + 1-way MP 280 use existing GT 280 / MP 280 stock. 2-way GT 150 draws from the consolidated gt150-family-kit entry below (covers dl + sw3 + the 2-way breaks). NOT modeled as wire-graph nodes — these are physical service-break points the builder inserts during assembly.",
   },
   {
-    id: "fuel-gauge-connector",
-    item: "Fuel-gauge connector — 5-pin GT 150 sealed kit (NEW per Veglia bi-metal refactor)",
-    qty: "1 connector pair (kit, includes terminals + seals)",
+    id: "per-gauge-connectors",
+    item: "Per-gauge GT 150 service-break connectors — 5 connector pairs (task #39 refactor)",
+    qty: "5 connector pairs (kits, include terminals + seals)",
     category: "connector-housing",
-    reason: "The original Veglia/Jaeger fuel gauge is bi-metal heater architecture with 5 wires at the gauge (+I, heater-loop out, heater-loop back, ill, ground) — NOT the simplified 4-wire voltage-sensing the model assumed pre-2026-05-31. The 5-pin GT 150 sealed kit pair at the gauge gives clean service-breakability without spades. Kits include their own terminals + seals (Corsa Technic confirms GT150.45-5S/5P kits ship with housing + 5 contacts + 5 seals), so no separate terminal draw. See ARCHITECTURE.md § Dash gauge architecture.",
+    reason: "After task #39 (2026-06-01) each of the 5 gauges has its own GT 150 service-break at the back of the housing. Bumps the gauge connector count from 1 (the old fuel-only) to 5, but adds clean unpluggability + pin-level model for every gauge in the cluster.\n\nFuel: 8-pin (Veglia bi-metal heater loop = 2 wires + low-fuel signal + ill/+12V in/out daisies + ground = 8 active).\nTach: 8-way (7 active + 1 spare): gnd, ill in, oil-pressure signal, +12V in, oil-warn ground, ill out, +12V out.\nSpeedo: 8-way (7 active + 1 spare): gnd, ill in, RISCALD, GENERAT, +12V in, ill out, +12V out.\nCoolant: 6-way (all 6 active): gnd, ill in, +12V in, coolant signal, ill out, +12V out.\nAFR: 4-way (all 4 active, end of daisy): gnd, ill in, +12V in, O2 signal.",
     suggestion:
-      "  829-13519053 × 1 (5-way GT 150 MALE kit — GT150.45-5P, ships with 5 pin contacts + 5 seals)\n" +
-      "  829-13519051 × 1 (5-way GT 150 FEMALE kit — GT150.45-5S, ships with 5 socket contacts + 5 seals)\n" +
-      "  829-15418547 × 2 (5-way GT 150 TPA — purple, optional but recommended; one per housing half)\n" +
-      "No separate terminal/seal order needed for this connector — kits cover it.",
+      "Aptiv 8-way GT 150 sealed kits × 3 pairs (tach + speedo + fuel — PNs TBD per PHYSICAL-TODO; verify current 829-XXXXXXX equivalents at Mouser; kits ship with 8 contacts + 8 seals)\n" +
+      "Aptiv 6-way GT 150 sealed kit × 1 pair (coolant — PN TBD)\n" +
+      "Aptiv 4-way GT 150 sealed kit × 1 pair (AFR — PN TBD; if available, use the same 4-way kit as the wa connector below to consolidate)\n" +
+      "8-way GT 150 TPA × 6 (one per housing half × 3 kits)\n" +
+      "6-way GT 150 TPA × 2 (one per housing half)\n" +
+      "4-way GT 150 TPA × 2 (one per housing half — shared family with wa)\n" +
+      "Terminals + seals: kits cover ALL needed terminals/seals (Corsa-style sealed kits ship with the contact count matching the cavity count). Cavity plugs needed for the 2 spare cavities in tach + speedo + 1 in wa = 3 plugs total.",
   },
   {
     id: "washer-adapter-connector",
-    item: "Washer-adapter (wa) connector — 6-pin GT 150 sealed kit (NEW per task #32 foot-pump refactor)",
+    item: "Washer-adapter (wa) connector — 4-pin GT 150 sealed kit (simplified 2026-06-01)",
     qty: "1 connector pair (kit, includes terminals + seals)",
     category: "connector-housing",
-    reason: "The wa connector is the service-break between the chassis loom and the foot-pump assembly. Bumped from 4-pin to 6-pin 2026-05-31 to fit the 4 W/Washer Switch contacts (31, 31b, 54, 54b) PLUS the parallel electric pump's power + ground (washer-pump.53c + .31). 6-pin is a standard GT 150 size — kit PNs to be confirmed at order time (Aptiv 6-pin GT 150 sealed kits exist in the catalog; verify the current 829-XXXXXXX equivalent at Mouser).",
+    reason: "After the 2026-06-01 washer simplification + foot-pump trigger addition: wa is 4-pin GT 150 with 3 active pins + 1 spare cavity. pin-1 = +12V supply (ign-fused via f-ign-5), pin-2 = ground, pin-3 = optional foot-pump trigger OUT (drives wiper-LOW relay for one-cycle behavior), pin-4 = spare. 3-pin isn't a standard GT 150 size; 4-way is the next size up. The optional pin-3 lets you wire the foot pump to also kick a wiper cycle without bumping the connector size for a feature that may not always be installed.",
     suggestion:
-      "  6-way GT 150 sealed MALE kit × 1 (PN TBD — check Mouser for the current 6-pin GT 150 sealed kit; ships with 6 pin contacts + 6 seals)\n" +
-      "  6-way GT 150 sealed FEMALE kit × 1 (matching female half)\n" +
-      "  6-way GT 150 TPA × 2 (one per housing half — purple, optional but recommended)\n" +
-      "No separate terminal/seal order needed for this connector — kits cover it.",
+      "Aptiv 4-way GT 150 sealed kit × 1 pair (PN TBD — same kit as the AFR connector above; consolidate order)\n" +
+      "4-way GT 150 TPA × 2 (one per housing half — same family as AFR)\n" +
+      "1× GT 150 cavity sealing plug (for the spare pin-4)\n" +
+      "Kit covers all 4 terminals + seals.",
+  },
+  {
+    id: "inline-midi-fuses",
+    item: "Inline MIDI/MEGA fuse holders + fuses (battery-side main feed protection)",
+    qty: "2 inline holders + 2 fuses",
+    category: "component",
+    reason: "The heavy battery → RTMR-const main feed and the battery → PDM main feed are otherwise unfused. Per the model's inline-fuses entries (added 2026-06-01), both need MIDI/MEGA protection at the battery + terminal. Without these, a short anywhere along the main feeds could melt the harness or start a fire.",
+    suggestion:
+      "f-bat-main (battery → RTMR-const): MIDI 70 A (Littelfuse 0997070.WXN) or MEGA 80 A (Littelfuse 0298080.ZXEH). Inline MIDI/MEGA holder mounts at the battery + terminal.\n" +
+      "f-pdm-main (battery → PDM): MIDI 40 A (Littelfuse 0997040.WXN). Inline MIDI holder mounts at the battery + terminal.\n" +
+      "2× inline MIDI/MEGA fuse holders (Littelfuse 0996019.K or equivalent, ring-terminal pigtail). Battery-mount; one per main feed.\n" +
+      "Source: Mouser carries Littelfuse, or any 12V battery accessory supplier (Custom Connector Kits, Vehix127, Amazon).",
   },
   {
     id: "bh3-12way-upgrade",
