@@ -30,6 +30,19 @@ const tones = {
 
 const tools = bomGaps.filter((g) => g.category === "tool");
 
+// Per-gauge GT 150 service-break modules (g-tach, g-speedo, g-fuel, g-temp,
+// g-afr) — these are visually trivial after the connector refactor (one
+// connector + one gauge + ~8 housing-internal wires showing as a single
+// edge in the circle diagram). Skip rendering the circle diagram + body for
+// these; the header + readiness badge + build steps + interfaces still show.
+const HIDE_DIAGRAM_MODULES = new Set([
+  "g-tach-module",
+  "g-speedo-module",
+  "g-fuel-module",
+  "g-temp-module",
+  "g-afr-module",
+]);
+
 export default function ModulesPage() {
   return (
     <div className="space-y-8">
@@ -88,10 +101,14 @@ export default function ModulesPage() {
 
           {/* Circular routing diagram + toggles + per-component detail.
               Selecting a box in the diagram highlights its wires in the
-              schedule below (see ModuleSectionBody). */}
-          <div className="p-3 border-b">
-            <ModuleSectionBody moduleId={m.id} />
-          </div>
+              schedule below (see ModuleSectionBody). Per-gauge connector
+              modules skip this — the diagram would be just connector +
+              gauge with one edge, no useful signal. */}
+          {!HIDE_DIAGRAM_MODULES.has(m.id) && (
+            <div className="p-3 border-b">
+              <ModuleSectionBody moduleId={m.id} />
+            </div>
+          )}
 
           {/* Build */}
           <div className="p-3 grid lg:grid-cols-2 gap-3">
