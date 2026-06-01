@@ -563,13 +563,15 @@ export const bomGaps: BomGap[] = [
     category: "connector-housing",
     reason: "After task #39 (2026-06-01) each of the 5 gauges has its own GT 150 service-break at the back of the housing. Bumps the gauge connector count from 1 (the old fuel-only) to 5, but adds clean unpluggability + pin-level model for every gauge in the cluster.\n\nFuel: 8-pin (Veglia bi-metal heater loop = 2 wires + low-fuel signal + ill/+12V in/out daisies + ground = 8 active).\nTach: 8-way (7 active + 1 spare): gnd, ill in, oil-pressure signal, +12V in, oil-warn ground, ill out, +12V out.\nSpeedo: 8-way (7 active + 1 spare): gnd, ill in, RISCALD, GENERAT, +12V in, ill out, +12V out.\nCoolant: 6-way (all 6 active): gnd, ill in, +12V in, coolant signal, ill out, +12V out.\nAFR: 4-way (all 4 active, end of daisy): gnd, ill in, +12V in, O2 signal.",
     suggestion:
-      "Aptiv 8-way GT 150 sealed kits × 3 pairs (tach + speedo + fuel — PNs TBD per PHYSICAL-TODO; verify current 829-XXXXXXX equivalents at Mouser; kits ship with 8 contacts + 8 seals)\n" +
-      "Aptiv 6-way GT 150 sealed kit × 1 pair (coolant — PN TBD)\n" +
-      "Aptiv 4-way GT 150 sealed kit × 1 pair (AFR — PN TBD; if available, use the same 4-way kit as the wa connector below to consolidate)\n" +
-      "8-way GT 150 TPA × 6 (one per housing half × 3 kits)\n" +
-      "6-way GT 150 TPA × 2 (one per housing half)\n" +
-      "4-way GT 150 TPA × 2 (one per housing half — shared family with wa)\n" +
-      "Terminals + seals: kits cover ALL needed terminals/seals (Corsa-style sealed kits ship with the contact count matching the cavity count). Cavity plugs needed for the 2 spare cavities in tach + speedo + 1 in wa = 3 plugs total.",
+      "Verified PNs (2026-06-01):\n" +
+      "  829-15326840 × 3 (Aptiv 15326840, 8-way GT 150 sealed MALE — tach + speedo + fuel)\n" +
+      "  829-15326836 × 3 (Aptiv 15326836, 8-way GT 150 sealed FEMALE)\n" +
+      "  829-15418415 × 6 (Aptiv 15418415, 8-way GT 150 TPA — universal M+F)\n" +
+      "  6-way GT 150 sealed pair × 1 (coolant — PNs TBD next iteration)\n" +
+      "  4-way GT 150 sealed pair × 1 (AFR — PNs TBD; same kit as wa, consolidate)\n" +
+      "  6-way GT 150 TPA × 2 + 4-way GT 150 TPA × 4 (2 each for AFR + wa)\n" +
+      "Terminals + seals: housings are bare — terminals NOT included unless kit-bought. Add to gt150-family-kit consolidated entry.\n" +
+      "Cavity plugs: 829-15305171 × 4 needed (1 spare cavity each at tach + speedo, none at fuel).",
   },
   {
     id: "washer-adapter-connector",
