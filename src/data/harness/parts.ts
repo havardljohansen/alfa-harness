@@ -602,11 +602,13 @@ export const bomGaps: BomGap[] = [
     category: "connector-housing",
     reason: "The 2026-06-01 firewall refactor split bh1 + bh2 by gauge family: bh1 keeps GT 280 for the 8 medium/high gauge wires; bh2 switched to GT 150 for the 25 signal/low gauge wires (lighter, cheaper, smaller). bh2 = 2× 14-way GT 150 pairs (28 cavities, 25 used, 3 spare). Net effect: 1 fewer 12-way GT 280 pair to buy (was 2× bh1 + 2× bh2 + bh3 + bh4 = 6 GT 280 pairs; now bh1 + bh3 + bh4 = 3 GT 280 pairs we already own), trade for 2 new GT 150 pairs.",
     suggestion:
-      "Aptiv 14-way GT 150 sealed MALE × 2 (PN TBD — verify current 829-XXXXXXX equivalent at Mouser; kits ship with 14 contacts + 14 seals each)\n" +
-      "Aptiv 14-way GT 150 sealed FEMALE × 2\n" +
-      "14-way GT 150 TPA × 4 (one per housing half × 2 pairs)\n" +
-      "GT 150 cavity sealing plugs × 6 (3 spare cavities per side)\n" +
-      "Terminals + seals: kits ship with contact + seal counts matching cavity count, so no separate draw from the gt150-family-kit beyond the spare plugs.",
+      "Mouser order (verified PNs 2026-06-01):\n" +
+      "  829-15326861 × 2 (Aptiv 15326861, 14-way GT 150 sealed MALE) — verified active on Mouser EU\n" +
+      "  829-15326856 × 2 (Aptiv 15326856, 14-way GT 150 sealed FEMALE) — Mouser EU flags 'Factory Special Order' (longer lead time + quote). Newer Aptiv supersession PN is 13544615; verify which Mouser stocks regularly.\n" +
+      "  829-15430904 × 4 (Aptiv 15430904, 14-way GT 150 TPA — universal for M+F; one per housing half × 4 housings)\n" +
+      "  829-15305171 × 8 (Aptiv 15305171, GT 150 sealed cavity plug — green, universal across way counts; ~6 needed for 3 spare cavities per side + 2 spare. Older alt PN: 12059168)\n" +
+      "Terminals: bare housings — terminals NOT included unless you order via a Custom Connector Kits / Corsa Technic kit. Add 14× male + 14× female 22-20 AWG GT 150 terminals per pair to the gt150-family-kit consolidated entry (28 each total for 2 pairs).\n" +
+      "Female stock workaround: if Mouser FSO lead time is too long, Waytek + EFI Connection + Custom Connector Kits all carry 15326856 in regular stock.",
   },
   {
     id: "gt280-12way-topup",
