@@ -22,8 +22,11 @@ export interface SimState {
   ignition: IgnitionPos;
   /** switch component id -> selected position name. Missing = first position. */
   switches: Record<string, string>;
-  /** Inertia / oil-pressure cut-off open (engine stopped / crash). */
-  fuelSafetyOpen?: boolean;
+  // fuelSafetyOpen removed 2026-07-27 (design review M4/M5): rly-fuel was deleted
+  // (redundant) and the pump feeds directly from f-ign-8, and the inertia/crash
+  // cut-off was declined for a low-pressure carb pump — so there is no relay to
+  // de-energise. If an oil-pressure interlock is ever fitted, model it as an
+  // inline switch on w-fuel-feed, not a relay-cutoff state.
   /** Fuse id (e.g. "f-ign-3") to simulate as open-circuit / blown. Removes all
    * edges touching that fuse position — bus side, downstream wires, and any
    * PDM explicit edges land on the same endpoint. Boolean outcome: every load
@@ -90,12 +93,13 @@ const IGN_POSITION_NAME: Record<IgnitionPos, string> = {
 // ground on each dual-bussed Bussmann RTMR) and the switch sources +12V to
 // pin 85. Convention: 85 = switched +12V (HOT), 86 = constant GND.
 //
-// All 9 RTMR-mounted relays follow this after the 2026-05-31 refactor.
-// PDM-mounted relays (rly-low, rly-high) + the external rly-washer use the
-// conventional 85=ground / 86=switched-+12V wiring and are NOT in this set.
+// All 9 bussed-RTMR-mounted relays (rtmr-const + rtmr-ign) follow this after
+// the 2026-05-31 refactor. The NON-bussed front RTMR's relays (rly-low,
+// rly-high, rly-fog) + the external rly-washer use the conventional
+// 85=ground / 86=switched-+12V wiring and are NOT in this set.
 const GROUND_TRIGGERED = new Set([
   "rly-horn", "rly-turnL", "rly-turnR", "rly-starter",   // rtmr-const
-  "rly-fan", "rly-fuel", "rly-ignmain", "rly-wlow", "rly-whigh", // rtmr-ign
+  "rly-fan", "rly-ignmain", "rly-wlow", "rly-whigh", // rtmr-ign (rly-fuel deleted 2026-07-27, M4)
 ]);
 
 interface Edge {
@@ -138,17 +142,25 @@ function staticEdges(engine: "nord" | "155"): Edge[] {
     }
   }
 
-  // --- PDM internals (hard-wired) ------------------------------------------
-  // Main input feeds the HIGH-beam relay common directly (the relay cavity),
-  // not a fuse. The LOW-beam relay common takes its feed EXTERNALLY via
-  // w-low-com (from rtmr-ign.f-ign-6) — this is the asymmetric ign-gating
-  // that makes LOW key-dependent while HIGH stays key-independent.
-  edges.push({ a: ep("pdm", "BUS"), b: ep("rly-high", "30"), directed: false });
-  // Beam relay outputs -> per-side beam fuses.
-  edges.push({ a: ep("rly-low", "87"), b: ep("pdm", "f-pdm-1"), directed: false });
-  edges.push({ a: ep("rly-low", "87"), b: ep("pdm", "f-pdm-2"), directed: false });
-  edges.push({ a: ep("rly-high", "87"), b: ep("pdm", "f-pdm-3"), directed: false });
-  edges.push({ a: ep("rly-high", "87"), b: ep("pdm", "f-pdm-4"), directed: false });
+  // --- Front RTMR internals (hard-wired) -----------------------------------
+  // The owned NON-bussed 15305-4-0-4 front RTMR is wired like the PDM it
+  // replaced. It has NO input stud (the -4 has no bussing/studs at all), so
+  // `rtmr-front.BUS` here is a LOGICAL constant-feed SPLICE node, not a
+  // physical stud: the 40 A MIDI feed (w-front-main) lands as a sealed Y-splice
+  // whose pigtails feed the HIGH-beam + fog relay commons (rly-high.30 +
+  // rly-fog.30) in their individual cavities. The LOW-beam relay common takes
+  // its feed EXTERNALLY via w-hl-lo-com (from rtmr-ign.f-ign-6) — the
+  // asymmetric ign-gating that makes LOW key-dependent while HIGH stays
+  // key-independent. A non-bussed block CAN split commons per-relay this way
+  // (a bussed one cannot), which is why no beam-master relay is needed.
+  edges.push({ a: ep("rtmr-front", "BUS"), b: ep("rly-high", "30"), directed: false });
+  edges.push({ a: ep("rtmr-front", "BUS"), b: ep("rly-fog", "30"), directed: false });
+  // Beam + fog relay outputs -> per-side output fuses (downstream of the relays).
+  edges.push({ a: ep("rly-low", "87"), b: ep("rtmr-front", "f-front-1"), directed: false });
+  edges.push({ a: ep("rly-low", "87"), b: ep("rtmr-front", "f-front-2"), directed: false });
+  edges.push({ a: ep("rly-high", "87"), b: ep("rtmr-front", "f-front-3"), directed: false });
+  edges.push({ a: ep("rly-high", "87"), b: ep("rtmr-front", "f-front-4"), directed: false });
+  edges.push({ a: ep("rly-fog", "87"), b: ep("rtmr-front", "f-front-5"), directed: false });
 
   // --- K6+ kit internal pass-throughs (engine=155 only) --------------------
   // Boolean-model abstractions for the kit's internal signal generation:
@@ -200,11 +212,16 @@ function staticEdges(engine: "nord" | "155"): Edge[] {
   // Directed (input -> output): the module's output is electronically isolated
   // from its control inputs, so a live output must not backfeed an input.
   // Boolean model — brightness level isn't represented, just lit/dark.
-  // 2026-06-01 refactor: terminals renamed from lo/hi → on/brt. `on` is the
-  // OR'd ON signal (hot in DIM or BRIGHT), `brt` is the BRIGHT-only mode
-  // override. Either input being hot lights the output.
+  // The PWM has a SINGLE control input `on`: hot whenever the instrument-light
+  // switch is in either non-off detent — fed direct from sw-instr.dim (the
+  // cumulative first-detent contact, hot in both positions) via sw3.pin-2.
+  // Its output lights at one fixed brightness. (History: the diode-OR that
+  // combined the two detents was removed 2026-07-27 (F1) as redundant; a 2nd
+  // `brt` input drove a BRIGHT preset until 2026-07-27, when the switch's top
+  // detent was repurposed to the fog relay and `brt` was removed.)
   edges.push({ a: ep("instr-pwm", "on"), b: ep("instr-pwm", "out"), directed: true });
-  edges.push({ a: ep("instr-pwm", "brt"), b: ep("instr-pwm", "out"), directed: true });
+  // (instr-pwm.brt removed 2026-07-27 — the switch's 2nd detent now drives fog,
+  // so the PWM runs a single fixed brightness with no BRIGHT-override input.)
 
   // Relay coil terminal 85 used to be wired here implicitly (gnd-eng for most,
   // rtmr-const.BUS for the ground-triggered horn relay). Now defined as
@@ -285,7 +302,7 @@ export function simulate(state: SimState): SimResult {
 
   // Fault injection: blown fuse — remove every edge touching the fuse position.
   // Works uniformly for bussed RTMR fuses (drops the BUS↔fuse edge) and PDM
-  // fuses with explicit incoming edges (drops the rly-X.87→f-pdm-N edge).
+  // fuses with explicit incoming edges (drops the rly-X.87→f-front-N edge).
   if (state.blownFuse) {
     const fuse = fuses.find((f) => f.id === state.blownFuse);
     if (fuse) {
@@ -318,8 +335,7 @@ export function simulate(state: SimState): SimResult {
     for (const r of relays) {
       const hot = GROUND_TRIGGERED.has(r.id) ? ep(r.id, "85") : ep(r.id, "86");
       const gnd = GROUND_TRIGGERED.has(r.id) ? ep(r.id, "86") : ep(r.id, "85");
-      let on = live.has(hot) && ground.has(gnd);
-      if (r.id === "rly-fuel" && state.fuelSafetyOpen) on = false;
+      const on = live.has(hot) && ground.has(gnd);
       if (on) next.add(r.id);
     }
 

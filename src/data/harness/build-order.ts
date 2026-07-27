@@ -36,14 +36,13 @@ export const buildOrder: BuildPhase[] = [
     title: "2 · Mount the hardware",
     why: "Fix the fixed points first so you can measure looms to them.",
     parts: [
-      "Littelfuse PDM ×1",
-      "Bussmann RTMR ×2 (both bussed — constant + ignition bus)",
+      "Bussmann RTMR ×3 — two 15306-2-2-4 (bussed: constant + ignition bus) + one 15305-4-0-4 (NON-bussed, OWNED; the front-lamp power centre that replaced the Littelfuse PDM 2026-07-27)",
       "GT 280 12-way connector pairs ×5",
       "Mounting brackets / fasteners",
       "Battery; master cut-off switch (optional)",
     ],
     steps: [
-      { text: "Mount the PDM and the two RTMRs in the engine bay.", ref: "/fuses" },
+      { text: "Mount all three RTMRs clustered together in the LH front-fender area (the two bussed 15306-2-2-4 + the non-bussed 15305-4-0-4 front-lamp centre). Mount the non-bussed one TERMINALS-DOWN (deep relay cover, no Gore vent → sheds condensation); it takes #10-32 English screws, vs metric M5 on the other two.", ref: "/fuses" },
       { text: "Mount the bulkhead connector halves (the dash-disconnect plugs).", ref: "/fuses" },
       { text: "Fit the battery, and the master cut-off if using one." },
     ],
@@ -65,13 +64,13 @@ export const buildOrder: BuildPhase[] = [
     title: "4 · Main power & protection",
     why: "Get the feeds in and FUSED before anything can be energised.",
     parts: [
-      "MIDI/MEGA fuse holders + fuses (≈60–80 A constant feed, ≈40 A PDM, ≈60–80 A alt B+)",
+      "MIDI/MEGA fuse holders + fuses (≈60–80 A constant feed, ≈40 A front-RTMR feed, ≈60–80 A alt B+)",
       "16–25 mm² cable",
       "Heavy starter cable",
       "Ring terminals",
     ],
     steps: [
-      { text: "Battery + → MIDI/MEGA fuse → constant-bus stud; a second MIDI fuse → PDM input.", ref: "/bom" },
+      { text: "Battery + → MIDI/MEGA fuse → constant-bus stud; a second ~40 A MIDI fuse → the front-RTMR feed. The non-bussed 15305-4-0-4 has NO input stud — that feed lands as a sealed Y-splice into individual cavity pigtails (rly-high.30 + rly-fog.30), not a ring on a stud.", ref: "/bom" },
       { text: "Alternator B+ → battery via its mega-fuse; D+ to the charge warning lamp." },
       { text: "Battery + → starter (heavy cable) and → starter-relay common." },
     ],
@@ -98,12 +97,12 @@ export const buildOrder: BuildPhase[] = [
     title: "6 · Fit relays & fuses",
     why: "Populate the centres once the wiring behind them is in.",
     parts: [
-      "Song Chuan ISO-280 relays ×11 (6 SPST + 5 SPDT); +1 SPST later for the deferred washer",
+      "Song Chuan ISO-280 MICRO-280 relays — 12 chassis-side (rtmr-front 3: low/high/fog · rtmr-ign 5 · rtmr-const 4) + the NO-762-LED flasher in rtmr-const cavity 5; the fan-adapter + washer-adapter sub-builds add one relay each. Owned 13 (7 SPST + 6 SPDT); +1 SPST still to buy for the front-fog relay. Front RTMR is micro-280 ONLY — do NOT substitute mini-280 (caps that block at 3 relays)",
       "MINI / ATM blade fuses — assorted ratings + spares",
     ],
     steps: [
-      { text: "Plug the 11 relays into their positions (2 in the PDM, 5 in the ignition RTMR, 4 in the constant RTMR — leave its last cavity reserved for the future washer relay).", ref: "/fuses" },
-      { text: "Mount the electronic LED flasher externally next to the constant RTMR (its in-block cavity is reserved for the washer relay).", ref: "/fuses" },
+      { text: "Plug the 12 relays into their positions (3 in rtmr-front: low/high/fog; 5 in the ignition RTMR; 4 in the constant RTMR). Fit sealing plugs in the 5 spare front-RTMR fuse ways + 2 spare relay cavities to hold IP66.", ref: "/fuses" },
+      { text: "Drop the NO-762-LED electronic flasher into rtmr-const cavity 5 (ISO-280 socket — no external mount). The washer relay is NOT here; it lives in the washer-adapter sub-module (relocated 2026-06-01).", ref: "/fuses" },
       { text: "Fit the MINI blade fuses to the ratings on the Fuses page; keep spares in the kit.", ref: "/fuses" },
     ],
   },
@@ -115,7 +114,7 @@ export const buildOrder: BuildPhase[] = [
       "AMP 250 (6.3 mm) + 187 (4.8 mm) spade terminals",
       "Electronic (load-independent) flasher — mounted external, next to the constant RTMR",
       "H4 headlight bulbs (if upgrading)",
-      "Heater-fan dropping resistor (optional, for low speed)",
+      "(Heater-fan low/high speed is selected by the fan-adapter's SPDT relay picking between the motor's two windings — no dropping resistor)",
       "USB-C PD converter + Bluetooth-amp stereo (accessory circuit)",
     ],
     steps: [

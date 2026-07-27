@@ -67,7 +67,7 @@ export const heavyRunsToMeasure = [
   { label: "Battery − → engine-bay ground hub", note: "Main earth bond (heavy)." },
   { label: "Battery + → starter post", note: "Starter cable — size to the motor." },
   { label: "Alternator B+ → battery / junction", note: "Charge cable (mega-fused)." },
-  { label: "Battery + → PDM input", note: "Front headlight-power feed (MIDI-fused)." },
+  { label: "Battery + → front-RTMR feed", note: "Front headlight + fog power feed (MIDI-fused; non-bussed RTMR has no stud → Y-splice)." },
   { label: "Front-clip ground block → hub", note: "Front module ground trunk." },
   { label: "Dash ground block → hub", note: "Dash module ground trunk." },
   { label: "Rear/boot ground block → hub", note: "Rear module ground trunk (full-length)." },
@@ -134,7 +134,7 @@ export const gaugeSpecs: GaugeSpec[] = [
 // tier size. Five sizes cover the whole car.
 // ---------------------------------------------------------------------------
 export const wireTiers: WireTier[] = [
-  { id: "S", label: "Small — signals & light loads", mm2: 0.75, awg: 18, note: "One size for ALL signal/coil/sender wires and small single bulbs. The bulk of the harness." },
+  { id: "S", label: "Small — signals & light loads", mm2: 0.75, awg: 18, note: "One size for ALL signal/coil/sender wires and small single bulbs. The bulk of the harness. CARVE-OUT (design review L2): this 0.75 mm²/18 AWG consolidation applies to SPADE/ring-terminated signal circuits (250-series tags accept it). GT-150-terminated signal circuits instead use their design gauge — 0.5 mm²/20 AWG (the `signal` gaugeClass) — which is what the GT-150 22-20 AWG barrels (15326268/66) are sized for. Do NOT crimp 0.75/18 tier-S wire into a 22-20 GT-150 terminal; it won't seat. The 3 firewall low-gauge wires are the documented exception (20 AWG on the 18-16 barrel for a cleaner crimp)." },
   { id: "M", label: "Medium — general power", mm2: 1.5, awg: 16, note: "Most powered circuits: tail/park, turn, brake, reverse, wiper/washer feeds." },
   { id: "L", label: "Large — headlights & heavy loads", mm2: 2.5, awg: 14, note: "Headlight beams, horns, heater blower, fuel pump — relay outputs." },
   { id: "F", label: "Feed — bus & charge", mm2: 6.0, awg: 10, note: "Fuse-block bus feeds, ignition main relay, alternator B+." },

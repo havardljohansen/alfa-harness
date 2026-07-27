@@ -68,42 +68,24 @@ export const diodes: Diode[] = [
     currentA: 2.5, level: "power",
     suggestion: "Schottky as above (1N5822 / SB540). Anode at the rtmr-ign side.",
   },
-  {
-    id: "d-fan-hi-or",
-    name: "Fan-gate diode-OR (HIGH leg)",
-    purpose: "Lets the dash switch HIGH position energise the heater-fan gate without back-feeding the LOW signal line. Paired with d-fan-lo-or. Without these two diodes, back-feed at the OR-junction node would put 12V on the LOW spade whenever HIGH is closed (and vice versa). Anode at sw-heaterfan.high, cathode at jct-sw3-fan-or.in-hi. Refactor 2026-06-01 (task #39, sw3): diode moved INSIDE the sw3 cluster bracket — previously inline on w-fan-trg-hi between the switch and rly-fan.85 in the engine bay.",
-    onWire: "w-sw3-or-fan-hi",
-    inline: true,
-    currentA: 0.15,
-    suggestion: "1N4007 (1 A / 1000 V) — generic black-stripe diode, every parts drawer has them. 1N4148 also fine at this current. Mounted inline near the rly-fan socket where the two legs join.",
-  },
-  {
-    id: "d-fan-lo-or",
-    name: "Fan-gate diode-OR (LOW leg)",
-    purpose: "Mirror of d-fan-hi-or for the LOW switch position. Together the two diodes form a classic diode-OR at jct-sw3-fan-or: gate relay coil + RISCALD lamp both see +12V if EITHER switch position is closed, but neither switch leg back-feeds the other. Anode at sw-heaterfan.low, cathode at jct-sw3-fan-or.in-lo. Refactor 2026-06-01: moved inside sw3 cluster bracket.",
-    onWire: "w-sw3-or-fan-lo",
-    inline: true,
-    currentA: 0.15,
-    suggestion: "1N4007 — pair with d-fan-hi-or. Anode at sw-heaterfan.low.",
-  },
-  {
-    id: "d-instr-or-dim",
-    name: "Dash-light gate diode-OR (DIM leg)",
-    purpose: "Isolates sw-instr.dim's output so the BRIGHT output doesn't back-feed into the DIM contact when the switch is in BRIGHT position. Together with d-instr-or-brt forms the diode-OR feeding jct-sw3-instr-or — the cluster-internal OR-node whose output exits sw3.pin-2 to drive instr-pwm.on. Anode at sw-instr.dim, cathode at jct-sw3-instr-or.in-dim. Refactor 2026-06-01 (task #39): moved INSIDE the sw3 cluster bracket from the dashboard loom.",
-    onWire: "w-sw3-or-instr-dim",
-    inline: true,
-    currentA: 2.0, level: "power",
-    suggestion: "1N5822 (3 A / 40 V Schottky — already in BOM for park-iso). Anode at sw-instr.dim. 3 of 5 currently spare in stock, 2 used here.",
-  },
-  {
-    id: "d-instr-or-brt",
-    name: "Dash-light gate diode-OR (BRIGHT leg)",
-    purpose: "Mirror of d-instr-or-dim for the BRIGHT switch position. Anode at sw-instr.bright, cathode at jct-sw3-instr-or.in-brt. Refactor 2026-06-01: moved inside sw3 cluster bracket.",
-    onWire: "w-sw3-or-instr-brt",
-    inline: true,
-    currentA: 2.0, level: "power",
-    suggestion: "1N5822 (3 A / 40 V Schottky). Anode at sw-instr.bright.",
-  },
+  // d-fan-hi-or / d-fan-lo-or / d-instr-or-dim / d-instr-or-brt DELETED
+  // 2026-07-27 (simplification finding F1). These four diodes formed two
+  // diode-OR networks combining each cumulative cluster switch's two detent
+  // outputs into one "ON"/"gate" signal — added back when the Lucas 31788
+  // switches were believed EXCLUSIVE. The 2026-06-21 bench check established
+  // they are CUMULATIVE: the first-detent contact (terminal 3/4 =
+  // sw-instr.dim / sw-heaterfan.low) is closed in EVERY non-off position, so
+  // it alone already IS the "instrument-ON"/"fan-gate" signal — the switch
+  // does the OR mechanically. Both diode inputs also came off the SAME
+  // cluster +12V rail, so there was no cross-source back-feed to block
+  // (unlike the hazard/turn/park diodes, which genuinely OR different
+  // supplies). Removing them also drops a ~0.4 V Schottky forward drop from
+  // the ~2 A panel-illumination supply (the d-instr-or-* were 1N5822 power
+  // Schottkys precisely because the ON wire carries the lamp current) — the
+  // panel lights get slightly brighter. Rewired: sw-instr.dim → sw3.pin-2
+  // direct; sw-heaterfan.low → sw3.pin-6 (gate) + sw3.pin-9 (RISCALD) direct
+  // (see wires.ts w-sw3-int-2/-6/-9). PHYSICAL-TODO carries the
+  // non-cumulative-replacement-switch caveat.
   // d-foot-pump-iso DROPPED 2026-06-01 — washer architecture simplified;
   // foot pump no longer interlocks with the wiper motor's 53a self-park
   // terminal, so the back-feed isolation diode is no longer needed. The

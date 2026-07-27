@@ -131,7 +131,7 @@ exports[`module-diagram topology — per-module snapshots > dashboard 1`] = `
     {
       "a": "firewall",
       "b": "sw-horn",
-      "wireCount": 1,
+      "wireCount": 2,
     },
     {
       "a": "firewall",
@@ -161,7 +161,7 @@ exports[`module-diagram topology — per-module snapshots > dashboard 1`] = `
     {
       "a": "instr-pwm",
       "b": "sw3",
-      "wireCount": 2,
+      "wireCount": 1,
     },
     {
       "a": "int-light",
@@ -187,11 +187,6 @@ exports[`module-diagram topology — per-module snapshots > dashboard 1`] = `
       "a": "sw-hazard",
       "b": "sw-turn",
       "wireCount": 2,
-    },
-    {
-      "a": "sw-headlight",
-      "b": "sw-horn",
-      "wireCount": 1,
     },
     {
       "a": "sw-headlight",
@@ -526,6 +521,16 @@ exports[`module-diagram topology — per-module snapshots > front-clip 1`] = `
     },
     {
       "external": false,
+      "id": "fog-l",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "fog-r",
+      "role": "device",
+    },
+    {
+      "external": false,
       "id": "hl-L",
       "role": "device",
     },
@@ -581,6 +586,11 @@ exports[`module-diagram topology — per-module snapshots > front-clip 1`] = `
   "pairs": [
     {
       "a": "bh4",
+      "b": "fog-l",
+      "wireCount": 1,
+    },
+    {
+      "a": "bh4",
       "b": "hl-L",
       "wireCount": 2,
     },
@@ -597,7 +607,7 @@ exports[`module-diagram topology — per-module snapshots > front-clip 1`] = `
     {
       "a": "bh4",
       "b": "park-fl",
-      "wireCount": 2,
+      "wireCount": 1,
     },
     {
       "a": "bh4",
@@ -607,6 +617,11 @@ exports[`module-diagram topology — per-module snapshots > front-clip 1`] = `
     {
       "a": "bh4",
       "b": "turn-fr",
+      "wireCount": 1,
+    },
+    {
+      "a": "fog-l",
+      "b": "fog-r",
       "wireCount": 1,
     },
     {
@@ -788,6 +803,16 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
     },
     {
       "external": false,
+      "id": "jct-park-front",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "jct-park-rear",
+      "role": "device",
+    },
+    {
+      "external": false,
       "id": "jct-turn-tell",
       "role": "device",
     },
@@ -798,12 +823,12 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
     },
     {
       "external": false,
-      "id": "pdm",
+      "id": "rtmr-const",
       "role": "block",
     },
     {
       "external": false,
-      "id": "rtmr-const",
+      "id": "rtmr-front",
       "role": "block",
     },
     {
@@ -823,6 +848,11 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
     },
     {
       "external": false,
+      "id": "sw-master",
+      "role": "device",
+    },
+    {
+      "external": false,
       "id": "sw-reverse",
       "role": "device",
     },
@@ -836,13 +866,23 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
   "pairs": [
     {
       "a": "battery",
-      "b": "pdm",
+      "b": "rtmr-const",
+      "wireCount": 2,
+    },
+    {
+      "a": "battery",
+      "b": "rtmr-front",
       "wireCount": 1,
     },
     {
       "a": "battery",
-      "b": "rtmr-const",
-      "wireCount": 2,
+      "b": "sw-master",
+      "wireCount": 1,
+    },
+    {
+      "a": "bh3",
+      "b": "jct-park-rear",
+      "wireCount": 1,
     },
     {
       "a": "bh3",
@@ -852,7 +892,7 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
     {
       "a": "bh3",
       "b": "rtmr-ign",
-      "wireCount": 2,
+      "wireCount": 1,
     },
     {
       "a": "bh3",
@@ -866,8 +906,8 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
     },
     {
       "a": "bh4",
-      "b": "pdm",
-      "wireCount": 4,
+      "b": "jct-park-front",
+      "wireCount": 1,
     },
     {
       "a": "bh4",
@@ -876,8 +916,8 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
     },
     {
       "a": "bh4",
-      "b": "rtmr-ign",
-      "wireCount": 1,
+      "b": "rtmr-front",
+      "wireCount": 5,
     },
     {
       "a": "em1",
@@ -896,6 +936,16 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
     },
     {
       "a": "firewall",
+      "b": "jct-park-front",
+      "wireCount": 1,
+    },
+    {
+      "a": "firewall",
+      "b": "jct-park-rear",
+      "wireCount": 1,
+    },
+    {
+      "a": "firewall",
       "b": "jct-turn-tell",
       "wireCount": 1,
     },
@@ -906,13 +956,13 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
     },
     {
       "a": "firewall",
-      "b": "pdm",
-      "wireCount": 2,
+      "b": "rtmr-const",
+      "wireCount": 9,
     },
     {
       "a": "firewall",
-      "b": "rtmr-const",
-      "wireCount": 8,
+      "b": "rtmr-front",
+      "wireCount": 3,
     },
     {
       "a": "firewall",
@@ -920,14 +970,19 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
       "wireCount": 12,
     },
     {
+      "a": "jct-park-front",
+      "b": "rtmr-ign",
+      "wireCount": 1,
+    },
+    {
+      "a": "jct-park-rear",
+      "b": "rtmr-ign",
+      "wireCount": 1,
+    },
+    {
       "a": "jct-turn-tell",
       "b": "rtmr-const",
       "wireCount": 2,
-    },
-    {
-      "a": "pdm",
-      "b": "rtmr-ign",
-      "wireCount": 1,
     },
     {
       "a": "rtmr-const",
@@ -937,6 +992,11 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
     {
       "a": "rtmr-const",
       "b": "sw-brake",
+      "wireCount": 1,
+    },
+    {
+      "a": "rtmr-front",
+      "b": "rtmr-ign",
       "wireCount": 1,
     },
     {
@@ -1029,7 +1089,7 @@ exports[`module-diagram topology — per-module snapshots > rear-boot 1`] = `
     {
       "a": "bh3",
       "b": "tail-rl",
-      "wireCount": 3,
+      "wireCount": 2,
     },
     {
       "a": "bh3",
@@ -1065,16 +1125,6 @@ exports[`module-diagram topology — per-module snapshots > switch-cluster 1`] =
   "boxes": [
     {
       "external": false,
-      "id": "jct-sw3-fan-or",
-      "role": "device",
-    },
-    {
-      "external": false,
-      "id": "jct-sw3-instr-or",
-      "role": "device",
-    },
-    {
-      "external": false,
       "id": "sw-heaterfan",
       "role": "device",
     },
@@ -1097,26 +1147,6 @@ exports[`module-diagram topology — per-module snapshots > switch-cluster 1`] =
   "grounds": [],
   "pairs": [
     {
-      "a": "jct-sw3-fan-or",
-      "b": "sw-heaterfan",
-      "wireCount": 2,
-    },
-    {
-      "a": "jct-sw3-fan-or",
-      "b": "sw3",
-      "wireCount": 2,
-    },
-    {
-      "a": "jct-sw3-instr-or",
-      "b": "sw-instr",
-      "wireCount": 2,
-    },
-    {
-      "a": "jct-sw3-instr-or",
-      "b": "sw3",
-      "wireCount": 1,
-    },
-    {
       "a": "sw-heaterfan",
       "b": "sw-instr",
       "wireCount": 1,
@@ -1124,7 +1154,7 @@ exports[`module-diagram topology — per-module snapshots > switch-cluster 1`] =
     {
       "a": "sw-heaterfan",
       "b": "sw3",
-      "wireCount": 2,
+      "wireCount": 4,
     },
     {
       "a": "sw-instr",
@@ -1134,7 +1164,7 @@ exports[`module-diagram topology — per-module snapshots > switch-cluster 1`] =
     {
       "a": "sw-instr",
       "b": "sw3",
-      "wireCount": 1,
+      "wireCount": 2,
     },
     {
       "a": "sw-wiper",

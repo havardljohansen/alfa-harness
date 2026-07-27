@@ -40,11 +40,13 @@ export const componentPositions: Record<string, { x: number; y: number }> = {
   // area — the modern "power-distribution corner" of the engine bay. Heavy
   // cables stay short here; only the relay outputs and triggers fan out.
   "battery":     { x: -580, y: 450 },  // LH front-fender well
-  "pdm":         { x: -340, y: 550 },  // Littelfuse HWB18 (headlight PDM), slightly inboard
+  "rtmr-front":  { x: -340, y: 550 },  // Front-clip power centre (non-bussed RTMR — replaced the PDM 2026-07-27), slightly inboard
   "rtmr-const":  { x: -470, y: 560 },  // Bussmann constant-bus RTMR
   "rtmr-ign":    { x: -470, y: 660 },  // Bussmann ignition-bus RTMR (below rtmr-const)
   "gnd-eng":     { x: -400, y: 720 },  // engine-bay HUB ground (on the RTMR plate's M-stud)
   "jct-turn-tell": { x: -420, y: 600 },  // heat-shrink butt-splice in the loom, ~5 cm from the two turn relays in rtmr-const
+  "jct-park-front": { x: -360, y: 640 }, // F5: front parking-lamp OR splice in the engine-bay loom
+  "jct-park-rear":  { x: -360, y: 680 }, // F5: rear tail/park OR splice in the engine-bay loom
   "gnd-front":   { x: -280, y: 480 },  // front-clip chassis ground stud, adjacent
 
   // ----- Engine bay (Y ≈ 800-1700) -----------------------------------------
@@ -97,9 +99,8 @@ export const componentPositions: Record<string, { x: number; y: number }> = {
   // ----- Dashboard (Y ≈ 1900-2150) -----------------------------------------
   // dl connector dropped 2026-05-31 (task #38) — instr-pwm wires direct now
   "instr-pwm":   { x:  -80, y: 1990 }, // small PWM module mounted behind the dash
-  // jct-instr-or REMOVED 2026-06-01 (task #39) — OR moved inside sw3 cluster
-  "jct-sw3-instr-or": { x: -440, y: 2020 }, // OR-junction inside sw3 cluster bracket (instr lights)
-  "jct-sw3-fan-or":   { x: -440, y: 2070 }, // OR-junction inside sw3 cluster bracket (heater fan)
+  // jct-sw3-instr-or + jct-sw3-fan-or REMOVED 2026-07-27 (F1) — the diode-OR
+  // junctions were redundant (cumulative switch already does the OR).
   "gnd-dash":    { x: -450, y: 1960 }, // dash ground hub (steering column boss)
 
   // Instrument cluster — gauges arranged centre-of-dash

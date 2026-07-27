@@ -139,10 +139,10 @@ export const logicalBulkheads: LogicalBulkhead[] = [
     name: "Fan-adapter interface (mates with dashboard loom)",
     zoneA: "dash",
     zoneB: "dash",
-    ways: 4,
+    ways: 3,
     expectedPlugs: 1,
     purpose:
-      "Boundary connector between the dashboard loom and the heater-fan adapter. The heater fan + adapter live ON the cabin side of the firewall (the heater box is mounted to the firewall from the inside), so fc mates with the dashboard loom — moved 2026-05-31 from a direct engine-loom interface to a dash-loom interface. Cross-firewall traffic (fan power feed from rly-fan in the engine bay) rides the dashboard loom across bh2 to reach fc. Aptiv 4-way GT 280 sealed pair (male 13521461 / female 13521459) — same in-family as the existing bulkhead plugs, uses the same GT 280 terminals + seals you already own. 4 pins fixed on the chassis side regardless of which fan variant is used: pin 1 = gated 12V (~15 A from Bussmann rly-fan); pin 2 = ground (carries motor return + coil ground); pin 3 = HIGH-position signal (low current); pin 4 = LOW-position signal (low current). Today's adapter (3-wire fan = GND + HIGH winding + LOW winding) contains a single SPDT and uses pins 1/2/3 — pin 4 is provisioned for forward-compat with a future 4-wire smart fan. Swapping to a 2-wire fan: build an adapter using only pins 1+2 and capping 3+4. 4-way TPA (15430898 grey) is optional but recommended for vibration. PNs sourced via Custom Connector Kits 2026-05-29; verify in person before crimping.",
+      "Boundary connector between the dashboard loom and the heater-fan adapter. The heater fan + adapter live ON the cabin side of the firewall (the heater box is mounted to the firewall from the inside), so fc mates with the dashboard loom — moved 2026-05-31 from a direct engine-loom interface to a dash-loom interface. Cross-firewall traffic (fan power feed from rly-fan in the engine bay) rides the dashboard loom across bh2 to reach fc. 3-way GT 280 sealed pair — same in-family as the existing bulkhead plugs, uses the same GT 280 terminals + seals you already own. 3 pins on the chassis side: pin 1 = gated 12V (~15 A from Bussmann rly-fan); pin 2 = ground (motor return + coil ground); pin 3 = HIGH-position signal (low current). Today's adapter (3-wire fan = GND + HIGH winding + LOW winding) contains a single SPDT: LOW is the SPDT's default position (absence of the pin-3 HIGH signal), so no separate LOW-signal pin is needed. Reduced from 4-pin to 3-pin 2026-06-01 (the speculative pin-4 LOW/4-wire-smart-fan provision was dropped); connector def + BOM reconciled to 3-way 2026-07-27 (F3). Swapping to a 2-wire fan: build an adapter using only pins 1+2 and capping pin 3. TPA optional but recommended for vibration. PN PHYSICAL-TODO: confirm an exact 3-way GT 280 sealed PN with a high-current terminal + cable seal for pin 1 before crimping.",
   },
   {
     id: "g-tach-c",
@@ -282,8 +282,9 @@ const GT280_PN: Record<number, { m: string; f: string }> = {
   12: { m: "15326915", f: "15326910" },
 };
 const SIZE_USE: Record<number, string> = {
-  2: "Service-break connectors at engine-bay devices (brake switch, O2, senders, fuel pump, reverse switch) + spares for front turn signals + side repeaters — 11 pairs total. Lets you unplug + replace any of these without cutting/recrimping.",
-  4: "FC fan-adapter boundary (verified via Custom Connector Kits 2026-05-29). DL dim-adapter boundary was also 4-way GT 280 until 2026-05-30 — moved to GT 150 (signal only) because the GT 280 sealed 4-way is stocked out at Mouser and DL doesn't need the heavier family.",
+  2: "Service-break connectors at engine-bay devices (brake switch, fuel pump, reverse switch) + spares for front turn signals + side repeaters. Lets you unplug + replace any of these without cutting/recrimping. (snd-temp's 2-way dropped 2026-07-27 F6 — sender is case-grounded behind em1.)",
+  3: "FC fan-adapter boundary (3-way GT 280 — reduced from 4-way 2026-07-27 F3; the speculative pin-4 LOW/4-wire-smart-fan provision was dropped). PN TBD — confirm an exact 3-way GT 280 sealed pair with a high-current terminal + seal for pin 1 (see fc note / PHYSICAL-TODO).",
+  4: "(unused since 2026-07-27 — the FC fan-adapter boundary moved to 3-way GT 280 (F3), and the DL dim-adapter boundary was dropped 2026-05-31. No 4-way GT 280 in the build now.)",
   6: "Speedo + tach gauge plugs (1 cavity blanked)",
   8: "(unused after Veglia bi-metal fuel-gauge refactor 2026-05-31 — BH3 bumped from 8-way to 12-way to fit the extra fuel-loop wire. The owned 8-way pair (15326655/54) is now a spare. BH4 also uses 12-way per existing config.)",
   10: "(unused — bh1 was 2× 10-way until 2026-05-31, bumped to 2× 12-way to fit wiper outputs + future washer-pump output. Owned 10-way pair kept as spare.)",
@@ -328,9 +329,9 @@ export const connectorBom: ConnectorBuy[] = (() => {
   }
   need.set(6, (need.get(6) ?? 0) + 2); // two device-side gauge 6-ways
   need.set(12, (need.get(12) ?? 0) + 1); // EM1 engine-bay boundary (12-way): pin-level model in components.ts, no longer auto-derived via via:em1 since the refactor 2026-05-29. Manual +1 keeps the connector BOM accurate.
-  need.set(4, (need.get(4) ?? 0) + 1); // FC fan-adapter boundary (4-way): pin-level model in components.ts; wires terminate AT fc rather than passing via, so the auto-derivation misses it. Manual +1 keeps the connector BOM accurate (added 2026-05-29).
+  need.set(3, (need.get(3) ?? 0) + 1); // FC fan-adapter boundary (3-way GT 280): pin-level model in components.ts; wires terminate AT fc rather than passing via, so the auto-derivation misses it. Manual +1 keeps the connector BOM accurate. Was 4-way; reconciled to 3-way 2026-07-27 (F3) — the fc component + connector are both 3-pin now.
   // dl (4-way) dropped 2026-05-31 — dim-adapter sub-module gone.
-  need.set(2, (need.get(2) ?? 0) + 4); // Service-break 2-way GT 280 (×4 build): sw-brake, snd-temp, sw-reverse, fuel-pump. True 2-wire devices.
+  need.set(2, (need.get(2) ?? 0) + 3); // Service-break 2-way GT 280 (×3 build): sw-brake, sw-reverse, fuel-pump. snd-temp's 2-way DROPPED 2026-07-27 (F6): it's a 1-wire case-grounded sender BEHIND em1, and engine-nord explicitly decided no inline service-breaks at engine sensors (the whole pigtail unplugs at em1) — so a 2-way for a 1-wire device there was a contradiction. sw-brake/sw-reverse are 2-terminal switches that could also lose their 2-ways (they disconnect at their own spades), but their under-car sealed breaks are defensible — kept for now.
   const mk = (p: string) => ({ mfgPn: p, mouserPn: `829-${p}`, url: mouserUrl(p) });
   return [...need.keys()]
     .sort((a, b) => b - a)
@@ -344,8 +345,8 @@ export const connectorBom: ConnectorBuy[] = (() => {
         pairsOwned,
         pairsToBuy: Math.max(0, pairsNeeded - pairsOwned),
         use: SIZE_USE[ways] ?? "",
-        male: mk(pn.m),
-        female: mk(pn.f),
+        male: pn ? mk(pn.m) : { mfgPn: `TBD (${ways}-way GT 280 sealed male)`, mouserPn: "", url: "" },
+        female: pn ? mk(pn.f) : { mfgPn: `TBD (${ways}-way GT 280 sealed female)`, mouserPn: "", url: "" },
       };
     });
 })();

@@ -123,10 +123,15 @@ describe("model integrity", () => {
       // (flasher.49 ↔ rtmr-const.BUS). See the flasher-cavity describe block.
       "flasher.49",
       // Spare fuse positions — documented as future / reserved in fuses.ts.
-      "pdm.f-pdm-5",        // Spare / future front fog
-      "rtmr-const.f-con-7", // Spare (was cigar lighter, removed)
-      "rtmr-const.f-con-8", // Spare (was flasher feed, freed when flasher moved into cavity 5)
-      "rtmr-ign.f-ign-4",   // Spare (was Turn-signal coil select, freed when sw-turn moved to share f-ign-9 via dash-internal jumper, 2026-05-31)
+      // Front RTMR spare fuse ways (10-way block, 5 active + 5 spare) — the
+      // non-bussed RTMR replaced the PDM 2026-07-27, so more headroom than the
+      // PDM's single spare. Reserved for the future rad-fan (H3) etc.
+      "rtmr-front.f-front-6", "rtmr-front.f-front-7", "rtmr-front.f-front-8",
+      "rtmr-front.f-front-9", "rtmr-front.f-front-10",
+      // f-con-7 (H1 ign-switch feed), f-con-8 (M3 horn trigger feed) and
+      // f-ign-4 (M2 washer feed) are NO LONGER spares — each was activated
+      // 2026-07-27 and is now reached by a wire, so none may be an allowed
+      // orphan. (f-con-8 was the flasher-feed spare; f-ign-4 the turn-coil-select spare.)
       // EM1 spare pins (no engine uses them; reserved for future expansion)
       "em1.pin-3",          // Was tach signal; both engines drive tach mechanically (cable). Pin reserved spare in case of future electric-tach upgrade.
       "em1.pin-12",         // Sealed spare on both engine modules (O2 is chassis-side, doesn't need an EM1 pin).
@@ -144,6 +149,7 @@ describe("model integrity", () => {
       // (Each lamp HOUSING gets a single ground bond at its mount; the
       // individual lamp grounds inside the housing share it.)
       "park-fl.g", "park-fr.g",       // Front parking lamps — grounded via housing (shared with side repeater housing)
+      "fog-l.g", "fog-r.g",           // Front fog lamps — grounded via housing to the front-clip sheet metal (same pattern as the parking lamps)
       "turn-fl.g", "turn-fr.g",       // Front turn lamps — grounded via housing (shared with park-f housing)
       "turn-rl.g", "turn-rr.g",       // Rear turn lamps — grounded via housing (shared with tail-r housing, already wired via w-tail-L-gnd / w-tail-R-gnd)
       "reverse.g",                    // Reverse lamp — grounded via its mount in the rear panel (close to gnd-rear stud)
@@ -217,7 +223,7 @@ describe("model integrity", () => {
     // new cable is added, justify it here.
     const ALLOWED_DIRECT_CABLES = new Set([
       "w-bat-main",     // battery + → rtmr-const stud (heavy MIDI-fused main feed)
-      "w-pdm-main",     // battery + → pdm stud (heavy MIDI-fused PDM feed)
+      "w-front-main",   // battery + → front-RTMR stud (heavy MIDI-fused feed; was w-pdm-main → the PDM)
       "w-bat-gnd",      // battery − → gnd-eng (heavy ground bond)
       "w-gnd-front",    // gnd-front → gnd-eng (heavy ground trunk, separate cable along chassis)
       "w-gnd-dash",     // gnd-dash → gnd-eng (heavy ground trunk through BH1 area but as a separate dedicated cable)
@@ -241,22 +247,18 @@ describe("model integrity", () => {
       // dash-internal jumpers — sw-instr → instr-pwm directly, then PWM
       // output daisies through every gauge .ill terminal.
       "w-instr-on",           // sw3.pin-2 → instr-pwm.on (OR'd ON signal, cluster → dash)
-      "w-instr-brt",          // sw3.pin-3 → instr-pwm.brt (BRIGHT-override, cluster → dash)
       // sw3 cluster — housing-internal jumpers (2026-06-01)
       "w-sw3-int-1",          // sw3.pin-1 → sw-wiper.in (rail entry)
-      "w-sw3-int-3",          // sw3.pin-3 → sw-instr.bright (direct BRIGHT tap)
+      "w-sw3-int-3",          // sw3.pin-3 → sw-instr.fog (direct fog-detent tap; 2026-07-27 was the BRIGHT tap)
       "w-sw3-int-4",          // sw3.pin-4 → sw-wiper.low
       "w-sw3-int-5",          // sw3.pin-5 → sw-wiper.high
       "w-sw3-int-7",          // sw3.pin-7 → sw-heaterfan.high (direct HIGH tap)
       "w-sw3-int-8",          // sw3.pin-8 → sw-heaterfan.in (rail exit)
-      // sw3 cluster — diode-OR junction wires (cluster-internal)
-      "w-sw3-or-instr-dim",   // sw-instr.dim → jct-sw3-instr-or.in-dim (with diode)
-      "w-sw3-or-instr-brt",   // sw-instr.bright → jct-sw3-instr-or.in-brt (with diode)
-      "w-sw3-or-instr-out",   // jct-sw3-instr-or.out → sw3.pin-2
-      "w-sw3-or-fan-hi",      // sw-heaterfan.high → jct-sw3-fan-or.in-hi (with diode)
-      "w-sw3-or-fan-lo",      // sw-heaterfan.low → jct-sw3-fan-or.in-lo (with diode)
-      "w-sw3-or-fan-gate",    // jct-sw3-fan-or.out-gate → sw3.pin-6
-      "w-sw3-or-fan-riscald", // jct-sw3-fan-or.out-riscald → sw3.pin-9
+      // sw3 cluster — direct first-detent jumpers (F1 2026-07-27 replaced the
+      // diode-OR junctions; the cumulative switch already does the OR)
+      "w-sw3-int-2",          // sw3.pin-2 → sw-instr.dim (Inst ON, direct)
+      "w-sw3-int-6",          // sw3.pin-6 → sw-heaterfan.low (fan gate, direct)
+      "w-sw3-int-9",          // sw3.pin-9 → sw-heaterfan.low (RISCALD, direct)
       "w-foot-wiper-trg",     // wa.pin-3 → sw3.pin-10 (foot-pump → wiper trigger, dashboard loom)
       "w-sw3-int-10",         // sw3.pin-10 → sw-wiper.low (cluster-internal merge)
       "w-ill-out",            // instr-pwm.out → g-tach.ill (PWM output to first gauge — tach is closest to the PWM mount)
@@ -487,7 +489,11 @@ describe("model integrity", () => {
       // --- Bus studs (M6 ring-terminal stacks, not single-wire cavities) ---
       "rtmr-const.BUS", "rtmr-const.RELAY-BUS",
       "rtmr-ign.BUS", "rtmr-ign.RELAY-BUS",
-      "pdm.BUS",
+      // rtmr-front is the NON-bussed 15305-4-0-4 — it has NO stud. rtmr-front.BUS
+      // is a LOGICAL constant-feed splice node: the 40 A MIDI feed lands as a
+      // sealed Y-splice into individual cavity pigtails (rly-high.30 + rly-fog.30),
+      // so the multi-wire count at this node is the splice, not a stud stack.
+      "rtmr-front.BUS",
       // --- Connector pins where chassis-side + device-side both terminate
       //     at the same logical pin but in physically DIFFERENT cavities
       //     (the mating pair has two cavities per pin number) ---
@@ -527,11 +533,17 @@ describe("model integrity", () => {
       //     distribution post / junction BEFORE production. Track in
       //     FUSE-RELAY-LAYOUT.md § Future cleanup. These entries unblock
       //     CI today; removing them progressively forces the cleanup. ---
-      "rtmr-ign.f-ign-5", // 1-to-4 fanout (wiper-LOW common + wiper-HIGH common + washer relay common + washer coil +12V). Needs external M6 distribution post next to the Bussmann.
-      "rtmr-ign.f-ign-8", // 1-to-2 (fuel-relay trigger + fuel-relay common). Could combine via a short jumper or distribution post.
+      "rtmr-ign.f-ign-5", // 1-to-2 fanout (wiper-LOW common + wiper-HIGH common). Washer feed moved off to f-ign-4 (design review M2, 2026-07-27) — was a 1-to-4. Could still combine the two wiper commons via a short jumper.
+      // rtmr-ign.f-ign-8 removed from the pigtail list 2026-07-27 (M4): rly-fuel
+      // was deleted, so f-ign-8 now feeds the pump with a single wire (w-fuel-feed)
+      // — no longer a fanout.
       "rtmr-ign.f-ign-10", // 1-to-2 (front position + rear-L position). Same.
       "rtmr-const.f-con-2", // 1-to-2 (horn-relay 30 + sw-horn dashboard feed via w-horn-btn-feed). Could be a short Y-splice OR a distribution-post entry.
-      "rly-fan.85", // 1-to-3 trigger (sw-heaterfan.high + sw-heaterfan.low via diode-OR + the RISCALD tell-tale tap). Could become a small junction OR move RISCALD to tap a different point.
+      // rly-fan.85 removed from the pigtail list 2026-07-27 (F1): the fan
+      // diode-OR was deleted, so rly-fan.85 now takes a single wire (w-fan-trg
+      // from sw3.pin-6) — no longer a fanout. The 2-wire node is now
+      // sw-heaterfan.low's vintage spade (w-sw3-int-6 gate + w-sw3-int-9
+      // RISCALD), which natively holds 2 wires.
       "rly-turnL.30", "rly-turnL.87", "rly-turnR.87", // RTMR back-panel jumpers + load outputs. Each is a short cavity-to-cavity jumper across the back of the Bussmann; sometimes 3 wires sharing one cavity. May need junctions OR distribution-post cleanup.
     ]);
 
@@ -705,13 +717,13 @@ describe("model integrity", () => {
       { at: "sw3.pin-1", otherEnd: "rtmr-ign.f-ign-9",        role: "sw3 pin-1: +12V in from ignition fuse" },
       { at: "sw3.pin-1", otherEnd: "sw-wiper.in",             role: "sw3 pin-1: cluster +12V rail entry (housing jumper)" },
 
-      // pin-2: Inst ON (OR'd) — loom to PWM, cluster from OR-junction
+      // pin-2: Inst ON — loom to PWM, cluster direct from sw-instr.dim (F1)
       { at: "sw3.pin-2", otherEnd: "instr-pwm.on",            role: "sw3 pin-2: Inst ON → PWM" },
-      { at: "sw3.pin-2", otherEnd: "jct-sw3-instr-or.out",    role: "sw3 pin-2: from cluster-internal OR-junction" },
+      { at: "sw3.pin-2", otherEnd: "sw-instr.dim",            role: "sw3 pin-2: direct from sw-instr.dim (first-detent contact, no diode)" },
 
-      // pin-3: Inst BRIGHT-only — loom to PWM, cluster direct tap on sw-instr.bright
-      { at: "sw3.pin-3", otherEnd: "instr-pwm.brt",           role: "sw3 pin-3: BRIGHT-only → PWM" },
-      { at: "sw3.pin-3", otherEnd: "sw-instr.bright",         role: "sw3 pin-3: direct tap on sw-instr.bright (no diode)" },
+      // pin-3: Fog trigger (top detent) — loom via bh2 to fog relay coil, cluster direct tap on sw-instr.fog
+      { at: "sw3.pin-3", otherEnd: "rly-fog.86",              role: "sw3 pin-3: fog trigger → rly-fog.86 via bh2" },
+      { at: "sw3.pin-3", otherEnd: "sw-instr.fog",            role: "sw3 pin-3: direct tap on sw-instr.fog (no diode)" },
 
       // pin-4: Wiper LOW — loom via bh2 to relay coil, cluster direct from switch
       { at: "sw3.pin-4", otherEnd: "rly-wlow.85",             role: "sw3 pin-4: Wiper LOW → rly-wlow.85 via bh2" },
@@ -721,9 +733,9 @@ describe("model integrity", () => {
       { at: "sw3.pin-5", otherEnd: "rly-whigh.85",            role: "sw3 pin-5: Wiper HIGH → rly-whigh.85 via bh2" },
       { at: "sw3.pin-5", otherEnd: "sw-wiper.high",           role: "sw3 pin-5: direct from sw-wiper.high" },
 
-      // pin-6: Heater fan OR'd gate — loom via bh2 to gate relay coil, cluster from OR-junction
+      // pin-6: Heater fan gate — loom via bh2 to gate relay coil, cluster direct from sw-heaterfan.low (F1)
       { at: "sw3.pin-6", otherEnd: "rly-fan.85",              role: "sw3 pin-6: gate trigger → rly-fan.85 via bh2" },
-      { at: "sw3.pin-6", otherEnd: "jct-sw3-fan-or.out-gate", role: "sw3 pin-6: from cluster-internal fan OR-junction (gate output)" },
+      { at: "sw3.pin-6", otherEnd: "sw-heaterfan.low",        role: "sw3 pin-6: direct from sw-heaterfan.low (first-detent contact, no diode)" },
 
       // pin-7: Heater fan HIGH-only — loom to fc.pin-3 (dash-side), cluster direct from sw-heaterfan.high
       { at: "sw3.pin-7", otherEnd: "fc.pin-3",                role: "sw3 pin-7: HIGH-only → fan-adapter SPDT" },
@@ -733,9 +745,9 @@ describe("model integrity", () => {
       { at: "sw3.pin-8", otherEnd: "sw-turn.in",              role: "sw3 pin-8: +12V out → sw-turn.in (column-mounted)" },
       { at: "sw3.pin-8", otherEnd: "sw-heaterfan.in",         role: "sw3 pin-8: cluster +12V rail exit point" },
 
-      // pin-9: RISCALD signal — loom to speedo (dash-only), cluster from same fan OR-junction
+      // pin-9: RISCALD signal — loom to speedo (dash-only), cluster direct from sw-heaterfan.low (F1, same node as pin-6 gate)
       { at: "sw3.pin-9", otherEnd: "g-speedo-c.pin-3",        role: "sw3 pin-9: RISCALD → g-speedo-c.pin-3 (dash-only)" },
-      { at: "sw3.pin-9", otherEnd: "jct-sw3-fan-or.out-riscald", role: "sw3 pin-9: from cluster-internal fan OR-junction (RISCALD output, same node as out-gate)" },
+      { at: "sw3.pin-9", otherEnd: "sw-heaterfan.low",        role: "sw3 pin-9: direct from sw-heaterfan.low (second spade wire, same node as pin-6)" },
 
       // pin-10: Foot-pump → wiper-LOW trigger merge — loom from wa.pin-3, cluster to sw-wiper.low spade
       { at: "sw3.pin-10", otherEnd: "wa.pin-3",               role: "sw3 pin-10: foot-pump trigger in from washer-adapter module" },
@@ -916,15 +928,18 @@ describe("flasher cavity refinement (rtmr-const cavity 5, Bussmann NO-762-LED)",
     expect(r.ground.has("flasher.31"), "flasher.31 must be in the ground set — confirms w-flasher-gnd routes to a real ground node").toBe(true);
   });
 
-  it("f-con-8 is freed (ratingA 0 and marked future) — no longer on the c-turn power path", () => {
-    // Failure mode: someone reads f-con-8 as 'Flasher constant feed', sees
-    // its rating non-zero, and starts wiring something through it again
-    // thinking it's load-bearing for turn signals.
+  it("f-con-8 is the horn-button trigger feed — NOT on the c-turn power path", () => {
+    // History: f-con-8 was the flasher-feed spare (freed 2026-05-28 when the
+    // flasher moved into cavity 5). Since 2026-07-27 (design review M3) it's
+    // the horn button's OWN trigger fuse — so the column-routed horn wire can
+    // no longer blow the headlight fuse (f-con-5) and kill all headlights.
+    // Failure mode this still guards: nobody should wire a turn-signal load
+    // through f-con-8 (that path belongs to the flasher pass-through).
     const f = fuses.find((x) => x.id === "f-con-8");
     expect(f).toBeDefined();
-    expect(f!.ratingA, "f-con-8 should be 0 (freed when flasher moved into cavity 5)").toBe(0);
-    expect(f!.future, "f-con-8 should be marked future/spare").toBe(true);
-    expect(f!.circuit, "f-con-8 should no longer claim c-turn").not.toBe("c-turn");
+    expect(f!.circuit, "f-con-8 is now the horn trigger feed (c-horn)").toBe("c-horn");
+    expect(f!.circuit, "f-con-8 must NOT claim c-turn").not.toBe("c-turn");
+    expect(f!.ratingA, "f-con-8 is active (5 A horn trigger), no longer a 0 A spare").toBeGreaterThan(0);
   });
 
   it("rtmr-const has exactly 4 in-cavity NON-future relays + the flasher = 5 cavities filled", () => {

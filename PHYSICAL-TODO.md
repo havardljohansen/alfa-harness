@@ -269,6 +269,76 @@ with LED draws ~10-20% of these numbers, well within the existing margins.
 
 ## Switch wiring / pinout verifications
 
+### `[x]` Cluster switches = Lucas 31788 (57SA) — terminal map verified on the bench 2026-06-21
+**What:** the three 3-way cluster switches (sw-wiper / sw-instr / sw-heaterfan)
+are Lucas **31788** (57SA) toggles: 3-position **Off / On-A / On-A+B**
+(CUMULATIVE — the first output stays live when the second is added), 10 A,
+6.3 mm (250-series) blade tags, 13 mm panel hole.
+
+**Verified map** (ohm'd through each detent, one probe parked on terminal 1):
+
+| Lever | 1 / 7 | 3 / 4 | 5 / 6 | 8 |
+|---|---|---|---|---|
+| Off   | feed  | –     | ●     | – |
+| On-1  | feed  | ●     | ●     | – |
+| On-2  | feed  | ●     | –     | ● |
+
+- **1 / 7** = feed pair (two blades on one internal node — feed in on 1,
+  jumper the cluster +12 rail switch-to-switch off 7).
+- **3 / 4** = make contact → first output, **stays live at On-2** (the "A").
+  → wire as `low` / `dim`.
+- **8** = second output, On-2 only (the "B"). → wire as `high` / `bright`.
+- **5 / 6** = changeover partner of 8 (live Off + On-1) — **unused**.
+- No separate illumination lamp on this switch — every probed terminal is a
+  switch contact. (The web's "terminal 4 = lamp ground" describes a
+  DIFFERENT illuminated 31788 variant; it does NOT match this switch.)
+
+**Wire / terminals:** 0.75 mm²/18 AWG signal wire into 250-series (6.3 mm)
+faston receptacles (Mouser 571-170187-2, rated 22–18 AWG — 18 AWG is the top
+of the range; 50 owned). NOT the 187/4.8 mm fastons.
+
+**Model:** sw-wiper / sw-instr / sw-heaterfan terminal descriptions + notes
+updated 2026-06-21; switch-cluster build sheet updated (10-way SW3 + 250-series
+spades). sw-instr + sw-heaterfan positions made cumulative — the cluster
+diode-OR absorbs it with no wiring change. Wiper is the exception, below.
+
+### `[ ]` Wiper exclusivity — cumulative switch needs the rly-whigh speed-select cascade
+**Why:** the Lucas 31788 is CUMULATIVE, so at On-2 (High) terminal 3/4 (low)
+STAYS live alongside terminal 8 (high). With the model's current
+two-independent-coil wiring (sw-wiper.low→rly-wlow, sw-wiper.high→rly-whigh)
+that energises BOTH relays at High → motor 53 (low) AND 53b (high) fed
+together, which you don't want on a 2-speed Bosch motor. sw-instr +
+sw-heaterfan don't have this problem: their downstream loads only need the
+first-detent "on in either detent" signal (dim/low → PWM.on / fan gate) plus
+a separate top-detent signal (fog / fan-HIGH select), so the cumulative
+action is harmless — which is exactly why the F1 simplification (2026-07-27)
+could DELETE their diode-OR junctions as redundant. **F1 caveat:** those two
+now rely on the switch being CUMULATIVE (the first-detent contact hot in both
+positions). If you ever fit a NON-cumulative replacement switch, panel lights
+would drop out at the fog detent and the fan gate would drop at HIGH — re-add
+a diode-OR (or pick a cumulative switch). The bench-verified Lucas 31788 is
+cumulative, so this is a note for a future part swap, not a today problem.
+
+**The fix (no new parts — cascade the two existing SPDT relays):**
+- rly-wlow = "wipers running" — coil from sw-wiper.low (3/4, live in both
+  detents). 30 ← ign bus, 87 (NO) → rly-whigh.30, 87a (NC) → motor 53a (park).
+- rly-whigh = "speed select" — coil from sw-wiper.high (8, On-2 only).
+  30 ← rly-wlow.87, 87a (NC) → motor 53 (low run), 87 (NO) → motor 53b (high).
+
+Result: Off → park (53a); On-1 → rly-wlow only → motor 53 (low); On-2 → both
+coils → rly-whigh diverts to 53b and low drops → exclusive HIGH. The SWITCH
+wiring is unchanged (in→1, low→3/4, high→8); only the engine-bay relay output
+wiring + rly-whigh's role change. Both stay SPDT.
+
+**Status:** ✅ RESOLVED 2026-07-27 (design review L5) — the cascade is wired into
+the model. `sw-wiper` "High" now closes BOTH low+high (cumulative, matching the
+real switch); `rly-wlow.87` → `rly-whigh.30`; `rly-whigh` NC(87a)→53 / NO(87)→53b;
+the old `w-whigh-30` feed is deleted, `w-wlow-out` became `w-wlow-to-whigh`, and a
+new `w-whigh-nc-low` carries the low run. Scenario `wipers-high` now asserts
+EXCLUSIVE high (53b live, 53 dead). Both relays stay SPDT — no inventory change.
+Physical check remaining: confirm your Bosch motor's 53/53a/53b terminal
+assignment matches the model (see the terminal-colours item below).
+
 ### `[ ]` Wiper motor terminal colours at 53 / 53a / 53b
 **Why:** we committed to `w-wpark-out: White/Black` (53a, park) and
 `w-whigh-out: Red` (53b, high) based on Bosch convention. Your motor might
@@ -277,10 +347,56 @@ differ.
 **How to check:** open the wiper motor connector; note which wire colour goes
 to which terminal number.
 
-### `[ ]` Flasher unit pinout (49 / 49a / 31 / C)
+### `[ ]` Flasher cavity 5 — physical clearance under the RTMR cover (added 2026-06-14)
+**Why:** the model treats the flasher as a 1:1 drop-in for a standard
+ISO-280 micro relay (`components.ts:957`, `modules.ts:113`). The EP29-style
+form factor measures ~26.4 mm × 47 mm — width is normal for the ISO-280
+family but total height (body + spades) sits at the upper bound of the
+standard envelope. The Bussmann NO-762-LED is the same size class
+(Bussmann designed it to fit their own RTMR cavities, so it'll clear the
+Bussmann cover by definition); the GM EP29 LED equivalent may be slightly
+taller.
+
+**How to check:**
+1. With cavity 5 populated by the flasher, snap the RTMR cover on. If it
+   bottoms against the flasher top or sits proud, clearance is short.
+2. If the cover doesn't fit cleanly: either leave it off cavity 5 (notch
+   the cover above that one cavity), or fall back to the Bussmann NO-762-LED
+   which is guaranteed to fit.
+3. Check wire bend at the flasher spades — cavity 30, 87, 85 wires need
+   slack at the back of the RTMR to come off the pins without strain. A
+   taller flasher pushes the spade-to-wire transition lower into the loom.
+
+If the cover ends up notched, document the modification so future-you
+remembers the cavity-5 relay can't be a standard ISO-280 swap-in for the
+flasher without choosing a flasher that fits the unmodified cover.
+
+### `[ ]` Flasher unit pinout (49 / 49a / 31 / C) — Bussmann NO-762-LED label decode + cavity orientation
 **Why:** the model assumes 49=input from constant, 49a=flashed output, 31=ground,
-C=tell-tale. Confirm against your physical flasher (Italian period flashers
-sometimes used non-standard pin labels).
+C=tell-tale. The Bussmann NO-762-LED uses the DIN 72552 short labels
+(confirmed via product photo 2026-06-14):
+
+| Bussmann label | DIN | Our cavity 5 wire |
+|---|---|---|
+| **+** | 49 | cavity 30 = +12 constant bus |
+| **L** | 49a | cavity 87 = output to turn-relay commons |
+| **−** | 31 | cavity 85 = ground via `w-flasher-gnd` |
+| **S** | C / 31b | **unused** (pilot/tell-tale; dash green arrows are tapped off the turn-relay outputs instead) |
+
+The label layout on the body is asymmetric — first row: lone center "−";
+second row: "+", "S", "L". Pin pattern is one-pin-then-three, not the
+symmetric 4-pin grid of a standard ISO-280 relay.
+
+**How to check (before powering up):** dry-fit the flasher into rtmr-const
+cavity 5 and verify by eye that the "−" pin lands in the cavity-85 position
+and "+" lands in cavity-30. The body keying should only allow one
+orientation, but the rtmr-const cavity layout follows ISO-280 micro-relay
+convention (85/86/30/87 in a fixed quadrant pattern) and the flasher's
+asymmetric pin pattern is forced by its body shape — so check that the two
+align. If they don't, the flasher must NOT be jammed in: rotate 180° and
+re-check, or reseat in a different cavity if cavity 5's keying is wrong.
+Powering up with "+12" on the ground pin will destroy the flasher
+immediately.
 
 ### `[ ]` Horn relay common colour (factory)
 **Why:** `w-horn-30` is set to Violet to match the heavy horn wire convention,
@@ -299,30 +415,42 @@ diagram or the actual loom remnant.
 
 ### Battery location (DECIDED)
 **Front of engine compartment, driver (LEFT) side, close to the radiator.**
-Drives the PDM + RTMR mounting cluster decisions below.
+Drives the 3-RTMR mounting cluster decisions below.
 
-### `[ ]` PDM physical mount point — within the front-left cluster
-**Why:** PDM is ~150 × 100 × 50 mm, IP69K, 100 A. With battery front-left,
-mounting the PDM in the same area keeps the heavy battery → PDM feed cable
-short (low voltage drop on headlamp current) AND keeps the beam-output wires
-short to the LH headlight. The RH headlight gets ~1 m cross-front run via
-the radiator support (already accounted for in `w-hl-lo-R` / `w-hl-hi-R`).
+### `[ ]` Front RTMR (15305-4-0-4) mount + population — within the front-left cluster
+**Why:** the owned NON-bussed 15305-4-0-4 REPLACED the PDM 2026-07-27 and
+lives in the SAME front-left cluster (co-located with the two bussed RTMRs,
+user-confirmed) — NOT at the exposed front clip. It feeds the front lamps via
+BH4 exactly as the PDM did (beam/fog outputs cross BH4; the RH headlight keeps
+its ~1 m cross-front run via `w-hl-lo-R` / `w-hl-hi-R`).
 
-**How to check:** identify a flat patch of inner-fender or front-cross-member
-sheet metal close to the battery + reachable from BH4. Photograph candidates.
+**Build detail to honour (from the 2026-07-27 sourcing check):**
+- The `-4` has NO input stud — land the 40 A MIDI constant feed as a sealed
+  Y-splice feeding rly-high.30 + rly-fog.30 pigtails; each beam relay output
+  also needs a short Y-splice (rly-low.87 → f-front-1 + f-front-2, etc.).
+- Populate cavities with existing MP-280 sealed terminal stock (no new order);
+  **plug EVERY unused cavity** (Aptiv 12010300) — IP66 depends on it (5 spare
+  fuse ways + 2 spare relay cavities to plug).
+- **Mount TERMINALS-DOWN** — deep relay cover has no Gore vent → condensation.
+- **#10-32 English mounting screws** — NOT the metric M5 of the other two.
 
-### `[ ]` RTMR mounting — both blocks on the left of the engine bay
-**Why:** each RTMR is ~100 × 100 × 60 mm. Mounting both alongside the
-battery and PDM keeps all heavy feeds short:
+**How to check:** identify a flat inner-fender/cross-member patch close to the
+battery + reachable from BH4, room for all three blocks. Photograph candidates.
+
+### `[ ]` RTMR mounting — all THREE blocks on the left of the engine bay
+**Why:** each RTMR is ~100 × 100 × 60 mm. Mounting all three alongside the
+battery keeps the heavy feeds short:
 - `rtmr-const` input stud → battery + (~30 cm)
 - `rtmr-ign` input stud → ign-main relay output → battery + via constant side
+- `rtmr-front` 40 A feed splice → battery + (~30 cm; no stud — Y-splice)
 - `gnd-eng` (battery − hub) → engine-bay ground block (~30 cm)
 
-Commit `0b884be` already recorded the LEFT side decision; this confirms the
-specific area (front-left, alongside battery).
+Commit `0b884be` recorded the LEFT side decision; this confirms the specific
+area (front-left, alongside battery) now holds THREE blocks, not two + a PDM.
 
-**How to check:** confirm there's room for both blocks side-by-side or
-stacked, with input studs accessible for ring-terminal-on-stud connections.
+**How to check:** confirm room for three blocks side-by-side or stacked, studs
++ the front-RTMR feed splice accessible. Remember the mixed screw sizes
+(#10-32 on rtmr-front, M5 on the other two).
 
 ### `[ ]` BH1 / BH2 / BH3 / BH4 bulkhead grommet locations
 **Why:** the factory had specific firewall pass-throughs. Modern Metri-Pack /
@@ -353,7 +481,8 @@ seal/protect afterward.
 
 **Context:** The 3-wire heater fan (GND + HIGH winding + LOW winding) plugs into the chassis loom via a new 4-pin connector `fc`. Behind `fc`, a tiny detachable `fan-adapter` sub-harness houses 1× SPDT relay (`rly-fa`) and the motor itself. The chassis loom carries a single gate relay (`rly-fan` in `rtmr-ign`) and a 2-diode OR (1N4007 × 2) for the gate-coil trigger.
 
-- [x] **fc connector exact PN — RESOLVED 2026-05-29.** Aptiv 4-way GT 280 sealed pair: male **13521461** + female **13521459** + optional grey 4-way TPA **15430898**. Same terminal/seal family as the existing 12-way bulkhead plugs (uses 15304718/19/20-L female, 15304724/30/31-L male, seals 15366065/66/67). NOT in either prior Mouser order — need to add to next order. Verified via Custom Connector Kits product page; confirm in-hand before crimping.
+- [x] **fc connector exact PN — RESOLVED 2026-05-29, AMENDED 2026-06-02.** Aptiv 4-way GT 280 sealed pair: male **15326633** (BLK, replaces earlier-misidentified 13521461 which is actually a 2-way) + female **13521459** (MULTI — only 4-way GT 280 SLD female stocked) + optional grey 4-way TPA **15430898**. Same terminal/seal family as the 12-way bulkhead plugs (uses 15304718/19/20-L female, 15304724/30/31-L male, seals 15366065/66/67).
+- [ ] **fc 4-way dry-fit before crimping (added 2026-06-02).** 15326633 is BLK-coded MALE; 13521459 is MULTI-coded FEMALE. Searches found no BLK 4-way GT 280 SLD female in Aptiv's catalog (Waytek, Custom Connector Kits, EFI Connection, Mouser all show 13521459 as the only stocked 4-way GT 280 SLD female), so the BLK/MULTI asymmetry is likely Aptiv's intent — but the keying must latch in practice. Verify in hand: 15326633 male + 13521459 female should click together with the orange secondary lock engaging. If they don't mate, fallback is to try **15326632** (consecutive-PN BLK female candidate, Octopart-listed but no Mouser stock) and update this entry with the result.
 - [ ] **Confirm fan-motor wire labelling.** Measure resistance between each pair on the 3-wire fan to confirm HIGH and LOW windings:
   - HIGH↔GND should read lower resistance (~0.5–1 Ω, draws ~15 A)
   - LOW↔GND should read higher resistance (~1–2 Ω, draws ~6–10 A)
@@ -403,23 +532,30 @@ stocked out at Mouser, leaving only the unsealed ASM variant.
 above GT 150's ~10 A per-cavity rating. `bh1`–`bh4` STAY GT 280 — the
 main-harness bulkheads stay on the family the existing 12-way stock matches.
 
-- [ ] **Confirm 4-way GT 150 sealed pair PNs** (for `dl`). Aptiv/Delphi
-      family, 1.5 mm tab, 3.5 mm pitch, sealed. Likely sources: Mouser
-      (search "GT 150 4-way"), Custom Connector Kits, EFI Connection,
-      Waytek. Look for matched male + female. Document the PNs in
-      `parts.ts` (`dim-adapter-sub-build`) and in `connectors.ts` (dl
-      entry) once verified.
-- [ ] **Confirm 10-way GT 150 sealed pair PNs** (for `sw3`). Same family,
-      10 cavities. Same sources. Document in `parts.ts` (`sw3-cluster`)
-      and `connectors.ts` (sw3 entry).
-- [ ] **Confirm GT 150 terminal PNs at 22-20 AWG.** Male + female. The GT
-      150 series uses its OWN terminals — NOT interchangeable with the GT
-      280 terminals already on the shelf (different tab width). Order
-      enough for 4 (dl) + 10 (sw3) = 14 per side, plus a 20% top-up
-      margin → ~17 male + 17 female. Cable seals matched to the AWG.
-- [ ] **Confirm GT 150 cavity-plug PN.** Need 1 (dl, pin 1 unused on
-      adapter-side female in PWM variant) + 1 (sw3, the 10th cavity spare
-      unless reused for a future shared ground).
+- [x] **4-way GT 150 sealed pair PNs (for `dl`) — MOOT (2026-05-31).** The
+      `dl` connector was removed entirely in task #38: the dim-adapter
+      sub-module was dropped and the PWM dimmer became a plain dashboard
+      component (3 wires straight off sw3, no service-break). No 4-way GT 150
+      pair is needed for `dl`. (The only remaining 4-way GT 150 in the build
+      is `wa` — verified 15487755 M / 15487756 F on 2026-06-02, and the AFR
+      per-gauge connector, same PNs.)
+- [ ] **Confirm 10-way GT 150 sealed pair PNs** (for `sw3`). STILL OPEN.
+      Candidates found 2026-06-02 (Waytek): 15326847 (10-way GT 150 sealed
+      MALE) / 15326842 (FEMALE). VERIFY the mate + availability against the
+      usual sources (Mouser EU, Custom Connector Kits) before locking, then
+      replace the "Aptiv PN TBD" lines in `parts.ts` (`sw3-cluster`) and
+      document in `connectors.ts` (sw3 entry). TPA already locked: 15418288.
+- [x] **GT 150 terminal PNs at 22-20 AWG — VERIFIED (2026-06-01/-06-02).**
+      15326268 (MALE) / 15326266 (FEMALE) at 22-20 AWG, plus 15326269/15326267
+      at 18-16 AWG for the 3 low-gauge firewall wires. Documented in
+      `parts.ts` (`gt150-family-kit`). Not interchangeable with GT 280 stock
+      (different tab width) — confirmed.
+- [x] **GT 150 cavity-plug PN — VERIFIED (2026-06-01).** 15305171 (green,
+      universal across way counts). Documented in `gt150-family-kit` + the
+      per-gauge entries. Note: the old "dl pin-1" and "sw3 10th-cavity spare"
+      needs are both gone — `dl` was removed, and all 10 sw3 cavities are now
+      active (pin-9 RISCALD + pin-10 foot-pump merge, 2026-06-01). 15305171 is
+      still stocked for the genuine spare cavities at tach + speedo + wa.pin-4.
 
 If the family confirms compatibility with the existing IWISS / Engineer
 PA-style open-barrel crimper, no new tool needed — same die size class.
@@ -451,6 +587,128 @@ from the fuel gauge?
       the tank flange). Some replacement senders are 1-wire (signal +
       chassis ground) — if that's what's on hand, the model + harness
       need to revert to the simpler architecture.
+
+## Separate-supplier orders — not at Mouser (added 2026-06-02)
+
+The bulk of the build is consolidated into the Mouser order(s). A few items
+are NOT stocked at Mouser and need a separate order from a specialty
+supplier. Track them here so they don't fall off the radar between Mouser
+deliveries arriving and "wait, the car still can't flash".
+
+- [ ] **Bussmann NO-762-LED electronic flasher × 2** — ISO-280 socket-mount,
+      drops into `rtmr-const` cavity 5 (replaces a standard relay). Order 2
+      = 1 fitted + 1 glovebox spare for roadside swap. Required, not
+      optional — the car cannot signal without it.
+      **Why not Mouser:** the -LED variant is not in Mouser's normal
+      catalog (would need special-order call). The plain NO.762 IS on
+      Mouser but **must not be substituted** — its minimum-current
+      threshold is sized for incandescent loads and may hyperflash or
+      no-flash on our relay-coil-only current (~150-600 mA).
+      **Sources:** Crimp Supply (US, crimpsupply.com) or ozautoelectrics
+      (AU). Around £20 each.
+      **Cheaper drop-in equivalent (added 2026-06-14):** the GM EP29/EP29N
+      4-pin electronic LED flasher (OEM on 1999-2002 GMT800: Silverado,
+      Tahoe, Suburban, Sierra, Yukon C1500) is the same form factor + same
+      DIN pin labels (+, −, L, S). LED variants sold on Amazon / eBay by
+      iJDMtoy, Diode Dynamics, and generic brands for **$15-20** —
+      typically labeled "LED Turn Signal Flasher Relay Fix Hyper Flash
+      02 Chevy Silverado Tahoe C1500 GMC". Verify body dimensions match
+      (~26 mm × ~47 mm rectangular block) and the pin pattern is the
+      asymmetric one-pin-then-three before ordering. Same DIN pinout means
+      it lands in cavity 5 identically.
+      **Spec:** 4-pin 2.8 mm ISO-280, 8-14 VDC, electronic / load-independent,
+      162 W max (12.6 A).
+      Cross-ref: `parts.ts` `flasher-iso280` entry; `flasher` component in
+      `components.ts`.
+
+## Design review 2026-07-27 — HIGH-impact items needing a real-world decision
+
+These came out of the Fable design-improvement pass. The documentation/model
+side is already committed; the items below are the parts that need YOU +
+the car (a policy call, a bench measurement, or a future-swap decision).
+
+- [ ] **Low-beam coil parking drain (design review H4).**
+      **Assumes today:** ACCEPTED POLICY — rotate the headlight knob to OFF
+      when parking. **Why:** `rly-low`'s coil takes a constant feed, so leaving
+      the rotary at LOW key-off holds the coil at ~150 mA (~3.6 Ah/day → flat
+      battery in ~1.5–2 weeks of storage). The audible tell is the coil-click
+      at LOW key-off. **How to resolve properly (optional):** if you later
+      order a spare SPST, interpose a relay so the LOW coil trigger is AND-ed
+      with ignition — kills the drain entirely. Also pairs well with a battery
+      master disconnect (design review L4). Confirm the real-world coil draw
+      with a multimeter once the loom is live. Cross-ref: `relays.ts` `rly-low`.
+      **UPDATE 2026-07-27:** the battery master disconnect (L4, below) now
+      largely closes this — flip it when parking and the whole car is dead, drain
+      and all. The interpose-relay fix stays the option if you want LOW-off
+      automatic without touching the master.
+
+- [ ] **Battery master disconnect — spec + mount (design review L4).**
+      **In the model now:** `sw-master`, a heavy isolator in series in the
+      battery − lead (`w-bat-gnd` → `sw-master` → `w-master-gnd` → gnd-eng),
+      default On. **Physical to settle:** (1) source a switch rated for full
+      system + CRANKING current (≥100–300 A continuous, high momentary — confirm
+      it clears your starter inrush); (2) pick a mount that's accessible for
+      parking/storage (engine-bay or near the battery); a rotary key-isolator
+      suits the period look, an FIA pull-master if you want a competition kill.
+      **Payoff:** one flip kills every parasitic drain in storage (incl. the H4
+      low-beam coil drain), plus fire/crash safety + anti-theft. Cross-ref:
+      `parts.ts` `battery-master-disconnect`, `components.ts` `sw-master`.
+
+- [ ] **Radiator cooling-fan provision for the 155 TS swap (design review H3).**
+      **RESOLVED (headroom) 2026-07-27:** replacing the PDM with the owned
+      non-bussed RTMR (`rtmr-front`) left 2 spare relay cavities + 5 spare fuse
+      ways in the front-clip cluster — the rad fan's natural home. It's no
+      longer a re-loom, just a drop-in relay + fan. **Still open:** decide the
+      cooling package (fan current, thermostatic vs ECU control); if
+      ECU-controlled, EM1 pin 10 is a LOW-SIDE output needing the interposing
+      relay (see `ARCHITECTURE.md` §4). Pick a spare `rtmr-front` cavity + one
+      of `f-front-6..10` and wire it before taping. Cross-ref: `ARCHITECTURE.md`
+      §4 "ECU fan control + grounding" H2/H3.
+
+- [ ] **Front fog lamp selection + f-front-5 rating (added 2026-07-27).**
+      **Assumes today:** `f-front-5` is 15 A on a `high`-gauge fog output,
+      sized for a ~2×55 W lamp pair (~9 A). **Why/How:** confirm the actual
+      fog lamps fitted — wattage sets the fuse rating (drop to 10 A if lighter),
+      and confirm mounting + aim. If fitting LED fog lamps the draw is far
+      lower (re-rate the fuse down). The fog lamps case-ground via their
+      housings to the front-clip sheet metal (no separate ground wire modelled).
+
+- [ ] **Confirm the Lucas 31788 top detent cleanly drives fog (added 2026-07-27).**
+      The instrument-light switch was repurposed to OFF / Inst / Inst+Fog — the
+      second detent (terminal 8) now triggers `rly-fog` instead of a PWM bright
+      preset. The 31788 terminal map was already bench-verified 2026-06-21
+      (§ Switch wiring: in=1, dim=3/4, top=8); just re-confirm the top detent
+      makes a clean contact when you wire the fog trigger. The PWM now runs a
+      single fixed brightness — set it with the module's trimpot.
+
+## Design review 2026-07-27 — MEDIUM-batch physical checks
+
+- [ ] **Horn button — isolated 2-terminal contact vs ground-type? (design review M3).**
+      **Model assumes:** `sw-horn` is an isolated 2-terminal momentary — one
+      terminal fed +12V (w-horn-btn-feed, now off its own fuse f-con-8), the
+      other to the relay coil (w-horn-trg → rly-horn.85, high-side). **Why it
+      matters:** many factory Alfa horn buttons GROUND through the steering
+      column (the button completes coil-to-chassis, not +12V-to-coil). If the
+      real button is ground-type, the high-side wiring in the model is wrong —
+      AND (per design review H2) low-side triggering into the RTMR is blocked by
+      the grounded relay-bus on pin 86, so a ground-type button needs a rethink
+      (e.g. a small isolating relay, or a non-bussed coil path). **How to
+      check:** ohm the button's two terminals to the column/chassis with it
+      pressed + released BEFORE building the horn circuit. Do this before wiring
+      f-con-8 → sw-horn.
+
+- [ ] **Instrument voltage stabiliser — do the Veglia gauges self-regulate? (design review M7).**
+      **Model assumes:** the bi-metal fuel + temp gauges tolerate raw
+      ~13.8–14.4 V charging voltage (either a working internal stabiliser, or
+      calibrated for it). **Why it matters:** bi-metal (thermal) gauges are
+      supply-proportional and over-read ~15–20% if fed raw battery voltage with
+      no ~10 V stabiliser — the tank reads full, the temp reads hot. **How to
+      check:** on the bench, feed a gauge a known input and a stable ~10 V vs
+      ~14 V and watch the needle; or open the gauge and look for the in-gauge
+      voltage-stabiliser (bi-metal or solid-state). If absent/dead, add a modern
+      10 V solid-state IVR at the gauge-daisy entry (the tach-connector +I pin,
+      g-tach-c pin 1) BEFORE freezing the dash loom. Cross-ref: modules.ts
+      g-tach-module interfaces note.
 
 ## Notes for future entries
 

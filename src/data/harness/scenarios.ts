@@ -51,7 +51,7 @@ export const scenarios: Scenario[] = [
         ["hl-L", "56b"],
         ["rtmr-ign", "BUS"], // ignition bus dead until the main relay closes
       ],
-      relaysOff: ["rly-ignmain", "rly-low", "rly-high", "rly-fuel", "rly-fan"],
+      relaysOff: ["rly-ignmain", "rly-low", "rly-high", "rly-fan"],
     },
   },
   {
@@ -63,22 +63,22 @@ export const scenarios: Scenario[] = [
     },
   },
   {
-    id: "instr-lights-bright",
-    story: "Key in Run, instrument-light switch Bright → the PWM dimmer feeds one circuit to all gauge illumination (BRIGHT duty).",
-    state: { ignition: "run", switches: { "sw-instr": "Bright" } },
+    id: "instr-lights-fog",
+    story: "Key in Run, instrument-light switch at Inst+Fog (top detent) → instrument lights on AND the front fog lamps come on (the repurposed second detent drives rly-fog).",
+    state: { ignition: "run", switches: { "sw-instr": "Inst+Fog" } },
     expect: {
-      // BRIGHT closed: both ON (via OR-junction) and BRT (direct tap) are hot
-      live: [["instr-pwm", "on"], ["instr-pwm", "brt"], ["instr-pwm", "out"], ["g-fuel", "ill"]],
+      // Top detent: instr-lights ON (dim contact direct → PWM) AND fog relay energised → fog lamps live
+      live: [["instr-pwm", "on"], ["instr-pwm", "out"], ["g-fuel", "ill"], ["fog-l", "in"], ["fog-r", "in"]],
     },
   },
   {
-    id: "instr-lights-dim",
-    story: "Key in Run, instrument-light switch Dim → the dimmer feeds the same single illumination circuit (at the DIM preset).",
-    state: { ignition: "run", switches: { "sw-instr": "Dim" } },
+    id: "instr-lights-on",
+    story: "Key in Run, instrument-light switch at Inst (first detent) → instrument lights on, fog OFF (single fixed brightness now — the old two-level dimming was dropped).",
+    state: { ignition: "run", switches: { "sw-instr": "Inst" } },
     expect: {
-      // DIM closed: ON hot (via OR-junction), BRT cold (BRT is the BRIGHT-only direct tap)
+      // First detent: instr-lights ON (dim contact direct to PWM), fog cold (fog is the top-detent-only tap)
       live: [["instr-pwm", "on"], ["instr-pwm", "out"], ["g-fuel", "ill"]],
-      dead: [["instr-pwm", "brt"]],
+      dead: [["fog-l", "in"]],
     },
   },
   {
@@ -142,7 +142,7 @@ export const scenarios: Scenario[] = [
         ["rtmr-ign", "BUS"], // diode prevents back-feed of the ign-bus
         ["usb-charge", "in"], // proof the ign-bus isn't back-fed (would otherwise wake the accessory feed)
       ],
-      relaysOff: ["rly-low", "rly-high", "rly-fuel", "rly-ignmain"],
+      relaysOff: ["rly-low", "rly-high", "rly-ignmain"],
     },
   },
   {
@@ -265,11 +265,12 @@ export const scenarios: Scenario[] = [
   },
   {
     id: "wipers-high",
-    story: "Key Run, wipers High → high relay closes, motor 53b runs.",
+    story: "Key Run, wipers High → the cumulative switch energises BOTH coils, but the rly-whigh speed-select cascade diverts to 53b and drops the low feed → EXCLUSIVE high (motor 53b only; 53 dead). design review L5.",
     state: { ignition: "run", switches: { "sw-wiper": "High" } },
     expect: {
-      relaysOn: ["rly-whigh"],
+      relaysOn: ["rly-wlow", "rly-whigh"],
       live: [["wiper", "53b"]],
+      dead: [["wiper", "53"]],
     },
   },
   {
@@ -294,27 +295,20 @@ export const scenarios: Scenario[] = [
   },
   {
     id: "fuel-run",
-    story: "Key Run, inertia switch closed → fuel-pump relay energises and the pump runs.",
-    state: { ignition: "run", switches: {}, fuelSafetyOpen: false },
+    story: "Key Run → fuel pump runs (fed DIRECT off f-ign-8, no relay after the 2026-07-27 M4 simplification).",
+    state: { ignition: "run", switches: {} },
     expect: {
-      relaysOn: ["rly-fuel"],
       live: [["fuel-pump", "in"]],
     },
   },
-  {
-    id: "fuel-safety-optional",
-    story: "OPTIONAL (high-pressure pump only): if an inertia cut-off is fitted and trips, the pump stops even key-on.",
-    state: { ignition: "run", switches: {}, fuelSafetyOpen: true },
-    expect: {
-      relaysOff: ["rly-fuel"],
-      dead: [["fuel-pump", "in"]],
-    },
-  },
+  // fuel-safety-optional scenario removed 2026-07-27 (M4/M5): rly-fuel deleted +
+  // inertia cut-off declined for the low-pressure carb pump. If an oil-pressure
+  // interlock is ever fitted, model it as an inline switch on w-fuel-feed.
   {
     id: "fuel-keyoff",
-    story: "Key out → fuel pump never runs.",
+    story: "Key out → fuel pump never runs (f-ign-8 dead).",
     state: off,
-    expect: { relaysOff: ["rly-fuel"], dead: [["fuel-pump", "in"]] },
+    expect: { dead: [["fuel-pump", "in"]] },
   },
   {
     id: "tail-position",
@@ -427,7 +421,7 @@ export const scenarios: Scenario[] = [
         ["g-fuel", "+"],       // gauges fed from ign bus, work either engine
         ["fuel-pump", "in"],   // fuel pump auto-on key-run
       ],
-      relaysOn: ["rly-ignmain", "rly-fuel"],
+      relaysOn: ["rly-ignmain"],
     },
   },
   {
@@ -662,7 +656,7 @@ export const scenarios: Scenario[] = [
     expect: {
       dead: [["coil", "15"]],
       live: [["rtmr-ign", "BUS"], ["g-fuel", "+"], ["fuel-pump", "in"], ["usb-charge", "in"]],
-      relaysOn: ["rly-ignmain", "rly-fuel"],
+      relaysOn: ["rly-ignmain"],
     },
   },
   {
@@ -711,9 +705,9 @@ export const scenarios: Scenario[] = [
     },
   },
   {
-    id: "fuse-pdm-1-blown-left-low-only",
-    story: "Key RUN, HL switch at Low, f-pdm-1 blown → LEFT low beam dark, RIGHT low beam still lit. Confirms the per-side PDM fusing keeps a single bulb's worth of brightness on the road (limp-home capability) instead of going fully dark.",
-    state: { ignition: "run", switches: { "sw-headlight": "Low" }, blownFuse: "f-pdm-1" },
+    id: "fuse-front-1-blown-left-low-only",
+    story: "Key RUN, HL switch at Low, f-front-1 blown → LEFT low beam dark, RIGHT low beam still lit. Confirms the per-side front-RTMR fusing keeps a single bulb's worth of brightness on the road (limp-home capability) instead of going fully dark.",
+    state: { ignition: "run", switches: { "sw-headlight": "Low" }, blownFuse: "f-front-1" },
     expect: {
       dead: [["hl-L", "56b"]],
       live: [["hl-R", "56b"]],
@@ -721,9 +715,9 @@ export const scenarios: Scenario[] = [
     },
   },
   {
-    id: "fuse-pdm-3-blown-left-high-only",
-    story: "Key RUN, HL switch at High, f-pdm-3 blown → LEFT high beam dark, RIGHT high beam still lit. Per-side high-beam fusing — same limp-home benefit on high beams.",
-    state: { ignition: "run", switches: { "sw-headlight": "High" }, blownFuse: "f-pdm-3" },
+    id: "fuse-front-3-blown-left-high-only",
+    story: "Key RUN, HL switch at High, f-front-3 blown → LEFT high beam dark, RIGHT high beam still lit. Per-side high-beam fusing — same limp-home benefit on high beams.",
+    state: { ignition: "run", switches: { "sw-headlight": "High" }, blownFuse: "f-front-3" },
     expect: {
       dead: [["hl-L", "56a"]],
       live: [["hl-R", "56a"]],
@@ -745,18 +739,19 @@ export const scenarios: Scenario[] = [
       // refactor (horn button flipped to high-side). It now sources +12V from
       // the constant fuse — unaffected by a dash-ground break.
       floating: [["g-fuel", "g"], ["wl-turn", "g"], ["usb-charge", "g"]],
-      grounded: [["fuel-pump", "g"], ["rly-fuel", "86"]], // rly-fuel coil-ground side moved from pin 85 (old ground wire) to pin 86 (now bus-tied to GND via rtmr-ign.RELAY-BUS → gnd-eng); grounded via engine bay, dash-strap break doesn't affect it
-      relaysOn: ["rly-ignmain", "rly-fuel"], // both coil-ground via RELAY-BUS → gnd-eng, fine
+      grounded: [["fuel-pump", "g"]], // fuel-pump grounds at gnd-rear, unaffected by a dash-strap break
+      relaysOn: ["rly-ignmain"], // ign-main coil grounds via RELAY-BUS → gnd-eng, fine (rly-fuel deleted 2026-07-27)
     },
   },
   {
     id: "ground-rear-strap-broken",
-    story: "w-gnd-rear broken → rear ground stud floats. Tail/plate/fuel-pump lose return path. Fuel pump CAN'T RUN even though rly-fuel still energises (relay coil grounds at gnd-eng). This is an important asymmetry to catch: relay is happy, pump is dead.",
+    story: "w-gnd-rear broken → rear ground stud floats. Tail/plate/fuel-pump lose return path. The fuel pump CAN'T RUN even though it's fed live from f-ign-8 — its ground return (gnd-rear) is floating. Important asymmetry to catch: the feed is present, the pump is dead for want of a ground.",
     state: { ignition: "run", switches: {}, brokenWire: "w-gnd-rear" },
     expect: {
       floating: [["tail-rl", "g"], ["tail-rr", "g"], ["plate", "g"], ["fuel-pump", "g"]],
       grounded: [["hl-L", "g"], ["g-fuel", "g"]],
-      relaysOn: ["rly-ignmain", "rly-fuel"], // pump relay still energises (coil ground via gnd-eng)
+      relaysOn: ["rly-ignmain"], // ign-main still energises; the pump has no relay now (M4)
+      live: [["fuel-pump", "in"]], // pump FEED is live off f-ign-8, but the ground floats → pump dead
     },
   },
   {
@@ -775,7 +770,7 @@ export const scenarios: Scenario[] = [
     state: { ignition: "run", switches: {}, brokenWire: "w-bat-gnd" },
     expect: {
       floating: [["rly-ignmain", "86"], ["fuel-pump", "g"], ["g-fuel", "g"], ["hl-L", "g"]],
-      relaysOff: ["rly-ignmain", "rly-fuel"], // ign-main coil can't ground → entire ign bus stays dark
+      relaysOff: ["rly-ignmain"], // ign-main coil can't ground → entire ign bus stays dark (rly-fuel deleted 2026-07-27)
       dead: [["rtmr-ign", "BUS"], ["coil", "15"], ["fuel-pump", "in"]],
     },
   },
@@ -860,7 +855,7 @@ export const scenarios: Scenario[] = [
     expect: {
       live: [["horn-hi", "in"]],
       relaysOn: ["rly-horn"],
-      relaysOff: ["rly-turnL", "rly-turnR", "rly-fuel", "rly-low"],
+      relaysOff: ["rly-turnL", "rly-turnR", "rly-low"],
     },
   },
   {
@@ -896,7 +891,7 @@ export const scenarios: Scenario[] = [
         ["rtmr-ign", "BUS"],
         ["fuel-pump", "in"], ["usb-charge", "in"], ["g-fuel", "+"], ["coil", "15"],
       ],
-      relaysOff: ["rly-ignmain", "rly-fuel"],
+      relaysOff: ["rly-ignmain"],
     },
   },
   {
@@ -955,7 +950,7 @@ export const scenarios: Scenario[] = [
         ["hl-L", "56b"], ["hl-L", "56a"], // headlamps stay dark
       ],
       relaysOn: ["rly-turnL", "rly-turnR"],
-      relaysOff: ["rly-low", "rly-high", "rly-ignmain", "rly-fuel"],
+      relaysOff: ["rly-low", "rly-high", "rly-ignmain"],
     },
   },
   {
@@ -1024,7 +1019,7 @@ export const scenarios: Scenario[] = [
   },
   {
     id: "heater-fan-low",
-    story: "Key Run, heater-fan switch LOW → gate relay closes (via diode-OR) but fan-adapter SPDT stays at rest; blower LOW winding live, HIGH winding cold.",
+    story: "Key Run, heater-fan switch LOW → gate relay closes (direct from the cumulative low contact) but fan-adapter SPDT stays at rest; blower LOW winding live, HIGH winding cold.",
     state: { ignition: "run", switches: { "sw-heaterfan": "Low" } },
     expect: {
       relaysOn: ["rly-fan"],
@@ -1053,7 +1048,7 @@ export const scenarios: Scenario[] = [
   },
   {
     id: "wiper-self-park-when-off",
-    story: "Key Run, wiper switch OFF (default) → LOW relay de-energised, its NC contact (87a) connects to motor 53a so the wiper homes itself. Critical test for the SPDT pinout of rly-wlow — if 87 and 87a are swapped at the relay socket, the motor runs continuously instead of parking.",
+    story: "Key Run, wiper switch OFF (default) → LOW relay de-energised, its NC contact (87a) connects to motor 53a so the wiper homes itself; its NO (87) — which feeds the speed-select cascade (rly-whigh.30) — is dead, so neither 53 nor 53b is fed. Critical test for the SPDT pinout of rly-wlow — if 87 and 87a are swapped at the relay socket, the motor runs (low, via the cascade) instead of parking.",
     state: { ignition: "run", switches: { "sw-wiper": "Off" } },
     expect: {
       relaysOff: ["rly-wlow", "rly-whigh"],
@@ -1091,7 +1086,7 @@ export const scenarios: Scenario[] = [
         ["tail-rl", "54"], // brake not pressed
         ["washer-pump", "53c"], // washer not pressed
       ],
-      relaysOn: ["rly-ignmain", "rly-fuel"], // ign main + fuel pump auto-on with key
+      relaysOn: ["rly-ignmain"], // ign main on; fuel pump auto-on with the key too (direct off f-ign-8, no relay)
       relaysOff: ["rly-low", "rly-high", "rly-fan", "rly-horn", "rly-turnL", "rly-turnR", "rly-wlow", "rly-whigh", "rly-starter", "rly-washer"],
     },
   },

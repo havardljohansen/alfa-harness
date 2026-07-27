@@ -51,7 +51,7 @@ const blockNodes: DeviceComponent[] = fuseBlocks.map((b) => {
   // installed relay via an internal busbar. Modeled as a RELAY-BUS pseudo
   // terminal so wires can reach pin 86 without each relay needing its own
   // explicit cavity feed.
-  if (b.bussed && b.id !== "pdm") {
+  if (b.bussed) {
     terminals.push(term("RELAY-BUS", "Relay-coil input stud (drives pin 86 of every installed relay via the dual-bussed module's internal busbar — wired to GND externally per the 2026-05-31 high-side coil refactor)"));
   }
   for (const f of fuses.filter((f) => f.block === b.id)) {
@@ -60,7 +60,7 @@ const blockNodes: DeviceComponent[] = fuseBlocks.map((b) => {
   return {
     id: b.id,
     name: b.name,
-    kind: b.id === "pdm" ? "distribution" : "fuse-block",
+    kind: "fuse-block",
     zone: b.zone,
     terminals,
     partRef: b.partRef,

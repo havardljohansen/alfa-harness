@@ -71,10 +71,10 @@ export const factoryFuses: FactoryFuse[] = [
   { n: 4, ratingA: 8, loads: "LR tail, L plate, RF parking, reverse", modern: "Position lamps now IGNITION running lights (on with the key, no switch); reverse on the ign bus." },
   { n: 5, ratingA: 8, loads: "RR tail, R plate, LF parking", modern: "Folded in — position lamps are now ignition running lights on one fuse." },
   { n: 6, ratingA: 8, loads: "Gauges", modern: "Gauges + warning lamps on the ign bus." },
-  { n: 7, ratingA: 8, loads: "L main beam", modern: "Relay-driven high beam (PDM)." },
-  { n: 8, ratingA: 8, loads: "R main beam", modern: "Relay-driven high beam (PDM)." },
-  { n: 9, ratingA: 8, loads: "L dipped beam", modern: "Relay-driven low beam (PDM)." },
-  { n: 10, ratingA: 8, loads: "R dipped beam", modern: "Relay-driven low beam (PDM)." },
+  { n: 7, ratingA: 8, loads: "L main beam", modern: "Relay-driven high beam (front RTMR)." },
+  { n: 8, ratingA: 8, loads: "R main beam", modern: "Relay-driven high beam (front RTMR)." },
+  { n: 9, ratingA: 8, loads: "L dipped beam", modern: "Relay-driven low beam (front RTMR)." },
+  { n: 10, ratingA: 8, loads: "R dipped beam", modern: "Relay-driven low beam (front RTMR)." },
 ];
 
 // ---------------------------------------------------------------------------
@@ -123,7 +123,7 @@ export interface FactoryComponent {
 
 export const factoryComponents: FactoryComponent[] = [
   // Lighting
-  { name: "Headlights L/R (main + dip)", status: "modernized", modern: "Relay-driven from the PDM, ignition-gated, H4-capable." },
+  { name: "Headlights L/R (main + dip)", status: "modernized", modern: "Relay-driven from the front-clip RTMR (the owned non-bussed unit that replaced the Littelfuse PDM 2026-07-27), ignition-gated, H4-capable." },
   { name: "Front parking lights L/R", status: "modernized", modern: "Now ignition-fed running lights (on with the key) — off the headlight switch, which is headlights-only." },
   { name: "Front turn signals L/R", status: "modernized", modern: "Relay-driven; weak column switch carries coil current only." },
   { name: "Side Signal (side markers/repeaters) L/R", status: "preserved", modern: "Restored — flash with the indicators (EU repeater)." },
@@ -145,11 +145,11 @@ export const factoryComponents: FactoryComponent[] = [
   { name: "Main-beam tell-tale (blue)", status: "preserved", modern: "From the high-beam feed." },
   { name: "Parking-lights tell-tale (green)", status: "removed", modern: "Dropped — position lamps are now always-on running lights with the key, so a parking tell-tale would just be permanently lit. Redundant." },
   { name: "Turn tell-tale", status: "preserved", modern: "Single lamp OR-fed from both sides via diodes." },
-  { name: "Instrument lights + switch", status: "preserved", modern: "Switch fed from ignition (Run)." },
+  { name: "Instrument lights + switch", status: "modernized", modern: "Switch fed from ignition (Run). Repurposed 2026-07-27 to a 3-position OFF / instr lights / instr lights + FRONT FOG — the second detent now switches added front fog lamps (via rly-fog in the front RTMR) instead of a PWM bright preset; instrument lighting runs a single fixed brightness." },
   // Comfort
   { name: "Wipers (2-speed self-park) + switch", status: "modernized", modern: "Bosch motor; switch triggers low/high relays; self-park via the low relay." },
-  { name: "Washer — manual foot pump (its contact triggers the wipers)", status: "modernized", modern: "Factory item is a foot pump: squirts fluid mechanically and its contact runs the wipers. Rebuild retires the foot pump for a modern electric pump, RELAY-driven (rly-washer in the spare constant-RTMR slot) so the period-correct dash button stays a low-current trigger. Provisioned in the new harness; relay + pump install deferred (capped at the pump connector)." },
-  { name: "Heater fan (blower) + switch", status: "modernized", modern: "Relay for full speed; optional resistor for low; switch carries coil current only." },
+  { name: "Washer — manual foot pump (its contact triggers the wipers)", status: "modernized", modern: "Factory item is a foot pump: squirts fluid mechanically and its contact runs the wipers. Rebuild retires the foot pump for a modern electric pump, RELAY-driven (rly-washer, mounted inside the self-contained washer-adapter module — no longer in the RTMR) so the period-correct dash button stays a low-current trigger. Relay is bought (order 280336112); relay + pump install deferred (module unplugs at the 4-pin wa connector)." },
+  { name: "Heater fan (blower) + switch", status: "modernized", modern: "Gate relay (rly-fan) feeds the pluggable fan-adapter module across the fc connector; the adapter's SPDT (rly-fa) selects between the 3-wire motor's two windings for low/high — no dropping resistor. Switch carries coil current only." },
   { name: "Interior light + door switches ×2", status: "preserved", modern: "Door-triggered on the constant bus." },
   { name: "Cigar lighter", status: "removed", modern: "Removed — hazard switch fitted in its place." },
   // Engine / power
@@ -159,12 +159,13 @@ export const factoryComponents: FactoryComponent[] = [
   { name: "Generator (dynamo)", status: "removed", modern: "Replaced by an internally-regulated alternator." },
   { name: "External voltage regulator", status: "removed", modern: "Gone — regulation is internal to the alternator." },
   { name: "Battery", status: "preserved", modern: "Now feeds the engine-bay distribution; main feeds need MIDI/MEGA fusing." },
-  { name: "Fusebox (10 × 8 A)", status: "modernized", modern: "Littelfuse PDM + Bussmann RTMR blade-fuse/relay centres." },
+  { name: "Fusebox (10 × 8 A)", status: "modernized", modern: "Three Bussmann RTMR blade-fuse/relay centres (constant bus + ignition bus + the front-clip power centre that replaced the Littelfuse PDM 2026-07-27)." },
   // Added (not in the factory diagram)
   { name: "Hazard flashers", status: "added", modern: "All-four flash via the turn relays; works key-off." },
-  { name: "Electric fuel pump", status: "added", modern: "Relay-driven, ignition-switched (low-pressure carb pump)." },
+  { name: "Electric fuel pump", status: "added", modern: "Ignition-switched DIRECT off f-ign-8 (low-pressure carb pump). A pump relay was considered and removed as redundant 2026-07-27 — the pump already runs/stops with the key." },
   { name: "Ignition main relay", status: "added", modern: "Offloads the worn ignition switch; feeds the whole ignition bus." },
   { name: "Dedicated star grounds", status: "added", modern: "Per-module ground blocks (front clip / dash / rear), each with one thick trunk back to the engine-bay/battery hub — replaces the factory body-return." },
+  { name: "Battery master disconnect", status: "added", modern: "Heavy isolator in the battery ground lead (design review L4) — one flip kills all power for storage / fire-safety / anti-theft, and eliminates every parasitic drain (incl. the H4 low-beam coil drain) when parked." },
   { name: "O2 sensor + AFR gauge", status: "added", modern: "Provisioned (ignition-fed, fused, capped) for the future." },
 ];
 

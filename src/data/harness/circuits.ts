@@ -42,10 +42,19 @@ export const circuits: Circuit[] = [
     name: "Headlights (relay-driven, ign-gated)",
     group: "headlights",
     description:
-      "Headlight-enable relay (ign position I) → low-beam & high-beam relays in the PDM → H4 L/R. Flash-to-pass on the dip switch. Blue main-beam tell-tale.",
+      "Headlight-enable relay (ign position I) → low-beam & high-beam relays in the front RTMR (the non-bussed unit that replaced the PDM 2026-07-27) → H4 L/R. Flash-to-pass on the dip switch. Blue main-beam tell-tale.",
     status: "upgrade",
     originalFuse: "7,8,9,10",
     compliance: ["headlights-ign-gated", "required-lighting"],
+  },
+  {
+    id: "c-fog",
+    name: "Front fog lamps",
+    group: "headlights",
+    description:
+      "Front fog lamps on their own relay (rly-fog) in the front RTMR, switched by the instrument-light switch's top detent (added 2026-07-27). Key-on only (the trigger supply is ignition-fed). Fused at f-front-5. COMPLIANCE (ECE R48-style 'front fog only with position lamps on'): satisfied incidentally — the fog trigger rides the ign-fed instrument-cluster rail (f-ign-9, key-on) AND the position/tail lamps are ignition running-lights (f-ign-10, always on with the key), so fog can never be energised without position lamps already lit. No interlock wiring needed.",
+    status: "upgrade",
+    originalFuse: "—",
   },
   {
     id: "c-position",

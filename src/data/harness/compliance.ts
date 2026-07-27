@@ -69,8 +69,15 @@ export const complianceNotes: ComplianceNote[] = [
     id: "fuel-pump-cutoff",
     severity: "info",
     topic: "Electric fuel pump (low-pressure carb)",
-    text: "The pump is plain ignition-switched — it runs key-on and stops key-off, which is the common, simple setup for a low-pressure (~2–4 psi) carburettor pump. An inertia/crash cut-off is optional here (the low pressure means a stalled-but-running pump dribbles rather than sprays). If you ever fit a high-pressure EFI pump, add an inertia switch in the relay-coil wire — then it becomes a real fire-safety item.",
+    text: "The pump is plain ignition-switched (fed DIRECTLY off f-ign-8 — the pump relay was deleted 2026-07-27 as redundant): it runs key-on and stops key-off, the common, simple setup for a low-pressure (~2–4 psi) carburettor pump. An inertia/crash cut-off was CONSIDERED and DECLINED 2026-07-27 — overkill here (low pressure means a stalled-but-running pump dribbles rather than sprays). If you ever want a period-appropriate cut-off, an oil-pressure interlock in w-fuel-feed is the classic option — BUT it MUST include a crank/prime bypass: oil pressure is zero at crank, so an oil-pressure-ONLY cut would lock out starting (no fuel pressure → the engine never fires). Wire it as 'START OR oil-pressure-present' — the pump also fed from the start circuit while cranking, diode-OR'd with the oil-pressure switch contact, which then holds it once the engine is running — exactly how the production Ford/GM oil-pressure fuel-pump switches were done. A high-pressure EFI pump would make an inertia switch a real fire-safety item.",
     ref: "Good practice (low- vs high-pressure pump)",
+  },
+  {
+    id: "load-dump-tvs",
+    severity: "info",
+    topic: "Transient / load-dump protection",
+    text: "A load-dump TVS (transient-voltage-suppressor) clamp on the ignition bus was CONSIDERED and DECLINED (design review L3). A modern internally-regulated alternator clamps its own load-dump internally (avalanche-diode output stage), so a separate bus TVS is redundant belt-and-suspenders for this build. Revisit only if a non-clamping/older alternator is fitted, or if sensitive electronics (e.g. the future K6+ ECU) show transient faults — then a single bidirectional TVS across the ignition bus is cheap insurance.",
+    ref: "Good practice (modern alternator clamps load-dump)",
   },
   {
     id: "o2-future",

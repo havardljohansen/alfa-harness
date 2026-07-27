@@ -36,7 +36,7 @@ const power: DeviceComponent[] = [
     kind: "ground",
     zone: "dash",
     terminals: [t("g", "Dash ground block", "31")],
-    note: "Collects the dash module grounds (gauges, tell-tales, dimmer, horn button). One thick trunk (GND.DASH) back to the battery hub through BH1.",
+    note: "Collects the dash module grounds (gauges, tell-tales, dimmer, horn button). One thick trunk (GND.DASH) back to the battery hub as a SEPARATE dedicated heavy cable — NOT through BH1 (6 mm² won't fit the MP280 connector terminals, and a ground belongs on a stud, not a signal pin). Matches the front/rear ground trunks. (design review L1 — reconciled with w-gnd-dash.)",
   },
   {
     id: "gnd-rear",
@@ -65,7 +65,7 @@ const power: DeviceComponent[] = [
       t("temp-gnd", "Coolant-temp ground (to EM1 pin 5)", ""),
       t("oil-in", "Oil-pressure signal in (from EM1 pin 6 — pass-through to gauge)", ""),
       t("oil-warn-in", "Oil-pressure warning in (from EM1 pin 7 — pass-through to lamp)", ""),
-      t("fan-trg-out", "ECU fan trigger (to EM1 pin 10)", ""),
+      t("fan-trg-out", "ECU rad-fan trigger (low-side / switch-to-ground → EM1 pin 10 → drives an interposing relay, NOT rly-fan — design review H2)", ""),
       t("cts-pass", "Coolant-temp pass-through (to EM1 pin 11 — secondary gauge)", ""),
       t("cps-in", "Crank position sensor input", ""),
       t("tps-in", "Throttle position sensor input", ""),
@@ -214,7 +214,7 @@ const power: DeviceComponent[] = [
     zone: "engine-rear",
     terminals: [
       t("pin-1", "+12V ignition supply (HIGH gauge — sized for K6+ peak)", ""),
-      t("pin-2", "Engine ground return (HIGH gauge — clean ground for ECU/amps)", ""),
+      t("pin-2", "Engine ground return (HIGH gauge — 155: ECU clean ground ONLY; amps + coil packs ground locally to the block, NOT through this pin — design review H5)", ""),
       t("pin-3", "Tach signal (← Nord coil.1 / ← K6+ tach-out)", ""),
       t("pin-4", "Coolant temp signal", ""),
       t("pin-5", "SPARE (was coolant temp ground until 2026-05-31 — snd-temp is case-grounded via engine block now)", ""),
@@ -222,7 +222,7 @@ const power: DeviceComponent[] = [
       t("pin-7", "Oil pressure warning lamp", ""),
       t("pin-8", "Alternator D+ (charge lamp / excitation)", ""),
       t("pin-9", "Starter solenoid trigger (DIN 50)", ""),
-      t("pin-10", "(Nord: unused) / (155: ECU fan trigger)", ""),
+      t("pin-10", "(Nord: unused) / (155: ECU rad-fan trigger — low-side → interposing relay, see H2)", ""),
       t("pin-11", "(Nord: unused) / (155: CTS pass-through)", ""),
       t("pin-12", "Spare (both engines)", ""),
     ],
@@ -337,6 +337,20 @@ const lamps: DeviceComponent[] = [
     kind: "lamp",
     zone: "engine-front",
     terminals: [t("56b", "Dip/low filament", "56b"), t("56a", "Main/high filament", "56a"), t("g", "Ground", "31")],
+  },
+  {
+    id: "fog-l",
+    name: "Front fog lamp LEFT",
+    kind: "lamp",
+    zone: "engine-front",
+    terminals: [t("in", "Fog feed (from rly-fog via f-front-5)", "58"), t("g", "Ground — case-grounded via the lamp housing to the front-clip sheet metal", "31")],
+  },
+  {
+    id: "fog-r",
+    name: "Front fog lamp RIGHT",
+    kind: "lamp",
+    zone: "engine-front",
+    terminals: [t("in", "Fog feed (jumpered off fog-l.in)", "58"), t("g", "Ground — case-grounded via the lamp housing", "31")],
   },
   {
     id: "park-fl",
@@ -473,7 +487,7 @@ const switches: SwitchComponent[] = [
       { name: "Off", closes: [], note: "Nothing energised at the switch contacts." },
       { name: "Park", closes: [["30", "58"]], note: "PARK output hot — key-off parking-light override (trafikkreglene § 17 roadside-parking) OR redundant with auto-ign feed when key on." },
       { name: "Low", closes: [["30", "56b"]], note: "LOW output hot. Bulb lights ONLY when key on (LOW relay common ign-gated via f-ign-6). Daily-driving 'set and forget' position." },
-      { name: "High", closes: [["30", "56a"]], note: "HIGH output hot. Mutually exclusive with LOW at the switch contacts (per AlfaBB confirmation 2026-05-28 — see task #17 closing note). Bulb lights regardless of key (HIGH relay common is constant via PDM) — works as emergency lighting key-off. The ONLY way both filaments light is to hold the column flash stalk while the dash switch is at LOW; the dash switch itself can never energise both outputs simultaneously." },
+      { name: "High", closes: [["30", "56a"]], note: "HIGH output hot. Mutually exclusive with LOW at the switch contacts (per AlfaBB confirmation 2026-05-28 — see task #17 closing note). Bulb lights regardless of key (HIGH relay common is constant via the front RTMR's constant feed) — works as emergency lighting key-off. The ONLY way both filaments light is to hold the column flash stalk while the dash switch is at LOW; the dash switch itself can never energise both outputs simultaneously." },
     ],
     note: "Period 4-pin dash assembly with mutually-exclusive contacts: only one of PARK / LOW / HIGH outputs can be hot at any time. Confirmed via AlfaBB thread responses (2026-05-28) — three independent enthusiasts (one with the same 1300 Junior 2-headlight, one with general 2-headlight switch knowledge, one with same-vintage Spider experience) all reported the same. The 4-headlight GTV variant has overlapping contacts (LOW stays on when HIGH is selected, so all 4 lamps light at high) — that's a different switch part, not this one. The only path to both H4 filaments lighting on this car is the column flash stalk (sw-flash) momentarily added on top of LOW — by design, like every car with flash-to-pass. All 4 wires signal-level (relay-coil triggers + park OR-input); switch carries no beam current except the PARK leg (~2 A continuous when engaged with key off).",
   },
@@ -490,7 +504,7 @@ const switches: SwitchComponent[] = [
       { name: "Released", closes: [] },
       { name: "Flash", closes: [["in", "out"]], note: "Spring-loaded — push column lever forward = momentary high beams, regardless of dash switch position or key state." },
     ],
-    note: "Physically the same column lever as sw-turn (turn signals), but a separate set of electrical contacts. Modelled as its own component to keep the wire topology honest. OR'd with sw-headlight.56a at the high-beam relay coil — no diode needed because both sources are fed from the same constant bus (f-con-5), so closing either path lands the same +12 V at the same coil terminal with no back-feed to isolate (unlike the hazard/turn case where the two sources are constant vs ign and DO need diodes). DELIBERATE DEVIATION FROM FACTORY: factory 105/115 wiring flashes LOW beams on stalk-push (confirmed via AlfaBB threads + '67 Step nose owner report, 2026-05-28). We flash HIGH instead because: (a) HIGH is more visible as a daylight warning, (b) it integrates cleanly with our asymmetric ign-gating (rly-high common is constant from the PDM, rly-low is ign-gated — flash-LOW would force a tradeoff), (c) matches every modern car's stalk expectation. See PHYSICAL-TODO.md for the verification trail.",
+    note: "Physically the same column lever as sw-turn (turn signals), but a separate set of electrical contacts. Modelled as its own component to keep the wire topology honest. OR'd with sw-headlight.56a at the high-beam relay coil — no diode needed because both sources are fed from the same constant bus (f-con-5), so closing either path lands the same +12 V at the same coil terminal with no back-feed to isolate (unlike the hazard/turn case where the two sources are constant vs ign and DO need diodes). DELIBERATE DEVIATION FROM FACTORY: factory 105/115 wiring flashes LOW beams on stalk-push (confirmed via AlfaBB threads + '67 Step nose owner report, 2026-05-28). We flash HIGH instead because: (a) HIGH is more visible as a daylight warning, (b) it integrates cleanly with our asymmetric ign-gating (rly-high common is constant from the front RTMR, rly-low is ign-gated — flash-LOW would force a tradeoff), (c) matches every modern car's stalk expectation. See PHYSICAL-TODO.md for the verification trail.",
   },
   {
     id: "sw-turn",
@@ -522,39 +536,51 @@ const switches: SwitchComponent[] = [
     name: "Wiper switch (3-position) — DEDICATED, low-current",
     kind: "switch",
     zone: "dash",
-    terminals: [t("in", "Ignition feed (coil supply)", "15"), t("low", "→ wiper-LOW relay coil", ""), t("high", "→ wiper-HIGH relay coil", "")],
+    terminals: [t("in", "Ignition feed (coil supply) — Lucas 31788 terminal 1 (+ piggyback 7)", "15"), t("low", "→ wiper-LOW relay coil — Lucas 31788 terminal 3/4 (first detent, STAYS live at High)", ""), t("high", "→ wiper-HIGH relay coil — Lucas 31788 terminal 8 (second detent only)", "")],
     positions: [
       { name: "Off", closes: [], note: "Both wiper relays de-energised → LOW relay NC contact feeds 53a so the motor self-parks." },
       { name: "Low", closes: [["in", "low"]] },
-      { name: "High", closes: [["in", "high"]] },
+      { name: "High", closes: [["in", "low"], ["in", "high"]], note: "CUMULATIVE (Lucas 31788): terminal 3/4 (low) STAYS live alongside terminal 8 (high), so BOTH wiper relay coils energise. Exclusivity is restored DOWNSTREAM by the rly-whigh speed-select cascade (rly-wlow = run → feeds rly-whigh.30; rly-whigh diverts NC→53 low / NO→53b high), so at High only motor 53b is fed and the low feed drops. Wired in 2026-07-27 (design review L5) — see PHYSICAL-TODO.md § Wiper exclusivity." },
     ],
-    note: "Vintage-style switch — carries only relay-coil current. The wiper-LOW (with self-park) and wiper-HIGH relays carry the Bosch motor (DIN 53/53b/53a/31).",
+    note: "Physical switch: Lucas 31788 (57SA) 3-position toggle, 6.3 mm (250-series) tags, 0.75 mm²/18 AWG signal wire. Terminal map verified on the bench 2026-06-21 (see PHYSICAL-TODO.md § Switch wiring): in=1 (feed; jumper off 7), low=3/4, high=8 (5/6 changeover leg unused). Vintage-style switch — carries only relay-coil current. The wiper-LOW (with self-park) and wiper-HIGH relays carry the Bosch motor (DIN 53/53b/53a/31). NOTE the switch is CUMULATIVE — unlike sw-instr/sw-heaterfan (whose cumulative first-detent contact is itself the OR'd signal — no diode-OR needed), the wiper needs the rly-whigh speed-select cascade to stay exclusive at High — WIRED IN 2026-07-27 (design review L5); see PHYSICAL-TODO.md § Wiper exclusivity.",
+  },
+  {
+    id: "sw-master",
+    name: "Battery master disconnect (isolator)",
+    kind: "switch",
+    zone: "battery",
+    terminals: [t("in", "Battery − in", "31"), t("out", "To hub ground (gnd-eng)", "31")],
+    positions: [
+      { name: "On", closes: [["in", "out"]], note: "Normal — battery bonded to the chassis/hub ground. Default position." },
+      { name: "Off", closes: [], note: "Isolated — breaks the battery−→hub bond, killing ALL current: every parasitic drain, including the H4 low-beam coil drain. Flip when parking/storing." },
+    ],
+    note: "Heavy-duty battery master disconnect in the battery GROUND lead (design review L4). Sits in series in w-bat-gnd: battery − → sw-master.in, sw-master.out → gnd-eng. Rated for full system + CRANKING current (hundreds of A momentary). Ground-side switching (simpler, less arc risk, whole chassis goes dead). Default On so the model behaves normally; Off in storage eliminates all parasitic drains (closes the H4 drain worry). Star-ground topology unchanged — the disconnect just sits in series in the battery−→hub bond. See PHYSICAL-TODO for switch spec + mount.",
   },
   {
     id: "sw-instr",
-    name: "Instrument-light switch (3-position)",
+    name: "Instrument-light + fog switch (3-position)",
     kind: "switch",
     zone: "dash",
-    terminals: [t("in", "Position-I feed", "58"), t("dim", "→ dimmer DIM preset", ""), t("bright", "→ dimmer BRIGHT preset", "")],
+    terminals: [t("in", "Position-I feed — Lucas 31788 terminal 1 (+ piggyback 7)", "58"), t("dim", "→ instrument lights ON (single fixed brightness) — Lucas 31788 terminal 3/4 (first detent, stays live at the fog detent)", ""), t("fog", "→ fog relay coil trigger — Lucas 31788 terminal 8 (second/top detent only)", "")],
     positions: [
       { name: "Off", closes: [] },
-      { name: "Dim", closes: [["in", "dim"]] },
-      { name: "Bright", closes: [["in", "bright"]] },
+      { name: "Inst", closes: [["in", "dim"]] },
+      { name: "Inst+Fog", closes: [["in", "dim"], ["in", "fog"]], note: "Lucas 31788 is CUMULATIVE (Off / On-A / On-A+B): the instrument-lights contact (terminal 3/4) stays closed at the top detent and the fog contact (terminal 8) adds on top — so the panel lights stay ON when fog is on. The instr-ON signal reaches the PWM directly from the first-detent contact at sw3.pin-2 — it's hot in both detents (cumulative), so no diode-OR is needed (removed 2026-07-27, F1); the fog contact taps out separately at sw3.pin-3 to the fog relay coil." },
     ],
-    note: "Fed from ignition position I so the panel lights come up at the first key detent. Drives the instrument-light PWM dimmer: Dim/Bright pick two brightness presets and the dimmer carries the lamp feed as one circuit to all gauges.",
+    note: "Physical switch: Lucas 31788 (57SA) 3-position toggle, 6.3 mm (250-series) tags, 0.75 mm²/18 AWG signal wire. Terminal map verified on the bench 2026-06-21 (see PHYSICAL-TODO.md § Switch wiring): in=1 (feed; jumper the rail off 7), dim=3/4 (instr lights), fog=8 (5/6 changeover leg unused). Fed from ignition position I so the panel lights come up at the first key detent. REPURPOSED 2026-07-27: previously a two-level dimmer (Dim/Bright presets); the two-level dimming was dropped (PWM now runs a single fixed brightness — keep a trimpot to set the level), freeing the second detent to switch the FRONT FOG LAMPS via the fog relay. First detent = instrument lights on; second detent = instrument lights + fog. The switch is CUMULATIVE, so the instr-lights contact stays closed at the fog detent — panel lights don't drop out when fog comes on.",
   },
   {
     id: "sw-heaterfan",
     name: "Heater-fan switch (3-position) — DEDICATED, low-current",
     kind: "switch",
     zone: "dash",
-    terminals: [t("in", "Ignition feed (coil supply)", "15"), t("low", "→ gate-relay coil (via D2) + fc pin 4 (LOW signal to adapter)", ""), t("high", "→ gate-relay coil (via D1) + fc pin 3 (HIGH signal to adapter)", "")],
+    terminals: [t("in", "Ignition feed (coil supply) — Lucas 31788 terminal 1 (+ piggyback 7)", "15"), t("low", "→ gate-relay coil (sw3.pin-6) + RISCALD (sw3.pin-9), direct, no diode — Lucas 31788 terminal 3/4 (first detent, stays live at High, so it gates the fan in both fan positions). F1 2026-07-27 removed the diode-OR; the cumulative first-detent contact is itself the gate signal.", ""), t("high", "→ fc pin 3 (HIGH signal to adapter SPDT, via sw3.pin-7) — Lucas 31788 terminal 8 (second detent only). Selects the HIGH winding; no longer also feeds the gate (the low contact gates in both positions).", "")],
     positions: [
       { name: "Off", closes: [] },
-      { name: "Low", closes: [["in", "low"]], note: "Fires the Bussmann rly-fan gate coil via the diode-OR (D2) AND signals the fan-adapter SPDT — adapter sees NO HIGH signal → COM stays on NC → 12V on the fan's LOW winding." },
-      { name: "High", closes: [["in", "high"]], note: "Fires the Bussmann rly-fan gate coil via the diode-OR (D1) AND signals the fan-adapter SPDT — adapter sees HIGH signal → COM connects to NO → 12V on the fan's HIGH winding." },
+      { name: "Low", closes: [["in", "low"]], note: "Fires the Bussmann rly-fan gate coil directly from the first-detent (low) contact — adapter sees NO HIGH signal → SPDT COM stays on NC → 12V on the fan's LOW winding." },
+      { name: "High", closes: [["in", "low"], ["in", "high"]], note: "Lucas 31788 CUMULATIVE: the Low contact (terminal 3/4) stays closed and High (terminal 8) adds on top. Harmless — the fan-adapter SPDT keys ONLY on the HIGH signal (fc pin 3), so HIGH present → COM to NO → 12V on the fan's HIGH winding; the still-live LOW signal just re-fires the same gate coil." },
     ],
-    note: "Vintage-style switch — carries only coil-trigger current (~150 mA), never the blower motor (~12–15 A). Architecture: single Bussmann gate relay (rly-fan in rtmr-ign) fires on either non-OFF position via a 2× 1N4007 diode-OR; speed select happens AFTER the gate inside the fan-adapter (SPDT rly-fa, behind the fc 4-pin connector). 3-wire fan (GND + HIGH winding + LOW winding) — mutual exclusion is mechanical (SPDT COM can only be on one contact).",
+    note: "Physical switch: Lucas 31788 (57SA) 3-position toggle, 6.3 mm (250-series) tags, 0.75 mm²/18 AWG signal wire. Terminal map verified on the bench 2026-06-21 (see PHYSICAL-TODO.md § Switch wiring): in=1 (feed; jumper off 7), low=3/4, high=8 (5/6 changeover leg unused). Vintage-style switch — carries only coil-trigger current (~150 mA), never the blower motor (~12–15 A). Architecture: single Bussmann gate relay (rly-fan in rtmr-ign) fires on either non-OFF position directly from the cumulative first-detent (low) contact (F1 2026-07-27 removed the old 2× 1N4007 diode-OR — the low contact is hot in both fan positions, so it IS the gate signal); speed select happens AFTER the gate inside the fan-adapter (SPDT rly-fa, behind the fc 3-pin connector). HIGH-presence-only SPDT decode selects the winding — no OR needed. Mutual exclusion at the windings is mechanical (SPDT COM can only be on one contact).",
   },
   {
     id: "sw-brake",
@@ -647,7 +673,7 @@ const motors: DeviceComponent[] = [
       t("53a", "Park switch feed", "53a"),
       t("31", "Ground", "31"),
     ],
-    note: "Harness wired for the FULL 4-wire DIN-72552 Bosch topology (53/53a/53b/31) — the modern replacement Bosch motors sold for 105/115 cars by Classic Alfa, Alfaholics, Centerline etc. all expose these 4 pins. The SPDT rly-wlow (87 → 53 energised, 87a → 53a de-energised) provides the park-return path back to the motor's internal park-cam contact, giving full self-park. 3-WIRE compatibility: an original 3-wire Bosch motor (e.g. 0 390 326 002, Alfa PN 105 02 65 052 04, common on the 1960s/early-1970s 105 cars) omits 53a — leave w-wpark-out unconnected at the motor end (cap + heat-shrink) and the other three wires (53/53b/31) still work. CAVEAT: without the 53a return, those motors lose external self-park; they stop wherever the switch was released. Some 3-wire variants self-park internally via a different mechanism — verify against the specific motor's data sheet. If you're sourcing a motor now, the 4-wire variant is the safer choice for full functionality with this harness; see PHYSICAL-TODO.md for the verification checklist.",
+    note: "Harness wired for the FULL 4-wire DIN-72552 Bosch topology (53/53a/53b/31) — the modern replacement Bosch motors sold for 105/115 cars by Classic Alfa, Alfaholics, Centerline etc. all expose these 4 pins. The SPDT rly-wlow (87 → the speed-select cascade / rly-whigh.30 when energised, 87a → 53a when de-energised) provides the park-return path back to the motor's internal park-cam contact via 87a, giving full self-park; the actual 53 (low) / 53b (high) speed feeds come from rly-whigh's changeover downstream (design review L5 cascade). 3-WIRE compatibility: an original 3-wire Bosch motor (e.g. 0 390 326 002, Alfa PN 105 02 65 052 04, common on the 1960s/early-1970s 105 cars) omits 53a — leave w-wpark-out unconnected at the motor end (cap + heat-shrink) and the other three wires (53/53b/31) still work. CAVEAT: without the 53a return, those motors lose external self-park; they stop wherever the switch was released. Some 3-wire variants self-park internally via a different mechanism — verify against the specific motor's data sheet. If you're sourcing a motor now, the 4-wire variant is the safer choice for full functionality with this harness; see PHYSICAL-TODO.md for the verification checklist.",
   },
   {
     id: "washer-pump",
@@ -676,12 +702,11 @@ const motors: DeviceComponent[] = [
     kind: "resistor",
     zone: "dash",
     terminals: [
-      t("on", "ON signal — OR'd from sw-instr DIM+BRIGHT via diodes inside sw3 cluster. Hot whenever switch is in DIM or BRIGHT. Acts as BOTH supply AND default-DIM mode trigger.", "58"),
+      t("on", "ON signal — direct from sw-instr's first-detent (dim) contact, which is hot in both non-off positions (Inst or Inst+Fog) because the Lucas 31788 is cumulative (F1 2026-07-27 removed the old diode-OR). Acts as BOTH supply AND the illumination-on trigger.", "58"),
       t("out", "PWM output to panel illumination — single feed that daisy-chains every gauge's illumination lamp", "58"),
-      t("brt", "BRIGHT-override signal — hot only when sw-instr is in BRIGHT position. When hot, PWM switches from DIM duty cycle to BRIGHT duty cycle.", ""),
       t("g", "Ground reference", "31"),
     ],
-    note: "Small dashboard component (mounts behind the dash). Two-wire input from sw3 cluster: `on` carries the OR'd DIM+BRIGHT signal (via diodes inside the sw3 bracket — hot in either active position) and `brt` carries the BRIGHT-only signal. PWM is self-OR-ing: it's powered whenever `on` is hot, derives mode from whether `brt` is also hot. Three-state encoding: OFF (both cold) / DIM (on hot, brt cold) / BRIGHT (both hot). Internal logic — a couple of mosfets + a comparator. PWM output at `out` daisies through every lit gauge bulb. BYPASS OPTION (no PWM, full brightness only): jump `on` to `out` and leave `brt` unconnected — the gauges will be at full brightness whenever the switch is on. Refactor 2026-06-01: dropped the separate `in` supply input + jct-instr-or in the dashboard loom; OR moved inside sw3 cluster.",
+    note: "Small dashboard component (mounts behind the dash). SINGLE-wire input from the sw3 cluster: `on` carries the OR'd illumination-on signal (hot in either active switch position). The two-level DIM/BRIGHT dimming was DROPPED 2026-07-27 — the `brt` input is gone and the PWM now runs a single fixed brightness (set it with the module's trimpot). The freed second detent of sw-instr now switches the front fog lamps instead. PWM output at `out` daisies through every lit gauge bulb. BYPASS OPTION (no PWM, full brightness): jump `on` to `out` — the gauges will be at full brightness whenever the switch is on. Refactor 2026-06-01: dropped the separate `in` supply input + jct-instr-or in the dashboard loom; OR moved inside the sw3 cluster.",
   },
 ];
 
@@ -758,7 +783,7 @@ const instruments: DeviceComponent[] = [
     terminals: [
       t("pin-1", "Ground (housing case bond, jumpers to gnd-dash cluster rail)", ""),
       t("pin-2", "Ins light + (in — from g-tach-c.pin-6)", ""),
-      t("pin-3", "RISCALD signal (from rly-fan.85 — heater-fan tell-tale tap)", ""),
+      t("pin-3", "RISCALD signal (from sw3.pin-9 — heater-fan tell-tale, dash-only tap off sw-heaterfan.low)", ""),
       t("pin-4", "GENERAT signal (from em1.pin-8 — alternator D+ ground sensing)", ""),
       t("pin-5", "+12V (in — from g-tach-c.pin-7)", ""),
       t("pin-6", "Ins light + (out — pass-through to g-fuel)", ""),
@@ -846,8 +871,8 @@ const instruments: DeviceComponent[] = [
     kind: "warning-light",
     zone: "dash",
     mountedIn: "g-speedo", // RISCALD tell-tale physically inside the Veglia speedo housing
-    terminals: [t("s", "From rly-fan coil trigger (lights when sw-heaterfan at LOW or HIGH)", ""), t("g", "Case ground via speedo housing", "31")],
-    note: "Veglia speedometer integrates a RISCALD (riscaldamento = heating) tell-tale that indicates the cabin heater fan is being signalled to run. Taps the rly-fan coil-trigger node (rly-fan.86) which is diode-OR'd downstream of sw-heaterfan's LOW + HIGH positions — so the lamp lights whenever the switch is in LOW or HIGH, regardless of whether the fan-adapter on the other side is the 2-wire or 3-wire variant. Lamp grounds via the speedo housing (no dedicated ground wire).",
+    terminals: [t("s", "RISCALD signal from sw3.pin-9 (lights when sw-heaterfan at LOW or HIGH)", ""), t("g", "Case ground via speedo housing", "31")],
+    note: "Veglia speedometer integrates a RISCALD (riscaldamento = heating) tell-tale that indicates the cabin heater fan is being signalled to run. Taps the RISCALD signal at sw3.pin-9, which comes off sw-heaterfan's cumulative first-detent (low) contact dash-only — so the lamp lights whenever the switch is in LOW or HIGH (the low contact is hot in both positions), regardless of whether the fan-adapter on the other side is the 2-wire or 3-wire variant. F1 2026-07-27: no longer taps rly-fan.86 or any diode-OR (and the gate coil's hot pin is 85, not 86). Lamp grounds via the speedo housing (no dedicated ground wire).",
   },
   {
     id: "wl-main",
@@ -1009,35 +1034,41 @@ const junctions: DeviceComponent[] = [
     ],
     note: "Heat-shrink butt-splice in the engine-bay loom near the two turn relays. Each turn relay's pin 87 cavity is single-wire (Aptiv Metri-Pack 280) so the tell-tale OR-join can't happen at the cavity itself — it sits ~5 cm out from the RTMR. Diodes d-tell-L and d-tell-R remain inline on the input legs, preventing one turn relay from back-feeding the other through the tell-tale node. Replaces the previous architecture where both rly-turnL.87 and rly-turnR.87 wires crossed the firewall separately and merged at wl-turn.in's spade — that worked electrically but burned an extra cavity at bh2. Net: -1 firewall wire, +1 in-loom splice. Refactor 2026-05-31, firewall-reduction #6.",
   },
+  {
+    id: "jct-park-front",
+    name: "Front parking-lamp OR-junction (engine-side splice)",
+    kind: "junction",
+    zone: "engine-front",
+    terminals: [
+      t("in-ign", "From rtmr-ign.f-ign-10 (via d-park-ign-iso) — ign running-light feed", ""),
+      t("in-park", "From sw-headlight.58 (via bh2) — key-off PARK override", ""),
+      t("out", "To park-fl.58 (single wire across bh4 to the front-clip lamps)", ""),
+    ],
+    note: "Engine-bay heat-shrink butt-splice that ORs the front position lamp's two sources — the ignition running-light feed and the dash-switch PARK override — at ONE node, so only ONE wire crosses bh4 to the front lamps instead of two. F5 2026-07-27: applies the jct-turn-tell firewall-reduction idiom to the parking-lamp legs. The isolation Schottky d-park-ign-iso stays inline on the in-ign leg (between f-ign-10 and this junction), so the PARK override still can't back-feed the ign bus with the key off. Net vs the old both-legs-to-the-lamp wiring: -1 bh4 cavity, and the override wire shortens to dash→bh2→here instead of running all the way to the lamp.",
+  },
+  {
+    id: "jct-park-rear",
+    name: "Rear tail/park OR-junction (engine-side splice)",
+    kind: "junction",
+    zone: "engine-front",
+    terminals: [
+      t("in-ign", "From rtmr-ign.f-ign-10 (via d-park-ign-iso-rear) — ign running-light feed", ""),
+      t("in-park", "From sw-headlight.58 (via bh2) — key-off PARK override", ""),
+      t("out", "To tail-rl.58 (single wire across bh3 to the rear tails)", ""),
+    ],
+    note: "Companion to jct-park-front for the rear tails. ORs the ign running-light feed and the PARK override at an engine-bay splice so only ONE wire runs the length of the car across bh3, instead of the ign feed AND a full-length dash→boot override wire. F5 2026-07-27. Schottky d-park-ign-iso-rear stays inline on the in-ign leg. Net: -1 bh3 cavity and several metres of the old rear override run removed (the override now stops at the engine bay).",
+  },
   // jct-instr-or REMOVED 2026-06-01 — OR moved inside sw3 cluster bracket.
-  // The two diodes (d-instr-or-dim + d-instr-or-brt) now sit between the
-  // switch's vintage spades and the OR-node at sw3.pin-2. The PWM is
-  // self-OR-ing on its `on` input — no external supply rail needed.
-  {
-    id: "jct-sw3-instr-or",
-    name: "Inst-light diode-OR junction (inside sw3 cluster bracket)",
-    kind: "junction",
-    zone: "dash",
-    terminals: [
-      t("in-dim", "From sw-instr.dim via d-instr-or-dim diode", ""),
-      t("in-brt", "From sw-instr.bright via d-instr-or-brt diode", ""),
-      t("out", "To sw3.pin-2 (Inst ON, single wire to PWM)", ""),
-    ],
-    note: "Heat-shrink butt-splice INSIDE the sw3 cluster bracket. ORs sw-instr's DIM + BRIGHT outputs into a single ON signal that exits the cluster at sw3.pin-2. Diodes prevent the dim/bright outputs from back-feeding each other when one position is closed. Moved here from the dashboard loom 2026-06-01 — the diodes are physically inside the bracket near the switches, not inline in the loom.",
-  },
-  {
-    id: "jct-sw3-fan-or",
-    name: "Heater-fan diode-OR junction (inside sw3 cluster bracket)",
-    kind: "junction",
-    zone: "dash",
-    terminals: [
-      t("in-hi", "From sw-heaterfan.high via d-fan-hi-or diode", ""),
-      t("in-lo", "From sw-heaterfan.low via d-fan-lo-or diode", ""),
-      t("out-gate", "To sw3.pin-6 (Heater fan gate, → bh2 → rly-fan.85)", ""),
-      t("out-riscald", "To sw3.pin-9 (RISCALD signal, dash-only → g-speedo-c.pin-3)", ""),
-    ],
-    note: "Heat-shrink butt-splice INSIDE the sw3 cluster bracket. ORs sw-heaterfan's HIGH + LOW outputs into ONE electrical node from which TWO wires diverge — one to the gate relay coil (via bh2), one dash-only to the RISCALD tell-tale. Single splice point, two output legs (vintage splice can hold multiple wires). Refactor 2026-06-01 added out-riscald to save a bh1 firewall crossing for the RISCALD signal (was tapping at rly-fan.85 in the engine bay → returning via bh1). The HIGH-only signal exits the cluster separately via sw3.pin-7 → fc.pin-3.",
-  },
+  // jct-sw3-instr-or + jct-sw3-fan-or DELETED 2026-07-27 (simplification F1).
+  // Both diode-OR junctions were redundant: the Lucas 31788 cluster switches
+  // are CUMULATIVE (bench-verified 2026-06-21), so each switch's first-detent
+  // contact (sw-instr.dim / sw-heaterfan.low) is closed in EVERY non-off
+  // position and already IS the OR'd "instrument-ON"/"fan-gate" signal. The
+  // switch does the OR mechanically; the junctions + their 4 diodes just
+  // duplicated it (and both inputs shared the same +12V rail, so there was no
+  // back-feed to isolate). Rewired to direct cluster-internal jumpers:
+  // sw-instr.dim → sw3.pin-2 (w-sw3-int-2); sw-heaterfan.low → sw3.pin-6 gate
+  // (w-sw3-int-6) + sw3.pin-9 RISCALD (w-sw3-int-9). See diodes.ts + wires.ts.
   {
     id: "sw3",
     name: "3-way switch cluster connector (mates dashboard loom ↔ switch bracket)",
@@ -1045,17 +1076,17 @@ const junctions: DeviceComponent[] = [
     zone: "dash",
     terminals: [
       t("pin-1", "+12V in (from rtmr-ign.f-ign-9 via bh1) — shared supply for sw-wiper, sw-instr, sw-heaterfan via cluster-internal spade jumpers", ""),
-      t("pin-2", "Inst ON (OR'd from sw-instr.dim + sw-instr.bright via 2 diodes inside cluster) → instr-pwm.on", ""),
-      t("pin-3", "Inst BRIGHT-only (raw from sw-instr.bright direct spade tap) → instr-pwm.brt", ""),
+      t("pin-2", "Inst ON — direct from sw-instr.dim (first-detent contact, hot in either non-off position since the switch is cumulative) → instr-pwm.on", ""),
+      t("pin-3", "Fog trigger (raw from sw-instr.fog direct spade tap, top detent only) → rly-fog.86 coil via bh2", ""),
       t("pin-4", "Wiper LOW → rly-wlow.85 via bh2", ""),
       t("pin-5", "Wiper HIGH → rly-whigh.85 via bh2", ""),
-      t("pin-6", "Heater fan OR'd (gate trigger, OR'd from sw-heaterfan.high + .low via 2 diodes inside cluster) → rly-fan.85 via bh2", ""),
+      t("pin-6", "Heater fan gate trigger — direct from sw-heaterfan.low (first-detent contact, hot in either fan position since the switch is cumulative) → rly-fan.85 via bh2", ""),
       t("pin-7", "Heater fan HIGH-only (raw from sw-heaterfan.high direct spade tap) → fc.pin-3 (fan-adapter SPDT mode select)", ""),
       t("pin-8", "+12V out (pass-through to sw-turn.in) — pairs with pin-1 on the shared cluster +12V rail spade. Lets sw-turn share the cluster supply without a dashboard-loom splice or a second firewall crossing.", ""),
-      t("pin-9", "RISCALD signal — second output of the heater-fan OR junction. Goes dash-only to g-speedo-c.pin-3 → wl-heater-fan.s. Avoids the bh1 firewall round-trip that the previous rly-fan.85-tap had.", ""),
+      t("pin-9", "RISCALD signal — second direct tap off sw-heaterfan.low (same 'fan on in either position' node as pin-6's gate). Goes dash-only to g-speedo-c.pin-3 → wl-heater-fan.s. Avoids the bh1 firewall round-trip that the previous rly-fan.85-tap had.", ""),
       t("pin-10", "Foot-pump → wiper-LOW trigger merge. The wa.pin-3 trigger signal enters here from the dashboard loom; cluster-internal jumper carries it to sw-wiper.low's vintage spade (which already feeds rly-wlow.85 via sw3.pin-4 + bh2). One bh2 cavity covers both sw-wiper.low and the foot-pump trigger.", ""),
     ],
-    note: "10-way GT 150 sealed pair (1.5 mm tab, signal-only, ≤10 A per cavity). All 10 cavities now active. The OR-inside-cluster pattern means each pin carries exactly ONE wire on the loom side (and 1 or 2 wires on the cluster side at the switches' vintage spades, which take 2 wires natively). Three-state encoding for both sw-instr and sw-heaterfan: OFF (both pins cold) / LOW/DIM (OR pin hot, raw pin cold) / HIGH/BRIGHT (both pins hot). Downstream loads (PWM, fan-adapter SPDT) self-decode mode from the two inputs without needing a third 'OFF' signal. Refactor 2026-06-01: was via=[sw3] reference + multiple dual-use pins; now pin-level model with diode-OR moved inside the cluster bracket and no dashboard-loom junctions for sw3 outputs. RISCALD signal sources dash-only via pin-9 instead of tapping rly-fan.85 in the engine bay (saves a bh1 firewall crossing).",
+    note: "10-way GT 150 sealed pair (1.5 mm tab, signal-only, ≤10 A per cavity). All 10 cavities now active. Each pin carries exactly ONE wire on the loom side (and 1 or 2 wires on the cluster side at the switches' vintage spades, which take 2 wires natively). Three-state encoding on both sw-instr and sw-heaterfan: OFF (both pins cold) / first detent (first-detent pin hot, top-detent pin cold) / top detent (both pins hot). The switches are CUMULATIVE (Lucas 31788, bench-verified 2026-06-21), so the first-detent contact (dim/low, terminal 3/4) is hot in BOTH non-off positions — that is itself the OR'd 'ON in either position' signal, so NO diode-OR is needed (removed 2026-07-27, F1). For sw-heaterfan the top-detent pin (pin-7) selects fan HIGH; for sw-instr the top-detent pin (pin-3) drives the FRONT FOG relay. pin-2 (from dim) keeps the instrument lights on in both detents; pin-6/pin-9 (from low) keep the fan gate + RISCALD live in both fan positions. Downstream loads (PWM, fan-adapter SPDT, fog relay) self-decode from the pins without needing a third 'OFF' signal. Refactor 2026-06-01: pin-level model; 2026-07-27 (F1): diode-OR junctions removed as redundant, first-detent contact wired direct.",
   },
 ];
 

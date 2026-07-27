@@ -5,7 +5,7 @@ import type { PartItem, BomGap } from "./types";
 //   Order 1: Invoice 77657766 (05-FEB-2024, USD)
 //   Order 2: Invoice 87705868 (03-DEC-2025, NOK)
 // Everything unifies on the Aptiv/Delphi Metri-Pack 280 terminal system, which
-// is also what the Littelfuse PDM and Bussmann RTMRs accept at the rear.
+// is also what the three Bussmann RTMRs accept at the rear.
 // ---------------------------------------------------------------------------
 export const ownedParts: PartItem[] = [
   // --- Power distribution -----------------------------------------------------
@@ -18,7 +18,7 @@ export const ownedParts: PartItem[] = [
     unitPrice: 27.14,
     currency: "USD",
     order: "77657766",
-    role: "Engine-bay HEADLIGHT power centre — holds the low/high-beam relays and the four beam fuses.",
+    role: "REMOVED FROM THE DESIGN 2026-07-27 — replaced by the owned non-bussed Bussmann RTMR 15305-4-0-4 (rtmr-front), which does the same headlight job with more relay/fuse headroom (fog + future rad-fan). Keep on the shelf as a spare / for another project. Was: engine-bay headlight power centre holding the low/high-beam relays + four beam fuses.",
   },
   {
     mfgPn: "15305-4-0-4",
@@ -29,7 +29,7 @@ export const ownedParts: PartItem[] = [
     unitPrice: 29.81,
     currency: "USD",
     order: "77657766",
-    role: "SURPLUS — not used in this harness. The design now runs on the PDM + two bussed RTMRs; the non-bussed panel isn't needed. Keep on the shelf as a spare / for a future independent-feed circuit.",
+    role: "NOW IN USE as rtmr-front — the front-clip power centre. 2026-07-27 it REPLACED the Littelfuse HWB18 PDM: being non-bussed (independent per-relay commons) it's electrically a bigger PDM, so it preserves the PDM's asymmetric beam gating (rly-low ign-gated via f-ign-6, rly-high constant) with NO extra gating relay, and adds headroom for the front fog relay + a future radiator fan (design review H3). IP66 handles the LH-fender mount (when populated with cover + sealed terminals + cavity plugs). VERIFIED via the Bussmann sourcing check (2026-07-27): 10 fuse ways + up to 5 MICRO-280 relays (30 A/cavity, 35 A relay); do NOT substitute mini-280 relays — they'd cap this block at 3. 5 fuses + 3 relays in use, leaving real headroom. #10-32 English mounting inserts (vs metric M5 on the two 15306-2-2-4 blocks). Was previously logged as surplus; the PDM→RTMR swap put it to work.",
   },
   {
     mfgPn: "15306-2-2-4",
@@ -53,7 +53,7 @@ export const ownedParts: PartItem[] = [
     unitPrice: 6.79,
     currency: "USD",
     order: "77657766 + 280336112",
-    role: "Change-over relays: headlight enable, hi/lo, wiper self-park, starter interlock, fan-adapter SPDT, + spare.",
+    role: "Change-over relays — 6 in use, ZERO spare: rly-turnL, rly-turnR, rly-wlow, rly-whigh, rly-starter, rly-fa (fan-adapter sub-build). Audit 2026-06-02: owned = used; consider ordering +1 spare next time.",
   },
   {
     mfgPn: "301-1A-C-R1-U03-12VDC",
@@ -64,7 +64,7 @@ export const ownedParts: PartItem[] = [
     unitPrice: 38.98, // NOK incl. VAT
     currency: "NOK",
     order: "87705868 + 280336112",
-    role: "On/off load relays: low beam, high beam, horn, heater fan gate, fuel pump, ignition main, + the deferred washer relay.",
+    role: "On/off load relays — 7 assigned, 7 owned → ZERO to buy: rly-low, rly-high, rly-horn, rly-fan, rly-ignmain, rly-washer (washer-adapter sub-build), rly-fog (front fog). 2026-07-27 net-neutral swap: rly-fog was added with the PDM→RTMR change AND the redundant rly-fuel was deleted the same day, so the fog relay reuses the freed SPST — no extra purchase.",
   },
 
   // --- Inter-harness connectors (Metri-Pack 280 GT, sealed) -------------------
@@ -202,7 +202,7 @@ export const ownedParts: PartItem[] = [
     unitPrice: 0.382,
     currency: "USD",
     order: "77657766",
-    role: "Metri-Pack 280 female crimp — RTMR/PDM rear cavities + device ends. NOT for the GT 280 bulkhead plugs (those need GT 280 female sockets — see gaps).",
+    role: "Metri-Pack 280 female crimp — RTMR rear cavities (all three) + device ends. NOT for the GT 280 bulkhead plugs (those need GT 280 female sockets — see gaps).",
   },
   {
     mfgPn: "12110845-L",
@@ -396,7 +396,7 @@ export const ownedParts: PartItem[] = [
     unitPrice: 0.349,
     currency: "USD",
     order: "77657766",
-    role: "Standard spade terminations — lamps, switches, horns, relays' device side.",
+    role: "Standard spade terminations — lamps, switches, horns, relays' device side. Includes the Lucas 31788 cluster switches (6.3 mm tags; 0.75 mm²/18 AWG sits at the top of this terminal's 22–18 AWG range).",
   },
 
   // --- Diodes (order 280336112) ----------------------------------------------
@@ -409,7 +409,7 @@ export const ownedParts: PartItem[] = [
     unitPrice: 1.23,
     currency: "NOK",
     order: "280336112",
-    role: "Signal-OR isolation diodes: hazard→turn (d-haz-L/R), turn tell-tale (d-tell-L/R), fan-gate diode-OR (d-fan-hi-or, d-fan-lo-or) — six in use + spares.",
+    role: "Signal-OR isolation diodes: hazard→turn (d-haz-L/R), turn tell-tale (d-tell-L/R) — 4 in use + spares. (The fan-gate diode-OR d-fan-hi-or/d-fan-lo-or was removed 2026-07-27 (F1) as redundant — those 2 are now spare.)",
   },
   {
     mfgPn: "1N5822",
@@ -420,7 +420,7 @@ export const ownedParts: PartItem[] = [
     unitPrice: 4.42,
     currency: "NOK",
     order: "280336112",
-    role: "Park-override OR-isolation Schottky on the ign-feed legs of the front/rear parking lights (d-park-ign-iso + d-park-ign-iso-rear) — 2 in use + 3 spares.",
+    role: "Park-override OR-isolation Schottky on the ign-feed legs of the front/rear parking lights (d-park-ign-iso + d-park-ign-iso-rear) — 2 in use + 3 spares. (The 2 instrument diode-OR Schottkys d-instr-or-dim/-brt were removed 2026-07-27 (F1) as redundant — freed back to spare, so all 3 non-park units are spare now.)",
   },
 ];
 
@@ -464,7 +464,7 @@ export const bomGaps: BomGap[] = [
     qty: "1 kit (40 pieces, assorted ratings)",
     category: "fuse",
     reason:
-      "The PDM and RTMRs ship empty — without fuses no circuit can come up. Design uses 9 × 10 A, 4 × 5 A, 4 × 7.5 A, 2 × 20 A, 1 × 15 A (~20 fuses installed). Buying the Littelfuse 'Super Value Pack' 40-piece kit covers every rating used plus a healthy spare of each — one line item, break-even with individual buys, more spares for the glovebox.",
+      "The three RTMRs ship empty — without fuses no circuit can come up. Design uses ~9 × 10 A, 4 × 5 A, 4 × 7.5 A, 2 × 20 A, 1 × 15 A (fog) (~20 fuses installed). Buying the Littelfuse 'Super Value Pack' 40-piece kit covers every rating used plus a healthy spare of each — one line item, break-even with individual buys, more spares for the glovebox.",
     suggestion:
       "Mouser 576-00940462Z (Littelfuse 00940462Z 'MINI Super Value Pack' — 40 fuses assorted across 5/7.5/10/15/20/25/30 A ratings, ~$25-30). One kit covers the whole car + spares; no per-rating ordering needed. (Per-rating individual buys are an alternative if the kit's mix doesn't match well, but the design ratings overlap nicely with the kit assortment.)",
   },
@@ -483,13 +483,13 @@ export const bomGaps: BomGap[] = [
     qty: "3 holders + 3 fuses + 1-2 spares",
     category: "fuse",
     reason:
-      "The battery→constant-bus, battery→PDM, and alternator-B+→battery main feeds are otherwise unfused (fire risk). Three holders: ~60–80 A on the constant feed, ~40 A on the PDM feed, ~60–80 A on the alternator B+. A battery master cut-off is a cheap classic-car safety add.",
+      "The battery→constant-bus, battery→front-RTMR, and alternator-B+→battery main feeds are otherwise unfused (fire risk). Three holders: ~60–80 A on the constant feed, ~40 A on the front-RTMR feed, ~60–80 A on the alternator B+. A battery master cut-off is added (design review L4 — see battery-master-disconnect).",
     suggestion:
       "Mouser-orderable Littelfuse MIDI:\n" +
       "  Holders: 576-0FHM0001ZXJ (MIDI bolt-on holder) × 3\n" +
-      "  Fuses:   576-0498040.WXNV (40 A MIDI) × 2 (PDM feed + 1 spare)\n" +
+      "  Fuses:   576-0498040.WXNV (40 A MIDI) × 2 (front-RTMR feed + 1 spare)\n" +
       "           576-0498080.WXNV (80 A MIDI) × 4 (constant + alt B+ + 2 spares)\n" +
-      "Master cut-off (optional, non-Mouser): any 12 V battery isolator switch — Blue Sea, Hella, etc. Verify exact Mouser PNs at order time.",
+      "Master cut-off: Littelfuse/Cole Hersee 75921-10 (ON Mouser, specced in the battery-master-disconnect entry, design review L4) — goes in the battery − lead, not these battery+ MIDI holders.",
   },
   {
     id: "ground",
@@ -563,13 +563,16 @@ export const bomGaps: BomGap[] = [
     category: "connector-housing",
     reason: "After task #39 (2026-06-01) each of the 5 gauges has its own GT 150 service-break at the back of the housing. Bumps the gauge connector count from 1 (the old fuel-only) to 5, but adds clean unpluggability + pin-level model for every gauge in the cluster.\n\nFuel: 8-pin (Veglia bi-metal heater loop = 2 wires + low-fuel signal + ill/+12V in/out daisies + ground = 8 active).\nTach: 8-way (7 active + 1 spare): gnd, ill in, oil-pressure signal, +12V in, oil-warn ground, ill out, +12V out.\nSpeedo: 8-way (7 active + 1 spare): gnd, ill in, RISCALD, GENERAT, +12V in, ill out, +12V out.\nCoolant: 6-way (all 6 active): gnd, ill in, +12V in, coolant signal, ill out, +12V out.\nAFR: 4-way (all 4 active, end of daisy): gnd, ill in, +12V in, O2 signal.",
     suggestion:
-      "Verified PNs (2026-06-01):\n" +
+      "Verified PNs (2026-06-01; 8-way female re-verified 2026-06-02):\n" +
       "  829-15326840 × 3 (Aptiv 15326840, 8-way GT 150 sealed MALE — tach + speedo + fuel)\n" +
-      "  829-15326836 × 3 (Aptiv 15326836, 8-way GT 150 sealed FEMALE)\n" +
+      "  829-15326835 × 3 (Aptiv 15326835, 8-way GT 150 sealed FEMALE — pairs with 15326840 male; source: Waytek lists 15326835 as the 8-way GT 150 sealed female mate for 15326840. Corrected 2026-06-02 from 15326836, which was PN-gap inference, not a verified mate)\n" +
       "  829-15418415 × 6 (Aptiv 15418415, 8-way GT 150 TPA — universal M+F)\n" +
-      "  6-way GT 150 sealed pair × 1 (coolant — PNs TBD next iteration)\n" +
-      "  4-way GT 150 sealed pair × 1 (AFR — PNs TBD; same kit as wa, consolidate)\n" +
-      "  6-way GT 150 TPA × 2 + 4-way GT 150 TPA × 4 (2 each for AFR + wa)\n" +
+      "  829-15397579 × 1 (Aptiv 15397579, 6-way GT 150 sealed MALE — coolant; supersedes legacy 15326833)\n" +
+      "  829-15397577 × 1 (Aptiv 15397577, 6-way GT 150 sealed FEMALE — pairs with 15397579; supersedes legacy 15326828)\n" +
+      "  829-15317363 × 2 (Aptiv 15317363, 6-way GT 150 TPA — universal M+F)\n" +
+      "  829-15487755 × 1 (Aptiv 15487755, 4-way GT 150 sealed MALE — AFR; supersedes legacy 15326820. NOTE: order 2 here if washer-adapter-connector consolidates into this line)\n" +
+      "  829-15487756 × 1 (Aptiv 15487756, 4-way GT 150 sealed FEMALE — pairs with 15487755; supersedes legacy 15326815. Same NOTE about consolidating with wa)\n" +
+      "  829-15418546 × 4 (Aptiv 15418546, 4-way GT 150 TPA — universal M+F; 2 each for AFR + wa)\n" +
       "Terminals + seals: housings are bare — terminals NOT included unless kit-bought. Add to gt150-family-kit consolidated entry.\n" +
       "Cavity plugs: 829-15305171 × 4 needed (1 spare cavity each at tach + speedo, none at fuel).",
   },
@@ -580,22 +583,52 @@ export const bomGaps: BomGap[] = [
     category: "connector-housing",
     reason: "After the 2026-06-01 washer simplification + foot-pump trigger addition: wa is 4-pin GT 150 with 3 active pins + 1 spare cavity. pin-1 = +12V supply (ign-fused via f-ign-5), pin-2 = ground, pin-3 = optional foot-pump trigger OUT (drives wiper-LOW relay for one-cycle behavior), pin-4 = spare. 3-pin isn't a standard GT 150 size; 4-way is the next size up. The optional pin-3 lets you wire the foot pump to also kick a wiper cycle without bumping the connector size for a feature that may not always be installed.",
     suggestion:
-      "Aptiv 4-way GT 150 sealed kit × 1 pair (PN TBD — same kit as the AFR connector above; consolidate order)\n" +
-      "4-way GT 150 TPA × 2 (one per housing half — same family as AFR)\n" +
-      "1× GT 150 cavity sealing plug (for the spare pin-4)\n" +
-      "Kit covers all 4 terminals + seals.",
+      "Verified PNs (2026-06-02):\n" +
+      "  829-15487755 × 1 (Aptiv 15487755, 4-way GT 150 sealed MALE — supersedes legacy 15326820. Same kit as the AFR connector above; consolidate order to 2 total)\n" +
+      "  829-15487756 × 1 (Aptiv 15487756, 4-way GT 150 sealed FEMALE — supersedes legacy 15326815)\n" +
+      "  2× Aptiv 15418546 (4-way GT 150 TPA — universal M+F, one per housing half)\n" +
+      "  829-15305171 × 1 (GT 150 cavity sealing plug — for the spare pin-4)\n" +
+      "Bare housings — terminals + seals NOT included; draw from gt150-family-kit consolidated entry.",
   },
   {
     id: "inline-midi-fuses",
     item: "Inline MIDI/MEGA fuse holders + fuses (battery-side main feed protection)",
     qty: "2 inline holders + 2 fuses",
     category: "component",
-    reason: "The heavy battery → RTMR-const main feed and the battery → PDM main feed are otherwise unfused. Per the model's inline-fuses entries (added 2026-06-01), both need MIDI/MEGA protection at the battery + terminal. Without these, a short anywhere along the main feeds could melt the harness or start a fire.",
+    reason: "The heavy battery → RTMR-const main feed and the battery → front-RTMR main feed are otherwise unfused. Per the model's inline-fuses entries (added 2026-06-01), both need MIDI/MEGA protection at the battery + terminal. Without these, a short anywhere along the main feeds could melt the harness or start a fire.",
     suggestion:
-      "f-bat-main (battery → RTMR-const): MIDI 70 A (Littelfuse 0997070.WXN) or MEGA 80 A (Littelfuse 0298080.ZXEH). Inline MIDI/MEGA holder mounts at the battery + terminal.\n" +
-      "f-pdm-main (battery → PDM): MIDI 40 A (Littelfuse 0997040.WXN). Inline MIDI holder mounts at the battery + terminal.\n" +
-      "2× inline MIDI/MEGA fuse holders (Littelfuse 0996019.K or equivalent, ring-terminal pigtail). Battery-mount; one per main feed.\n" +
-      "Source: Mouser carries Littelfuse, or any 12V battery accessory supplier (Custom Connector Kits, Vehix127, Amazon).",
+      "Verified PNs (2026-06-02):\n" +
+      "  1× Littelfuse 0498070.H (498 Series MIDI 70 A, 32 V bolt-down) — f-bat-main (battery → RTMR-const). Mouser stocks .H (loose-pack); .SXT/.MXT are cut-tape variants for assembly lines.\n" +
+      "  1× Littelfuse 0498040.H (498 Series MIDI 40 A, 32 V bolt-down) — f-front-main (battery → front RTMR, the non-bussed unit that replaced the PDM).\n" +
+      "  2× Littelfuse 04981038HXFC (MIDI-Flex single-fuse bolt-down holder). One per main feed. M5 studs on each end; crimp 4-6 AWG ring terminals to your battery feeds and bolt them on. Mounts to fender or battery box via integrated tab.\n" +
+      "Source: Mouser stocks all three. Alternatives: Waytek (carries the 498 series + most MIDI holders), or any 12V battery accessory supplier (Blaze Off-Road, Amazon).",
+  },
+  {
+    id: "battery-master-disconnect",
+    item: "Battery master disconnect / isolator switch (design review L4) — Littelfuse/Cole Hersee 75921-10",
+    qty: "1 switch",
+    category: "component",
+    reason: "sw-master sits in series in the battery GROUND lead (battery − → gnd-eng). Kills all power with one flip — storage (eliminates every parasitic drain incl. the H4 low-beam coil drain), fire/crash safety, anti-theft. Ground-side switching (simpler, less arc risk).",
+    suggestion:
+      "Verified on Mouser (2026-07-27 sourcing check):\n" +
+      "  • CHOSEN — Littelfuse/Cole Hersee 75921-10 (heavy-duty rotary master disconnect): 400 A continuous @ 12 V; intermittent 1000 A (90 s) / 1500 A (60 s) / 2000 A (30 s) / 3000 A (15 s) — huge headroom over the ~200-400 A cranking spike; IP67/68 sealed; M10 stainless studs (take metric ring lugs on the 16 mm²/6 AWG ground cable direct); red rotary knob with integrated lockout hasp (padlock it for storage / anti-theft). Listed on Mouser as a current Littelfuse line — confirm live price/stock in the cart (Mouser blocks automated price fetch).\n" +
+      "  • Period alternative — Cole Hersee 2484-06 (diecast lever): 175 A continuous / 1000 A intermittent, two 3/8\" studs, unsealed. The period-classic look (the switch on countless '50s-'70s cars), still comfortably cranking-rated — pick this if you want a visible vintage detail over max sealing/headroom.\n" +
+      "  • NOTE: Mouser has no true removable-key FIA isolator in this class; a period key-pull master is a Waytek/Del City/motorsport-supplier buy, not Mouser.\n" +
+      "Mount in the battery − lead, accessible (engine-bay or reachable from the seat). Torque the M10 stud nuts to the datasheet (8-10 Nm) — a loose high-current ground stud is a fire-starter, exactly what this switch guards against. Ground-side switching kills the whole chassis: fine on this carb car (no ECU/clock/radio memory to keep).",
+  },
+  {
+    id: "rtmr-front-population",
+    item: "Front-RTMR (15305-4-0-4) population + mounting hardware",
+    qty: "cavity plugs + mounting screws (terminals covered by existing stock)",
+    category: "consumable",
+    reason: "The non-bussed 15305-4-0-4 is OWNED (no purchase for the block). Its rear cavities take standard Metri-Pack 280 tangless sealed terminals — already covered by the owned terminalByGauge stock (22-20 F 12110843-L, 18-16 F 12110847-L, 16-14 F 12129409-L, 14-12 F 12110845-L), so NO new terminals needed. The gaps are sealing plugs + the mounting detail. IP66 only holds if every UNUSED cavity is plugged — this block has 5 spare fuse ways + 2 spare relay cavities to plug, plus the constant-feed Y-splice pigtails.",
+    suggestion:
+      "Verified (2026-07-27 Bussmann sourcing check):\n" +
+      "  • Cavity sealing plugs — Aptiv/Delphi 12010300 (MP-280 sealed cavity plug): plug ALL unused rear cavities (5 spare fuse ways + 2 spare relay cavities min.) or the block is NOT IP66.\n" +
+      "  • MOUNT TERMINALS-DOWN — the deep relay cover has NO Gore vent, so orient it so condensation drains and doesn't pool on the terminals.\n" +
+      "  • Mounting screws: #10-32 ENGLISH inserts (this 15305 base) — NOT the metric M5 used on the two 15306-2-2-4 blocks. Don't grab an M5 for it.\n" +
+      "  • Relays: MICRO-280 only (5 fit). Do NOT fit mini-280 — the block caps at 3 of those. The Song Chuan 301s are micro-280, so they're correct.\n" +
+      "Ref: NOTE for `terminalByGauge` — the front RTMR draws from the SAME MP-280 sealed terminals already inventoried; no separate terminal order.",
   },
   {
     id: "firewall-gt150-pair",
@@ -653,12 +686,11 @@ export const bomGaps: BomGap[] = [
     qty: "1 module",
     category: "component",
     reason:
-      "Aftermarket 12V low-current PWM dimmer drives the dash gauge illumination daisy. Lives inside the sw3 cluster bracket conceptually — after the 2026-06-01 sw3 OR-inside-cluster refactor, the dl service-break connector and dim-adapter sub-module were dropped. The PWM is now a plain dashboard component with 3 wires (on + brt mode inputs from sw3.pin-2 + pin-3, out to gauge ill daisy). 2 Schottky diodes that used to live with the PWM (d-instr-or-dim/brt) moved INSIDE the sw3 cluster bracket as part of the diode-OR for the ON signal.",
+      "Aftermarket 12V low-current PWM dimmer drives the dash gauge illumination daisy. Plain dashboard component with 2 wires (single `on` input from sw3.pin-2 + `out` to the gauge ill daisy) — single fixed brightness since 2026-07-27. The `on` input comes DIRECTLY from sw-instr.dim via sw3.pin-2: F1 (2026-07-27) removed the diode-OR that used to combine the two detents, since the cumulative switch already keeps `dim` hot in both non-off positions.",
     suggestion:
       "Non-Mouser:\n" +
-      "  PWM dimmer module — aftermarket 12V low-current dimmer with self-OR-ing dual-input behavior (powered when EITHER input is hot, picks duty cycle from which input). Easiest: pick a generic 12V PWM dimmer (~$8-15 on Amazon / eBay / icstation) and add ~2× 1N4148 small signal diodes to OR the two inputs into the dimmer's enable line. Custom build also fine.\n" +
-      "  Small sealed plastic enclosure for the dimmer PCB (Amazon / local, ~$5). Mount behind the dash near sw3 cluster.\n" +
-      "Already-stocked items: the 2 Schottky diodes (d-instr-or-dim, d-instr-or-brt) for the cluster-internal OR junction are owned from order 280336112 (1N5822 stock).",
+      "  PWM dimmer module — aftermarket 12V low-current dimmer, single enable input (lit when `on` is hot). Easiest: pick a generic 12V PWM dimmer (~$8-15 on Amazon / eBay / icstation), set a fixed brightness on its trimpot. Custom build also fine. NO input diodes needed (F1 2026-07-27 removed the diode-OR).\n" +
+      "  Small sealed plastic enclosure for the dimmer PCB (Amazon / local, ~$5). Mount behind the dash near sw3 cluster.",
   },
   {
     id: "fan-adapter-sub-build",
@@ -666,37 +698,39 @@ export const bomGaps: BomGap[] = [
     qty: "1 sub-harness",
     category: "component",
     reason: "PARTIAL: order 280336112 covered the +1 SPDT (301-1C-S-R1) and the 2× 1N4007 fan-gate diodes. STILL MISSING: 4-way GT 280 sealed pair (male 15326633 + female 13521459), 4-way GT 280 TPA grey 15430898, ISO-280 5-pin relay socket, and a small sealed enclosure. PN correction 2026-06-01: the earlier parts.ts said male = 13521461, but that PN is actually a 2-way GT 280 male per Custom Connector Kits + Mouser flagged it 'Obsolete' — confirmed via Waytek listing that the correct 4-way GT 280 male is 15326633. NB: fc STAYS GT 280 sealed (pin 1 carries ~15 A from the gated fan relay — above GT 150's per-cavity rating). Mouser EU stock fluctuates on the 4-way sealed pair; if out of stock, source from Custom Connector Kits / EFI Connection / Waytek; do not substitute the unsealed ASM variant 15326890/15326886 for fc (heat + condensation in the heater-box area wants the sealed pair).",
-    suggestion: "Next order: 1× 15326633 (male, 4-way GT 280 sealed) + 1× 13521459 (female) + 1× 15430898 (4-way grey TPA, optional). Source separately: 1× ISO-280 5-pin relay socket + small sealed enclosure (Amazon / local). GT 280 terminals (4 per side at the matching wire gauges) + cable seals are already covered from order 280336112. Best sources for the housing pair: Waytek (US, deep Aptiv catalog), Custom Connector Kits (US, also bundles kits), EFI Connection (UK, EU shipping easier from Norway).",
+    suggestion: "Next order (color-keying note 2026-06-02):\n" +
+      "  1× 829-15326633 (Aptiv, 4-way GT 280 sealed MALE, BLK) — confirmed.\n" +
+      "  1× 829-13521459 (Aptiv, 4-way GT 280 sealed FEMALE, MULTI) — only 4-way GT 280 SLD female actively stocked on Mouser. No BLK 4-way GT 280 SLD female PN surfaces in Aptiv catalog searches (Waytek, Custom Connector Kits, EFI Connection, Mouser); Aptiv appears to have made 4-way GT 280 sealed asymmetrically (BLK male only, MULTI female only), so the MULTI-coded 13521459 is the intended mate to the BLK male despite the apparent color mismatch.\n" +
+      "  1× 15430898 (4-way grey TPA, optional, vibration insurance).\n" +
+      "  PHYSICAL-TODO check: dry-fit 15326633 + 13521459 BEFORE crimping any wires — if the keying doesn't latch, fallback is to try 15326632 (consecutive-PN BLK female candidate, Octopart-listed but no Mouser stock). Source separately: 1× ISO-280 5-pin relay socket + small sealed enclosure (Amazon / local). GT 280 terminals (4 per side) + seals already covered from order 280336112. Best sources: Waytek, Custom Connector Kits, EFI Connection.",
   },
   {
     id: "sw3-cluster",
     item: "SW3 3-way switch cluster connector",
     qty: "1 pair (10-way GT 150 sealed)",
     category: "component",
-    reason: "The 3-way switch cluster (wipers / instr lights / heater fan) plugs into the main loom via SW3. Wires through SW3 are all signal-gauge (≤0.5 A) — too light for GT 280, perfectly suited to GT 150. Locked to GT 150 sealed pair on 2026-05-30 (was generic 'cluster TBD' until then). 9 pins used today + 1 spare for a future shared ground if the switches are ever swapped for illuminated ones.",
+    reason: "The 3-way switch cluster (wipers / instr lights / heater fan) plugs into the main loom via SW3. Wires through SW3 are all signal-gauge (≤0.5 A) — too light for GT 280, perfectly suited to GT 150. Locked to GT 150 sealed pair on 2026-05-30 (was generic 'cluster TBD' until then). All 10 pins active (pin-9 RISCALD + pin-10 foot-pump merge added in the 2026-06-01 OR-inside-cluster refactor). Switch tags are Lucas 31788 (57SA) 6.3 mm — device side uses 250-series fastons, not the SW3 GT 150 terminals.",
     suggestion:
       "Sub-build-specific items (housings + TPA — terminals + seals + plugs are consolidated in 'gt150-family-kit' below):\n" +
-      "  1× 10-way GT 150 sealed male — Aptiv PN TBD (loom-side half)\n" +
-      "  1× 10-way GT 150 sealed female — Aptiv PN TBD (cluster-side half)\n" +
-      "  1× 10-way GT 150 TPA — PN TBD (optional, vibration insurance)",
+      "  1× 10-way GT 150 sealed male — candidate Aptiv 15326847 (Waytek, 2026-06-02; VERIFY mate + availability before locking) (loom-side half)\n" +
+      "  1× 10-way GT 150 sealed female — candidate Aptiv 15326842 (Waytek, pairs with 15326847; VERIFY before locking) (cluster-side half)\n" +
+      "  2× Aptiv 15418288 (10-way GT 150 TPA — universal M+F, optional vibration insurance)",
   },
   {
     id: "gt150-family-kit",
     item: "GT 150 family — terminals + seals + cavity plugs (consolidated for dl + sw3)",
     qty: "see breakdown below",
     category: "consumable",
-    reason: "GT 150 needs its OWN terminals + seals — not interchangeable with the GT 280 stock (different 1.5 mm tab width, smaller crimp). Consolidated 2026-06-01 to cover the much-expanded GT 150 footprint: sw3 (10-way) + wa (4-way) + 5 per-gauge connectors (3× 8-way, 1× 6-way, 1× 4-way) + the 2× 14-way bh2 firewall pairs + 3× 2-way service-breaks (brake/reverse/spare). Most connector KITS ship with their own terminals + seals (cavity count = contact count), so the bulk draw is already covered — this entry tops up the consumables that DON'T ship in kits (loose terminals for any non-kit pair, spare cavity plugs, and a safety margin). All GT 150 connectors in the build are 22-20 AWG (signal) except the 3 firewall low-gauge wires (w-int-feed, w-park-override-fr/rear) which need 20-18 AWG terminals.",
+    reason: "GT 150 needs its OWN terminals + seals — not interchangeable with the GT 280 stock (different 1.5 mm tab width, smaller crimp). Consolidated 2026-06-01 to cover the much-expanded GT 150 footprint: sw3 (10-way) + wa (4-way) + 5 per-gauge connectors (3× 8-way, 1× 6-way, 1× 4-way) + the 2× 14-way bh2 firewall pairs + 3× 2-way service-breaks (brake/reverse/spare). Most connector KITS ship with their own terminals + seals (cavity count = contact count), so the bulk draw is already covered — this entry tops up the consumables that DON'T ship in kits (loose terminals for any non-kit pair, spare cavity plugs, and a safety margin). All GT 150 connectors in the build are 22-20 AWG (signal) except the 3 firewall low-gauge wires (w-int-feed, w-park-override-fr/rear), which are 20 AWG TXL and crimp cleaner on the 18-16 AWG barrel (15326269/67) — see the suggestion. NOTE (design review L2): GT-150 signal circuits use 0.5 mm²/20 AWG design-gauge wire (the `signal` gaugeClass) to fit these 22-20 barrels — NOT the 0.75 mm²/18 AWG spade-tier (tier S); see the tier-S carve-out in zones.ts.",
     suggestion:
       "Mouser top-up items (GT 150 family — kits cover most of the per-connector counts; this covers loose stock + spares + the low-gauge variants):\n" +
-      "  20× GT 150 22-20 AWG MALE terminals (top-up + 20% margin) — Aptiv PN TBD\n" +
-      "  20× GT 150 22-20 AWG FEMALE terminals — Aptiv PN TBD\n" +
-      "  6× GT 150 20-18 AWG MALE terminals (for the 3 low-gauge firewall wires + 3 spare) — Aptiv PN TBD\n" +
-      "  6× GT 150 20-18 AWG FEMALE terminals — Aptiv PN TBD\n" +
-      "  40× GT 150 cable seals (22-20 AWG, light blue — confirm colour code at order) — Aptiv PN TBD\n" +
-      "  10× GT 150 cable seals (20-18 AWG) — Aptiv PN TBD\n" +
-      "  10× GT 150 cavity plugs (covers spares across all 7 GT 150 connectors with 2 spare) — Aptiv PN TBD\n" +
-      "  Verify all PNs at order time per PHYSICAL-TODO 'GT 150 PN verification'.\n" +
-      "TOOL NOTE: the IWISS IWC-1424B crimper on the bench covers GT 150 22-20 + 20-18 AWG (Metri-Pack 150) AND GT 280 22-20 + 18-16 + 14-12 (Metri-Pack 280). No new crimper needed.",
+      "  20× Aptiv 15326268 (GT 150 22-20 AWG MALE sealed terminal, tin) — top-up + 20% margin\n" +
+      "  20× Aptiv 15326266 (GT 150 22-20 AWG FEMALE sealed terminal, tin)\n" +
+      "  6× Aptiv 15326269 (GT 150 18-16 AWG MALE sealed terminal — for the 3 low-gauge firewall wires + 3 spare; sub w-int-feed / w-park-override-fr/rear which are 20 AWG but crimp cleaner on the 18-16 barrel)\n" +
+      "  6× Aptiv 15326267 (GT 150 18-16 AWG FEMALE sealed terminal)\n" +
+      "  40× Aptiv 15366022 (GT 150 GREEN cable seal, seals wire OD 1.40-1.90 mm — confirm against actual wire OD; switch to a smaller-range seal, e.g. 15366021, if your wire is thinner). Also covers the 3 low-gauge firewall wires (w-int-feed, w-park-override-fr/rear) which are 20 AWG TXL — OD ~1.8 mm lands at the TOP EDGE of green's 1.40-1.90 mm range, so it still seals but with little margin; a fatter-OD wire (>1.9 mm) would need the NEXT SIZE UP seal, not green.\n" +
+      "  10× Aptiv 15305171 (GT 150 cavity plug — covers spares across all 7 GT 150 connectors with 2 spare; same PN already used in per-gauge entries above)\n" +
+      "TOOL NOTE: the IWISS IWC-1424B crimper on the bench covers GT 150 22-20 + 18-16 AWG (Metri-Pack 150) AND GT 280 22-20 + 18-16 + 14-12 (Metri-Pack 280). No new crimper needed.",
   },
   // gauge-connectors (OLD 6-way GT 280) — SUPERSEDED 2026-06-01 by the per-gauge
   // GT 150 connector refactor (task #39). The 2× 6-way GT 280 pairs from order
@@ -796,16 +830,10 @@ export const bomGaps: BomGap[] = [
   // 15366066 × 50 (yellow 18-16), 15366067 × 25 (tan 14-12).
   // gt280-tpa — PARTIALLY RESOLVED via order 280336112 for 6-way (15436198 × 2),
   // 10-way (15430900 × 2), and 12-way spares (15436200 × 2 added to the 6 in
-  // stock = 8). 8-way TPA: PN now CONFIRMED as 15430896 (verified via Waytek
-  // 2026-05-29) — still needs to be ordered. Listed separately below.
-  {
-    id: "gt280-tpa-8way",
-    item: "GT 280 8-way secondary lock / TPA (grey) — covers bh3",
-    qty: "2 (1 per side of bh3 + 1 spare)",
-    category: "lock",
-    reason: "Order 280336112 covered the 6-way + 10-way + 12-way TPAs but missed the 8-way (PN was unconfirmed at order time, now verified). Bh3 (rear loom) uses an 8-way GT 280 pair; adding TPAs gives secondary lock for the boot environment.",
-    suggestion: "Aptiv 15430896 (grey, 8-way GT 280 TPA). Mouser PN: 829-15430896. Order 2 (one per bh3 side + 1 spare).",
-  },
+  // stock = 8). 8-way TPA entry SUPERSEDED 2026-06-02: bh3 was upgraded from 8-way
+  // → 12-way during the 2026-05-31 firewall/bulkhead refactor, so no 8-way TPA is
+  // needed anywhere in the current design. The owned 8-way pair (15326655/54) is
+  // now glovebox spare — see spare-inventory.
   // --- Future brake-redundancy + brake-failure warning parts (provisioned in harness; buy when fitted) ---
   {
     id: "brake-switch-2",

@@ -1,23 +1,23 @@
 import type { RelayAssignment, FuseBlock } from "./types";
 
-const SPST = "301-1A-C-R1-U03-12VDC"; // 6 owned
-const SPDT = "301-1C-S-R1-12VDC"; // 5 owned
+const SPST = "301-1A-C-R1-U03-12VDC"; // 7 owned (6 from 87705868 + 1 washer from 280336112); +1 MORE to buy for rly-fog (design change 2026-07-27) → 8 SPST needed. No beam-master relay (the owned non-bussed front RTMR preserves the PDM's per-relay common split).
+const SPDT = "301-1C-S-R1-12VDC"; // 6 owned (5 from 77657766 + 1 fan-adapter from 280336112)
 
 // ===========================================================================
 // Fuse / relay centres — all mounted in the engine bay per the build.
 // ===========================================================================
 export const fuseBlocks: FuseBlock[] = [
   {
-    id: "pdm",
-    name: "Headlight power centre (PDM)",
-    model: "Littelfuse HWB18 PDM31002ZXM",
-    partRef: "PDM31002ZXM",
+    id: "rtmr-front",
+    name: "Front-clip power centre (RTMR, NON-bussed)",
+    model: "Bussmann/Eaton RTMR 15305-4-0-4 — NON-bussed (owned; IP66 when populated, 30 A/terminal, 35 A micro-280 relay). VERIFIED against the datasheet: 10 fuse ways + up to 5 MICRO-280 relays (mini-280 would cap at 3). #10-32 English mounting inserts (the other two RTMRs are 15306-2-2-4, metric M5).",
+    partRef: "15305-4-0-4",
     bussed: false,
     zone: "engine-front",
-    fuseWays: 5,
-    relayWays: 2,
-    grid: { fuseCols: 3, relayCols: 2 },
-    note: "18 cavities on a 6×3 grid = 9 fuse-equivalents; a relay eats 2 positions (2×relays + fuses ≤ 9, max 3 relays). We run the 2R/5F config: low + high beam relays (commons fed from the main input) + 4 beam-output fuses, leaving ONE spare fuse slot. 100 A, IP69K. WHY THE PDM EXISTS: the two Bussmanns are at/near relay capacity (ign 5/5, const 4/5 — one free slot between them), so the headlights' 2 relays + 4 fuses don't fit without a third RTMR. The PDM offloads the whole headlight section, AND sits forward at the front clip so the heavy beam outputs stay there (only thin triggers cross BH4). WHY 2R/5F NOT 3R/3F: keeping each beam filament on its own fuse means a blown fuse drops one beam, not both (night-safety) — worth more than a 3rd relay. The free relay slot stays a documented spare; the horn relay lives on the constant RTMR, not here.",
+    fuseWays: 10,
+    relayWays: 5,
+    grid: { fuseCols: 5, relayCols: 5 },
+    note: "Third Bussmann RTMR — the NON-BUSSED unit Håvard already OWNS. REPLACED the Littelfuse HWB18 PDM on 2026-07-27 as a DROP-IN, in the SAME weather-protected LH front-fender cluster the PDM occupied (alongside the two other RTMRs), and serves the front clip via bh4 exactly as the PDM did — beam/fog OUTPUTS still cross bh4 to the lamps, triggers cross bh2. (Kept in the fender rather than moved to the exposed front clip: simpler, and the front clip is wetter — see the sourcing note on sealing.) Electrically it's just a BIGGER PDM: because it's NON-bussed, each relay common + coil ground is wired INDIVIDUALLY (conventional 85=ground / 86=switched trigger) — which is exactly what preserves the PDM's asymmetric gating: rly-low's common is ignition-gated via f-ign-6 while rly-high's common stays on the block's constant input. So NO beam-master relay and NO Option B compromise — key-off flash-to-pass / emergency HIGH are PRESERVED, unchanged from the PDM. Holds rly-low + rly-high + rly-fog; 2 relay cavities + 5 fuse ways stay spare = headroom for a future radiator-fan relay (design review H3 — the front RTMR is now that fan's home). 10 fuse / 5 relay ways vs the PDM's 5/2 — that headroom is the whole reason for the swap. WHY bussed:false in the model: the beam/fog OUTPUT fuses (f-front-1..5) sit DOWNSTREAM of the relays (per-filament night-safety fusing — a blown fuse drops one lamp, not both), so the generic 'bus feeds every fuse' rule must NOT apply; the internal common + output-fuse edges are modeled explicitly in engine.ts, exactly as the PDM was. NB: the ~150 mA low-beam coil parking drain (design review H4) is UNCHANGED — the coil is still constant-fed — still tracked in the H4 task. PN 15305-4-0-4 confirmed via the Bussmann sourcing check (2026-07-27): non-bussed -4, no input studs, 10 fuse / 5 micro-280 relay ways, IP66 when populated — do NOT substitute mini-280 relays (they'd cap this block at 3).",
   },
   {
     id: "rtmr-ign",
@@ -41,14 +41,22 @@ export const fuseBlocks: FuseBlock[] = [
     fuseWays: 10,
     relayWays: 5,
     grid: { fuseCols: 5, relayCols: 5 },
-    note: "Input stud fed direct from the battery. Hot at all times (hazard, horn, brake, tail/position, interior). Cavity allocation: 1=turn-L, 2=turn-R, 3=horn, 4=starter, 5=flasher (Bussmann NO-762-LED, ISO-280-socket flasher — see components.ts/flasher and engine.ts cavity bus edge). All 5 cavities occupied; the future washer relay was evicted to external mounting when this swap happened.",
+    note: "Input stud fed direct from the battery. Hot at all times (hazard, horn, brake, tail/position, interior). Cavity allocation: 1=turn-L, 2=turn-R, 3=horn, 4=starter, 5=flasher (Bussmann NO-762-LED, ISO-280-socket flasher — see components.ts/flasher and engine.ts cavity bus edge). All 5 cavities occupied; the future washer relay was evicted when this swap happened (2026-05-28) and subsequently relocated into the washer-adapter module 2026-06-01, not to external RTMR mounting.",
   },
 ];
 
 // ===========================================================================
-// Relay allocation — 6 SPST + 5 SPDT = the 11 owned, all in use NOW. Plus one
-// FUTURE SPST (washer) provisioned in the spare constant-RTMR slot — bought and
-// fitted with the deferred electric washer pump, so it isn't counted as owned.
+// Relay allocation — 13 owned total: 7 SPST + 6 SPDT, ALL 13 assigned (zero to
+// buy). 11 are in use NOW; 2 are bought-but-install-deferred (order 280336112):
+// rly-fa (fan-adapter SPDT) and rly-washer (washer-adapter SPST). Both are
+// `future: true` because their sub-builds are sourced/fitted separately from the
+// chassis loom — but they ARE on the shelf, so they count as owned.
+// 2026-07-27 net-neutral swap: rly-fog (front fog, new) took the SPST + cavity
+// freed by deleting the redundant rly-fuel — so fog added zero net relays.
+// 2026-07-27: rly-fog added (front fog lamp, in the new front RTMR) — an 8th SPST
+// assignment beyond the 7 owned, so +1 SPST to buy. No beam-master relay: the
+// owned NON-bussed front RTMR preserves the PDM's per-relay common split, so the
+// beams need no extra gating relay.
 // ISO-280 pinout: 85/86 coil, 30 common, 87 NO, 87a NC (SPDT only).
 // "as much as possible on relays" — every meaningful load is relay-driven and
 // every tired switch carries only coil current.
@@ -59,26 +67,40 @@ export const relays: RelayAssignment[] = [
     id: "rly-low",
     name: "Low-beam relay",
     type: "SPST",
-    fn: "Feeds both H4 low filaments. Coil is fed by sw-headlight LOW output (constant feed via dash switch — so the coil energises in any rotary position with lever UP at the headlights notch, key or no key). Common is gated by IGNITION via a separate wire from f-ign-6 (rtmr-ign), bypassing the PDM's main constant input. Effect: with key off + dash at LOW, the coil clicks but the bulbs don't light because the common is dead. This is what makes 'set LOW and forget' work — low beams die with the key, no drain.",
-    mountedIn: "pdm",
+    fn: "Feeds both H4 low filaments. Coil is fed by sw-headlight LOW output (constant feed via dash switch — so the coil energises in any rotary position with lever UP at the headlights notch, key or no key). Common is gated by IGNITION via a separate wire from f-ign-6 (rtmr-ign), bypassing the front RTMR's main constant input. Effect: with key off + dash at LOW, the coil clicks but the bulbs don't light because the common is dead. This is what makes 'set LOW and forget' work — low beams die with the key. NB: the BULBS draw nothing key-off, but the COIL is constant-fed, so parking with the rotary left at LOW holds the coil energised — a real ~150 mA parasitic drain (see note + PHYSICAL-TODO 'Low-beam coil parking drain').",
+    mountedIn: "rtmr-front",
     partRef: SPST,
     coilFrom: "switched",
     coilTriggerLabel: "HL.LO.TRG",
     commonFrom: "switched",
     out87: "Both low beams (HL.LO.OUT.L / .R)",
-    note: "PDM HWB18 supports per-relay-common external wiring (commons aren't bussed internally on this part) — this is what allows rly-low to take its common from ign-bus while rly-high stays on the PDM's main constant input. NB: the propagation engine (engine.ts staticEdges) deliberately omits the pdm.BUS → rly-low.30 internal edge that it has for rly-high — search 'pdm.BUS → rly-high.30' to find the asymmetry. Don't add the rly-low edge back without changing this architecture.",
+    note: "The NON-bussed front RTMR supports per-relay-common external wiring (commons aren't bussed internally) — this is what allows rly-low to take its common from ign-bus (f-ign-6) while rly-high stays on the block's main constant input. Same asymmetric ign-gating the PDM gave, carried over unchanged when the PDM was replaced by the owned non-bussed RTMR 2026-07-27. NB: the propagation engine (engine.ts staticEdges) deliberately omits the rtmr-front.BUS → rly-low.30 internal edge that it has for rly-high — search 'rtmr-front.*rly-high.*30' to find the asymmetry. Don't add the rly-low edge back without changing this architecture. PARKING DRAIN (design review H4, 2026-07-27): because the coil takes a CONSTANT feed, leaving the rotary at LOW with the key off holds the coil energised at ~150 mA (~3.6 Ah/day → a flat battery in ~1.5–2 weeks of storage). ACCEPTED POLICY for now: rotate the headlight knob to OFF when parking; the coil-click at LOW key-off is the audible tell. CLEAN HARDWARE FIX if a relay is later ordered: interpose a small relay so the LOW coil trigger is AND-ed with ignition. See PHYSICAL-TODO 'Low-beam coil parking drain'.",
   },
   {
     id: "rly-high",
     name: "High-beam relay",
     type: "SPST",
     fn: "Feeds both H4 high filaments + blue tell-tale. Coil from dip/flash switch, gated by ignition position I.",
-    mountedIn: "pdm",
+    mountedIn: "rtmr-front",
     partRef: SPST,
     coilFrom: "ign-pos1",
     coilTriggerLabel: "HL.HI.TRG",
     commonFrom: "battery",
     out87: "Both high beams (HL.HI.OUT.L / .R) + main-beam tell-tale",
+    note: "Moved from the PDM into the owned non-bussed front RTMR 2026-07-27 with rly-low — wiring unchanged. Conventional coil (86=switched trigger, 85=ground). Its common takes the block's constant input (rtmr-front.BUS, staticEdge), so HIGH beam + flash-to-pass keep working key-off — the non-bussed block preserves the per-relay split (LOW ign-gated via f-ign-6, HIGH constant) that the PDM had.",
+  },
+  {
+    id: "rly-fog",
+    name: "Front fog-lamp relay",
+    type: "SPST",
+    fn: "Carries the front fog lamps; the instrument-light switch's top detent (sw-instr fog contact, via sw3.pin-3) only triggers the coil. Conventional coil (86=switched trigger, 85=ground via w-rly-fog-gnd). Common (30) from the front RTMR's constant input (rtmr-front.BUS). Fog is key-on only because its coil trigger supply (sw3 cluster, f-ign-9) is ignition-fed — no key-off fog drain. Independent of the beams — fog runs on its own when the instrument switch is at Inst+Fog.",
+    mountedIn: "rtmr-front",
+    partRef: SPST,
+    coilFrom: "switched",
+    coilTriggerLabel: "FOG.TRG",
+    commonFrom: "battery",
+    out87: "Front fog lamps (FOG.OUT)",
+    note: "Added 2026-07-27 with the front RTMR + instrument-switch fog repurpose. The switch's second detent — freed by dropping the PWM dim/bright two-level dimming — now drives this coil instead of the PWM BRIGHT input. Conventional coil wiring like the beam relays in this non-bussed block. NEW relay, not yet on the shelf (+1 SPST to buy).",
   },
   {
     id: "rly-horn",
@@ -96,7 +118,7 @@ export const relays: RelayAssignment[] = [
     id: "rly-fa",
     name: "Fan-adapter speed-select relay (SPDT)",
     type: "SPDT",
-    fn: "Lives INSIDE the fan-adapter module (behind the fc 4-pin connector) — not on the chassis loom. Single SPDT replaces what would otherwise be two SPSTs: COM (30) sees gated 12V from fc pin 1, NC (87a) defaults to LOW winding, NO (87) routes to HIGH winding when the coil is energised by fc pin 3 (HIGH signal from the dash switch). Mutual exclusion is mechanical — the COM can only be on one contact at a time, so both windings can never see 12V simultaneously. Failure mode: if the coil burns out, relay defaults to NC = LOW winding still works (graceful degradation, fan keeps running on slow).",
+    fn: "Lives INSIDE the fan-adapter module (behind the fc 3-pin connector) — not on the chassis loom. Single SPDT replaces what would otherwise be two SPSTs: COM (30) sees gated 12V from fc pin 1, NC (87a) defaults to LOW winding, NO (87) routes to HIGH winding when the coil is energised by fc pin 3 (HIGH signal from the dash switch). Mutual exclusion is mechanical — the COM can only be on one contact at a time, so both windings can never see 12V simultaneously. Failure mode: if the coil burns out, relay defaults to NC = LOW winding still works (graceful degradation, fan keeps running on slow).",
     mountedIn: "fan-adapter",
     partRef: SPDT,
     future: true,
@@ -105,13 +127,13 @@ export const relays: RelayAssignment[] = [
     commonFrom: "switched",
     out87: "Heater-fan HIGH winding (FAN.HI.OUT)",
     out87a: "Heater-fan LOW winding (FAN.LO.OUT — default position, no coil power)",
-    note: "Provisioned: marked future because the fan-adapter sub-build is sourced separately from the chassis loom (same way rly-washer is provisioned). +1 SPDT needed beyond the 5 owned for chassis use — order alongside the fc connector and the 1N4007 diode pair. Same Song Chuan 301-1C-S-R1 SPDT as the rest of the harness, OR a small PCB-mount automotive SPDT rated for 15 A if the adapter is built on a board.",
+    note: "Provisioned: marked future because the fan-adapter sub-build is sourced/fitted separately from the chassis loom (same way rly-washer is). This was the +1 SPDT beyond the original 5 — bought via order 280336112 (alongside the fc connector and the 1N4007 diode pair), so it now counts among the 6 owned SPDTs. Same Song Chuan 301-1C-S-R1 SPDT as the rest of the harness, OR a small PCB-mount automotive SPDT rated for 15 A if the adapter is built on a board.",
   },
   {
     id: "rly-fan",
     name: "Heater-fan gate relay",
     type: "SPST",
-    fn: "Single relay in the Bussmann that gates 12V to the fan-adapter module via the `fc` 4-pin connector. Coil triggered by signal-join: both sw-heaterfan.low and sw-heaterfan.high tied together at the fc connector → energise this coil whenever the switch is in either non-OFF position. The fan-adapter behind fc handles speed selection (its own internal relays for the 3-wire fan variant; pass-through for 2-wire or 4-wire smart-fan variants). Common fed from the CONSTANT bus so the ~15 A motor doesn't pass through the ignition-main relay; coil is implicitly ignition-gated by the switch supply.",
+    fn: "Single relay in the Bussmann that gates 12V to the fan-adapter module via the `fc` 3-pin connector. Coil triggered from sw-heaterfan.low (the cumulative switch's first-detent contact, hot in either non-OFF position) via sw3.pin-6 → bh2. The fan-adapter behind fc handles speed selection (its own internal SPDT for the 3-wire fan variant; pass-through for a 2-wire fan). Common fed from the CONSTANT bus so the ~15 A motor doesn't pass through the ignition-main relay; coil is implicitly ignition-gated by the switch supply.",
     mountedIn: "rtmr-ign",
     partRef: SPST,
     coilFrom: "switched",
@@ -119,19 +141,13 @@ export const relays: RelayAssignment[] = [
     commonFrom: "battery",
     out87: "Heater-fan gate output → fc connector pin 1 (FAN.OUT)",
   },
-  {
-    id: "rly-fuel",
-    name: "Fuel-pump relay",
-    type: "SPST",
-    fn: "Carries the low-pressure carb fuel pump; coil straight off the ignition bus (runs key-on).",
-    mountedIn: "rtmr-ign",
-    partRef: SPST,
-    coilFrom: "ign-run",
-    coilTriggerLabel: "FUEL.TRG",
-    commonFrom: "bus",
-    out87: "Fuel pump (FUEL.OUT)",
-    note: "Plain ignition-switched — simplest robust option for a low-pressure carb pump. Optional inertia cut-off only worth it for a high-pressure EFI pump.",
-  },
+  // rly-fuel DELETED 2026-07-27 (design review M4): it was redundant — a relay
+  // in series with rly-ignmain (the pump already switches on/off with the key
+  // via f-ign-8), so it added no logic. The pump now feeds DIRECTLY from f-ign-8
+  // (see wires.ts w-fuel-feed). Freed one rtmr-ign relay cavity + one owned SPST,
+  // which the new rly-fog takes — so adding fog cost ZERO net new SPST.
+  // M5 (crash/inertia cut-off) considered and DECLINED — see compliance.ts
+  // fuel-pump-cutoff + the fuel-pump component note.
   {
     id: "rly-ignmain",
     name: "Ignition main relay",
@@ -161,7 +177,7 @@ export const relays: RelayAssignment[] = [
     coilTriggerLabel: "WASH.TRG",
     commonFrom: "bus",
     out87: "Electric washer pump (WASH.OUT)",
-    note: "Provisioned: not bought yet (the 11 owned relays cover everything in use now — this is a +1 SPST to buy with the pump). EVICTED from rtmr-const cavity 5 on 2026-05-28 when the Bussmann NO-762-LED flasher moved into that cavity. When fitted, mount this relay external to the RTMR (panel-mount socket or DIN-rail base) and wire it conventionally. Vintage-look dash controls stay triggers; the modern pump hides behind this relay.",
+    note: "Provisioned + BOUGHT via order 280336112 (the +1 SPST to fit with the deferred electric pump — now on the shelf, counted among the 7 owned; install still deferred, hence future:true). EVICTED from rtmr-const cavity 5 on 2026-05-28 when the Bussmann NO-762-LED flasher took that cavity, then RELOCATED 2026-06-01 out of the engine bay entirely — it now mounts on a bracket inside the washer-adapter module, not external to the RTMR. Vintage-look dash controls stay triggers; the modern pump hides behind this relay.",
   },
 
   // --- SPDT (5) -------------------------------------------------------------
@@ -193,26 +209,27 @@ export const relays: RelayAssignment[] = [
     id: "rly-wlow",
     name: "Wiper LOW + self-park relay",
     type: "SPDT",
-    fn: "Vintage-style wiper switch triggers this coil (LOW). Energised → motor 53 (run). De-energised (switch Off) → NC contact feeds 53a so the Bosch motor self-parks. Switch carries only coil current.",
+    fn: "\"Wipers running\" relay (rly-whigh speed-select cascade, design review L5). Coil from sw-wiper.low (live in BOTH detents, cumulative switch). Energised → 87 (NO) feeds rly-whigh.30 (the speed-select common) — rly-whigh then routes to 53 or 53b. De-energised (switch Off) → 87a (NC) feeds motor 53a so the Bosch motor self-parks. Switch carries only coil current.",
     mountedIn: "rtmr-ign",
     partRef: SPDT,
     coilFrom: "switched",
     coilTriggerLabel: "WIPE.LO.TRG",
     commonFrom: "bus",
-    out87: "Wiper low / run feed → motor 53",
-    out87a: "Wiper park feed → motor 53a (self-park when Off)",
+    out87: "Speed-select common feed → rly-whigh.30 (NO — hot whenever wipers run)",
+    out87a: "Wiper park feed → motor 53a (NC — self-park when Off)",
   },
   {
     id: "rly-whigh",
     name: "Wiper HIGH relay",
     type: "SPDT",
-    fn: "Wiper switch HIGH triggers this coil; relay feeds motor 53b. Switch carries only coil current.",
+    fn: "SPEED SELECT (rly-whigh speed-select cascade, design review L5). Common (30) is fed from rly-wlow.87 — so it's only live when the wipers are running. De-energised (LOW selected) → 87a (NC) → motor 53 (low). Energised (HIGH selected — cumulative switch closes both coils) → 87 (NO) → motor 53b (high) AND the low feed drops → HIGH is EXCLUSIVE. Switch carries only coil current.",
     mountedIn: "rtmr-ign",
     partRef: SPDT,
     coilFrom: "switched",
     coilTriggerLabel: "WIPE.HI.TRG",
-    commonFrom: "bus",
-    out87: "Wiper high feed → motor 53b",
+    commonFrom: "switched",
+    out87: "Wiper HIGH feed → motor 53b (NO — energised = high)",
+    out87a: "Wiper LOW run feed → motor 53 (NC — de-energised = low)",
   },
   {
     id: "rly-starter",

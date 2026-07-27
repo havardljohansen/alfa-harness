@@ -29,7 +29,8 @@ requires no chassis-loom modification, only a fuse-blade swap.
 │  wl-oil.s      ◄─────────────┤  ◄══════╪◄── sw-oillight.s (today/new)  │
 │  wl-charge.d   ◄─────────────┤  ◄══════╪◄── alternator.D+              │
 │  rly-starter.87 ────────────►┤  ◄══════╪──► starter.50 (solenoid trg)  │
-│                              │  ◄══════╪◄── future ECU fan trigger     │
+│                              │  ◄══════╪◄── future ECU rad-fan trg     │
+│                              │         │    (low-side → interposing rly)│
 │                              │  ◄══════╪◄── future CTS/AFR pass-thru   │
 │                  sealed ─────┤  ─sealed│ spare                         │
 └──────────────────────────────┘         └───────────────────────────────┘
@@ -71,8 +72,11 @@ an Alfaholics base map.
 | Kit loom | Self-contained engine-side loom; terminates at the EM1 mating connector |
 | Programming | USB/serial + Emerald software (one-time setup) |
 
-**Optional:** coolant temp sensor (for cold-start advance), fan-relay output
-(drives `rly-fan` based on CTS), AFR/lambda input.
+**Optional:** coolant temp sensor (for cold-start advance), a fan-relay
+output (a **low-side / switch-to-ground** driver intended for a **radiator
+cooling fan** — NOT our heater blower `rly-fan`, which is a cabin device on
+the constant bus; see the "ECU fan control + grounding" note in §4),
+AFR/lambda input.
 
 ---
 
@@ -117,15 +121,15 @@ both engines.
 | Pin | Signal (purpose) | Today (Nord) | Future (155 TS + K6+) | Gauge |
 |----:|---|---|---|---|
 | 1 | Ignition +12V supply | → coil terminal 15 | → ECU + amps + coil power | **high** (2.5 mm²) |
-| 2 | Engine ground | ← coil chassis bond | ← ECU + amp + coil grounds | **high** (2.5 mm²) |
+| 2 | Engine ground | ← coil chassis bond | ← **ECU clean ground ONLY** (amps + coils ground locally to the block — see §4 note) | **high** (2.5 mm²) |
 | 3 | Tach signal | ← coil terminal 1 | ← K6+ tach output | signal |
 | 4 | Coolant temp signal | ← Nord temp sender | ← 155 TS temp sender | signal |
-| 5 | Coolant temp ground | ← Nord sender ground | ← 155 TS sender ground | signal |
+| 5 | *sealed spare* | — (Nord temp sender case-grounds via block thread) | — (155 TS CTS-gnd bonded internally to ECU gnd at pin 2) | — |
 | 6 | Oil pressure (gauge) | ← Nord oil sender | ← 155 TS oil sender | signal |
 | 7 | Oil pressure (warning lamp) | ← Nord oil switch | ← 155 TS oil switch | signal |
 | 8 | Alternator D+ (charge lamp) | ← Nord alt D+ | ← 155 alt D+ | signal |
 | 9 | Starter solenoid trigger | → Nord starter 50 | → 155 starter 50 | high (2.5 mm²) |
-| 10 | *sealed spare* | — | ECU → rly-fan trigger (opt.) | — |
+| 10 | *sealed spare* | — | ECU rad-fan trigger (opt., **low-side** → drives an interposing relay, NOT `rly-fan`; see §4 note) | signal |
 | 11 | *sealed spare* | — | CTS pass-through to gauge (opt.) | — |
 | 12 | *sealed spare* | — | spare | — |
 
@@ -144,6 +148,50 @@ Pin 9 (starter solenoid trigger) is `high` gauge already in our model
 because of starter solenoid pull-in current (~10 A) — no change.
 
 The other pins (3-8, 10-12) are signal-level and stay `signal` gauge.
+
+### ECU fan control + grounding (design review 2026-07-27)
+
+Three corrections from the design review that must be in place *before* any
+155 TS / K6+ engine-bay work — all documentation today, all physical rework
+if left until swap day:
+
+**Grounding (H5) — split the ECU ground from the coil/amp power return.**
+Coil-primary current is the spikiest, fastest-`di/dt` current on the car.
+Emerald's install guidance (and good ignition practice generally) is to keep
+that return OFF the ECU's logic/sensor reference, or the 3D-mapped timing
+picks up trigger noise. So EM1 pin 2 is the **ECU clean ground only**; the
+**ignition amps + coil packs ground LOCALLY to the engine block** inside the
+kit loom. The block is already bonded to `gnd-eng` via the engine strap
+(sized for starter current, so 15 A of coil return is trivial). The rest of
+the car's star grounding is already excellent — this keeps the one noisy
+return from undoing it.
+
+**ECU fan trigger (H2) — pin 10 needs an interposing relay, it CANNOT land
+on an RTMR coil.** The Emerald K6+ auxiliary outputs are **low-side**
+(switch-to-ground) drivers. Every relay mounted in the two bussed RTMRs has
+its coil `86` terminal hardwired to the grounded relay-bus busbar and is
+triggered by +12 V on `85` — the *opposite* polarity. So an EM1-pin-10
+jumper to `rly-fan.86` (as earlier drafts said) lands on a permanently
+grounded node and can never energise anything. The correct pattern: pin 10
+drives the **coil of a small interposing relay mounted OUTSIDE the RTMRs**
+(on a bracket, washer-adapter style): coil `86` ← ignition +12 V, coil `85`
+← EM1 pin 10 (the ECU pulls it to ground to switch on). That relay's output
+then drives the radiator fan below.
+
+**Radiator fan (H3) — it does not exist in the model yet, but it now has a
+home.** The `rly-fan`/CTS language elsewhere conflates two different fans:
+`rly-fan` is the **cabin heater blower**; ECU-CTS fan control only makes sense
+for a **radiator cooling fan**, which a 155 TS in a 105 bay will almost
+certainly need (~15–20 A). The relay-headroom problem this finding flagged was
+**resolved 2026-07-27**: the Littelfuse PDM was replaced by the owned
+NON-bussed Bussmann RTMR (`rtmr-front`, 10 fuse / 5 relay ways), which leaves
+**2 relay cavities + 5 fuse ways spare in the front-clip cluster** — the
+rad-fan's natural home (it's a front-of-car load). So the rad fan is now a
+drop-in: a rad-fan relay in a spare `rtmr-front` cavity + one of its spare
+output fuses (`f-front-6..10`), triggered via the pin-10 interposing relay
+(above) with a manual override diode-OR'd in. Still genuinely new hardware
+(the relay + the fan), but no longer a re-loom — the block, the fuse ways, and
+the constant feed are already there.
 
 ### Wires that DON'T go through EM1
 
@@ -172,6 +220,11 @@ These are 2-3 ring nuts to crack at engine swap, separate from EM1.
 Current fuse f-ign-1 is 10 A; swap day = bump to 20 A blade in the same RTMR
 slot. No wire change required since EM1 pin 1 is already `high` gauge.
 
+This budget covers only what crosses EM1 pin 1. A **radiator cooling fan**
+(~15–20 A, see §4 H3) is NOT in this total and NOT on EM1 — it needs its own
+fused feed and relay added to the chassis, triggered via the pin-10
+interposing relay. Budget it separately when the cooling package is chosen.
+
 ---
 
 ## 6. Engine swap day — what physically happens
@@ -187,8 +240,15 @@ slot. No wire change required since EM1 pin 1 is already `high` gauge.
 6. **Plug EM1** chassis-side ↔ engine-side, single connector mate
 7. **Bolt** the 2 heavy cables + ground strap to the 155 TS terminals
 8. **Swap f-ign-1's blade fuse** from 10 A to 20 A (same slot)
-9. **Optional**: if using ECU fan control, populate EM1 pin 10 with a
-   chassis-side jumper to `rly-fan.86`
+9. **Optional**: if using ECU radiator-fan control, wire EM1 pin 10 to the
+   coil `85` of a **dedicated interposing rad-fan relay** (NOT `rly-fan` — see
+   §4 "ECU fan control + grounding"). That relay + its fused fan feed + a
+   manual override must be ADDED to the chassis first; they are not staged in
+   the current harness. Since the 2026-07-27 RTMR swap there IS headroom for
+   both: `rtmr-front` has 2 spare relay cavities + 5 spare fuse ways, and
+   because it's non-bussed the interposing relay can sit in a spare cavity
+   conventionally wired (no bussed-coil-polarity conflict) — the rad-fan relay
+   is its natural home too (§4 H3).
 
 Harness-side total time: ~15 minutes. The rest is mechanical (mounts,
 exhaust, cooling, throttle linkage, etc.).
@@ -239,8 +299,11 @@ actual swap:
   style, 155 TS uses another. Choice at swap day: source sensors with
   Nord-compatible connectors OR adapter pigtails on the engine side (inside
   the EM1 boundary, transparent to the chassis loom)
-- **ECU fan control decision** — use EM1 pin 10 (replaces manual heater-fan
-  switch in `sw-heaterfan`) or keep manual
+- **ECU radiator-fan control decision** — whether to add a rad-fan circuit at
+  all (relay + fused feed + interposing relay on EM1 pin 10, per §4 H2/H3),
+  or run a thermostatic-switch fan independent of the ECU. Either way this is
+  a *radiator* fan and is unrelated to the cabin heater blower (`rly-fan`) or
+  its `sw-heaterfan` switch — the old note conflated them.
 
 ---
 

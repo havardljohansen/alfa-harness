@@ -65,9 +65,9 @@ export const harnessModules: HarnessModule[] = [
     name: "Engine loom (main — everything in front of the firewall)",
     kind: "main",
     summary:
-      "MAIN loom — one of the two trunk harnesses the whole car is built around. Carries everything in front of the firewall: the two bussed RTMRs (constant + ignition bus), the headlight PDM, every relay, both PWM modules, and the engine-mounted devices fed directly from the bus. The whole power-distribution cluster (battery + 2 RTMRs + PDM) mounts on the LEFT side of the engine bay near the front cross-member, so the firewall plugs land on the left and the front-clip umbilical (bh4) carries only the load wires forward to the lamps + horns. Mates with the dashboard loom across the firewall via bh1 + bh2 (conceptually one connector, physically split for handling).",
+      "MAIN loom — one of the two trunk harnesses the whole car is built around. Carries everything in front of the firewall: THREE Bussmann RTMRs (constant bus + ignition bus + the front-clip power centre that replaced the PDM 2026-07-27), every relay, and the engine-mounted devices fed directly from the bus (the single instrument PWM dimmer is a dashboard-side component). The whole power-distribution cluster (battery + 3 RTMRs) mounts on the LEFT side of the engine bay near the front cross-member, so the firewall plugs land on the left and the front-clip umbilical (bh4) carries the load wires forward to the lamps + horns. Mates with the dashboard loom across the firewall via bh1 + bh2 (conceptually one connector, physically split for handling).",
     componentIds: [
-      "rtmr-ign", "rtmr-const", "pdm", "battery", "flasher", "em1",
+      "rtmr-ign", "rtmr-const", "rtmr-front", "battery", "sw-master", "flasher", "em1",
       // dl removed 2026-05-31 (task #38) — connector dropped when instr-pwm
       // became a plain dashboard component (no dim-adapter sub-module).
       // fc removed 2026-05-31 — moved with the fc relocation to dashboard
@@ -79,51 +79,54 @@ export const harnessModules: HarnessModule[] = [
       // washer-pump MOVED 2026-05-31 to the washer-adapter module — now lives
       // in the cabin next to the mechanical foot pump for parallel-redundant
       // pumping.
-      "rly-horn", "rly-fan", "rly-fuel", "rly-ignmain", "rly-turnL", "rly-turnR",
-      "rly-wlow", "rly-whigh", "rly-low", "rly-high", "rly-starter", "gnd-eng",
+      "rly-horn", "rly-fan", "rly-ignmain", "rly-turnL", "rly-turnR",
+      "rly-wlow", "rly-whigh", "rly-low", "rly-high", "rly-fog", "rly-starter", "gnd-eng",
       // rly-washer relocated 2026-06-01 — now mountedIn washer-adapter
       // module (was external-engine-front, listed here in main-loom).
       // Engine-side splice point added 2026-05-31 (firewall-reduction #6):
       // OR-junction for the turn tell-tale (rly-turnL.87 + rly-turnR.87 →
       // wl-turn.in) so only one wire crosses bh2 instead of two.
       "jct-turn-tell",
+      // Parking-lamp OR-junctions added 2026-07-27 (F5): merge the ign
+      // running-light feed + the PARK override at an engine-bay splice so
+      // one wire (not two) crosses bh4/bh3 to the front/rear lamps.
+      "jct-park-front", "jct-park-rear",
     ],
     contains: [
       "RTMR constant bus + RTMR ignition bus",
-      "Littelfuse HWB18 PDM (headlight power centre) — moved into main-loom 2026-05-31; physically clustered with the two RTMRs in the LH front-fender area",
-      "Relays: ignition-main, starter, fuel, horn, turn L/R, wiper low/high, low-beam, high-beam, washer (future, external)",
-      "Beam relays (rly-low + rly-high) inside the PDM cavity",
-      "Instrument-light PWM dimmer (loom-side, behind dl connector — see dim-adapter)",
-      "fc 4-pin Metri-Pack 280 boundary connector to the fan-adapter module",
+      "Front-clip power centre — the owned NON-bussed Bussmann RTMR that REPLACED the Littelfuse HWB18 PDM 2026-07-27; physically clustered with the two bussed RTMRs in the LH front-fender area",
+      "Relays: ignition-main, starter, horn, turn L/R, wiper low/high, low-beam, high-beam, front-fog (fuel-pump relay DELETED 2026-07-27 — pump feeds direct off f-ign-8; washer relay is NOT here — relocated into the washer-adapter module 2026-06-01)",
+      "Beam + fog relays (rly-low + rly-high + rly-fog) in the front RTMR (non-bussed, so per-relay common wiring — rly-low ign-gated via f-ign-6, rly-high + rly-fog on the constant input)",
+      "fc 3-pin Metri-Pack 280 boundary connector to the fan-adapter module",
       "Loom-side devices (engine-mounted devices are in the engine-nord module, plugged in via EM1; the heater blower lives in the fan-adapter module, plugged in via fc; the front lamps + horns live in the front-clip module, plugged in via BH4)",
     ],
     interfaces: [
       "BH1 + BH2 → dashboard module",
       "BH3 → rear/boot module",
-      "BH4 → front-clip module (carries PDM beam outputs + turn-relay outputs + horn-relay output + position-feed forward to the front lamps + horns)",
+      "BH4 → front-clip module (carries front-RTMR beam outputs + fog output + turn-relay outputs + horn-relay output + position-feed forward to the front lamps + horns)",
       "SW3 → 3-way switch cluster",
-      "Battery + (via MIDI 80 A) → constant-bus stud; ignition-main relay feeds the ignition-bus stud; SEPARATE Battery + (via MIDI 40 A) → PDM input stud",
+      "Battery + (via MIDI 80 A) → constant-bus stud; ignition-main relay feeds the ignition-bus stud; SEPARATE Battery + (via MIDI 40 A) → front-RTMR feed. The non-bussed 15305-4-0-4 has NO stud — that feed lands as a sealed Y-splice into individual cavity pigtails (rly-high.30 + rly-fog.30)",
       "Hub ground block (battery − + engine strap)",
     ],
     ground: "Engine-bay HUB block (gnd-eng) — battery − and engine strap land here; the other modules' trunks return to it.",
     parts: [
-      "Bussmann RTMR ×2 (bussed)",
-      "Littelfuse HWB18 PDM (headlight power centre — was front-clip until 2026-05-31; now lives in the same LH front-fender cluster as the RTMRs)",
-      "ISO-280 relays ×13 in use (rly-low + rly-high inside PDM cavities; 11 in the two Bussmanns) — future washer SPST goes EXTERNAL next to the RTMRs (flasher took rtmr-const cavity 5)",
+      "Bussmann RTMR ×3 (2 bussed: rtmr-const + rtmr-ign; 1 NON-bussed: rtmr-front, the owned unit that replaced the PDM 2026-07-27)",
+      "Front-clip power centre — owned NON-bussed Bussmann RTMR 15305-4-0-4 (replaced the Littelfuse HWB18 PDM 2026-07-27; lives in the same LH front-fender cluster as the two bussed RTMRs). 10 fuse / 5 MICRO-280 relay ways — 5 fuse ways + 2 relay cavities spare = rad-fan headroom (design review H3)",
+      "Front-RTMR population: MP-280 sealed terminals from existing stock (no new terminal order); Aptiv 12010300 cavity plugs for EVERY unused cavity (IP66 requirement); mount TERMINALS-DOWN (deep cover, no vent → condensation); #10-32 English mounting screws (NOT the metric M5 of the other two RTMRs) — see the rtmr-front-population BOM gap",
+      "ISO-280 relays ×11 in use here: 3 (rly-low + rly-high + rly-fog) in the front RTMR + 8 in the two Bussmanns (rtmr-ign: 4 relays + 1 FREE cavity after rly-fuel was deleted 2026-07-27; rtmr-const: 4 relays + the NO-762-LED flasher in cavity 5). The washer SPST is NOT in this module — it lives in the washer-adapter module since 2026-06-01 (flasher took the rtmr-const cavity 5 it once held).",
       "Bussmann NO-762-LED ISO-280 electronic flasher in rtmr-const cavity 5 (drop-in for an ISO-280 relay)",
       "MINI/ATM fuses (assorted) + spares",
       "Instrument PWM dimmer module (heater fan is now its own pluggable adapter module — see fan-adapter)",
-      "2× 1N4007 diodes inline near rly-fan socket for the gate diode-OR",
-      "MIDI/MEGA holders ×3 for the bus feeds (constant 80 A, PDM 40 A, alternator-charge 80 A)",
+      "MIDI/MEGA holders ×3 for the bus feeds (constant 80 A, front-RTMR 40 A, alternator-charge 80 A)",
       "Metri-Pack 280 terminals/seals; 16 mm² hub cable",
     ],
     steps: [
-      "Mount the two RTMRs + the PDM together in the LH front-fender cluster; set the hub ground block; bond battery − and the engine block to the hub.",
-      "Run the 3 fused battery feeds: 80 A MIDI → rtmr-const input stud, 40 A MIDI → pdm input stud, 80 A MIDI on the alternator-B+ → battery + charging path. Three MIDI holders on a single bracket next to the battery + post.",
+      "Mount the three RTMRs together in the LH front-fender cluster; set the hub ground block; bond battery − and the engine block to the hub.",
+      "Run the 3 fused battery feeds: 80 A MIDI → rtmr-const input stud, 40 A MIDI → rtmr-front feed (NO stud on the non-bussed 15305-4-0-4 — land it as a sealed Y-splice feeding rly-high.30 + rly-fog.30 pigtails), 80 A MIDI on the alternator-B+ → battery + charging path. Three MIDI holders on a single bracket next to the battery + post.",
       "Wire the ignition-main relay so it feeds the ignition-bus stud (rtmr-ign input).",
-      "Terminate the bus outputs and relay-coil triggers into the BH1/BH2/BH3/BH4/SW3 connector halves on the loom side. The PDM beam outputs (rly-low.87 + rly-high.87) feed across BH4 to the headlights.",
-      "Plug in the 13 relays (11 Bussmann + 2 PDM beam relays) and the MINI fuses to the ratings on the Fuses page.",
-      "Mount the two PWM modules loom-side (by the firewall) and land the switch-cluster select lines + the dimmer output toward the dash.",
+      "Terminate the bus outputs and relay-coil triggers into the BH1/BH2/BH3/BH4/SW3 connector halves on the loom side. The front-RTMR beam outputs (rly-low.87 + rly-high.87) + fog output (rly-fog.87) feed across BH4 to the headlights + fog lamps. NOTE each beam relay's single output cavity feeds TWO fuse-input cavities (rly-low.87 → f-front-1 + f-front-2, rly-high.87 → f-front-3 + f-front-4) — that's a short external sealed Y-splice per beam relay (the non-bussed -4 has no internal bus to do it).",
+      "Plug in the 12 relays (9 in the Bussmanns + 3 in the front RTMR: low/high/fog) plus the NO-762-LED flasher in rtmr-const cavity 5, and the MINI fuses to the ratings on the Fuses page.",
+      "The single instrument PWM dimmer (instr-pwm) is a dashboard-side component — land the switch-cluster select lines + the dimmer output on the dash side.",
     ],
   },
   {
@@ -132,9 +135,9 @@ export const harnessModules: HarnessModule[] = [
     kind: "sub",
     parent: "main-loom",
     summary:
-      "Everything ahead of the LH front-fender power-distribution cluster as one pull-out unit: the headlights, front position lamps, front turn signals + side repeaters, and the horns. The PDM + beam relays were moved into main-loom on 2026-05-31 — they're physically co-located with the RTMRs and battery in the LH front-fender cluster, NOT at the headlight bracket. BH4 now carries PDM beam outputs + turn-relay outputs + horn-relay output + position-feed forward to the front of the car.",
+      "Everything ahead of the LH front-fender power-distribution cluster as one pull-out unit: the headlights, front fog lamps, front position lamps, front turn signals + side repeaters, and the horns. The beam + fog relays live in main-loom's front-clip power centre (the owned non-bussed RTMR that replaced the PDM 2026-07-27) — physically co-located with the other two RTMRs and the battery in the LH front-fender cluster, NOT at the headlight bracket. BH4 carries the front-RTMR beam outputs + fog output + turn-relay outputs + horn-relay output + position-feed forward to the front of the car.",
     componentIds: [
-      "hl-L", "hl-R",
+      "hl-L", "hl-R", "fog-l", "fog-r",
       // park-fl + park-fr moved BACK to front-clip 2026-05-31 (rev): the
       // parking-lamps module was over-engineered. The parking lamps share
       // bh4 with the rest of the front clip (no separate physical service
@@ -146,26 +149,27 @@ export const harnessModules: HarnessModule[] = [
     ],
     contains: [
       "Headlights L/R (H4 — low + high beam filaments)",
+      "Front fog lamps L/R (R fed via jumper from L, same piggyback pattern as the parking lamps) — switched by the instrument-light switch's top detent via rly-fog",
       "Front parking / position lamps L/R (R fed via jumper from L per factory piggyback) — these are the third light category alongside low + high beams, on with the key as ignition running lights OR via the PARK detent on the headlight switch (key-off)",
       "Front turn signals L/R + side repeaters L/R",
       "Twin horns",
     ],
     interfaces: [
-      "BH4 — the one signal+load plug carrying everything from the main-loom hub forward: beam outputs (rly-low.87 + rly-high.87) + main-beam tell-tale return + ONE front-position feed + front turn outputs ×2 + horn output. The side repeaters jumper off the front indicators and the RH parking lamp jumpers off the LH — no separate BH4 pins (piggyback).",
+      "BH4 — the one signal+load plug carrying everything from the main-loom hub forward: beam outputs (rly-low.87 + rly-high.87) + fog output (rly-fog.87, RH jumpers off LH) + main-beam tell-tale return + ONE front-position feed + front turn outputs ×2 + horn output. The side repeaters jumper off the front indicators and the RH parking + fog lamps jumper off the LH — no separate BH4 pins (piggyback).",
       "Front-clip ground trunk → battery hub — a separate heavy cable (not through BH4)",
     ],
     ground: "Front-clip ground block (gnd-front) — all front lamps/horns land here; one thick trunk back to the hub.",
     parts: [
       "GT 280 12-way pair (BH4) — or a 24-way if consolidating",
       "Front-clip ground block + 6 mm² trunk",
-      "H4 headlight sockets, lamp connectors, horn spade terminals",
+      "H4 headlight sockets, fog-lamp connectors, lamp connectors, horn spade terminals",
       "Metri-Pack 280 terminals/seals",
     ],
     steps: [
-      "Build the front-lamp bundle: BH4 outputs (beam HI/LO L/R, position feed, turn L/R, horn) → headlight sockets, parking lamps (jumper L→R at the lamp), front turn signals (with side repeaters jumpered off them), horns.",
-      "Land every front ground on the front-clip block; run its thick trunk back toward the hub.",
-      "Terminate the BH4 connector half on the front-clip side. The PDM heavy battery feed stays in main-loom (PDM is now in the LH front-fender cluster, not the front clip).",
-      "Bench-test: with BH4 mated and main-loom live, confirm low/high/flash, position, indicators + repeaters, and horns.",
+      "Build the front-lamp bundle: BH4 outputs (beam HI/LO L/R, fog feed, position feed, turn L/R, horn) → headlight sockets, fog lamps (jumper L→R at the lamp), parking lamps (jumper L→R at the lamp), front turn signals (with side repeaters jumpered off them), horns.",
+      "Land every front ground on the front-clip block; run its thick trunk back toward the hub. Fog + headlight lamp housings case-ground to the sheet metal (no separate ground wire).",
+      "Terminate the BH4 connector half on the front-clip side. The heavy battery feed to the front RTMR stays in main-loom (the RTMR is in the LH front-fender cluster, not the front clip).",
+      "Bench-test: with BH4 mated and main-loom live, confirm low/high/flash, fog, position, indicators + repeaters, and horns.",
     ],
   },
   {
@@ -202,8 +206,9 @@ export const harnessModules: HarnessModule[] = [
       // closed the wire-level work: dl connector dropped, direct dash
       // wires from sw-instr to instr-pwm, ill daisy through every gauge.
       "instr-pwm",
-      // jct-instr-or REMOVED 2026-06-01 — OR moved inside sw3 cluster bracket
-      // (jct-sw3-instr-or). The PWM is now self-OR-ing on its `on` input.
+      // The PWM has a single `on` input (from sw3.pin-2), fed direct off
+      // sw-instr.dim — F1 2026-07-27 removed the sw3 diode-OR junction as
+      // redundant (the cumulative switch keeps dim hot in both detents).
     ],
     contains: [
       "Ignition switch",
@@ -235,6 +240,7 @@ export const harnessModules: HarnessModule[] = [
       "BEFORE you wire the dash switch: verify the period 4-pin assembly geometry (knob notch count + lever direction + whether knob has a 'press in' flash) against the physical switch in your hand. See task #17 and PHYSICAL-TODO.md — the model commits to a specific interpretation that needs empirical confirmation, and the wrong interpretation means re-wiring the dash.",
       "Build the cluster harness on the bench: gauge feeds, sender signals, tell-tales (warning-lamp feed jumpers daisy-chain g-fuel.+ → wl-oil.+ → wl-charge.+ at the dash), illumination output from the dimmer.",
       "Wire the headlight switch as a 4-pin period dash assembly: terminal 30 = constant feed in (from f-con-5 via BH1), terminal 58 = PARK output (carries actual parking-lamp current ~2 A continuous when engaged), terminal 56b = LOW relay coil trigger (~0.15 A), terminal 56a = HIGH relay coil trigger. The PARK leg is the only one carrying real current; the beam legs carry coil current only.",
+      "Feed the ignition switch (ign-switch.30) from the constant bus across BH1 — now FUSED via f-con-7 @ 5 A (design review H1, 2026-07-27), not tapped off the raw rtmr-const bus stud. The switch outputs only coil triggers (15 → ign-main coil, 50 → starter coil), so the feed carries ~0.3 A; the fuse protects the ~2 m cabin run against a chafe short.",
       "Wire the column lever as two separate electrical sub-switches sharing one physical body: sw-turn (turn signals to flasher → relay coils) and sw-flash (constant feed via f-con-5 → high-beam relay coil for flash-to-pass).",
       "Wire all OTHER switches as low-current only — they trigger relay coils / select lines, never carry loads (washer button → rly-washer in the engine bay, etc.).",
       "Land all dash grounds on the dash block; route its trunk to BH1.",
@@ -327,7 +333,7 @@ export const harnessModules: HarnessModule[] = [
     kind: "sub",
     parent: "main-loom",
     summary:
-      "Documented-only — the future replacement engine and its Alfaholics 3D Mapped Ignition Kit (Emerald K6+). The kit ships with its own pre-fitted loom; our chassis harness needs zero modification at swap day, just plug the kit loom into the existing EM1 and bump f-ign-1's blade from 10 A to 20 A. See ARCHITECTURE.md for the full design.",
+      "Documented-only — the future replacement engine and its Alfaholics 3D Mapped Ignition Kit (Emerald K6+). The kit ships with its own pre-fitted loom; for the BASE swap our chassis harness needs zero modification — plug the kit loom into the existing EM1 and bump f-ign-1's blade from 10 A to 20 A. The ONE exception is ECU radiator-fan control: EM1 pin 10 is a low-side ECU output that needs a chassis-side interposing relay + a fused rad-fan feed (rly-fan is the cabin blower, not a rad fan). Since the 2026-07-27 RTMR swap there's headroom for both in rtmr-front (2 spare relay cavities + 5 spare fuse ways); being non-bussed, the interposing relay drops into a spare cavity conventionally wired — see ARCHITECTURE.md §4 H2/H3. See ARCHITECTURE.md for the full design.",
     componentIds: [
       "k6plus-ecu", "k6plus-amp-1", "k6plus-amp-2", "k6plus-coil-1", "k6plus-coil-2",
       "k6plus-cps", "k6plus-tps",
@@ -340,11 +346,11 @@ export const harnessModules: HarnessModule[] = [
       "All sensors and coils live BEHIND EM1 — the chassis loom doesn't see them individually",
     ],
     interfaces: [
-      "EM1 — same 12-way connector used by engine-nord; the kit loom terminates in the mating half. 7 pins active at swap (same purposes as engine-nord after the 2026-05-31 temp-ground refactor); EM1 pin 5 is SPARE (was temp-sender ground; K6+ ECU's CTS-gnd is bonded internally to its main ground at em1 pin 2). Pins 10-12 optionally lit up for ECU fan control / CTS pass-through / spare.",
+      "EM1 — same 12-way connector used by engine-nord; the kit loom terminates in the mating half. 7 pins active at swap (same purposes as engine-nord after the 2026-05-31 temp-ground refactor); EM1 pin 5 is SPARE (was temp-sender ground; K6+ ECU's CTS-gnd is bonded internally to its main ground at em1 pin 2). Pin 10 optionally carries the ECU's LOW-SIDE rad-fan trigger to a chassis-side interposing relay (NOT rly-fan — see ARCHITECTURE.md §4 H2); pin 11 CTS pass-through; pin 12 spare.",
       "Same 2 direct stud-mount heavy cables (alt B+, starter B+) — unchanged from engine-nord. Same engine-block ground strap.",
       "f-ign-1 blade bumped from 10 A → 20 A in the rtmr-ign block (same slot, blade swap only).",
     ],
-    ground: "All ECU + amp + coil grounds returned through EM1 pin 2 to gnd-eng. No new ground architecture required.",
+    ground: "ECU CLEAN GROUND returned through EM1 pin 2 to gnd-eng. The ignition amps + coil packs ground LOCALLY to the engine block (already bonded to gnd-eng via the strap) — NOT through pin 2 — so the spiky coil-primary di/dt stays off the ECU's logic/sensor reference (design review H5; Emerald 3D-ignition best practice). See ARCHITECTURE.md §4.",
     parts: [
       "Alfaholics 3D Mapped Ignition Kit — Twin Spark variant (single SKU includes everything engine-side)",
       "12-way Metri-Pack 280 female-half (mates with engine-nord's male-half; carry-over from chassis loom)",
@@ -357,7 +363,7 @@ export const harnessModules: HarnessModule[] = [
       "Pull the old Nord engine: unplug EM1, unbolt the 2 heavy cables, unbolt the engine ground strap, hoist out.",
       "Drop in the 155 TS with kit fitted: lower, mount, plug EM1, bolt 2 heavy cables, bolt ground strap.",
       "Swap f-ign-1's blade fuse: 10 A → 20 A in the rtmr-ign block (same slot).",
-      "OPTIONAL: if using ECU fan control, add a chassis-side jumper from EM1 pin 10 to rly-fan.86 (diode-OR'd with existing sw-heaterfan trigger).",
+      "OPTIONAL: if using ECU radiator-fan control, wire EM1 pin 10 to coil 85 of a DEDICATED interposing rad-fan relay mounted outside the RTMRs (86 ← ign +12V; the ECU pulls pin 10 to ground to switch on). That relay + a fused rad-fan feed + a manual override must be added to the chassis first — do NOT jumper to rly-fan.86 (that terminal is hardwired to the grounded relay-bus and rly-fan is the cabin blower, not a rad fan). See ARCHITECTURE.md §4 H2/H3.",
       "Power on: ECU LED boots, tach reads on cranking, spark on all 8 plugs, engine starts on the Alfaholics base map.",
       "Document the swap in the car's service log (manufacturer + map ID per veteran-vehicle compliance — see compliance notes).",
     ],
@@ -368,7 +374,7 @@ export const harnessModules: HarnessModule[] = [
     kind: "sub",
     parent: "dashboard",
     summary:
-      "Detachable sub-harness behind the fc 4-pin connector that adapts the chassis loom's universal 4-pin (12V / GND / HIGH-sig / LOW-sig) to whichever fan is fitted. Today: 3-wire fan (GND + HIGH winding + LOW winding) with a single SPDT relay doing speed select. Swap-in compatible with: a 2-wire fan (use pins 1+2 only, cap 3+4), or a future 4-wire smart fan (pass all 4 through to the fan's matching connector).",
+      "Detachable sub-harness behind the fc 3-pin connector that adapts the chassis loom's universal 3-pin (12V / GND / HIGH-sig) to whichever fan is fitted. Today: 3-wire fan (GND + HIGH winding + LOW winding) with a single SPDT relay doing speed select (LOW = the SPDT's default position, absence of the HIGH signal — so no LOW-signal pin is needed). Swap-in compatible with a 2-wire fan (use pins 1+2 only, cap pin 3). Reduced from 4-pin 2026-06-01; def/BOM reconciled to 3-way 2026-07-27 (F3).",
     componentIds: ["heater-fan", "rly-fa"],
     contains: [
       "3-wire 2-speed heater blower motor (GND + HIGH winding ~15 A + LOW winding ~10 A)",
@@ -377,12 +383,13 @@ export const harnessModules: HarnessModule[] = [
       "Small sealed box / heat-shrink bundle clipped near the heater housing",
     ],
     interfaces: [
-      "fc — 4-pin Metri-Pack 280 to the chassis loom. Pin 1 = gated 12V (high current), pin 2 = ground (motor return + coil ground), pin 3 = HIGH signal (drives SPDT coil), pin 4 = LOW signal (unused in this variant — capped or absent on the adapter side)",
+      "fc — 3-pin Metri-Pack 280 to the chassis loom. Pin 1 = gated 12V (high current), pin 2 = ground (motor return + coil ground), pin 3 = HIGH signal (drives SPDT coil). LOW is the SPDT's default (absence of pin-3 HIGH) — no LOW-signal pin.",
+      "GATE-RELAY PLACEMENT (design review M9, CONSIDERED + DEFERRED): the heater-fan makes a firewall round-trip today — the trigger goes dash→bh2→rly-fan (gate relay in rtmr-ign, engine bay) and the gated power returns engine-bay→bh1→fc (dash). Moving the gate relay (rly-fan) INTO this adapter would collapse that round-trip and free one bh2 cavity + one rtmr-ign relay cavity — BUT it would require a constant-hot fused ~20 A feed run into the cabin loom to the adapter, which is the worse tradeoff (a heavy always-live cabin wire vs a firewall round-trip of thinner wires). Kept in the engine bay.",
     ],
     ground: "All adapter ground returns (motor + SPDT coil) tie at fc pin 2 inside the adapter, going back through one heavy ground wire to gnd-eng in the main loom.",
     parts: [
       "Song Chuan 301-1C-S-R1 SPDT relay (same as the rest of the harness; spare from prior orders) + 5-pin ISO-280 relay socket with crimp pins",
-      "fc connector — sealed 4-way Metri-Pack 280 (Aptiv) — PN PHYSICAL-TODO; needs MP 280 / GT 280-family pin terminals + cable seals for the ~15 A pin 1",
+      "fc connector — sealed 3-way GT 280 / Metri-Pack 280 (Aptiv) — PN PHYSICAL-TODO; needs MP 280 / GT 280-family pin terminals + cable seals for the ~15 A pin 1",
       "~150 mm of HIGH-gauge wire (motor leads + relay common) and signal-gauge wire (coil trigger + ground)",
       "Small sealed enclosure or large heat-shrink bundle for weatherproofing near the heater box",
     ],
@@ -391,8 +398,7 @@ export const harnessModules: HarnessModule[] = [
       "Wire SPDT pin 30 ← fc pin 1; pin 86 ← fc pin 3; pin 85 → fc pin 2 (coil ground); pin 87 → fan HIGH; pin 87a → fan LOW; fan GND → fc pin 2.",
       "Install: clip the adapter near the heater housing so it's accessible without removing the heater. Connect fc and route the pigtails to the fan body.",
       "Bench-test: with 12V on fc pin 1, GND on pin 2, signal on pin 3 should pull the SPDT and route 12V to the HIGH wire; signal removed reverts to LOW. Both windings cold when fc pin 1 is dead (OFF).",
-      "FOR A 2-WIRE FAN SWAP: build a simpler variant skipping the SPDT — connect fc pin 1 directly to the fan's +12V wire and fc pin 2 to the fan's ground wire. Pins 3 + 4 stay capped on the adapter side. Dash switch LOW and HIGH both run the fan at full single speed.",
-      "FOR A 4-WIRE SMART FAN SWAP: build a pass-through variant carrying all four fc pins straight to the smart fan's matching 4-pin connector. The smart fan's internal controller interprets the signals.",
+      "FOR A 2-WIRE FAN SWAP: build a simpler variant skipping the SPDT — connect fc pin 1 directly to the fan's +12V wire and fc pin 2 to the fan's ground wire. Pin 3 stays capped on the adapter side. Dash switch LOW and HIGH both run the fan at full single speed.",
     ],
   },
   // dim-adapter module DROPPED 2026-05-31 (rev): the PWM module (instr-pwm)
@@ -409,25 +415,27 @@ export const harnessModules: HarnessModule[] = [
     parent: "dashboard",
     summary:
       "The three vintage 3-way switches (wipers / instrument-lights / heater-fan) as a small detachable cluster on the dashboard. sw3 connector mates with the dashboard loom; signals continue across bh1/bh2 to reach main-loom relays.",
-    componentIds: ["sw-wiper", "sw-instr", "sw-heaterfan", "sw3", "jct-sw3-instr-or", "jct-sw3-fan-or"],
-    contains: ["Wiper switch", "Instrument-light switch", "Heater-fan switch", "2× diode-OR junction (sw-instr + sw-heaterfan)"],
+    componentIds: ["sw-wiper", "sw-instr", "sw-heaterfan", "sw3"],
+    contains: ["Wiper switch", "Instrument-light switch", "Heater-fan switch"],
     interfaces: [
-      "SW3 — one 8-pin GT 150 connector: pin-1 +12V in, pin-2 Inst ON (OR'd), pin-3 Inst BRIGHT-only, pin-4 Wiper LOW, pin-5 Wiper HIGH, pin-6 Heater OR'd (gate), pin-7 Heater HIGH-only, pin-8 +12V out to sw-turn",
+      "SW3 — one 10-way GT 150 connector: pin-1 +12V in, pin-2 Inst ON (direct from sw-instr.dim), pin-3 Fog trigger (sw-instr top detent → rly-fog coil), pin-4 Wiper LOW, pin-5 Wiper HIGH, pin-6 Heater fan gate (direct from sw-heaterfan.low), pin-7 Heater HIGH-only, pin-8 +12V out to sw-turn, pin-9 RISCALD (dash-only), pin-10 foot-pump → wiper-LOW merge (in)",
+      "The three switches are Lucas 31788 (57SA) cumulative Off/On-A/On-A+B toggles — verified terminal map (bench 2026-06-21): in=terminal 1 (feed; jumper the rail off 7), low/dim=terminal 3/4, high/bright=terminal 8, 5/6 changeover leg unused. See PHYSICAL-TODO.md § Switch wiring.",
       "No ground (the switches are pass-through; not illuminated)",
     ],
     ground: "None — the switches only pass the +supply to relay coils / PWM select lines, which ground themselves.",
     parts: [
-      "SW3 connector — 8-way GT 150 sealed pair (PNs TBD — confirm at order time per PHYSICAL-TODO). All 8 cavities active, no spare. Refactor 2026-06-01 reduced from 10-way + dual-use loom wires to 8-way + OR-inside-cluster.",
-      "4× signal diodes inside the bracket — d-instr-or-dim, d-instr-or-brt (1N5822 Schottky), d-fan-hi-or, d-fan-lo-or (1N4007)",
-      "2× heat-shrink butt-splice junctions (the OR-nodes for sw-instr + sw-heaterfan)",
-      "Cluster-internal jumper leads for the +12V rail (sw-wiper.in → sw-instr.in → sw-heaterfan.in)",
-      "187 spade terminals for the switch tags",
+      "SW3 connector — 10-way GT 150 sealed pair (PNs TBD — confirm at order time per PHYSICAL-TODO). All 10 cavities active (pin-9 RISCALD + pin-10 foot-pump merge were added in the 2026-06-01 OR-inside-cluster refactor). Matches the sw3 component + parts.ts sw3-cluster (both 10-way).",
+      "Cluster-internal jumper leads for the +12V rail (sw-wiper.in → sw-instr.in → sw-heaterfan.in) + the direct first-detent output jumpers (sw-instr.dim → sw3.pin-2; sw-heaterfan.low → sw3.pin-6 gate + pin-9 RISCALD)",
+      "NO diodes / OR-junctions in the cluster (F1 2026-07-27): the diode-OR that combined each cumulative switch's two detents was removed as redundant — the first-detent contact is hot in both non-off positions and already IS the OR'd signal",
+      "250-series (6.3 mm) faston receptacles for the Lucas 31788 switch tags (Mouser 571-170187-2, rated 22–18 AWG; 0.75 mm²/18 AWG wire sits at the top of the range; 50 owned). NOT 187/4.8 mm — the 31788 has 6.3 mm blades.",
     ],
     steps: [
-      "Bring one fused signal+ feed into the cluster; jumper it across all three switch commons (piggyback).",
-      "Run the six outputs out: wiper LOW/HIGH, dimmer DIM/BRIGHT, fan HIGH + fan LOW-enable.",
-      "Terminate the seven wires into the SW3 connector half — no ground pin needed.",
-      "Bench-test: each switch position pulls the right select line / coil; nothing carries load current.",
+      "Switches are Lucas 31788 (57SA) cumulative 3-position toggles. Verified terminal map (bench 2026-06-21, see PHYSICAL-TODO.md): terminal 1 = feed in, 7 = feed piggyback, 3/4 = first output (low/dim — stays live in the second detent), 8 = second output (high/bright — second detent only), 5/6 = changeover partner, unused.",
+      "Wire each switch the same: in→1, low/dim→3/4, high/bright→8, using 0.75 mm²/18 AWG signal wire into 250-series (6.3 mm) faston receptacles.",
+      "Bring one fused signal+ feed into the cluster on sw-wiper terminal 1; jumper the +12 rail across all three switch commons via the terminal-7 piggybacks (sw-wiper.7 → sw-instr.1 → sw-heaterfan.1).",
+      "Run the outputs out: wiper LOW(3/4)/HIGH(8); instr ON(3/4)/fog(8) — the first detent (3/4) is the instrument-ON signal to sw3.pin-2, the top detent (8) drives the fog relay; fan gate(3/4)/HIGH(8) — the first detent (3/4) gates the fan to sw3.pin-6 AND feeds RISCALD to sw3.pin-9 (two wires off the one spade), the top detent (8) selects fan HIGH. NO diodes/junctions — F1 2026-07-27 removed them as redundant.",
+      "Terminate the loom-side wires into the 10-way SW3 connector half — no ground pin (the switches aren't illuminated; the 5/6 changeover leg is left unused).",
+      "Bench-test: each switch position pulls the right select line / coil; nothing carries load current. For sw-instr + sw-heaterfan the cumulative first-detent contact IS the OR'd 'on in either detent' signal (no diode needed). For sw-wiper, the cumulative action needs the rly-whigh speed-select cascade (PHYSICAL-TODO.md § Wiper exclusivity) to stay exclusive at High — not yet wired into the model.",
     ],
   },
   // -------------------------------------------------------------------------
@@ -532,16 +540,17 @@ export const harnessModules: HarnessModule[] = [
       "OLIO low-oil-pressure warning lamp (wl-oil) — fed from oil pressure switch via EM1 pin 7",
     ],
     interfaces: [
-      "6-way GT 280 sealed pair (Aptiv 15326640 male / 13521467 female) — already in BOM",
-      "6 cavities fully used: pin 1 = +I, pin 2 = ill, pin 3 = ground, pin 4 = oil pressure signal in, pin 5 = oil warning signal in, pin 6 = (was tach electrical signal — unused since tach is mechanical, kept as spare)",
+      "8-way GT 150 sealed pair (g-tach-c, 7 active + 1 spare; PNs TBD per PHYSICAL-TODO). This gauge went GT 150 in the task #39 per-gauge refactor (2026-06-01) — the old 6-way GT 280 pair (15326640/13521467) from order 280336112 is now a SPARE, not this connector.",
+      "7 active cavities: pin 1 = ground (case bond), pin 2 = ill in (from prev gauge daisy), pin 3 = oil-pressure signal (snd-oil), pin 4 = +12V in (daisy), pin 5 = low-oil-pressure ground (sw-oillight), pin 6 = ill out (daisy → speedo), pin 7 = +12V out (daisy → speedo). Pins 4/6 + 2/7 are the loop-through in/out legs — the daisies pass through the housing so each cavity stays single-wire; the 2-wire piggyback happens INSIDE the housing at the shared spades.",
+      "INSTRUMENT VOLTAGE STABILISER (design review M7): the +12V gauge-feed daisy (w-wl-i ← f-ign-2) enters the cluster here at pin 1 (+I) and feeds the BI-METAL fuel + temp gauges raw ~13.8–14.4 V charging voltage. Bi-metal (thermal) gauges are supply-proportional and over-read ~15–20% without a working ~10 V stabiliser (IVR). The model ASSUMES the Veglia gauges self-regulate (or the original in-gauge stabiliser works) — BENCH-VERIFY before freezing the dash loom (PHYSICAL-TODO); if absent, add a modern 10 V solid-state IVR at this daisy entry.",
     ],
     ground: "Case ground via dash mounting (gnd-dash)",
     parts: [
-      "Existing 6-way GT 280 pair from order 280336112",
-      "Aptiv 15436198 6-way TPA grey (already in BOM)",
+      "g-tach-c — 8-way GT 150 sealed pair (7 active + 1 spare; PN TBD per PHYSICAL-TODO). NOT the 6-way GT 280 pair (that's now a spare — see the interfaces note).",
+      "GT 150 8-way TPA (PN TBD)",
     ],
     steps: [
-      "Bench-build the gauge pigtail: 6 wires from the GT 280 connector to the gauge terminals (gauge supports oil pressure + warning lamp).",
+      "Bench-build the gauge pigtail: 7 wires from the GT 150 connector to the gauge terminals (gauge supports oil pressure + warning lamp).",
       "Cable from camshaft drives the tach mechanically (separate, not part of harness).",
       "Plug in and bench-test against varying oil pressure (gauge needle) and a grounded oil-warning input (lamp lights).",
     ],
@@ -557,16 +566,16 @@ export const harnessModules: HarnessModule[] = [
     contains: [
       "Veglia speedometer + odometer mechanism (cable-driven from gearbox — no electrical speedo signal)",
       "GENERAT alternator charge warning (wl-charge) — fed from alternator D+ via EM1 pin 8",
-      "RISCALD heater-fan-on tell-tale (wl-heater-fan) — taps the gate-relay coil node (rly-fan.86) so the lamp lights whenever sw-heaterfan is at LOW or HIGH",
+      "RISCALD heater-fan-on tell-tale (wl-heater-fan) — fed dash-only from sw3.pin-9, which taps sw-heaterfan.low (the cumulative switch's first-detent contact, hot at LOW or HIGH), so the lamp lights whenever the fan is on",
     ],
     interfaces: [
-      "6-way GT 280 sealed pair (Aptiv 15326640 male / 13521467 female) — already in BOM",
-      "6 cavities fully used: pin 1 = +I, pin 2 = ill, pin 3 = ground, pin 4 = D+ from alternator (charge lamp signal), pin 5 = RISCALD tap from rly-fan.86, pin 6 = spare",
+      "8-way GT 150 sealed pair (g-speedo-c, 7 active + 1 spare; PNs TBD per PHYSICAL-TODO). GT 150 since the task #39 per-gauge refactor — the old 6-way GT 280 pair (15326640/13521467) from order 280336112 is now a SPARE, not this connector.",
+      "7 active cavities: pin 1 = ground (case bond → gnd-dash), pin 2 = ill in (from g-tach-c.pin-6), pin 3 = RISCALD signal (heater-fan tell-tale, from sw3.pin-9 dash-only), pin 4 = GENERAT signal (alternator D+ via em1.pin-8), pin 5 = +12V in (from g-tach-c.pin-7), pin 6 = ill out (daisy → g-fuel), pin 7 = +12V out (daisy → g-fuel). Pins are loop-through for the ill + +12V daisies (single-wire cavities; 2-wire piggyback inside the housing).",
     ],
     ground: "Case ground via dash mounting (gnd-dash)",
     parts: [
-      "Existing 6-way GT 280 pair from order 280336112",
-      "Aptiv 15436198 6-way TPA grey (already in BOM)",
+      "g-speedo-c — 8-way GT 150 sealed pair (7 active + 1 spare; PN TBD per PHYSICAL-TODO). NOT the 6-way GT 280 pair (now a spare).",
+      "GT 150 8-way TPA (PN TBD)",
     ],
     steps: [
       "Bench-build the gauge pigtail: 6 wires from the GT 280 connector.",
@@ -585,13 +594,13 @@ export const harnessModules: HarnessModule[] = [
     kind: "sub",
     parent: "dashboard",
     summary:
-      "Self-contained washer module that unplugs from the chassis loom behind a 2-pin GT 150 connector (wa). Simplified 2026-06-01 from the 6-pin DPST wiper-interlock architecture. Foot pump becomes a pure momentary switch; the relay + electric pump are inside the module; only +12V + ground cross the boundary. No more wiper coupling — sw-wiper alone runs the wipers.",
+      "Self-contained washer module that unplugs from the chassis loom behind a 4-pin GT 150 connector (wa: 3 active + 1 spare). Simplified 2026-06-01 from the 6-pin DPST wiper-interlock architecture. Foot pump becomes a pure momentary switch; the relay + electric pump are inside the module; only +12V, ground, and an OPTIONAL foot-pump trigger cross the boundary. No more hard wiper coupling — sw-wiper alone runs the wipers (the optional pin-3 trigger can still kick a single wiper cycle if wired).",
     componentIds: ["washer-pump-switch", "washer-pump", "rly-washer", "wa"],
     contains: [
       "Mechanical foot pump with built-in 2-terminal momentary switch (washer-pump-switch — in/out)",
       "Washer-pump relay (rly-washer — mounted inside the module bracket near the foot pump)",
       "Electric washer pump (washer-pump — deferred install, in parallel with the mechanical pump)",
-      "Local dash-ground stud bond and the wa 2-pin connector",
+      "Local dash-ground stud bond and the wa 4-pin connector",
     ],
     interfaces: [
       "wa — 4-pin GT 150 sealed connector pair (3 active + 1 spare)",
@@ -602,8 +611,9 @@ export const harnessModules: HarnessModule[] = [
     ],
     ground: "gnd-dash (the foot pump, relay, and electric pump all ground locally via wa.pin-2; no separate engine-bay ground needed)",
     parts: [
-      "2-pin GT 150 sealed kit pair (smallest GT 150 size — PNs TBD per PHYSICAL-TODO)",
-      "Aptiv 2-pin GT 150 TPA × 2",
+      "4-way GT 150 sealed housing pair (Aptiv 15487755 male / 15487756 female — verified 2026-06-02; 4-way is the smallest standard GT 150 that fits the 3 active pins)",
+      "Aptiv 15418546 4-way GT 150 TPA × 2 (one per housing half)",
+      "Aptiv 15305171 GT 150 cavity sealing plug × 1 (caps the spare pin-4)",
       "Mechanical foot-pump assembly (period-correct Veglia/Bosch — separate sourcing)",
       "12 V SPST relay (rly-washer — the period-replacement pump relay; mounts on a small bracket inside the module)",
       "12 V electric washer pump (deferred — universal small in-line motor, ~5 A inrush)",
@@ -616,7 +626,7 @@ export const harnessModules: HarnessModule[] = [
       "  - rly-washer.86 → wa.pin-2 (coil ground reference)",
       "  - rly-washer.87 → washer-pump.+ (pump motor supply)",
       "  - washer-pump.- → wa.pin-2 (pump ground)",
-      "Plug the 2-pin wa half into the chassis-loom side (rtmr-ign.f-ign-5 → wa.pin-1; wa.pin-2 → gnd-dash).",
+      "Plug the 4-pin wa half into the chassis-loom side (rtmr-ign.f-ign-4 → wa.pin-1 — own fuse since design review M2, decoupled from the wiper fuse f-ign-5; wa.pin-2 → gnd-dash; wa.pin-3 → sw3.pin-10 only if the optional foot-pump→wiper kick is wanted, else cap; wa.pin-4 spare, plugged).",
       "Bench-test BEFORE running fluid: key on, press foot pedal → relay clicks + electric pump whirrs. Release → both immediately stop. Verify NO wiper activity — the wiper interlock is gone (sw-wiper alone controls wipers).",
     ],
   },
