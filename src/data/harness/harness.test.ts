@@ -942,16 +942,23 @@ describe("flasher cavity refinement (rtmr-const cavity 5, Bussmann NO-762-LED)",
     expect(f!.ratingA, "f-con-8 is active (5 A horn trigger), no longer a 0 A spare").toBeGreaterThan(0);
   });
 
-  it("rtmr-const has exactly 4 in-cavity NON-future relays + the flasher = 5 cavities filled", () => {
-    // Failure mode: the washer-future relay creeps back in to rtmr-const,
-    // overflowing the 5-cavity block (now that the flasher takes one).
+  it("rtmr-const has exactly 3 in-cavity relays + the flasher = 4 cavities filled (1 free after M3)", () => {
+    // Now 3 relays (turnL, turnR, starter) + flasher in cavity 5 = 4 filled, 1 free.
+    // rly-horn was RELOCATED to an external base 2026-07-27 (design review M3): the
+    // original horn button is one-wire GROUND-TYPE, which needs low-side coil
+    // switching — impossible in the RTMR (pin 86 is hardwired to the ground bus),
+    // so the horn relay moved out and freed this cavity.
+    // Failure mode still guarded: the washer-future relay creeping back in.
     const constMounted = relays.filter((r) => r.mountedIn === "rtmr-const");
-    expect(constMounted.length, `rtmr-const should have exactly 4 relay assignments (+ 1 flasher cavity), got ${constMounted.length}: ${constMounted.map((r) => r.id).join(", ")}`).toBe(4);
+    expect(constMounted.length, `rtmr-const should have exactly 3 relay assignments (+ 1 flasher cavity, 1 free), got ${constMounted.length}: ${constMounted.map((r) => r.id).join(", ")}`).toBe(3);
     const ways = fuseBlocks.find((b) => b.id === "rtmr-const")!.relayWays;
-    expect(ways).toBe(5); // 4 relays + 1 flasher cavity
+    expect(ways).toBe(5); // 3 relays + 1 flasher cavity + 1 free
     // washer-future MUST be evicted to external mount.
     const washer = relays.find((r) => r.id === "rly-washer")!;
     expect(washer.mountedIn, "rly-washer must be external (flasher took its cavity)").not.toBe("rtmr-const");
+    // rly-horn must NOT be in rtmr-const (relocated external for the ground-type button, M3).
+    const horn = relays.find((r) => r.id === "rly-horn")!;
+    expect(horn.mountedIn, "rly-horn must be external (ground-type button needs low-side, M3)").not.toBe("rtmr-const");
   });
 
   it("turn-relay 30 (common) reaches BUS ONLY via the flasher pass-through", () => {

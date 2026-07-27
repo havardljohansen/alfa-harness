@@ -93,12 +93,16 @@ const IGN_POSITION_NAME: Record<IgnitionPos, string> = {
 // ground on each dual-bussed Bussmann RTMR) and the switch sources +12V to
 // pin 85. Convention: 85 = switched +12V (HOT), 86 = constant GND.
 //
-// All 9 bussed-RTMR-mounted relays (rtmr-const + rtmr-ign) follow this after
-// the 2026-05-31 refactor. The NON-bussed front RTMR's relays (rly-low,
-// rly-high, rly-fog) + the external rly-washer use the conventional
-// 85=ground / 86=switched-+12V wiring and are NOT in this set.
+// The 7 bussed-RTMR-mounted relays (rtmr-const: turnL/turnR/starter; rtmr-ign:
+// fan/ignmain/wlow/whigh) follow this after the 2026-05-31 refactor — their
+// coil pin 86 is hardwired to the RTMR ground bus, so the switch supplies +12V
+// on pin 85 (hot=85). NOT in this set: the NON-bussed front RTMR relays
+// (rly-low/high/fog) + external rly-washer use conventional hot=86/gnd=85
+// (switch on the +12V side); and external rly-horn is LOW-side (86 = constant
+// +12V, 85 = the one-wire button that grounds through the column) — also
+// hot=86/gnd=85, just with the switch on the GROUND side.
 const GROUND_TRIGGERED = new Set([
-  "rly-horn", "rly-turnL", "rly-turnR", "rly-starter",   // rtmr-const
+  "rly-turnL", "rly-turnR", "rly-starter",   // rtmr-const (rly-horn relocated external low-side 2026-07-27, M3)
   "rly-fan", "rly-ignmain", "rly-wlow", "rly-whigh", // rtmr-ign (rly-fuel deleted 2026-07-27, M4)
 ]);
 

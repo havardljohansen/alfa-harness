@@ -625,15 +625,15 @@ const switches: SwitchComponent[] = [
   },
   {
     id: "sw-horn",
-    name: "Horn button",
+    name: "Horn button (one-wire, ground-type)",
     kind: "switch",
     zone: "dash",
-    terminals: [t("in", "From constant fuse (f-con-2 tap, +12V)", "30"), t("out", "→ horn-relay coil pin 85", "")],
+    terminals: [t("in", "The single horn-button wire — from rly-horn.85 (coil low-side leg)", ""), t("g", "Grounds through the steering column to chassis (→ gnd-dash)", "31")],
     positions: [
       { name: "Released", closes: [] },
-      { name: "Pressed", closes: [["in", "out"]], note: "Sources +12V to the horn-relay coil pin 85 — switch carries only coil-trigger current (~150 mA)." },
+      { name: "Pressed", closes: [["in", "g"]], note: "Grounds the horn-relay coil leg (rly-horn.85) through the column — low-side. Switch carries only coil current (~150 mA)." },
     ],
-    note: "Refactored 2026-05-31 from low-side (button grounds the relay coil) to high-side (button sources +12V). The dual-bussed Bussmann RTMR (15306-2-2-4) hardwires pin 86 of every relay to the relay bus stud, which we tie to GND externally — so pin 85 must be the switch side. Physically: horn button is a 2-terminal momentary; one terminal goes to the +12V feed (w-horn-btn-feed), the other to the relay coil (w-horn-trg). Functionally identical to the prior low-side wiring from the driver's perspective.",
+    note: "ONE-WIRE GROUND-TYPE button (Håvard confirmed the original has a single wire, 2026-07-27, design review M3). Reverts the 2026-05-31 high-side experiment: the button grounds its single wire through the steering column when pressed, so it CANNOT source +12V. rly-horn moved to an external base so its coil can be low-side — coil 86 = constant +12V (f-con-8), coil 85 → this button → column ground. The `g` terminal is the column-to-chassis bond (modeled to gnd-dash so the sim has the coil-ground return); physically it's the column tube, not a dedicated harness ground wire.",
   },
   // sw-washer (dash push button) DROPPED 2026-05-31 (task #32 washer-adapter
   // refactor): the mechanical foot pump's W/Washer Switch contact assembly

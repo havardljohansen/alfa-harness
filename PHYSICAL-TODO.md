@@ -642,44 +642,51 @@ the car (a policy call, a bench measurement, or a future-swap decision).
       and all. The interpose-relay fix stays the option if you want LOW-off
       automatic without touching the master.
 
-- [ ] **Battery master disconnect — spec + mount (design review L4).**
-      **In the model now:** `sw-master`, a heavy isolator in series in the
-      battery − lead (`w-bat-gnd` → `sw-master` → `w-master-gnd` → gnd-eng),
-      default On. **Physical to settle:** (1) source a switch rated for full
-      system + CRANKING current (≥100–300 A continuous, high momentary — confirm
-      it clears your starter inrush); (2) pick a mount that's accessible for
-      parking/storage (engine-bay or near the battery); a rotary key-isolator
-      suits the period look, an FIA pull-master if you want a competition kill.
-      **Payoff:** one flip kills every parasitic drain in storage (incl. the H4
-      low-beam coil drain), plus fire/crash safety + anti-theft. Cross-ref:
-      `parts.ts` `battery-master-disconnect`, `components.ts` `sw-master`.
+- [ ] **Battery master disconnect — MOUNT (part chosen; design review L4).**
+      **In the model + committed to the build:** `sw-master`, a heavy isolator in
+      series in the battery − lead (`w-bat-gnd` → `sw-master` → `w-master-gnd` →
+      gnd-eng), default On. **Part = Littelfuse/Cole Hersee 75921-10** (400 A cont.,
+      IP67/68, M10 studs, lockable rotary — see `parts.ts` `battery-master-disconnect`).
+      **Physical to settle (only):** pick an accessible mount (engine-bay or near
+      the battery) and torque the M10 stud nuts to spec (8–10 Nm — a loose
+      high-current ground stud is a fire risk). **Payoff:** one flip kills every
+      parasitic drain in storage (incl. the H4 low-beam coil drain), plus
+      fire/crash safety + anti-theft. Cross-ref: `components.ts` `sw-master`.
 
-- [ ] **Radiator cooling-fan provision for the 155 TS swap (design review H3).**
-      **RESOLVED (headroom) 2026-07-27:** replacing the PDM with the owned
-      non-bussed RTMR (`rtmr-front`) left 2 spare relay cavities + 5 spare fuse
-      ways in the front-clip cluster — the rad fan's natural home. It's no
-      longer a re-loom, just a drop-in relay + fan. **Still open:** decide the
-      cooling package (fan current, thermostatic vs ECU control); if
-      ECU-controlled, EM1 pin 10 is a LOW-SIDE output needing the interposing
-      relay (see `ARCHITECTURE.md` §4). Pick a spare `rtmr-front` cavity + one
-      of `f-front-6..10` and wire it before taping. Cross-ref: `ARCHITECTURE.md`
-      §4 "ECU fan control + grounding" H2/H3.
+- [x] **Radiator cooling-fan — EM1 boundary already supports it; NO chassis provision (design review H3, decided 2026-07-27).**
+      Håvard's call: do NOT build a chassis-side rad-fan circuit. The rad fan is a
+      FUTURE (155-swap) need, and the only chassis requirement is that the
+      interchangeable engine connector can carry its control — which it ALREADY
+      does: **EM1 pin 10** is reserved as the low-side ECU rad-fan trigger (see
+      `ARCHITECTURE.md` §4). At swap day the fan + its relay + its heavy power feed
+      are added ENGINE-SIDE (the engine's kit loom / a bracket), driven through
+      EM1 pin 10 (via the H2 interposing relay) or a thermostatic switch —
+      automatic control, no dash switch. The front-RTMR headroom (2 spare relay
+      cavities + 5 fuse ways) stays available as a convenient home for that relay
+      IF wanted, but nothing is provisioned in the chassis now. Nothing to wire
+      before taping — the EM1 pin-10 reservation is the whole chassis-side story.
 
-- [ ] **Front fog lamp selection + f-front-5 rating (added 2026-07-27).**
-      **Assumes today:** `f-front-5` is 15 A on a `high`-gauge fog output,
-      sized for a ~2×55 W lamp pair (~9 A). **Why/How:** confirm the actual
-      fog lamps fitted — wattage sets the fuse rating (drop to 10 A if lighter),
-      and confirm mounting + aim. If fitting LED fog lamps the draw is far
-      lower (re-rate the fuse down). The fog lamps case-ground via their
-      housings to the front-clip sheet metal (no separate ground wire modelled).
+- [ ] **Front fog lamp mounting + aim (added 2026-07-27; rating spec'd for BOTH lamp types).**
+      **Spec'd for both:** `f-front-5` is 15 A on a `high`-gauge fog output
+      (~20 A wire ampacity) — deliberately sized to cover the WHOLE range with
+      no circuit change: LED fog pair (~2–3 A) through a halogen 2×55 W pair
+      (~9 A) both sit comfortably under the 15 A fuse (the fuse protects the
+      wire, not the lamp). So fit LED or ≤55 W halogen interchangeably.
+      **Only revisit** if you fit HIGH-wattage fogs (>~10 A/pair, i.e. >~120 W
+      total) — then bump the fuse + wire. **Still to do physically:** confirm
+      mounting + aim of whatever lamps you choose. The fog lamps case-ground
+      via their housings to the front-clip sheet metal (no separate ground
+      wire modelled).
 
-- [ ] **Confirm the Lucas 31788 top detent cleanly drives fog (added 2026-07-27).**
+- [x] **Fog on the Lucas 31788 top detent — NO new switch verification needed (2026-07-27).**
       The instrument-light switch was repurposed to OFF / Inst / Inst+Fog — the
       second detent (terminal 8) now triggers `rly-fog` instead of a PWM bright
-      preset. The 31788 terminal map was already bench-verified 2026-06-21
-      (§ Switch wiring: in=1, dim=3/4, top=8); just re-confirm the top detent
-      makes a clean contact when you wire the fog trigger. The PWM now runs a
-      single fixed brightness — set it with the module's trimpot.
+      preset. But the 31788 is ALREADY fully bench-verified (2026-06-21, § Switch
+      wiring: in=1, dim=3/4, top=8, cumulative) — terminal 8's top-detent contact
+      is confirmed. The fog repurpose just re-uses that verified contact, so
+      there's nothing new to check on the SWITCH; it's a wiring choice, not a
+      switch-behaviour question. Build note only: the PWM now runs a single fixed
+      brightness — set it with the module's trimpot.
 
 ## Design review 2026-07-27 — MEDIUM-batch physical checks
 

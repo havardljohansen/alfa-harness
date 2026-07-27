@@ -41,7 +41,7 @@ export const fuseBlocks: FuseBlock[] = [
     fuseWays: 10,
     relayWays: 5,
     grid: { fuseCols: 5, relayCols: 5 },
-    note: "Input stud fed direct from the battery. Hot at all times (hazard, horn, brake, tail/position, interior). Cavity allocation: 1=turn-L, 2=turn-R, 3=horn, 4=starter, 5=flasher (Bussmann NO-762-LED, ISO-280-socket flasher — see components.ts/flasher and engine.ts cavity bus edge). All 5 cavities occupied; the future washer relay was evicted when this swap happened (2026-05-28) and subsequently relocated into the washer-adapter module 2026-06-01, not to external RTMR mounting.",
+    note: "Input stud fed direct from the battery. Hot at all times (hazard, horn, brake, tail/position, interior). Cavity allocation: 1=turn-L, 2=turn-R, 3=SPARE (horn relay relocated to an external base 2026-07-27, design review M3 — a bussed RTMR can't ground-switch the low-side coil a one-wire ground-type horn button needs), 4=starter, 5=flasher (Bussmann NO-762-LED, ISO-280-socket flasher — see components.ts/flasher and engine.ts cavity bus edge). 3 relay cavities occupied + the flasher in cavity 5; cavity 3 now free. The future washer relay was evicted 2026-05-28 and relocated into the washer-adapter module 2026-06-01.",
   },
 ];
 
@@ -106,13 +106,17 @@ export const relays: RelayAssignment[] = [
     id: "rly-horn",
     name: "Horn relay",
     type: "SPST",
-    fn: "Carries the horn load; horn button only grounds the coil.",
-    mountedIn: "rtmr-const",
+    fn: "Carries the horn load; the ONE-WIRE ground-type horn button grounds the coil (low-side).",
+    // mountedIn intentionally omitted — EXTERNAL base (like rly-washer). Cannot
+    // mount in a bussed RTMR: the RTMR hardwires coil pin 86 to the ground bus,
+    // which is incompatible with a ground-switched (low-side) coil. Mounts on a
+    // small bracket in the engine bay near the horns / RTMR cluster.
     partRef: SPST,
     coilFrom: "battery",
-    coilTriggerLabel: "HORN.TRG",
+    coilTriggerLabel: "HORN.GND",
     commonFrom: "battery",
     out87: "Both horns (HORN.OUT)",
+    note: "Relocated OUT of rtmr-const to an external base 2026-07-27 (design review M3). Håvard confirmed the original horn button has ONE wire → it is GROUND-TYPE (grounds through the steering column when pressed), so it cannot source +12V. The 2026-05-31 high-side-in-RTMR wiring assumed an isolated 2-terminal button and is wrong for this button; and a bussed RTMR can't switch low-side (pin 86 is the fixed ground bus). Fix: external relay, conventional LOW-side — coil 86 = constant +12V (f-con-8), coil 85 → the one-wire button → grounds via the column. Frees rtmr-const cavity 3. Load unchanged (30 ← f-con-2 constant, 87 → horns).",
   },
   {
     id: "rly-fa",
