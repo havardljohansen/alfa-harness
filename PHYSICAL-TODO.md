@@ -475,6 +475,15 @@ land its trunk. Four spots:
 M6 / M8 studs at each location. Clean to bare metal where the ring lands;
 seal/protect afterward.
 
+**Ring stud-size confirmation (added 2026-07-28):** the ordered ground rings
+(Panduit Pan-Term family, see `parts.ts` `spade-ring-terminal-family`) come in
+**#8 / #10 / ¼"(M6)** hole sizes — `#10` clears the front-RTMR #10-32 inserts
+and M5 studs, `¼"` fits M6. Confirm the actual stud size at each of the four
+ground blocks (esp. dash + rear, which are undecided between #8/M4 and M6) so
+the ring holes match. If any block uses a smaller #8/M4 screw, the `P18-8R-C`
+(#8) rings cover it. Note: these Panduit rings are CLOSED-barrel — they need
+the indent/dot crimper on that BOM line, NOT the open-barrel IWISS.
+
 ---
 
 ## Fan-adapter module — verify when adapter is built (added 2026-05-29)

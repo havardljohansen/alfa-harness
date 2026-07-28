@@ -527,6 +527,30 @@ export const bomGaps: BomGap[] = [
     suggestion: "Dual-wall adhesive-lined 3:1, ⌀9 mm + ⌀6 mm. (Heavier ring/B+ ends use boots — see battery terminals.)",
   },
   {
+    id: "spade-ring-terminal-family",
+    item: "Spade (FASTON) + ground-ring terminal family — full gauge coverage (added 2026-07-28)",
+    qty: "see breakdown (generous — extras for later)",
+    category: "consumable",
+    reason:
+      "Complete the device-end terminal coverage. The owned female fastons (170187-2 / 187-series) only cover 22-18 AWG; this adds female fastons across ALL gauge bands, PIGGYBACK fastons for daisy points, a few MALE tabs, and crimp-on RING terminals for the ground blocks (gnd-dash/front/rear + the engine-bay hub). Generous quantities — cheap parts, worth having spares. All PNs verified on Mouser 2026-07-28 (live stock/price not machine-readable — Mouser blocks bots; paste into Mouser's BOM tool to confirm at order).",
+    suggestion:
+      "FEMALE fastons (non-insulated, open-barrel F-crimp — TE FASTON):\n" +
+      "  250-series (6.3 mm): 571-170187-2 (22-18, OWNED) · 42238-2 (18-14, ×100 — the lamps/horns/relay-tag workhorse) · 62011-2 (12-10, ×25)\n" +
+      "  187-series (4.8 mm): [22-18 owned] · 1217149-1 (18-14, ×50). No 12-10 in 187 — use the 250 62011-2.\n" +
+      "PIGGYBACK fastons (receptacle + rear tab, for 2-wire daisy points):\n" +
+      "  250: 42806-2 (18-14, ×25) · 62253-2 (14-10, ×10). NOTE: no 22-18 250 piggyback exists — for 0.5-0.75 mm² doublings use the 187 below.\n" +
+      "  187: 62228-1 (20-16, ×25; fits 0.5-0.75 mm². Thin 0.51 mm rear tab — mate with a receptacle that accepts it). (187 18-14 piggyback 1217151-1 is TE-active but NOT on Mouser — DigiKey side-order if ever needed.)\n" +
+      "MALE tabs (non-insulated, wire-crimp):\n" +
+      "  250: 42475-2 (22-18, ×20) · 42474-2 (18-14, ×20). 187: 42490-3 (22-18, ×1 strip = 100).\n" +
+      "GROUND RING terminals (Panduit Pan-Term 'P', non-insulated tinned Cu, CLOSED-barrel):\n" +
+      "  P18-8R-C (22-16 / #8) · P18-10R-C (22-16 / #10) · P14-10R-C (18-14 / #10) · P14-14R-C (18-14 / ¼\"=M6) · P10-10R-L (12-10 / #10) · P10-14R-L (12-10 / ¼\"=M6). ~500 rings, ~$60-90. #10 clears the front-RTMR #10-32 inserts + M5 blocks; ¼\" fits the M6 relay-bus studs. CONFIRM the dash/front/rear ground-block stud sizes vs #8/#10/M6 — see PHYSICAL-TODO.\n" +
+      "CRIMP TOOLS — the owned IWISS IWC-1424B does NOT cover everything:\n" +
+      "  • IWC-1424B (OWNED) crimps the 22-18 + 18-14 fastons/piggybacks/tabs (open-barrel, same form as Metri-Pack, 0.14-2.5 mm²).\n" +
+      "  • ADD a large open-barrel crimper to ~6 mm² (e.g. IWISS SN-58B, ~$25-30) for the 12-10 fastons (62011-2, 62253-2) — beyond the 1424B's 2.5 mm² range.\n" +
+      "  • ADD an indent/dot NON-insulated-terminal crimper (~$20-30 plier type from a hardware supplier — NOT Mouser's ~$150 service-grade) for the CLOSED-barrel Panduit rings (open-barrel dies fold their wings).\n" +
+      "Alternates if any PN is short at order time: 60006-2 (250 male 18-14), 5-160491-2 (187 female 18-14), 61944-2 (250 piggyback 18-14 tin); Waytek/Del City for generic non-insulated rings/piggybacks as last resort.",
+  },
+  {
     id: "battery-terminals",
     item: "Battery terminal clamps + heavy cable lugs/boots",
     qty: "2 posts + lugs",
