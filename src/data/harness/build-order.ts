@@ -97,11 +97,11 @@ export const buildOrder: BuildPhase[] = [
     title: "6 · Fit relays & fuses",
     why: "Populate the centres once the wiring behind them is in.",
     parts: [
-      "Song Chuan ISO-280 MICRO-280 relays — 12 chassis-side (rtmr-front 3: low/high/fog · rtmr-ign 5 · rtmr-const 4) + the NO-762-LED flasher in rtmr-const cavity 5; the fan-adapter + washer-adapter sub-builds add one relay each. Owned 13 (7 SPST + 6 SPDT); +1 SPST still to buy for the front-fog relay. Front RTMR is micro-280 ONLY — do NOT substitute mini-280 (caps that block at 3 relays)",
+      "Song Chuan ISO-280 MICRO-280 relays — 13 total: 10 block-mounted (rtmr-front 3: low/high/fog · rtmr-ign 4 · rtmr-const 3) + rly-horn on an external base (M3 — one-wire ground-type button needs low-side) + rly-washer (washer-adapter) + rly-fa (fan-adapter); plus the NO-762-LED flasher in rtmr-const cavity 5. Owned 13 (7 SPST + 6 SPDT) = ZERO to buy (rly-fog reuses the SPST freed by deleting rly-fuel). Front RTMR is micro-280 ONLY — do NOT substitute mini-280 (caps that block at 3 relays)",
       "MINI / ATM blade fuses — assorted ratings + spares",
     ],
     steps: [
-      { text: "Plug the 12 relays into their positions (3 in rtmr-front: low/high/fog; 5 in the ignition RTMR; 4 in the constant RTMR). Fit sealing plugs in the 5 spare front-RTMR fuse ways + 2 spare relay cavities to hold IP66.", ref: "/fuses" },
+      { text: "Plug the 10 block-mounted relays into their positions (3 in rtmr-front: low/high/fog; 4 in the ignition RTMR; 3 in the constant RTMR). Mount rly-horn on its external base (low-side, for the one-wire ground-type button — M3). Fit sealing plugs in the 5 spare front-RTMR fuse ways + 2 spare relay cavities to hold IP66.", ref: "/fuses" },
       { text: "Drop the NO-762-LED electronic flasher into rtmr-const cavity 5 (ISO-280 socket — no external mount). The washer relay is NOT here; it lives in the washer-adapter sub-module (relocated 2026-06-01).", ref: "/fuses" },
       { text: "Fit the MINI blade fuses to the ratings on the Fuses page; keep spares in the kit.", ref: "/fuses" },
     ],

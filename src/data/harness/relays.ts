@@ -1,6 +1,6 @@
 import type { RelayAssignment, FuseBlock } from "./types";
 
-const SPST = "301-1A-C-R1-U03-12VDC"; // 7 owned (6 from 87705868 + 1 washer from 280336112); +1 MORE to buy for rly-fog (design change 2026-07-27) → 8 SPST needed. No beam-master relay (the owned non-bussed front RTMR preserves the PDM's per-relay common split).
+const SPST = "301-1A-C-R1-U03-12VDC"; // 7 owned (6 from 87705868 + 1 washer from 280336112) = 7 assigned, ZERO to buy: rly-fog (2026-07-27) reuses the SPST freed by deleting the redundant rly-fuel the same day. No beam-master relay (the owned non-bussed front RTMR preserves the PDM's per-relay common split).
 const SPDT = "301-1C-S-R1-12VDC"; // 6 owned (5 from 77657766 + 1 fan-adapter from 280336112)
 
 // ===========================================================================
@@ -52,9 +52,8 @@ export const fuseBlocks: FuseBlock[] = [
 // `future: true` because their sub-builds are sourced/fitted separately from the
 // chassis loom — but they ARE on the shelf, so they count as owned.
 // 2026-07-27 net-neutral swap: rly-fog (front fog, new) took the SPST + cavity
-// freed by deleting the redundant rly-fuel — so fog added zero net relays.
-// 2026-07-27: rly-fog added (front fog lamp, in the new front RTMR) — an 8th SPST
-// assignment beyond the 7 owned, so +1 SPST to buy. No beam-master relay: the
+// freed by deleting the redundant rly-fuel the same day — so fog added zero net
+// relays: 7 SPST assigned = 7 owned, ZERO to buy. No beam-master relay: the
 // owned NON-bussed front RTMR preserves the PDM's per-relay common split, so the
 // beams need no extra gating relay.
 // ISO-280 pinout: 85/86 coil, 30 common, 87 NO, 87a NC (SPDT only).
@@ -100,7 +99,7 @@ export const relays: RelayAssignment[] = [
     coilTriggerLabel: "FOG.TRG",
     commonFrom: "battery",
     out87: "Front fog lamps (FOG.OUT)",
-    note: "Added 2026-07-27 with the front RTMR + instrument-switch fog repurpose. The switch's second detent — freed by dropping the PWM dim/bright two-level dimming — now drives this coil instead of the PWM BRIGHT input. Conventional coil wiring like the beam relays in this non-bussed block. NEW relay, not yet on the shelf (+1 SPST to buy).",
+    note: "Added 2026-07-27 with the front RTMR + instrument-switch fog repurpose. The switch's second detent — freed by dropping the PWM dim/bright two-level dimming — now drives this coil instead of the PWM BRIGHT input. Conventional coil wiring like the beam relays in this non-bussed block. Reuses the SPST freed by deleting the redundant rly-fuel (M4) the same day — ZERO net new relay to buy.",
   },
   {
     id: "rly-horn",

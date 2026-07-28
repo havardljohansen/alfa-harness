@@ -185,13 +185,16 @@ for a **radiator cooling fan**, which a 155 TS in a 105 bay will almost
 certainly need (~15–20 A). The relay-headroom problem this finding flagged was
 **resolved 2026-07-27**: the Littelfuse PDM was replaced by the owned
 NON-bussed Bussmann RTMR (`rtmr-front`, 10 fuse / 5 relay ways), which leaves
-**2 relay cavities + 5 fuse ways spare in the front-clip cluster** — the
-rad-fan's natural home (it's a front-of-car load). So the rad fan is now a
-drop-in: a rad-fan relay in a spare `rtmr-front` cavity + one of its spare
-output fuses (`f-front-6..10`), triggered via the pin-10 interposing relay
-(above) with a manual override diode-OR'd in. Still genuinely new hardware
-(the relay + the fan), but no longer a re-loom — the block, the fuse ways, and
-the constant feed are already there.
+**2 relay cavities + 5 fuse ways spare in the front-clip cluster**. DECISION
+2026-07-27: **NO chassis-side rad-fan circuit is provisioned.** The rad fan is
+a future (155-swap) need, and the only chassis requirement is that the
+interchangeable EM1 connector can *carry* its control — which it already does
+(pin 10, low-side trigger). At swap day the **fan + its relay + its heavy
+power feed are added ENGINE-SIDE** (the engine's kit loom / a bracket), driven
+through EM1 pin 10 (via the interposing relay below) or a thermostatic switch
+— automatic control, no manual dash override. The `rtmr-front` spare cavities +
+fuse ways stay **available as a convenient home for that relay IF wanted at
+swap**, but nothing is wired in the chassis now.
 
 ### Wires that DON'T go through EM1
 
@@ -221,9 +224,11 @@ Current fuse f-ign-1 is 10 A; swap day = bump to 20 A blade in the same RTMR
 slot. No wire change required since EM1 pin 1 is already `high` gauge.
 
 This budget covers only what crosses EM1 pin 1. A **radiator cooling fan**
-(~15–20 A, see §4 H3) is NOT in this total and NOT on EM1 — it needs its own
-fused feed and relay added to the chassis, triggered via the pin-10
-interposing relay. Budget it separately when the cooling package is chosen.
+(~15–20 A, see §4 H3) is NOT in this total and NOT on EM1 — and per the
+2026-07-27 decision it is NOT provisioned in the chassis: its fan + relay +
+fused power feed are added ENGINE-SIDE at swap, with only the low-side trigger
+crossing EM1 pin 10 (via the interposing relay). Budget it separately, engine-
+side, when the cooling package is chosen.
 
 ---
 
@@ -240,15 +245,14 @@ interposing relay. Budget it separately when the cooling package is chosen.
 6. **Plug EM1** chassis-side ↔ engine-side, single connector mate
 7. **Bolt** the 2 heavy cables + ground strap to the 155 TS terminals
 8. **Swap f-ign-1's blade fuse** from 10 A to 20 A (same slot)
-9. **Optional**: if using ECU radiator-fan control, wire EM1 pin 10 to the
-   coil `85` of a **dedicated interposing rad-fan relay** (NOT `rly-fan` — see
-   §4 "ECU fan control + grounding"). That relay + its fused fan feed + a
-   manual override must be ADDED to the chassis first; they are not staged in
-   the current harness. Since the 2026-07-27 RTMR swap there IS headroom for
-   both: `rtmr-front` has 2 spare relay cavities + 5 spare fuse ways, and
-   because it's non-bussed the interposing relay can sit in a spare cavity
-   conventionally wired (no bussed-coil-polarity conflict) — the rad-fan relay
-   is its natural home too (§4 H3).
+9. **Optional**: if using ECU radiator-fan control, wire EM1 pin 10 (the ECU's
+   low-side rad-fan output) to the coil of the rad-fan relay. Per the 2026-07-27
+   decision the fan + its relay + its fused power feed are added **ENGINE-SIDE**
+   at swap — NOT staged in the chassis; only the low-side trigger crosses EM1
+   pin 10. If you'd rather mount the relay up front, `rtmr-front`'s spare
+   cavities can host it (non-bussed, so a spare cavity wires conventionally with
+   no coil-polarity conflict) — a mounting convenience, not a chassis provision.
+   Control is automatic (ECU or a thermostatic switch); no manual dash override.
 
 Harness-side total time: ~15 minutes. The rest is mechanical (mounts,
 exhaust, cooling, throttle linkage, etc.).
@@ -356,7 +360,7 @@ This affects wire counts at the gauge:
 | **`g-fuel`** | **5 wires** | Bi-metal heater loop: `+I`, `out` (heater current to sender), `back` (current returning from sender), `ill`, `g`. The `out` + `back` wires form a current loop through the variable resistance of the tank-float sender — sender position modulates current → heater bends bi-metal → needle moves. `out` and `back` are typically same colour because they're two ends of the same loop. |
 | **`g-temp`** | 4 wires (?) | Simpler resistance-sense (`+I`, `s`, `ill`, `g`) per the user's read of the original schematic. The temp sender appears to be a 1-wire device (case-grounded), with the gauge reading the sender's resistance directly rather than running a heater loop. Less critical to verify than the fuel gauge — but worth re-checking if any temp-reading flakiness appears at build time. |
 | `g-tach` | **Multi-function gauge** | Houses 3 internal devices: the tach mechanism + the oil-pressure gauge + the OLIO (low-oil-pressure warning) tell-tale. `g-oil` and `wl-oil` are modelled as separate components but marked `mountedIn: "g-tach"` — they share the gauge housing, the +I feed, the illumination, and the case ground. The 6-way GT 280 connector at the back of the tach is fully populated (6 of 6 used): +I, tach signal, oil-pressure signal, oil-warning signal, ill, ground. |
-| `g-speedo` | **Multi-function gauge** | Houses 4 internal devices: speedo + odometer mechanism + GENERAT (charge warning) tell-tale + RISCALD (heater-fan-on) tell-tale. `wl-charge` and the new `wl-heater-fan` are separate components but marked `mountedIn: "g-speedo"`. RISCALD signal taps the gate-relay coil node (rly-fan.86, post-diode-OR) so the lamp lights whenever sw-heaterfan is at LOW or HIGH, regardless of which fan-adapter variant is downstream. |
+| `g-speedo` | **Multi-function gauge** | Houses 4 internal devices: speedo + odometer mechanism + GENERAT (charge warning) tell-tale + RISCALD (heater-fan-on) tell-tale. `wl-charge` and the new `wl-heater-fan` are separate components but marked `mountedIn: "g-speedo"`. RISCALD signal is dash-only from sw-heaterfan.low via sw3.pin-9 (the cumulative Lucas 31788 low contact is hot at both fan speeds, so the lamp lights whenever sw-heaterfan is at LOW or HIGH). No diode-OR — F1 (2026-07-27) removed the sw3 diode-ORs; the gate coil's hot pin is 85, not 86. |
 | `g-oil` | (inside g-tach) | DIN signal in to a thermal/bi-metal pressure gauge inside the tach housing. |
 
 ## Why this matters for the harness

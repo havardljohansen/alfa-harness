@@ -113,7 +113,7 @@ export const harnessModules: HarnessModule[] = [
       "Bussmann RTMR ×3 (2 bussed: rtmr-const + rtmr-ign; 1 NON-bussed: rtmr-front, the owned unit that replaced the PDM 2026-07-27)",
       "Front-clip power centre — owned NON-bussed Bussmann RTMR 15305-4-0-4 (replaced the Littelfuse HWB18 PDM 2026-07-27; lives in the same LH front-fender cluster as the two bussed RTMRs). 10 fuse / 5 MICRO-280 relay ways — 5 fuse ways + 2 relay cavities spare = rad-fan headroom (design review H3)",
       "Front-RTMR population: MP-280 sealed terminals from existing stock (no new terminal order); Aptiv 12010300 cavity plugs for EVERY unused cavity (IP66 requirement); mount TERMINALS-DOWN (deep cover, no vent → condensation); #10-32 English mounting screws (NOT the metric M5 of the other two RTMRs) — see the rtmr-front-population BOM gap",
-      "ISO-280 relays ×11 in use here: 3 (rly-low + rly-high + rly-fog) in the front RTMR + 8 in the two Bussmanns (rtmr-ign: 4 relays + 1 FREE cavity after rly-fuel was deleted 2026-07-27; rtmr-const: 4 relays + the NO-762-LED flasher in cavity 5). The washer SPST is NOT in this module — it lives in the washer-adapter module since 2026-06-01 (flasher took the rtmr-const cavity 5 it once held).",
+      "ISO-280 relays ×11 in use here: 3 (rly-low + rly-high + rly-fog) in the front RTMR + 7 in the two Bussmanns (rtmr-ign: 4 relays + 1 FREE cavity after rly-fuel was deleted 2026-07-27; rtmr-const: 3 relays + the NO-762-LED flasher in cavity 5 + 1 FREE cavity after rly-horn was moved external 2026-07-27) + rly-horn on an EXTERNAL base (M3 — the one-wire ground-type button needs low-side switching, impossible in the RTMR). The washer SPST is NOT in this module — it lives in the washer-adapter module since 2026-06-01 (flasher took the rtmr-const cavity 5 it once held).",
       "Bussmann NO-762-LED ISO-280 electronic flasher in rtmr-const cavity 5 (drop-in for an ISO-280 relay)",
       "MINI/ATM fuses (assorted) + spares",
       "Instrument PWM dimmer module (heater fan is now its own pluggable adapter module — see fan-adapter)",
@@ -125,7 +125,7 @@ export const harnessModules: HarnessModule[] = [
       "Run the 3 fused battery feeds: 80 A MIDI → rtmr-const input stud, 40 A MIDI → rtmr-front feed (NO stud on the non-bussed 15305-4-0-4 — land it as a sealed Y-splice feeding rly-high.30 + rly-fog.30 pigtails), 80 A MIDI on the alternator-B+ → battery + charging path. Three MIDI holders on a single bracket next to the battery + post.",
       "Wire the ignition-main relay so it feeds the ignition-bus stud (rtmr-ign input).",
       "Terminate the bus outputs and relay-coil triggers into the BH1/BH2/BH3/BH4/SW3 connector halves on the loom side. The front-RTMR beam outputs (rly-low.87 + rly-high.87) + fog output (rly-fog.87) feed across BH4 to the headlights + fog lamps. NOTE each beam relay's single output cavity feeds TWO fuse-input cavities (rly-low.87 → f-front-1 + f-front-2, rly-high.87 → f-front-3 + f-front-4) — that's a short external sealed Y-splice per beam relay (the non-bussed -4 has no internal bus to do it).",
-      "Plug in the 12 relays (9 in the Bussmanns + 3 in the front RTMR: low/high/fog) plus the NO-762-LED flasher in rtmr-const cavity 5, and the MINI fuses to the ratings on the Fuses page.",
+      "Plug in the 10 block-mounted relays (3 in the front RTMR: low/high/fog; 4 in the ignition RTMR; 3 in the constant RTMR) plus the NO-762-LED flasher in rtmr-const cavity 5; mount rly-horn on its external base (low-side, for the one-wire ground-type button — M3), and fit the MINI fuses to the ratings on the Fuses page.",
       "The single instrument PWM dimmer (instr-pwm) is a dashboard-side component — land the switch-cluster select lines + the dimmer output on the dash side.",
     ],
   },
@@ -155,7 +155,7 @@ export const harnessModules: HarnessModule[] = [
       "Twin horns",
     ],
     interfaces: [
-      "BH4 — the one signal+load plug carrying everything from the main-loom hub forward: beam outputs (rly-low.87 + rly-high.87) + fog output (rly-fog.87, RH jumpers off LH) + main-beam tell-tale return + ONE front-position feed + front turn outputs ×2 + horn output. The side repeaters jumper off the front indicators and the RH parking + fog lamps jumper off the LH — no separate BH4 pins (piggyback).",
+      "BH4 — the one signal+load plug carrying everything from the main-loom hub forward: beam outputs (rly-low.87 + rly-high.87) + fog output (rly-fog.87, RH jumpers off LH) + ONE front-position feed (the PARK override is merged in engine-side at jct-park-front — F5) + front turn outputs ×2 + horn output. The main-beam tell-tale does NOT cross here (re-routed dash-side 2026-06-01). The side repeaters jumper off the front indicators and the RH parking + fog lamps jumper off the LH — no separate BH4 pins (piggyback).",
       "Front-clip ground trunk → battery hub — a separate heavy cable (not through BH4)",
     ],
     ground: "Front-clip ground block (gnd-front) — all front lamps/horns land here; one thick trunk back to the hub.",
@@ -333,7 +333,7 @@ export const harnessModules: HarnessModule[] = [
     kind: "sub",
     parent: "main-loom",
     summary:
-      "Documented-only — the future replacement engine and its Alfaholics 3D Mapped Ignition Kit (Emerald K6+). The kit ships with its own pre-fitted loom; for the BASE swap our chassis harness needs zero modification — plug the kit loom into the existing EM1 and bump f-ign-1's blade from 10 A to 20 A. The ONE exception is ECU radiator-fan control: EM1 pin 10 is a low-side ECU output that needs a chassis-side interposing relay + a fused rad-fan feed (rly-fan is the cabin blower, not a rad fan). Since the 2026-07-27 RTMR swap there's headroom for both in rtmr-front (2 spare relay cavities + 5 spare fuse ways); being non-bussed, the interposing relay drops into a spare cavity conventionally wired — see ARCHITECTURE.md §4 H2/H3. See ARCHITECTURE.md for the full design.",
+      "Documented-only — the future replacement engine and its Alfaholics 3D Mapped Ignition Kit (Emerald K6+). The kit ships with its own pre-fitted loom; for the BASE swap our chassis harness needs zero modification — plug the kit loom into the existing EM1 and bump f-ign-1's blade from 10 A to 20 A. The ONE exception is ECU radiator-fan control, and even that is engine-side: EM1 pin 10 carries the ECU's low-side rad-fan trigger, but per the 2026-07-27 decision the fan + its relay + its fused power feed are added ENGINE-SIDE at swap — NOT provisioned in the chassis (rly-fan is the cabin blower, not a rad fan). rtmr-front's spare cavities (2 relay + 5 fuse ways) stay available as a mounting home for the relay IF wanted, but nothing is wired now — see ARCHITECTURE.md §4 H2/H3. See ARCHITECTURE.md for the full design.",
     componentIds: [
       "k6plus-ecu", "k6plus-amp-1", "k6plus-amp-2", "k6plus-coil-1", "k6plus-coil-2",
       "k6plus-cps", "k6plus-tps",
@@ -604,7 +604,7 @@ export const harnessModules: HarnessModule[] = [
     ],
     interfaces: [
       "wa — 4-pin GT 150 sealed connector pair (3 active + 1 spare)",
-      "pin-1: +12V in (ign-fused via f-ign-5, capable of driving ~5 A peak)",
+      "pin-1: +12V in (ign-fused via f-ign-4, capable of driving ~5 A peak)",
       "pin-2: ground return to gnd-dash",
       "pin-3 (OPTIONAL): foot-pump trigger OUT — hot when the foot pump is pressed. Connect to sw3.pin-10 if you want the foot pump to also kick the wiper-LOW relay (one-cycle behavior via the motor's self-park). Cap with a sealing plug if you don't.",
       "pin-4: spare cavity (4-way is the smallest standard GT 150 size that fits 3 active pins; 3-way doesn't exist)",

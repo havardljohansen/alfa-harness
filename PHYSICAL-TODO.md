@@ -690,19 +690,18 @@ the car (a policy call, a bench measurement, or a future-swap decision).
 
 ## Design review 2026-07-27 — MEDIUM-batch physical checks
 
-- [ ] **Horn button — isolated 2-terminal contact vs ground-type? (design review M3).**
-      **Model assumes:** `sw-horn` is an isolated 2-terminal momentary — one
-      terminal fed +12V (w-horn-btn-feed, now off its own fuse f-con-8), the
-      other to the relay coil (w-horn-trg → rly-horn.85, high-side). **Why it
-      matters:** many factory Alfa horn buttons GROUND through the steering
-      column (the button completes coil-to-chassis, not +12V-to-coil). If the
-      real button is ground-type, the high-side wiring in the model is wrong —
-      AND (per design review H2) low-side triggering into the RTMR is blocked by
-      the grounded relay-bus on pin 86, so a ground-type button needs a rethink
-      (e.g. a small isolating relay, or a non-bussed coil path). **How to
-      check:** ohm the button's two terminals to the column/chassis with it
-      pressed + released BEFORE building the horn circuit. Do this before wiring
-      f-con-8 → sw-horn.
+- [x] **Horn button — CONFIRMED one-wire GROUND-TYPE; model rewired low-side external (design review M3, resolved 2026-07-27).**
+      Håvard confirmed the original horn button has just ONE wire → it's
+      ground-type (grounds through the steering column when pressed). The old
+      high-side-in-RTMR wiring couldn't work with it, and the RTMR can't switch
+      low-side (pin 86 is bus-grounded). RESOLUTION: `rly-horn` was RELOCATED to
+      an external base, wired LOW-SIDE — coil pin 86 = constant +12V
+      (`w-horn-btn-feed`, off its own fuse f-con-8), coil pin 85 → the one-wire
+      button → grounds through the column (`w-horn-trg`). Button pressed → grounds
+      the coil → horn sounds (works key-off, off the constant bus). This is the
+      factory-correct arrangement and frees an rtmr-const cavity. Only physical
+      left at build: ohm the button pressed/released to confirm the single contact
+      grounds cleanly through the column.
 
 - [ ] **Instrument voltage stabiliser — do the Veglia gauges self-regulate? (design review M7).**
       **Model assumes:** the bi-metal fuel + temp gauges tolerate raw

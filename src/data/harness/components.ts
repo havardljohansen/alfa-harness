@@ -246,7 +246,7 @@ const power: DeviceComponent[] = [
     kind: "connector",
     zone: "dash",
     terminals: [
-      t("pin-1", "+12V supply (ign-fused via f-ign-5, capable of driving the pump motor ~5 A peak)", ""),
+      t("pin-1", "+12V supply (ign-fused via f-ign-4 — own fuse since M2, decoupled from wiper f-ign-5; capable of driving the pump motor ~5 A peak)", ""),
       t("pin-2", "Ground", ""),
       t("pin-3", "Foot-pump trigger OUT — hot only when the foot pump is pressed. Tap to drive an external load (typically the wiper-LOW relay coil for one-cycle-per-press behaviour, but the contract is just \"+12V pulse on press\"). Leave unconnected (or cap with a sealing plug) if you don't want this feature.", ""),
       t("pin-4", "Spare cavity (4-way is the next standard GT 150 size up from 2-way; 3-way isn't stocked)", ""),
@@ -694,7 +694,7 @@ const motors: DeviceComponent[] = [
       t("low", "Power input — LOW speed winding/tap (from fan-adapter rly-fa-low.87)", "30"),
       t("g", "Ground (common return for both windings)", "31"),
     ],
-    note: "3-wire motor with two windings (or a tapped winding) — speed is selected by which power leg gets 12V. Both legs carry motor load: HIGH ~12–15 A, LOW ~6–10 A. Only one leg energised at a time (enforced by switch geometry). Ground is permanent. Lives behind the `fc` 4-pin connector inside the fan-adapter module — chassis loom never touches the motor leads directly.",
+    note: "3-wire motor with two windings (or a tapped winding) — speed is selected by which power leg gets 12V. Both legs carry motor load: HIGH ~12–15 A, LOW ~6–10 A. Only one leg energised at a time (enforced by switch geometry). Ground is permanent. Lives behind the `fc` connector inside the fan-adapter module — 3 active pins (F3 reduced fc from 4; the 4-way GT 280 sealed housing is used with pin-4 capped) — chassis loom never touches the motor leads directly.",
   },
   {
     id: "instr-pwm",
@@ -988,7 +988,7 @@ const comfort: (DeviceComponent | SwitchComponent)[] = [
     name: "Electric fuel pump",
     kind: "pump",
     zone: "rear",
-    terminals: [t("in", "Power (from fuel relay)", "30"), t("g", "Ground", "31")],
+    terminals: [t("in", "Power — direct from f-ign-8 (rly-fuel deleted M4; pump is ignition-switched)", "30"), t("g", "Ground", "31")],
   },
 ];
 

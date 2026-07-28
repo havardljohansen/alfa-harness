@@ -99,7 +99,7 @@ export const logicalBulkheads: LogicalBulkhead[] = [
     expectedPlugs: 2,
     partOf: "firewall",
     purpose:
-      "Signal-side firewall crossing — GT 150 sealed pair carries the signal + low gauge wires (≤0.75 mm²). Today: 25 wires (22 signal + 3 low) = relay-coil triggers from dash switches (hl-lo, hl-hi, turn L/R, fan, horn, wiper LOW/HIGH triggers, ignition-main trigger, starter trigger), sender signals (temp, oil pressure, oil warn, low fuel), charge-lamp + Veglia fuel-gauge bi-metal loop, hazard switch feed, sw3 cluster supply, gauge +12V daisy supply, O2 signal, PARK override pair. Refactor 2026-06-01: switched from GT 280 to GT 150 (lighter, cheaper for signal wires) + bumped from 12-way to 14-way to give 28 cavities (25 used, 3 spare) across 2 pairs.",
+      "Signal-side firewall crossing — GT 150 sealed pair carries the signal + low gauge wires (≤0.75 mm²). Today: 26 wires (23 signal + 3 low) = relay-coil triggers from dash switches (hl-lo, hl-hi, turn L/R, fan, horn, wiper LOW/HIGH triggers, ignition-main trigger, starter trigger, fog trigger), sender signals (temp, oil pressure, oil warn, low fuel), charge-lamp + Veglia fuel-gauge bi-metal loop, hazard switch feed, sw3 cluster supply, gauge +12V daisy supply, O2 signal, PARK override pair. Refactor 2026-06-01: switched from GT 280 to GT 150 (lighter, cheaper for signal wires) + bumped from 12-way to 14-way to give 28 cavities (26 used, 2 spare) across 2 pairs.",
   },
   {
     id: "bh3",
@@ -111,12 +111,12 @@ export const logicalBulkheads: LogicalBulkhead[] = [
   },
   {
     id: "bh4",
-    name: "Front clip — lamps + horn (downstream of PDM in main-loom)",
+    name: "Front clip — lamps + horn (fed from the front-RTMR + relays in main-loom)",
     zoneA: "engine-rear",
     zoneB: "engine-front",
     ways: 12,
     purpose:
-      "Front-of-car lamps + horns unplug here. Carries PDM beam outputs (rly-low.87 + rly-high.87) forward to the headlights, main-beam tell-tale return back to the dash, plus turn-relay outputs ×2 + horn-relay output + front-position feed + PARK key-off override leg. Piggybacks keep the pin count down: one front-position feed (RH jumpers off LH), and the side repeaters jumper off the front indicators. The front-clip ground trunk is a separate heavy cable, not through BH4. REFACTORED 2026-05-31: the PDM + beam relays were moved into the main-loom module — they physically cluster with the RTMRs + battery in the LH front fender — so BH4 is now strictly the loom→front-lamps umbilical, not the loom→PDM+lamps boundary. (Bumped from 8-way to 12-way during the 2026-05 headlight refactor after w-park-override-fr was added.)",
+      "Front-of-car lamps + horns unplug here. Carries the front-RTMR beam outputs (rly-low.87 + rly-high.87) forward to the headlights + the fog output (rly-fog.87), plus turn-relay outputs ×2 + horn-relay output + the single merged front-position feed. Piggybacks keep the pin count down: one front-position feed (RH jumpers off LH), the RH fog + parking lamps jumper off the LH, and the side repeaters jumper off the front indicators. The front-clip ground trunk is a separate heavy cable, not through BH4. Notes: the PARK key-off override is NO LONGER a separate leg here — F5 (2026-07-27) merged it into the position feed at jct-park-front engine-side, so only the one merged feed crosses; and the main-beam tell-tale does NOT cross BH4 (re-routed dash-side 2026-06-01). The PDM was replaced by the owned non-bussed front RTMR (2026-07-27), clustered with the two RTMRs + battery in the LH fender — BH4 is the loom→front-lamps umbilical. (Bumped from 8-way to 12-way during the 2026-05 headlight refactor after w-park-override-fr was added.)",
   },
   {
     id: "em1",
@@ -208,7 +208,7 @@ export const logicalBulkheads: LogicalBulkhead[] = [
     ways: 4,
     expectedPlugs: 1,
     purpose:
-      "4-pin GT 150 (was 2-pin until foot-pump-trigger-out leg added). pin-1 = +12V supply (ign-fused via f-ign-5), pin-2 = ground, pin-3 = optional foot-pump trigger OUT (mirrors washer-pump-switch state — hot when pressed), pin-4 = spare. Variable-build modularity: cap pin-3 if you only want the washer; bring it out if you want foot-press to also kick the wiper LOW relay (one-cycle behavior via the motor's self-park).",
+      "4-pin GT 150 (was 2-pin until foot-pump-trigger-out leg added). pin-1 = +12V supply (ign-fused via f-ign-4 — own fuse since design review M2, decoupled from the wiper fuse f-ign-5), pin-2 = ground, pin-3 = optional foot-pump trigger OUT (mirrors washer-pump-switch state — hot when pressed), pin-4 = spare. Variable-build modularity: cap pin-3 if you only want the washer; bring it out if you want foot-press to also kick the wiper LOW relay (one-cycle behavior via the motor's self-park).",
   },
   {
     id: "sw3",
@@ -219,7 +219,7 @@ export const logicalBulkheads: LogicalBulkhead[] = [
     ways: 10,
     expectedPlugs: 1,
     purpose:
-      "Service-break between the dashboard loom and the 3-switch bracket (wipers / instrument-lights / heater-fan). Switches mount on the dash; sw3 mates with the dashboard loom. All 10 pins active: 1=+12V in, 2=Inst ON (OR'd), 3=Inst BRIGHT-only, 4=Wiper LOW, 5=Wiper HIGH, 6=Heater OR'd (gate to rly-fan), 7=Heater HIGH-only (to fc), 8=+12V out to sw-turn, 9=RISCALD (heater OR'd dash-only output to g-speedo-c), 10=Foot-pump → wiper-LOW trigger merge (joins sw-wiper.low spade inside the cluster). OR-inside-cluster pattern (refactor 2026-06-01) puts the diode-OR for both heater fan and instrument lights INSIDE the bracket — each pin carries exactly 1 wire on the loom side. GT 150 sealed pair — 1.5 mm tab series, signal-only, ≤10 A per cavity. (PNs TBD per PHYSICAL-TODO.)",
+      "Service-break between the dashboard loom and the 3-switch bracket (wipers / instrument-lights / heater-fan). Switches mount on the dash; sw3 mates with the dashboard loom. All 10 pins active: 1=+12V in, 2=Inst ON (from sw-instr.dim, hot at both non-off detents), 3=Fog trigger (from sw-instr top detent → rly-fog.86), 4=Wiper LOW, 5=Wiper HIGH, 6=Heater gate (from sw-heaterfan.low → rly-fan), 7=Heater HIGH-only (to fc), 8=+12V out to sw-turn, 9=RISCALD (from sw-heaterfan.low, dash-only output to g-speedo-c), 10=Foot-pump → wiper-LOW trigger merge (joins sw-wiper.low spade inside the cluster). The cumulative Lucas 31788 switches produce the ON/gate signal directly at their first detent — the sw3 diode-ORs were removed 2026-07-27 (F1), so each pin carries exactly 1 wire and there are NO diodes/junctions in the bracket. GT 150 sealed pair — 1.5 mm tab series, signal-only, ≤10 A per cavity. (PNs TBD per PHYSICAL-TODO.)",
   },
 ];
 

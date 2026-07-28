@@ -62,7 +62,7 @@ export const diodes: Diode[] = [
   {
     id: "d-park-ign-iso-rear",
     name: "Parking-light ign-feed isolation (rear leg)",
-    purpose: "Same OR-isolation as d-park-ign-iso, on the rear-tail feed leg from f-ign-10 to tail-rl.58. Prevents the dash-switch PARK key-off override from back-feeding the ignition bus via the rear-tail wire.",
+    purpose: "Same OR-isolation as d-park-ign-iso, on the rear-tail feed leg from f-ign-10 to jct-park-rear (F5 merged the PARK override into the position feed engine-side, 2026-07-27). Prevents the dash-switch PARK key-off override from back-feeding the ignition bus via the rear-tail wire.",
     onWire: "w-pos-rear-L",
     inline: true,
     currentA: 2.5, level: "power",

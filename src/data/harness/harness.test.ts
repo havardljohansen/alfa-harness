@@ -72,7 +72,7 @@ describe("model integrity", () => {
     expect(dups, `duplicate wire IDs: ${dups.join(", ")}`).toEqual([]);
   });
 
-  it("uses no more relays than owned (6 SPST + 5 SPDT) — provisioned/future relays excluded", () => {
+  it("uses no more relays than owned (7 SPST + 6 SPDT) — provisioned/future relays excluded", () => {
     // future relays (e.g. the deferred washer pump's) take a slot but aren't bought yet.
     const spdt = relays.filter((r) => r.type === "SPDT" && !r.future).length;
     const spst = relays.filter((r) => r.type === "SPST" && !r.future).length;
@@ -533,7 +533,10 @@ describe("model integrity", () => {
       //     distribution post / junction BEFORE production. Track in
       //     FUSE-RELAY-LAYOUT.md § Future cleanup. These entries unblock
       //     CI today; removing them progressively forces the cleanup. ---
-      "rtmr-ign.f-ign-5", // 1-to-2 fanout (wiper-LOW common + wiper-HIGH common). Washer feed moved off to f-ign-4 (design review M2, 2026-07-27) — was a 1-to-4. Could still combine the two wiper commons via a short jumper.
+      // rtmr-ign.f-ign-5 removed from the pigtail list 2026-07-27: after L5 the
+      // wiper-HIGH common comes from rly-wlow.87 (the cascade), so f-ign-5 feeds
+      // a single wire (w-wlow-30) — no longer a fanout. (Washer feed also moved
+      // to f-ign-4 per M2.)
       // rtmr-ign.f-ign-8 removed from the pigtail list 2026-07-27 (M4): rly-fuel
       // was deleted, so f-ign-8 now feeds the pump with a single wire (w-fuel-feed)
       // — no longer a fanout.

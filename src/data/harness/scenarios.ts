@@ -735,9 +735,10 @@ export const scenarios: Scenario[] = [
     story: "w-gnd-dash broken → the dash ground stud floats. Gauge cluster, USB ground, horn-button ground, turn tell-tale all lose their return path. The components are still POWERED (live side intact) but won't function. Engine-grounded loads (fuel pump in rear, relay coils on gnd-eng) are unaffected because they ground elsewhere.",
     state: { ignition: "run", switches: {}, brokenWire: "w-gnd-dash" },
     expect: {
-      // sw-horn no longer has a `g` terminal after the 2026-05-31 RTMR coil
-      // refactor (horn button flipped to high-side). It now sources +12V from
-      // the constant fuse — unaffected by a dash-ground break.
+      // M3 (2026-07-27): sw-horn is now a one-wire GROUND-TYPE button — it grounds
+      // the rly-horn coil through the column → gnd-dash (w-horn-btn-gnd). So a
+      // gnd-dash break DISABLES the horn (the button can't complete the coil to
+      // ground), consistent with the story above.
       floating: [["g-fuel", "g"], ["wl-turn", "g"], ["usb-charge", "g"]],
       grounded: [["fuel-pump", "g"]], // fuel-pump grounds at gnd-rear, unaffected by a dash-strap break
       relaysOn: ["rly-ignmain"], // ign-main coil grounds via RELAY-BUS → gnd-eng, fine (rly-fuel deleted 2026-07-27)

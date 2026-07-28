@@ -126,6 +126,7 @@ export const factoryComponents: FactoryComponent[] = [
   { name: "Headlights L/R (main + dip)", status: "modernized", modern: "Relay-driven from the front-clip RTMR (the owned non-bussed unit that replaced the Littelfuse PDM 2026-07-27), ignition-gated, H4-capable." },
   { name: "Front parking lights L/R", status: "modernized", modern: "Now ignition-fed running lights (on with the key) — off the headlight switch, which is headlights-only." },
   { name: "Front turn signals L/R", status: "modernized", modern: "Relay-driven; weak column switch carries coil current only." },
+  { name: "Front fog lamps L/R", status: "added", modern: "Not on the factory car — added 2026-07-27. Relay-driven (rly-fog in the front RTMR, f-front-5), switched by the instrument-light switch's top detent (OFF / instr / instr + fog). Key-on only; case-grounded via their housings." },
   { name: "Side Signal (side markers/repeaters) L/R", status: "preserved", modern: "Restored — flash with the indicators (EU repeater)." },
   { name: "Rear tail/brake L/R", status: "modernized", modern: "Tail on the ignition running-light circuit (on with the key); brake on the constant bus so it works key-off." },
   { name: "Rear turn signals L/R", status: "modernized", modern: "Relay-driven." },

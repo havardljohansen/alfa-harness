@@ -442,7 +442,7 @@ export const bomGaps: BomGap[] = [
       "\nGT 280 housing spare pairs (1× M + 1× F each size in use):\n" +
       "  829-15326678 + 829-15326677 (2-way GT 280) — order 5 instead of 4 (+1 spare pair) — see service-break-connectors\n" +
       "  829-12065171 + 829-12065170 (1-way MP 280) — order 4 instead of 3 (+1 spare pair) — for snd-oil + sw-oillight + o2-sensor\n" +
-      "  829-13521461 + 829-13521459 (4-way GT 280) — order 3 instead of 2 (+1 spare pair) — fc + dl + spare\n" +
+      "  829-15326633 + 829-13521459 (4-way GT 280 sealed) — fc uses 3 of the 4 pins (pin-4 capped, F3 reduced fc to 3 pins); dl was removed 2026-05-31. Order 2 (fc + 1 spare pair)\n" +
       "  829-15326640 + 829-13521467 (6-way) — order 1 spare pair (you have 2 build-spec)\n" +
       "  829-15326655 + 829-15326654 (8-way) — order 1 spare pair (you have 1 build-spec)\n" +
       "  829-15326661 + 829-15326660 (10-way) — order 1 spare pair (you have 2 build-spec)\n" +
@@ -464,7 +464,7 @@ export const bomGaps: BomGap[] = [
     qty: "1 kit (40 pieces, assorted ratings)",
     category: "fuse",
     reason:
-      "The three RTMRs ship empty — without fuses no circuit can come up. Design uses ~9 × 10 A, 4 × 5 A, 4 × 7.5 A, 2 × 20 A, 1 × 15 A (fog) (~20 fuses installed). Buying the Littelfuse 'Super Value Pack' 40-piece kit covers every rating used plus a healthy spare of each — one line item, break-even with individual buys, more spares for the glovebox.",
+      "The three RTMRs ship empty — without fuses no circuit can come up. Design uses 9 × 10 A, 5 × 5 A, 5 × 7.5 A, 3 × 15 A (incl. fog), 1 × 20 A (~23 fuses installed). Buying the Littelfuse 'Super Value Pack' 40-piece kit covers every rating used plus a healthy spare of each — one line item, break-even with individual buys, more spares for the glovebox.",
     suggestion:
       "Mouser 576-00940462Z (Littelfuse 00940462Z 'MINI Super Value Pack' — 40 fuses assorted across 5/7.5/10/15/20/25/30 A ratings, ~$25-30). One kit covers the whole car + spares; no per-rating ordering needed. (Per-rating individual buys are an alternative if the kit's mix doesn't match well, but the design ratings overlap nicely with the kit assortment.)",
   },
@@ -581,7 +581,7 @@ export const bomGaps: BomGap[] = [
     item: "Washer-adapter (wa) connector — 4-pin GT 150 sealed kit (simplified 2026-06-01)",
     qty: "1 connector pair (kit, includes terminals + seals)",
     category: "connector-housing",
-    reason: "After the 2026-06-01 washer simplification + foot-pump trigger addition: wa is 4-pin GT 150 with 3 active pins + 1 spare cavity. pin-1 = +12V supply (ign-fused via f-ign-5), pin-2 = ground, pin-3 = optional foot-pump trigger OUT (drives wiper-LOW relay for one-cycle behavior), pin-4 = spare. 3-pin isn't a standard GT 150 size; 4-way is the next size up. The optional pin-3 lets you wire the foot pump to also kick a wiper cycle without bumping the connector size for a feature that may not always be installed.",
+    reason: "After the 2026-06-01 washer simplification + foot-pump trigger addition: wa is 4-pin GT 150 with 3 active pins + 1 spare cavity. pin-1 = +12V supply (ign-fused via f-ign-4 — own fuse since design review M2, decoupled from the wiper fuse f-ign-5), pin-2 = ground, pin-3 = optional foot-pump trigger OUT (drives wiper-LOW relay for one-cycle behavior), pin-4 = spare. 3-pin isn't a standard GT 150 size; 4-way is the next size up. The optional pin-3 lets you wire the foot pump to also kick a wiper cycle without bumping the connector size for a feature that may not always be installed.",
     suggestion:
       "Verified PNs (2026-06-02):\n" +
       "  829-15487755 × 1 (Aptiv 15487755, 4-way GT 150 sealed MALE — supersedes legacy 15326820. Same kit as the AFR connector above; consolidate order to 2 total)\n" +
@@ -593,15 +593,16 @@ export const bomGaps: BomGap[] = [
   {
     id: "inline-midi-fuses",
     item: "Inline MIDI/MEGA fuse holders + fuses (battery-side main feed protection)",
-    qty: "2 inline holders + 2 fuses",
+    qty: "3 inline holders + 3 fuses",
     category: "component",
-    reason: "The heavy battery → RTMR-const main feed and the battery → front-RTMR main feed are otherwise unfused. Per the model's inline-fuses entries (added 2026-06-01), both need MIDI/MEGA protection at the battery + terminal. Without these, a short anywhere along the main feeds could melt the harness or start a fire.",
+    reason: "The heavy battery → RTMR-const feed, the battery → front-RTMR feed, AND the alternator-B+ → battery charge cable are otherwise unfused. Per inline-fuses.ts all three need MIDI/MEGA protection at the battery + terminal — the alternator fuse (f-alt-b) was added by design review M6 (previously only a wire-note, so any BOM from inlineFuses under-counted the third holder). A short on any of these heavy feeds could melt the harness or start a fire.",
     suggestion:
-      "Verified PNs (2026-06-02):\n" +
-      "  1× Littelfuse 0498070.H (498 Series MIDI 70 A, 32 V bolt-down) — f-bat-main (battery → RTMR-const). Mouser stocks .H (loose-pack); .SXT/.MXT are cut-tape variants for assembly lines.\n" +
-      "  1× Littelfuse 0498040.H (498 Series MIDI 40 A, 32 V bolt-down) — f-front-main (battery → front RTMR, the non-bussed unit that replaced the PDM).\n" +
-      "  2× Littelfuse 04981038HXFC (MIDI-Flex single-fuse bolt-down holder). One per main feed. M5 studs on each end; crimp 4-6 AWG ring terminals to your battery feeds and bolt them on. Mounts to fender or battery box via integrated tab.\n" +
-      "Source: Mouser stocks all three. Alternatives: Waytek (carries the 498 series + most MIDI holders), or any 12V battery accessory supplier (Blaze Off-Road, Amazon).",
+      "Verified PNs (matches inline-fuses.ts):\n" +
+      "  1× Littelfuse 0298080.ZXEH (MEGA 80 A) — f-bat-main (battery → RTMR-const; reconciled 70→80 A per M6 to match the 80 A constant feed in the main-loom sheet).\n" +
+      "  1× Littelfuse 0997040.WXN (MIDI 40 A) — f-front-main (battery → front RTMR, the non-bussed unit that replaced the PDM).\n" +
+      "  1× Littelfuse 0298080.ZXEH (MEGA 80 A) — f-alt-b (alternator B+ → battery charge line, added M6).\n" +
+      "  3× inline bolt-down holders on one battery-post bracket (MEGA holder for the two 80 A feeds, MIDI holder for the 40 A; e.g. Littelfuse MIDI-Flex 04981038HXFC + a MEGA equivalent). M5 studs; crimp 4-6 AWG ring terminals to your battery feeds.\n" +
+      "Source: Mouser stocks the 298/997 series; alternatives Waytek or any 12V battery accessory supplier.",
   },
   {
     id: "battery-master-disconnect",
@@ -615,6 +616,14 @@ export const bomGaps: BomGap[] = [
       "  • Period alternative — Cole Hersee 2484-06 (diecast lever): 175 A continuous / 1000 A intermittent, two 3/8\" studs, unsealed. The period-classic look (the switch on countless '50s-'70s cars), still comfortably cranking-rated — pick this if you want a visible vintage detail over max sealing/headroom.\n" +
       "  • NOTE: Mouser has no true removable-key FIA isolator in this class; a period key-pull master is a Waytek/Del City/motorsport-supplier buy, not Mouser.\n" +
       "Mount in the battery − lead, accessible (engine-bay or reachable from the seat). Torque the M10 stud nuts to the datasheet (8-10 Nm) — a loose high-current ground stud is a fire-starter, exactly what this switch guards against. Ground-side switching kills the whole chassis: fine on this carb car (no ECU/clock/radio memory to keep).",
+  },
+  {
+    id: "horn-relay-base",
+    item: "External horn relay base + socket (design review M3)",
+    qty: "1 socket + bracket",
+    category: "component",
+    reason: "rly-horn was relocated OUT of rtmr-const to an external base 2026-07-27 (M3): the original horn button is one-wire GROUND-TYPE, which needs low-side coil switching — impossible in the bussed RTMR (pin 86 is hardwired to the ground bus). Mounts on a small bracket in the RTMR cluster; coil 86 = constant +12V (f-con-8), coil 85 → the one-wire button (grounds through the column), load 30 ← f-con-2 → 87 → horns.",
+    suggestion: "1× ISO-280 5-pin relay socket (pigtail or spade base — same socket family as the fan-adapter sub-build's rly-fa socket) + a small mounting bracket/tab. The relay itself (Song Chuan 301-1A-C-R1 SPST) is already owned (one of the 7 SPSTs — no new relay). Source: Waytek / Amazon / any 12V accessory supplier.",
   },
   {
     id: "rtmr-front-population",
@@ -697,7 +706,7 @@ export const bomGaps: BomGap[] = [
     item: "Fan-adapter module sub-build — items NOT covered by order 280336112",
     qty: "1 sub-harness",
     category: "component",
-    reason: "PARTIAL: order 280336112 covered the +1 SPDT (301-1C-S-R1) and the 2× 1N4007 fan-gate diodes. STILL MISSING: 4-way GT 280 sealed pair (male 15326633 + female 13521459), 4-way GT 280 TPA grey 15430898, ISO-280 5-pin relay socket, and a small sealed enclosure. PN correction 2026-06-01: the earlier parts.ts said male = 13521461, but that PN is actually a 2-way GT 280 male per Custom Connector Kits + Mouser flagged it 'Obsolete' — confirmed via Waytek listing that the correct 4-way GT 280 male is 15326633. NB: fc STAYS GT 280 sealed (pin 1 carries ~15 A from the gated fan relay — above GT 150's per-cavity rating). Mouser EU stock fluctuates on the 4-way sealed pair; if out of stock, source from Custom Connector Kits / EFI Connection / Waytek; do not substitute the unsealed ASM variant 15326890/15326886 for fc (heat + condensation in the heater-box area wants the sealed pair).",
+    reason: "PARTIAL: order 280336112 covered the +1 SPDT (301-1C-S-R1). NOTE the 2× 1N4007 fan-gate diodes that order also bought are now SPARE — the fan-gate diode-OR was removed 2026-07-27 (F1) as redundant (the cumulative switch does the OR). STILL MISSING: the fc GT 280 sealed housing — fc is now 3-PIN (F3), so use the 4-way pair (male 15326633 + female 13521459) with pin-4 CAPPED; no verified 3-way GT 280 sealed PN was sourced. Plus 4-way GT 280 TPA grey 15430898, ISO-280 5-pin relay socket, and a small sealed enclosure. PN correction 2026-06-01: the earlier parts.ts said male = 13521461, but that PN is actually a 2-way GT 280 male per Custom Connector Kits + Mouser flagged it 'Obsolete' — confirmed via Waytek listing that the correct 4-way GT 280 male is 15326633. NB: fc STAYS GT 280 sealed (pin 1 carries ~15 A from the gated fan relay — above GT 150's per-cavity rating). Mouser EU stock fluctuates on the 4-way sealed pair; if out of stock, source from Custom Connector Kits / EFI Connection / Waytek; do not substitute the unsealed ASM variant 15326890/15326886 for fc (heat + condensation in the heater-box area wants the sealed pair).",
     suggestion: "Next order (color-keying note 2026-06-02):\n" +
       "  1× 829-15326633 (Aptiv, 4-way GT 280 sealed MALE, BLK) — confirmed.\n" +
       "  1× 829-13521459 (Aptiv, 4-way GT 280 sealed FEMALE, MULTI) — only 4-way GT 280 SLD female actively stocked on Mouser. No BLK 4-way GT 280 SLD female PN surfaces in Aptiv catalog searches (Waytek, Custom Connector Kits, EFI Connection, Mouser); Aptiv appears to have made 4-way GT 280 sealed asymmetrically (BLK male only, MULTI female only), so the MULTI-coded 13521459 is the intended mate to the BLK male despite the apparent color mismatch.\n" +
