@@ -675,15 +675,16 @@ the car (a policy call, a bench measurement, or a future-swap decision).
       convenient home for that relay IF wanted, but nothing is provisioned in the chassis now. Nothing to wire
       before taping — the EM1 pin-10 reservation is the whole chassis-side story.
 
-- [ ] **Front fog lamp mounting + aim (added 2026-07-27; rating spec'd for BOTH lamp types).**
-      **Spec'd for both:** `f-front-5` is 15 A on a `high`-gauge fog output
+- [ ] **Front fog lamp mounting + aim — LAMPS OWNED (Håvard has them; added 2026-07-27, rating spec'd for BOTH types).**
+      **Owned — no purchase.** **Spec'd for both:** `f-front-5` is 15 A on a `high`-gauge fog output
       (~20 A wire ampacity) — deliberately sized to cover the WHOLE range with
       no circuit change: LED fog pair (~2–3 A) through a halogen 2×55 W pair
       (~9 A) both sit comfortably under the 15 A fuse (the fuse protects the
-      wire, not the lamp). So fit LED or ≤55 W halogen interchangeably.
-      **Only revisit** if you fit HIGH-wattage fogs (>~10 A/pair, i.e. >~120 W
-      total) — then bump the fuse + wire. **Still to do physically:** confirm
-      mounting + aim of whatever lamps you choose. The fog lamps case-ground
+      wire, not the lamp). So LED or ≤55 W halogen both fine.
+      **Only revisit** if the owned lamps are HIGH-wattage (>~10 A/pair, i.e. >~120 W
+      total) — then bump the fuse + wire. **Still to do physically:** read the
+      wattage off the owned lamps to confirm the 15 A `f-front-5` stays right,
+      then mounting + aim. The fog lamps case-ground
       via their housings to the front-clip sheet metal (no separate ground
       wire modelled).
 

@@ -643,12 +643,13 @@ export const bomGaps: BomGap[] = [
   },
   {
     id: "rtmr-front-population",
-    item: "Front-RTMR (15305-4-0-4) population + mounting hardware",
-    qty: "cavity plugs + mounting screws (terminals covered by existing stock)",
+    item: "Front-RTMR (15305-4-0-4) population + cable seals + mounting hardware",
+    qty: "MP-280 cable seals (~15-20) + cavity plugs + mounting screws (terminals covered by existing stock)",
     category: "consumable",
-    reason: "The non-bussed 15305-4-0-4 is OWNED (no purchase for the block). Its rear cavities take standard Metri-Pack 280 tangless sealed terminals — already covered by the owned terminalByGauge stock (22-20 F 12110843-L, 18-16 F 12110847-L, 16-14 F 12129409-L, 14-12 F 12110845-L), so NO new terminals needed. The gaps are sealing plugs + the mounting detail. IP66 only holds if every UNUSED cavity is plugged — this block has 4 spare fuse ways + 1 spare relay cavity to plug (after the horn relay moved in 2026-07-29), plus the constant-feed Y-splice pigtails.",
+    reason: "The non-bussed 15305-4-0-4 is OWNED (no purchase for the block). Its rear cavities take standard Metri-Pack 280 tangless sealed terminals — already covered by the owned terminalByGauge stock (22-20 F 12110843-L, 18-16 F 12110847-L, 16-14 F 12129409-L, 14-12 F 12110845-L), so NO new terminals needed. But two consumables ARE new demand: (1) the per-wire CABLE SEALS — in Metri-Pack 280 the silicone cable seal is a SEPARATE part from the terminal (one per wire entering a cavity, or that cavity isn't IP66), and the front RTMR is NEW MP-280 seal demand — the Littelfuse PDM it replaced used a different terminal system and drew ZERO of these seals, so the owned 15324980/81/83 stock (order 280336112, sized for the GT-280 bulkheads) must be TOPPED UP for this block's ~15 populated cavities; and (2) sealing plugs for the unused cavities. IP66 only holds if every USED cavity has a cable seal AND every UNUSED cavity is plugged — this block has 4 spare fuse ways + 1 spare relay cavity to plug (after the horn relay moved in 2026-07-29), plus the constant-feed Y-splice pigtails.",
     suggestion:
       "Verified (2026-07-27 Bussmann sourcing check):\n" +
+      "  • MP-280 CABLE SEALS (separate from terminals — one per populated cavity, ~15 wires into this block): top up the owned stock with ~8× 15324983 (829-15324983, TAN 14-12 AWG — the beam/fog/horn OUTPUT wires) + ~8× 15324980 (829-15324980, ORANGE 22-20 AWG — the coil-trigger + signal wires) + margin. Match the seal colour to each wire's gauge; a cavity with a terminal but NO cable seal is not IP66.\n" +
       "  • Cavity sealing plugs — Aptiv/Delphi 12010300 (MP-280 sealed cavity plug): plug ALL unused rear cavities (4 spare fuse ways + 1 spare relay cavity min.) or the block is NOT IP66.\n" +
       "  • MOUNT TERMINALS-DOWN — the deep relay cover has NO Gore vent, so orient it so condensation drains and doesn't pool on the terminals.\n" +
       "  • Mounting screws: #10-32 ENGLISH inserts (this 15305 base) — NOT the metric M5 used on the two 15306-2-2-4 blocks. Don't grab an M5 for it.\n" +
