@@ -123,15 +123,16 @@ describe("model integrity", () => {
       // (flasher.49 ↔ rtmr-const.BUS). See the flasher-cavity describe block.
       "flasher.49",
       // Spare fuse positions — documented as future / reserved in fuses.ts.
-      // Front RTMR spare fuse ways (10-way block, 5 active + 5 spare) — the
-      // non-bussed RTMR replaced the PDM 2026-07-27, so more headroom than the
-      // PDM's single spare. Reserved for the future rad-fan (H3) etc.
-      "rtmr-front.f-front-6", "rtmr-front.f-front-7", "rtmr-front.f-front-8",
+      // Front RTMR: f-front-1..5 active (beams+fog), f-front-6 is now the HORN
+      // load (relay moved into the front RTMR 2026-07-29), f-front-7..10 spare.
+      "rtmr-front.f-front-7", "rtmr-front.f-front-8",
       "rtmr-front.f-front-9", "rtmr-front.f-front-10",
-      // f-con-7 (H1 ign-switch feed), f-con-8 (M3 horn trigger feed) and
-      // f-ign-4 (M2 washer feed) are NO LONGER spares — each was activated
-      // 2026-07-27 and is now reached by a wire, so none may be an allowed
-      // orphan. (f-con-8 was the flasher-feed spare; f-ign-4 the turn-coil-select spare.)
+      // rtmr-const: f-con-2 (was Horns) + f-con-8 (was horn coil feed) FREED
+      // 2026-07-29 when the horn relay moved into the front RTMR (load → f-front-6,
+      // coil +12V → the front constant splice). Both are spares again.
+      "rtmr-const.f-con-2", "rtmr-const.f-con-8",
+      // f-con-7 (H1 ign-switch feed) + f-ign-4 (M2 washer feed) remain ACTIVE
+      // — each is reached by a wire, so neither may be an allowed orphan.
       // EM1 spare pins (no engine uses them; reserved for future expansion)
       "em1.pin-3",          // Was tach signal; both engines drive tach mechanically (cable). Pin reserved spare in case of future electric-tach upgrade.
       "em1.pin-12",         // Sealed spare on both engine modules (O2 is chassis-side, doesn't need an EM1 pin).
@@ -541,7 +542,8 @@ describe("model integrity", () => {
       // was deleted, so f-ign-8 now feeds the pump with a single wire (w-fuel-feed)
       // — no longer a fanout.
       "rtmr-ign.f-ign-10", // 1-to-2 (front position + rear-L position). Same.
-      "rtmr-const.f-con-2", // 1-to-2 (horn-relay 30 + sw-horn dashboard feed via w-horn-btn-feed). Could be a short Y-splice OR a distribution-post entry.
+      // rtmr-const.f-con-2 removed from the pigtail list 2026-07-29: the horn relay
+      // moved into the front RTMR, so f-con-2 is now an unwired spare (no fanout).
       // rly-fan.85 removed from the pigtail list 2026-07-27 (F1): the fan
       // diode-OR was deleted, so rly-fan.85 now takes a single wire (w-fan-trg
       // from sw3.pin-6) — no longer a fanout. The 2-wire node is now
@@ -931,26 +933,26 @@ describe("flasher cavity refinement (rtmr-const cavity 5, Bussmann NO-762-LED)",
     expect(r.ground.has("flasher.31"), "flasher.31 must be in the ground set — confirms w-flasher-gnd routes to a real ground node").toBe(true);
   });
 
-  it("f-con-8 is the horn-button trigger feed — NOT on the c-turn power path", () => {
-    // History: f-con-8 was the flasher-feed spare (freed 2026-05-28 when the
-    // flasher moved into cavity 5). Since 2026-07-27 (design review M3) it's
-    // the horn button's OWN trigger fuse — so the column-routed horn wire can
-    // no longer blow the headlight fuse (f-con-5) and kill all headlights.
-    // Failure mode this still guards: nobody should wire a turn-signal load
-    // through f-con-8 (that path belongs to the flasher pass-through).
-    const f = fuses.find((x) => x.id === "f-con-8");
-    expect(f).toBeDefined();
-    expect(f!.circuit, "f-con-8 is now the horn trigger feed (c-horn)").toBe("c-horn");
-    expect(f!.circuit, "f-con-8 must NOT claim c-turn").not.toBe("c-turn");
-    expect(f!.ratingA, "f-con-8 is active (5 A horn trigger), no longer a 0 A spare").toBeGreaterThan(0);
+  it("horn load is on f-front-6 (front RTMR) after the horn moved in 2026-07-29; f-con-2 + f-con-8 freed", () => {
+    // The horn relay moved INTO the non-bussed front RTMR 2026-07-29 (was an
+    // external base after M3). Its load is now f-front-6 (downstream-of-relay,
+    // c-horn — same pattern as the beams); the old rtmr-const horn fuses
+    // (f-con-2 load, f-con-8 coil feed) reverted to spare.
+    const front6 = fuses.find((x) => x.id === "f-front-6")!;
+    expect(front6.circuit, "f-front-6 is the horn load (c-horn)").toBe("c-horn");
+    expect(front6.ratingA, "f-front-6 is active (horn load)").toBeGreaterThan(0);
+    const con2 = fuses.find((x) => x.id === "f-con-2")!;
+    const con8 = fuses.find((x) => x.id === "f-con-8")!;
+    expect(con2.ratingA, "f-con-2 freed (horn moved to the front RTMR)").toBe(0);
+    expect(con8.ratingA, "f-con-8 freed (horn coil now taps the front splice)").toBe(0);
   });
 
   it("rtmr-const has exactly 3 in-cavity relays + the flasher = 4 cavities filled (1 free after M3)", () => {
     // Now 3 relays (turnL, turnR, starter) + flasher in cavity 5 = 4 filled, 1 free.
-    // rly-horn was RELOCATED to an external base 2026-07-27 (design review M3): the
-    // original horn button is one-wire GROUND-TYPE, which needs low-side coil
-    // switching — impossible in the RTMR (pin 86 is hardwired to the ground bus),
-    // so the horn relay moved out and freed this cavity.
+    // rly-horn was moved OUT of rtmr-const (M3, 2026-07-27) and — 2026-07-29 —
+    // homed in the NON-bussed front RTMR: the one-wire GROUND-TYPE button needs
+    // low-side coil switching, impossible in a bussed RTMR (pin 86 = ground bus)
+    // but fine in the non-bussed front block. Either way this cavity is freed.
     // Failure mode still guarded: the washer-future relay creeping back in.
     const constMounted = relays.filter((r) => r.mountedIn === "rtmr-const");
     expect(constMounted.length, `rtmr-const should have exactly 3 relay assignments (+ 1 flasher cavity, 1 free), got ${constMounted.length}: ${constMounted.map((r) => r.id).join(", ")}`).toBe(3);
@@ -959,9 +961,9 @@ describe("flasher cavity refinement (rtmr-const cavity 5, Bussmann NO-762-LED)",
     // washer-future MUST be evicted to external mount.
     const washer = relays.find((r) => r.id === "rly-washer")!;
     expect(washer.mountedIn, "rly-washer must be external (flasher took its cavity)").not.toBe("rtmr-const");
-    // rly-horn must NOT be in rtmr-const (relocated external for the ground-type button, M3).
+    // rly-horn is now in the NON-bussed front RTMR (low-side, ground-type button, M3).
     const horn = relays.find((r) => r.id === "rly-horn")!;
-    expect(horn.mountedIn, "rly-horn must be external (ground-type button needs low-side, M3)").not.toBe("rtmr-const");
+    expect(horn.mountedIn, "rly-horn must be in rtmr-front (non-bussed, low-side ground-type button, M3)").toBe("rtmr-front");
   });
 
   it("turn-relay 30 (common) reaches BUS ONLY via the flasher pass-through", () => {

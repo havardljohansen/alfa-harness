@@ -429,8 +429,8 @@ its ~1 m cross-front run via `w-hl-lo-R` / `w-hl-hi-R`).
   Y-splice feeding rly-high.30 + rly-fog.30 pigtails; each beam relay output
   also needs a short Y-splice (rly-low.87 → f-front-1 + f-front-2, etc.).
 - Populate cavities with existing MP-280 sealed terminal stock (no new order);
-  **plug EVERY unused cavity** (Aptiv 12010300) — IP66 depends on it (5 spare
-  fuse ways + 2 spare relay cavities to plug).
+  **plug EVERY unused cavity** (Aptiv 12010300) — IP66 depends on it (4 spare
+  fuse ways + 1 spare relay cavity to plug, after the horn relay moved in).
 - **Mount TERMINALS-DOWN** — deep relay cover has no Gore vent → condensation.
 - **#10-32 English mounting screws** — NOT the metric M5 of the other two.
 
@@ -670,9 +670,9 @@ the car (a policy call, a bench measurement, or a future-swap decision).
       `ARCHITECTURE.md` §4). At swap day the fan + its relay + its heavy power feed
       are added ENGINE-SIDE (the engine's kit loom / a bracket), driven through
       EM1 pin 10 (via the H2 interposing relay) or a thermostatic switch —
-      automatic control, no dash switch. The front-RTMR headroom (2 spare relay
-      cavities + 5 fuse ways) stays available as a convenient home for that relay
-      IF wanted, but nothing is provisioned in the chassis now. Nothing to wire
+      automatic control, no dash switch. The front-RTMR headroom (1 spare relay
+      cavity + 4 fuse ways, after the horn relay moved in) stays available as a
+      convenient home for that relay IF wanted, but nothing is provisioned in the chassis now. Nothing to wire
       before taping — the EM1 pin-10 reservation is the whole chassis-side story.
 
 - [ ] **Front fog lamp mounting + aim (added 2026-07-27; rating spec'd for BOTH lamp types).**
@@ -703,12 +703,15 @@ the car (a policy call, a bench measurement, or a future-swap decision).
       Håvard confirmed the original horn button has just ONE wire → it's
       ground-type (grounds through the steering column when pressed). The old
       high-side-in-RTMR wiring couldn't work with it, and the RTMR can't switch
-      low-side (pin 86 is bus-grounded). RESOLUTION: `rly-horn` was RELOCATED to
-      an external base, wired LOW-SIDE — coil pin 86 = constant +12V
-      (`w-horn-btn-feed`, off its own fuse f-con-8), coil pin 85 → the one-wire
-      button → grounds through the column (`w-horn-trg`). Button pressed → grounds
-      the coil → horn sounds (works key-off, off the constant bus). This is the
-      factory-correct arrangement and frees an rtmr-const cavity. Only physical
+      low-side (pin 86 is bus-grounded). RESOLUTION: `rly-horn` was first put on
+      an external base (M3, 2026-07-27), then — 2026-07-29 — HOMED IN THE NON-BUSSED
+      FRONT RTMR (15305-4-0-4), which CAN do low-side (individual cavities, no
+      relay bus): coil pin 86 = constant +12V from the front constant splice
+      (rtmr-front.BUS), coil pin 85 → the one-wire button → grounds through the
+      column (`w-horn-trg`), common 30 ← the same front splice, load 87 → f-front-6
+      (15 A) → horns via bh4. Button pressed → grounds the coil → horn sounds
+      (works key-off, constant). Dropped the external base + socket (the RTMR is
+      the socket) and freed rtmr-const's f-con-2 + f-con-8. Only physical
       left at build: ohm the button pressed/released to confirm the single contact
       grounds cleanly through the column.
 

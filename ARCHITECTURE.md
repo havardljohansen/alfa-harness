@@ -185,7 +185,7 @@ for a **radiator cooling fan**, which a 155 TS in a 105 bay will almost
 certainly need (~15–20 A). The relay-headroom problem this finding flagged was
 **resolved 2026-07-27**: the Littelfuse PDM was replaced by the owned
 NON-bussed Bussmann RTMR (`rtmr-front`, 10 fuse / 5 relay ways), which leaves
-**2 relay cavities + 5 fuse ways spare in the front-clip cluster**. DECISION
+**1 relay cavity + 4 fuse ways spare in the front-clip cluster** (after the horn relay moved into the front RTMR 2026-07-29). DECISION
 2026-07-27: **NO chassis-side rad-fan circuit is provisioned.** The rad fan is
 a future (155-swap) need, and the only chassis requirement is that the
 interchangeable EM1 connector can *carry* its control — which it already does

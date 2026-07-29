@@ -134,7 +134,7 @@ export const factoryComponents: FactoryComponent[] = [
   { name: "Reverse light + gearbox switch", status: "preserved", modern: "On the ignition bus." },
   // Signalling / horns
   { name: "Flasher unit", status: "modernized", modern: "Electronic, load-independent; feeds the turn-relay commons." },
-  { name: "Horns ×2 + horn relay + button", status: "preserved", modern: "Relay retained; button grounds the coil." },
+  { name: "Horns ×2 + horn relay + button", status: "preserved", modern: "Relay retained (in the non-bussed front RTMR, wired low-side); the one-wire ground-type button grounds the coil, as per factory." },
   { name: "Turn-signal column switch", status: "modernized", modern: "Triggers relay coils only." },
   // Instruments
   { name: "Fuel gauge + tank sender", status: "preserved", modern: "Ignition-fed gauge, sender signal back via the rear loom." },

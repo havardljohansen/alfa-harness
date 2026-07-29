@@ -642,22 +642,14 @@ export const bomGaps: BomGap[] = [
       "Mount in the battery − lead, accessible (engine-bay or reachable from the seat). Torque the M10 stud nuts to the datasheet (8-10 Nm) — a loose high-current ground stud is a fire-starter, exactly what this switch guards against. Ground-side switching kills the whole chassis: fine on this carb car (no ECU/clock/radio memory to keep).",
   },
   {
-    id: "horn-relay-base",
-    item: "External horn relay base + socket (design review M3)",
-    qty: "1 socket + bracket",
-    category: "component",
-    reason: "rly-horn was relocated OUT of rtmr-const to an external base 2026-07-27 (M3): the original horn button is one-wire GROUND-TYPE, which needs low-side coil switching — impossible in the bussed RTMR (pin 86 is hardwired to the ground bus). Mounts on a small bracket in the RTMR cluster; coil 86 = constant +12V (f-con-8), coil 85 → the one-wire button (grounds through the column), load 30 ← f-con-2 → 87 → horns.",
-    suggestion: "1× ISO-280 5-pin relay socket (pigtail or spade base — same socket family as the fan-adapter sub-build's rly-fa socket) + a small mounting bracket/tab. The relay itself (Song Chuan 301-1A-C-R1 SPST) is already owned (one of the 7 SPSTs — no new relay). Source: Waytek / Amazon / any 12V accessory supplier.",
-  },
-  {
     id: "rtmr-front-population",
     item: "Front-RTMR (15305-4-0-4) population + mounting hardware",
     qty: "cavity plugs + mounting screws (terminals covered by existing stock)",
     category: "consumable",
-    reason: "The non-bussed 15305-4-0-4 is OWNED (no purchase for the block). Its rear cavities take standard Metri-Pack 280 tangless sealed terminals — already covered by the owned terminalByGauge stock (22-20 F 12110843-L, 18-16 F 12110847-L, 16-14 F 12129409-L, 14-12 F 12110845-L), so NO new terminals needed. The gaps are sealing plugs + the mounting detail. IP66 only holds if every UNUSED cavity is plugged — this block has 5 spare fuse ways + 2 spare relay cavities to plug, plus the constant-feed Y-splice pigtails.",
+    reason: "The non-bussed 15305-4-0-4 is OWNED (no purchase for the block). Its rear cavities take standard Metri-Pack 280 tangless sealed terminals — already covered by the owned terminalByGauge stock (22-20 F 12110843-L, 18-16 F 12110847-L, 16-14 F 12129409-L, 14-12 F 12110845-L), so NO new terminals needed. The gaps are sealing plugs + the mounting detail. IP66 only holds if every UNUSED cavity is plugged — this block has 4 spare fuse ways + 1 spare relay cavity to plug (after the horn relay moved in 2026-07-29), plus the constant-feed Y-splice pigtails.",
     suggestion:
       "Verified (2026-07-27 Bussmann sourcing check):\n" +
-      "  • Cavity sealing plugs — Aptiv/Delphi 12010300 (MP-280 sealed cavity plug): plug ALL unused rear cavities (5 spare fuse ways + 2 spare relay cavities min.) or the block is NOT IP66.\n" +
+      "  • Cavity sealing plugs — Aptiv/Delphi 12010300 (MP-280 sealed cavity plug): plug ALL unused rear cavities (4 spare fuse ways + 1 spare relay cavity min.) or the block is NOT IP66.\n" +
       "  • MOUNT TERMINALS-DOWN — the deep relay cover has NO Gore vent, so orient it so condensation drains and doesn't pool on the terminals.\n" +
       "  • Mounting screws: #10-32 ENGLISH inserts (this 15305 base) — NOT the metric M5 used on the two 15306-2-2-4 blocks. Don't grab an M5 for it.\n" +
       "  • Relays: MICRO-280 only (5 fit). Do NOT fit mini-280 — the block caps at 3 of those. The Song Chuan 301s are micro-280, so they're correct.\n" +

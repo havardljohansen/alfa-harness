@@ -97,12 +97,13 @@ const IGN_POSITION_NAME: Record<IgnitionPos, string> = {
 // fan/ignmain/wlow/whigh) follow this after the 2026-05-31 refactor — their
 // coil pin 86 is hardwired to the RTMR ground bus, so the switch supplies +12V
 // on pin 85 (hot=85). NOT in this set: the NON-bussed front RTMR relays
-// (rly-low/high/fog) + external rly-washer use conventional hot=86/gnd=85
-// (switch on the +12V side); and external rly-horn is LOW-side (86 = constant
-// +12V, 85 = the one-wire button that grounds through the column) — also
-// hot=86/gnd=85, just with the switch on the GROUND side.
+// (rly-low/high/fog + rly-horn) + external rly-washer use conventional
+// hot=86/gnd=85. rly-horn is LOW-side (86 = constant +12V from the front
+// splice, 85 = the one-wire button that grounds through the column) — also
+// hot=86/gnd=85, just with the switch on the GROUND side; it lives in the
+// non-bussed front RTMR, which (unlike a bussed block) can wire that.
 const GROUND_TRIGGERED = new Set([
-  "rly-turnL", "rly-turnR", "rly-starter",   // rtmr-const (rly-horn relocated external low-side 2026-07-27, M3)
+  "rly-turnL", "rly-turnR", "rly-starter",   // rtmr-const (rly-horn moved to the non-bussed front RTMR 2026-07-29, M3)
   "rly-fan", "rly-ignmain", "rly-wlow", "rly-whigh", // rtmr-ign (rly-fuel deleted 2026-07-27, M4)
 ]);
 
@@ -159,12 +160,19 @@ function staticEdges(engine: "nord" | "155"): Edge[] {
   // (a bussed one cannot), which is why no beam-master relay is needed.
   edges.push({ a: ep("rtmr-front", "BUS"), b: ep("rly-high", "30"), directed: false });
   edges.push({ a: ep("rtmr-front", "BUS"), b: ep("rly-fog", "30"), directed: false });
-  // Beam + fog relay outputs -> per-side output fuses (downstream of the relays).
+  // Horn relay (moved into the non-bussed front block 2026-07-29, low-side for the
+  // one-wire ground-type button): common 30 + coil +12V 86 both tap the front
+  // constant splice; the button grounds coil 85 (w-horn-trg). Not GROUND_TRIGGERED
+  // → hot=86 (const), gnd=85 (button) — energises when the button grounds 85.
+  edges.push({ a: ep("rtmr-front", "BUS"), b: ep("rly-horn", "30"), directed: false });
+  edges.push({ a: ep("rtmr-front", "BUS"), b: ep("rly-horn", "86"), directed: false });
+  // Beam + fog + horn relay outputs -> per-side output fuses (downstream of the relays).
   edges.push({ a: ep("rly-low", "87"), b: ep("rtmr-front", "f-front-1"), directed: false });
   edges.push({ a: ep("rly-low", "87"), b: ep("rtmr-front", "f-front-2"), directed: false });
   edges.push({ a: ep("rly-high", "87"), b: ep("rtmr-front", "f-front-3"), directed: false });
   edges.push({ a: ep("rly-high", "87"), b: ep("rtmr-front", "f-front-4"), directed: false });
   edges.push({ a: ep("rly-fog", "87"), b: ep("rtmr-front", "f-front-5"), directed: false });
+  edges.push({ a: ep("rly-horn", "87"), b: ep("rtmr-front", "f-front-6"), directed: false });
 
   // --- K6+ kit internal pass-throughs (engine=155 only) --------------------
   // Boolean-model abstractions for the kit's internal signal generation:

@@ -633,7 +633,7 @@ const switches: SwitchComponent[] = [
       { name: "Released", closes: [] },
       { name: "Pressed", closes: [["in", "g"]], note: "Grounds the horn-relay coil leg (rly-horn.85) through the column — low-side. Switch carries only coil current (~150 mA)." },
     ],
-    note: "ONE-WIRE GROUND-TYPE button (Håvard confirmed the original has a single wire, 2026-07-27, design review M3). Reverts the 2026-05-31 high-side experiment: the button grounds its single wire through the steering column when pressed, so it CANNOT source +12V. rly-horn moved to an external base so its coil can be low-side — coil 86 = constant +12V (f-con-8), coil 85 → this button → column ground. The `g` terminal is the column-to-chassis bond (modeled to gnd-dash so the sim has the coil-ground return); physically it's the column tube, not a dedicated harness ground wire.",
+    note: "ONE-WIRE GROUND-TYPE button (Håvard confirmed the original has a single wire, 2026-07-27, design review M3). Reverts the 2026-05-31 high-side experiment: the button grounds its single wire through the steering column when pressed, so it CANNOT source +12V. rly-horn lives in the NON-bussed front RTMR (individual cavities let its coil be low-side, which a bussed RTMR can't) — coil 86 = constant +12V from the front splice, coil 85 → this button → column ground. The `g` terminal is the column-to-chassis bond (modeled to gnd-dash so the sim has the coil-ground return); physically it's the column tube, not a dedicated harness ground wire.",
   },
   // sw-washer (dash push button) DROPPED 2026-05-31 (task #32 washer-adapter
   // refactor): the mechanical foot pump's W/Washer Switch contact assembly

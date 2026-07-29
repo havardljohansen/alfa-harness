@@ -823,11 +823,6 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
     },
     {
       "external": false,
-      "id": "rly-horn",
-      "role": "device",
-    },
-    {
-      "external": false,
       "id": "rtmr-const",
       "role": "block",
     },
@@ -916,18 +911,13 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
     },
     {
       "a": "bh4",
-      "b": "rly-horn",
-      "wireCount": 1,
-    },
-    {
-      "a": "bh4",
       "b": "rtmr-const",
       "wireCount": 2,
     },
     {
       "a": "bh4",
       "b": "rtmr-front",
-      "wireCount": 5,
+      "wireCount": 6,
     },
     {
       "a": "em1",
@@ -966,18 +956,13 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
     },
     {
       "a": "firewall",
-      "b": "rly-horn",
-      "wireCount": 1,
-    },
-    {
-      "a": "firewall",
       "b": "rtmr-const",
       "wireCount": 7,
     },
     {
       "a": "firewall",
       "b": "rtmr-front",
-      "wireCount": 3,
+      "wireCount": 4,
     },
     {
       "a": "firewall",
@@ -996,11 +981,6 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
     },
     {
       "a": "jct-turn-tell",
-      "b": "rtmr-const",
-      "wireCount": 2,
-    },
-    {
-      "a": "rly-horn",
       "b": "rtmr-const",
       "wireCount": 2,
     },

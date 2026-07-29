@@ -44,7 +44,7 @@ export const componentPositions: Record<string, { x: number; y: number }> = {
   "rtmr-const":  { x: -470, y: 560 },  // Bussmann constant-bus RTMR
   "rtmr-ign":    { x: -470, y: 660 },  // Bussmann ignition-bus RTMR (below rtmr-const)
   "gnd-eng":     { x: -400, y: 720 },  // engine-bay HUB ground (on the RTMR plate's M-stud)
-  "rly-horn":    { x: -560, y: 600 },  // external horn relay base — relocated out of rtmr-const 2026-07-27 (M3, one-wire ground-type button needs low-side); mounts on a bracket in the RTMR cluster
+  "rly-horn":    { x: -560, y: 600 },  // in the non-bussed front RTMR (M3 low-side, one-wire ground-type button — a bussed RTMR can't ground-switch it); homed there 2026-07-29 (was an external base after M3 2026-07-27)
   "sw-master":   { x: -560, y: 500 },  // battery master disconnect in the battery − lead (L4) — between the battery and the hub ground
   "jct-turn-tell": { x: -420, y: 600 },  // heat-shrink butt-splice in the loom, ~5 cm from the two turn relays in rtmr-const
   "jct-park-front": { x: -360, y: 640 }, // F5: front parking-lamp OR splice in the engine-bay loom
