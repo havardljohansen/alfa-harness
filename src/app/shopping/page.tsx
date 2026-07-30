@@ -1,6 +1,6 @@
 import { tierTotals, fuseShoppingList, terminationTally, completeBom, terminalsByGaugeGender, recommendedSpares, wireGroundSplit, gt280TerminalPlan } from "@/data/harness";
 import { ownedParts, bomGaps, terminalByGauge } from "@/data/harness/parts";
-import { connectorBom, mouserUrl } from "@/data/harness/connectors";
+import { connectorBom } from "@/data/harness/connectors";
 import { externalSuggestions } from "@/data/harness/external-suppliers";
 import { BomCsv } from "@/components/bom-csv";
 

@@ -15,7 +15,7 @@ import type { CircuitGroup, GaugeClass } from "@/data/harness/types";
 import { solveCircle, optimalOrder, type REdge } from "@/lib/circle-route";
 import { parseWireColor, swatchBackground, FALLBACK as COLOR_FALLBACK } from "@/data/harness/wire-colors";
 import { Plug, Waypoints, Cpu, Lightbulb, Volume2, Battery, BatteryCharging, ToggleRight, Gauge, Fan, Rainbow, Zap, SoapDispenserDroplet, Spline } from "lucide-react";
-import { deriveModuleTopology, isConnector, isBlock } from "@/data/harness/module-diagram";
+import { deriveModuleTopology } from "@/data/harness/module-diagram";
 
 const gauge = new Map(gaugeSpecs.map((g) => [g.class, g] as const));
 const cutByBand = new Map(lengthBands.map((b) => [b.id, b.cutMm] as const));

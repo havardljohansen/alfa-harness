@@ -1,6 +1,5 @@
-import { resolvedWires, allNodes } from "../src/data/harness";
+import { resolvedWires, allNodes, type ResolvedWire } from "../src/data/harness";
 import { harnessModules, moduleConnectors } from "../src/data/harness/modules";
-import { logicalBulkheads } from "../src/data/harness/connectors";
 import { solveCircle, optimalOrder, type REdge } from "../src/lib/circle-route";
 
 const node = new Map(allNodes.map((n) => [n.id, n]));
@@ -10,7 +9,7 @@ function buildSubgraph(moduleId: string) {
   const mod = harnessModules.find((m) => m.id === moduleId)!;
   const inModule = new Set(mod.componentIds);
   const ownedConn = new Set(moduleConnectors[moduleId] ?? []);
-  const resolve = (comp: string, w: any) => {
+  const resolve = (comp: string, w: ResolvedWire) => {
     if (inModule.has(comp)) return comp;
     const fromVia = (w.via ?? []).find((v: string) => ownedConn.has(v));
     if (fromVia) return fromVia;

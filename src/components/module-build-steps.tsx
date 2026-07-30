@@ -20,14 +20,26 @@ export function ModuleBuildSteps({ moduleId, steps }: { moduleId: string; steps:
   const [checked, setChecked] = useState<boolean[]>(() => steps.map(() => false));
   const [hydrated, setHydrated] = useState(false);
 
-  // Hydrate from localStorage AFTER first paint to avoid a server/client
-  // markup mismatch during SSR (storage isn't available on the server).
+  // Hydrate from localStorage AFTER first paint to avoid a server/client markup
+  // mismatch during SSR (storage isn't available on the server). Both setStates
+  // are deferred to a microtask so this doesn't synchronously re-render from
+  // inside the effect (react-hooks/set-state-in-effect); `cancelled` drops the
+  // update if the module changed before it lands.
   useEffect(() => {
-    try {
-      const next = steps.map((_, i) => localStorage.getItem(keyOf(moduleId, i)) === "1");
-      setChecked(next);
-    } catch {}
-    setHydrated(true);
+    let cancelled = false;
+    const stepCount = steps.length;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      try {
+        setChecked(
+          Array.from({ length: stepCount }, (_, i) => localStorage.getItem(keyOf(moduleId, i)) === "1"),
+        );
+      } catch {}
+      setHydrated(true);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [moduleId, steps]);
 
   const toggle = (i: number) => {

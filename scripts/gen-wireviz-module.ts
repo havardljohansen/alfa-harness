@@ -13,7 +13,7 @@
 import { writeFileSync } from "node:fs";
 import { wires } from "../src/data/harness/wires";
 import { resolvedWires, allNodes } from "../src/data/harness/index";
-import { harnessModules, moduleOf } from "../src/data/harness/modules";
+import { harnessModules } from "../src/data/harness/modules";
 
 const moduleId = process.argv[2] ?? "front-clip";
 const mod = harnessModules.find((m) => m.id === moduleId);

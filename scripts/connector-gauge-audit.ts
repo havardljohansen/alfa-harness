@@ -13,7 +13,6 @@ import { logicalBulkheads } from "../src/data/harness/connectors";
 const ALL_IDS = logicalBulkheads.map((b) => b.id);
 const GT150_OK_GAUGES = new Set(["signal", "low"]);
 
-type Row = { gaugeClass: string; count: number };
 const perConn: Record<string, Record<string, number>> = {};
 for (const id of ALL_IDS) perConn[id] = {};
 

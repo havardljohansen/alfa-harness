@@ -14,7 +14,6 @@ import { logicalBulkheads } from "../src/data/harness/connectors";
 import { solveCircle, optimalOrder, type REdge } from "../src/lib/circle-route";
 
 const node = new Map(allNodes.map((n) => [n.id, n]));
-const isConnector = (id: string) => logicalBulkheads.some((c) => c.id === id);
 const isGround = (id: string) => node.get(id)?.kind === "ground";
 
 // Mirror of the circle-module-diagram.tsx subgraph builder.

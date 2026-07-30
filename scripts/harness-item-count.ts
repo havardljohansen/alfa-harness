@@ -47,7 +47,6 @@ const sealsActive = Math.round(termsActive * sealedRatio);
 //    Plus a small allowance for grouped strain-relief shrink at bundles.
 // ---------------------------------------------------------------------------
 const labelsActive = wireActive.length; // one per wire
-const labelsFuture = wireFuture.length;
 
 // ---------------------------------------------------------------------------
 // 5. Connector housings — pairs from connectorBom, plus the 1-way MP 280
