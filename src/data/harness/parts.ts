@@ -492,6 +492,14 @@ export const bomGaps: BomGap[] = [
       "Master cut-off: Littelfuse/Cole Hersee 75921-10 (ON Mouser, specced in the battery-master-disconnect entry, design review L4) — goes in the battery − lead, not these battery+ MIDI holders.",
   },
   {
+    id: "front-pwr-distribution-block",
+    item: "Distribution block for the front-clip constant feed (jct-front-pwr) — 1 in / 4 out",
+    qty: "1 (OWNED — from Håvard's existing stock, confirmed 2026-07-29)",
+    category: "distribution",
+    reason: "The non-bussed front RTMR (15305-4-0-4) has no input stud and no bussing at all — it is a grid of terminals. The 40 A MIDI feed therefore has to reach four separate cavities (rly-high.30, rly-fog.30, rly-horn.30, rly-horn.86), a 1→4 fanout. FUSE-RELAY-LAYOUT.md's own rule puts 1:4+ past the point where a sealed butt-splice is appropriate, so this uses a distribution block instead. Nothing to buy — noted here so the BOM stops implying the feed just lands on a stud that does not exist.",
+    suggestion: "Mount in the LH fender cluster beside the front RTMR. Input 6 mm² from the MIDI; four 2.5 mm² outputs (the heaviest an MP-280 cavity terminal barrel takes).",
+  },
+{
     id: "ground",
     item: "Ground blocks/busbars (×4) + thick trunk cable + ring terminals + engine-to-body strap",
     qty: "4 ground blocks (hub + front + dash + rear), 3 module trunks, 1 engine strap",

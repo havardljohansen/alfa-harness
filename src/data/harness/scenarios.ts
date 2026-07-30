@@ -705,22 +705,29 @@ export const scenarios: Scenario[] = [
     },
   },
   {
-    id: "fuse-front-1-blown-left-low-only",
-    story: "Key RUN, HL switch at Low, f-front-1 blown → LEFT low beam dark, RIGHT low beam still lit. Confirms the per-side front-RTMR fusing keeps a single bulb's worth of brightness on the road (limp-home capability) instead of going fully dark.",
+    id: "fuse-front-1-blown-both-low-dark-high-available",
+    story: "Key RUN, HL switch at Low, f-front-1 blown → BOTH low beams dark (they share one fuse since the 2026-07-29 piggyback change), but HIGH beam is still available as a limp-home: it is a separate relay on a separate fuse with a constant common. This is the accepted cost of dropping per-side beam fusing — asserted explicitly so nobody \"restores\" per-side fusing without revisiting the decision, and so the limp-home path can\'t silently regress.",
     state: { ignition: "run", switches: { "sw-headlight": "Low" }, blownFuse: "f-front-1" },
     expect: {
-      dead: [["hl-L", "56b"]],
-      live: [["hl-R", "56b"]],
+      dead: [["hl-L", "56b"], ["hl-R", "56b"]],
       relaysOn: ["rly-low"],
     },
   },
   {
-    id: "fuse-front-3-blown-left-high-only",
-    story: "Key RUN, HL switch at High, f-front-3 blown → LEFT high beam dark, RIGHT high beam still lit. Per-side high-beam fusing — same limp-home benefit on high beams.",
+    id: "fuse-front-1-blown-high-still-works",
+    story: "The limp-home half of the story: f-front-1 (low) blown, switch moved to High → BOTH high beams light. Confirms the mitigation that made losing per-side low-beam fusing acceptable.",
+    state: { ignition: "run", switches: { "sw-headlight": "High" }, blownFuse: "f-front-1" },
+    expect: {
+      live: [["hl-L", "56a"], ["hl-R", "56a"]],
+      relaysOn: ["rly-high"],
+    },
+  },
+  {
+    id: "fuse-front-3-blown-both-high-dark",
+    story: "Key RUN, HL switch at High, f-front-3 blown → BOTH high beams dark (shared fuse after the piggyback change). Low beam remains available on its own relay + fuse.",
     state: { ignition: "run", switches: { "sw-headlight": "High" }, blownFuse: "f-front-3" },
     expect: {
-      dead: [["hl-L", "56a"]],
-      live: [["hl-R", "56a"]],
+      dead: [["hl-L", "56a"], ["hl-R", "56a"]],
       relaysOn: ["rly-high"],
     },
   },

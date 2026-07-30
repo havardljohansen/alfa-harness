@@ -596,11 +596,6 @@ exports[`module-diagram topology — per-module snapshots > front-clip 1`] = `
     },
     {
       "a": "bh4",
-      "b": "hl-R",
-      "wireCount": 2,
-    },
-    {
-      "a": "bh4",
       "b": "horn-hi",
       "wireCount": 1,
     },
@@ -623,6 +618,11 @@ exports[`module-diagram topology — per-module snapshots > front-clip 1`] = `
       "a": "fog-l",
       "b": "fog-r",
       "wireCount": 1,
+    },
+    {
+      "a": "hl-L",
+      "b": "hl-R",
+      "wireCount": 2,
     },
     {
       "a": "horn-hi",
@@ -803,6 +803,11 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
     },
     {
       "external": false,
+      "id": "jct-front-pwr",
+      "role": "device",
+    },
+    {
+      "external": false,
       "id": "jct-park-front",
       "role": "device",
     },
@@ -866,13 +871,13 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
   "pairs": [
     {
       "a": "battery",
-      "b": "rtmr-const",
-      "wireCount": 2,
+      "b": "jct-front-pwr",
+      "wireCount": 1,
     },
     {
       "a": "battery",
-      "b": "rtmr-front",
-      "wireCount": 1,
+      "b": "rtmr-const",
+      "wireCount": 2,
     },
     {
       "a": "battery",
@@ -917,7 +922,7 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
     {
       "a": "bh4",
       "b": "rtmr-front",
-      "wireCount": 6,
+      "wireCount": 4,
     },
     {
       "a": "em1",
@@ -968,6 +973,11 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
       "a": "firewall",
       "b": "rtmr-ign",
       "wireCount": 12,
+    },
+    {
+      "a": "jct-front-pwr",
+      "b": "rtmr-front",
+      "wireCount": 4,
     },
     {
       "a": "jct-park-front",

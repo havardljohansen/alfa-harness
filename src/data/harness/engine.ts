@@ -107,10 +107,16 @@ const GROUND_TRIGGERED = new Set([
   "rly-fan", "rly-ignmain", "rly-wlow", "rly-whigh", // rtmr-ign (rly-fuel deleted 2026-07-27, M4)
 ]);
 
-interface Edge {
+export interface Edge {
   a: string;
   b: string;
   directed: boolean; // true: current only a -> b (diode)
+  /** If this edge IS a fuse (the bus-to-cavity link inside a bussed block, or
+   *  a relay-output-to-output-fuse link in the non-bussed front RTMR), the
+   *  fuse id. Ignored by simulate(); `protection.ts` uses it to work out which
+   *  fuse protects which wire. Tag every new fuse edge or the protection audit
+   *  will treat the circuit downstream of it as unprotected. */
+  fuse?: string;
 }
 
 // Wires that carry an in-series (isolation) diode become directional.
@@ -118,13 +124,9 @@ const inlineDiodeByWire = new Map(
   diodes.filter((d) => d.inline).map((d) => [d.onWire, d]),
 );
 
-/** Edges that never change with state. Per-engine variant: only wires
- * belonging to the FITTED engine module are included (chassis + that engine);
- * the other engine's wires are excluded (it's physically unplugged). */
-function staticEdges(engine: "nord" | "155"): Edge[] {
+/** Wire edges only, for the fitted engine variant. */
+export function wireEdges(engine: "nord" | "155"): Edge[] {
   const edges: Edge[] = [];
-
-  // --- Wires (bidirectional, or directional through an in-series diode) ----
   for (const w of wires) {
     // Engine-side filter: skip wires owned by the OTHER engine module.
     const owner = wireOwnedBy(w);
@@ -139,11 +141,20 @@ function staticEdges(engine: "nord" | "155"): Edge[] {
       edges.push({ a: from, b: to, directed: false });
     }
   }
+  return edges;
+}
+
+/** Every static edge that is NOT a wire: block internals, cavity buses,
+ *  junction splices and module pass-throughs. Exported so `protection.ts`
+ *  can build the same electrical graph the simulator sees without
+ *  re-declaring the block topology (which would drift). */
+export function nonWireStaticEdges(engine: "nord" | "155"): Edge[] {
+  const edges: Edge[] = [];
 
   // --- Bussed fuse blocks: input stud feeds every fitted fuse position ------
   for (const b of fuseBlocks.filter((b) => b.bussed)) {
     for (const f of fuses.filter((f) => f.block === b.id && f.ratingA > 0)) {
-      edges.push({ a: ep(b.id, "BUS"), b: ep(b.id, f.id), directed: false });
+      edges.push({ a: ep(b.id, "BUS"), b: ep(b.id, f.id), directed: false, fuse: f.id });
     }
   }
 
@@ -158,21 +169,24 @@ function staticEdges(engine: "nord" | "155"): Edge[] {
   // asymmetric ign-gating that makes LOW key-dependent while HIGH stays
   // key-independent. A non-bussed block CAN split commons per-relay this way
   // (a bussed one cannot), which is why no beam-master relay is needed.
-  edges.push({ a: ep("rtmr-front", "BUS"), b: ep("rly-high", "30"), directed: false });
-  edges.push({ a: ep("rtmr-front", "BUS"), b: ep("rly-fog", "30"), directed: false });
-  // Horn relay (moved into the non-bussed front block 2026-07-29, low-side for the
-  // one-wire ground-type button): common 30 + coil +12V 86 both tap the front
-  // constant splice; the button grounds coil 85 (w-horn-trg). Not GROUND_TRIGGERED
-  // → hot=86 (const), gnd=85 (button) — energises when the button grounds 85.
-  edges.push({ a: ep("rtmr-front", "BUS"), b: ep("rly-horn", "30"), directed: false });
-  edges.push({ a: ep("rtmr-front", "BUS"), b: ep("rly-horn", "86"), directed: false });
-  // Beam + fog + horn relay outputs -> per-side output fuses (downstream of the relays).
-  edges.push({ a: ep("rly-low", "87"), b: ep("rtmr-front", "f-front-1"), directed: false });
-  edges.push({ a: ep("rly-low", "87"), b: ep("rtmr-front", "f-front-2"), directed: false });
-  edges.push({ a: ep("rly-high", "87"), b: ep("rtmr-front", "f-front-3"), directed: false });
-  edges.push({ a: ep("rly-high", "87"), b: ep("rtmr-front", "f-front-4"), directed: false });
-  edges.push({ a: ep("rly-fog", "87"), b: ep("rtmr-front", "f-front-5"), directed: false });
-  edges.push({ a: ep("rly-horn", "87"), b: ep("rtmr-front", "f-front-6"), directed: false });
+  // THE ONLY internal edges left in this block are the FUSES themselves — the
+  // link between each fuse position's input blade and its output blade.
+  //
+  // Everything else that used to live here as a static edge (the constant feed
+  // to three relay commons + the horn coil, and the six relay-output-to-fuse
+  // jumpers) is now a REAL WIRE in wires.ts. Håvard's correction 2026-07-29:
+  // the non-bussed 15305-4-0-4 "is basically just a grid for terminals, there
+  // is no bussing at all" — so every one of those connections is a physical
+  // jumper somebody has to crimp, and modelling them as invisible edges kept
+  // them out of the BOM, the wire schedule, the build sheets and the length
+  // totals. Same defect class as the flasher feed found earlier the same day.
+  //
+  // Feed distribution is now `jct-front-pwr` (an owned distribution block) and
+  // the beams piggyback L→R at the lamps like the fog and parking lamps
+  // already did, so no Y-splices are needed at the relay outputs at all.
+  for (const f of fuses.filter((x) => x.block === "rtmr-front" && x.ratingA > 0)) {
+    edges.push({ a: ep("rtmr-front", `${f.id}-in`), b: ep("rtmr-front", f.id), directed: false, fuse: f.id });
+  }
 
   // --- K6+ kit internal pass-throughs (engine=155 only) --------------------
   // Boolean-model abstractions for the kit's internal signal generation:
@@ -193,10 +207,17 @@ function staticEdges(engine: "nord" | "155"): Edge[] {
   }
 
   // --- Flasher in rtmr-const cavity 5 (NO-762-LED, ISO-280 socket) ----------
-  // The flasher's 49 (input) pin sits in the cavity's 30 position, which is
-  // bussed to the constant input stud internally — no chassis wire. We model
-  // that internal bond as a static edge here.
-  edges.push({ a: ep("flasher", "49"), b: ep("rtmr-const", "BUS"), directed: false });
+  // The flasher's 49 (input) pin sits in the cavity's 30 position. Until
+  // 2026-07-29 this was modeled as an internal bond straight to the constant
+  // input stud — which (a) contradicted how every OTHER cavity-30 pin in this
+  // block is treated (rly-ignmain, rly-starter and the turn relays all take an
+  // explicit wire to their 30 pin) and (b) left the whole turn/hazard LOAD path
+  // — flasher → both turn-relay commons → four indicators + two repeaters, on
+  // 1 mm² wire out to the front clip and the boot — with no protection nearer
+  // than the 80 A battery MEGA. It was the only load circuit in the car in that
+  // state. The feed is now an explicit fused wire (w-flasher-feed, off f-con-2
+  // @ 10 A) like every other cavity-30 pin; see wires.ts.
+  //
   // Pass-through (we model "powered", not the oscillation). The flasher's 49a
   // output is exposed at the cavity's 87 pin and jumpered to the turn-relay
   // commons across the RTMR back panel (see w-turnL-30).
@@ -242,6 +263,13 @@ function staticEdges(engine: "nord" | "155"): Edge[] {
   // simulate() to identify which side of the coil needs +12V vs ground.
 
   return edges;
+}
+
+/** Edges that never change with state. Per-engine variant: only wires
+ * belonging to the FITTED engine module are included (chassis + that engine);
+ * the other engine's wires are excluded (it's physically unplugged). */
+function staticEdges(engine: "nord" | "155"): Edge[] {
+  return [...wireEdges(engine), ...nonWireStaticEdges(engine)];
 }
 
 // Pre-computed static edge sets for each engine selection. The simulator

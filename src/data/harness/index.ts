@@ -6,12 +6,12 @@ import { fuses } from "./fuses";
 import { circuits } from "./circuits";
 import { wires } from "./wires";
 import { diodes } from "./diodes";
-import { connectors, connectorPairsNeeded, connectorPairsOwned, connectorBom } from "./connectors";
+import { connectors, connectorBom } from "./connectors";
 import { complianceNotes } from "./compliance";
 import { ownedParts, bomGaps, terminalByGauge } from "./parts";
 import type { GaugeClass } from "./types";
 import { resolveWire, wireTotalsByGauge, wireTotalsByTier, wiresByBand } from "./derive";
-import { moduleOf } from "./modules";
+import { protectionFindings } from "./protection";
 
 const term = (id: string, label: string, din?: string): Terminal => ({ id, label, din });
 
@@ -55,7 +55,19 @@ const blockNodes: DeviceComponent[] = fuseBlocks.map((b) => {
     terminals.push(term("RELAY-BUS", "Relay-coil input stud (drives pin 86 of every installed relay via the dual-bussed module's internal busbar — wired to GND externally per the 2026-05-31 high-side coil refactor)"));
   }
   for (const f of fuses.filter((f) => f.block === b.id)) {
-    terminals.push(term(f.id, `F${f.position} ${f.name} (${f.ratingA || "—"} A)`));
+    // NON-bussed block: a fuse position is physically TWO terminals — an input
+    // blade and an output blade — because nothing internally feeds the input.
+    // Modelled as `<fuse>-in` (fed by a jumper from the relay output cavity)
+    // and `<fuse>` (the load side). The fuse itself is the edge between them,
+    // declared in engine.ts.
+    //
+    // A BUSSED block needs no `-in`: the fuse-bus stud feeds every input blade
+    // through the internal busbar, so the input side has no wire and no
+    // separate landing point.
+    if (!b.bussed) {
+      terminals.push(term(`${f.id}-in`, `F${f.position} ${f.name} — INPUT blade (jumper from the relay output cavity)`));
+    }
+    terminals.push(term(f.id, `F${f.position} ${f.name} (${f.ratingA || "—"} A)${b.bussed ? "" : " — OUTPUT blade (load side)"}`));
   }
   return {
     id: b.id,
@@ -210,19 +222,24 @@ export function validateModel(): ValidationIssue[] {
     }
   }
 
-  // Each fuse's rating must not exceed the ampacity of the LOAD-carrying wires
-  // it protects. 'signal' wires are control taps (relay coils, senders) — they
-  // carry milliamps and are intentionally fed off a load fuse, so exempt them.
-  for (const w of resolvedWires) {
-    if (w.gaugeClass === "signal") continue;
-    const f = fuses.find((f) => f.circuit === w.circuit && f.ratingA > 0);
-    if (f && f.ratingA > w.ampacity) {
-      issues.push({
-        severity: "warn",
-        where: w.id,
-        message: `fuse ${f.ratingA} A may exceed wire ampacity ${w.ampacity} A (${w.mm2} mm²)`,
-      });
-    }
+  // Overcurrent protection — derived by TOPOLOGY (protection.ts), not by
+  // matching fuse.circuit === wire.circuit. The old circuit-name heuristic had
+  // two structural blind spots that between them hid the unfused turn/hazard
+  // load path for two months: a circuit with no fuse row was skipped entirely,
+  // and `.find()` compared against the first fuse of a circuit rather than the
+  // largest. See the header of protection.ts.
+  // Findings that survive protection.ts's exemptions (signal taps, ground
+  // returns, PROTECTION_EXEMPT) are defects, not warnings — a wire the fuse
+  // can't protect is the failure mode this whole rebuild exists to remove.
+  for (const f of protectionFindings()) {
+    issues.push({
+      severity: "error",
+      where: f.wire,
+      message:
+        f.issue === "unprotected"
+          ? `no overcurrent device feeds this wire (${f.mm2} mm², ${f.ampacity} A) — a fault on it is limited only by wire resistance. Add a fuse upstream, or add it to PROTECTION_EXEMPT with the reasoning.`
+          : `fuse ${f.worst!.id} @ ${f.worst!.ratingA} A can feed this wire but exceeds its ampacity ${f.ampacity} A (${f.mm2} mm²) — the fuse won't open before the wire overheats. Fit a smaller fuse, build the wire heavier, or add it to PROTECTION_EXEMPT with the reasoning.`,
+    });
   }
 
   return issues;

@@ -729,6 +729,125 @@ the car (a policy call, a bench measurement, or a future-swap decision).
       g-tach-c pin 1) BEFORE freezing the dash loom. Cross-ref: modules.ts
       g-tach-module interfaces note.
 
+### `[ ]` Pick + spec the front-clip distribution block (`jct-front-pwr`)
+
+Added 2026-07-29 (audit). Håvard confirmed he already OWNS suitable distribution
+blocks, so nothing to buy — this is a "choose which one and where it mounts" item.
+
+**Why:** the non-bussed front RTMR (15305-4-0-4) is a grid of terminals with no
+bussing whatsoever, so the 40 A MIDI feed has to reach FOUR separate cavities
+(`rly-high.30`, `rly-fog.30`, `rly-horn.30`, `rly-horn.86`). At 1→4 that is past
+the point where a sealed butt-splice is appropriate — hence a distribution block.
+This was invisible in the model until 2026-07-29 (the connections were engine.ts
+static edges, so they appeared in no BOM and no build sheet).
+
+**How to settle:**
+- Confirm the chosen block is rated ≥ 40 A continuous on the input.
+- Input takes 6 mm² (10 AWG) ring or lug; the four outputs take 2.5 mm² — the
+  heaviest an MP-280 cavity terminal barrel accepts, so don't plan on heavier.
+- Mounting: LH fender cluster beside the front RTMR, inside the same weather
+  protection. Note the actual position + fastener once fitted.
+- Check whether it has a cover / is sealed. It carries constant battery +12 V
+  with no fuse between it and the MIDI, so an exposed stud stack in the fender
+  is a short risk — the whole reason `w-front-pwr-*` sit in `PROTECTION_EXEMPT`
+  is that the legs are short and enclosed. If the block ends up exposed, revisit
+  that exemption.
+
+### `[ ]` Does the non-bussed RTMR (15305-4-0-4) accept a cavity link / segmented busbar?
+
+Raised 2026-07-30. **This decides whether per-side headlight fusing is available
+without breaking IP66.**
+
+**Priority dropped 2026-07-30:** only needed if the beam piggyback turns out NOT
+to be viable. Håvard recalls the H4 has three separate male spades (see that item
+below), which would make the piggyback clean and leave per-side fusing an
+optional refinement worth ~1 fewer common-mode fault out of 19 — not worth
+chasing a part for. Revisit only if the H4 termination forces a splice.
+
+**Why it matters:** per-side beam fusing needs TWO conductors leaving `rly-low.87`
+(and `rly-high.87`), but a cavity holds ONE sealed wire. The jumper itself is not
+the problem — an in-block jumper is fully sealed at both ends and is already how
+`w-hl-lo-fuse` works. The problem is the fan-out at the source cavity.
+
+**What to look for on the Eaton/Bussmann datasheet or by inspecting the block:**
+- Any insertable **link / shorting bar / partial busbar** that commons two
+  adjacent FUSE-INPUT cavities. If one exists: `rly-low.87` → one sealed jumper
+  → `f-front-1-in`, link commons `f-front-1-in` ↔ `f-front-2-in` → per-side
+  OUTPUT fusing, one wire out of the relay cavity, IP66 intact. This is the
+  clean outcome.
+- Careful: a FULL busbar (as fitted to the bussed `15306-2-2-4`) would common
+  ALL ten fuse inputs and destroy the downstream-of-relay architecture. Only a
+  SEGMENTED / 2-way link is useful here.
+- Note the `-4-0-4` suffix means no bussing *fitted*; confirm whether it also
+  means none is *possible* in that shell.
+
+**If no such link exists**, the options are (in order of preference):
+1. Keep the current piggyback (single fuse per beam, L→R jumper at the H4
+   socket). High beam is an independent relay + fuse with a constant common, so
+   a blown low-beam fuse still leaves a limp-home. This is what the model does
+   today.
+2. A second small enclosed distribution block downstream of the relay output,
+   inside the same fender weather protection. Fully sealed; costs an extra
+   block, one more cavity penetration, and takes bh4 back from 7 to 9 cavities.
+3. Do NOT double-crimp two wires into one MP-280 barrel to get the fan-out. The
+   current is fine (5 A per leg) but the single-wire seal is moulded for one
+   wire OD and cannot close on two — it reads as sealed and isn't.
+
+**Coupling to remember:** per-side fusing implies per-side wires to the lamps
+(two fuses feeding one lamp node are just in parallel), so choosing it also
+gives back the 2 bh4 cavities the piggyback freed.
+
+### `[ ]` How do the H4 headlights terminate — spade tabs or moulded 3-pin?
+
+Raised 2026-07-30. **2026-07-30 (recollection, NOT yet verified):** Håvard
+recalls the H4 presents THREE SEPARATE MALE SPADE CONNECTORS. If that holds when
+the lamp is in hand, the beam piggyback is clean — individual female spades with
+a piggyback (double) terminal at `hl-L.56a` / `hl-L.56b`, no splice, no cavity
+link, and the current model needs no change. Left OPEN rather than ticked because
+it is memory, not a measurement, and two sub-questions ride on it (blade size +
+heat, below). Confirm by eye before ordering terminals.
+
+Raised 2026-07-30. **This decides whether the beam piggyback is clean or needs a
+splice in the wet front clip**, and it feeds directly into the per-side-fusing
+decision above.
+
+**Why it matters:** the model currently piggybacks both beams at the LEFT lamp —
+`hl-L.56b` carries `w-hl-lo-L` in + `w-hl-lo-R` out, and `hl-L.56a` the same for
+high. That is the pattern the fog, parking, tail, brake and side-repeater lamps
+already use, and at those lamps it is trivial because they have individual 6.3 mm
+spade tabs that a piggyback terminal stacks onto. An H4 headlight is usually a
+MOULDED 3-pin connector (56a / 56b / 31), where there is no tab to stack on.
+
+**How to check:** look at the back of the fitted headlight.
+- **Individual spade tabs** → piggyback terminals, done. The current model is
+  accurate as-is and the piggyback is straightforwardly better than per-side
+  fusing.
+- **Moulded 3-pin H4 plug** → decide between (a) an H4 socket with flying leads
+  plus an adhesive-lined heat-shrink butt-splice behind the lamp, (b) a
+  purpose-made H4 splitter/piggyback adapter, or (c) two wires crimped into one
+  socket terminal. Note (a) puts a splice in the front clip, which is the WETTER
+  area (see the rtmr-front sourcing note on why the power centre stayed in the
+  fender). If it comes to that, re-read the per-side-fusing item above: its two
+  joins are cavity links INSIDE the IP66 block, which is a better environment
+  than two splices behind the headlights. The fault arithmetic barely moves
+  (19 → 18 common-mode faults) but the environment argument does.
+
+**Also record:** whether the H4 sockets are ceramic or plastic-bodied, and
+whether they come with pigtails long enough to reach the loom without a join at
+all — that would settle this the easy way.
+
+**If it IS three separate male spades, two things still need measuring before
+ordering terminals:**
+- **Blade width.** H4 (P43t base) blades are not necessarily standard 6.3 mm
+  Faston. Measure them, then confirm a PIGGYBACK (double) female terminal exists
+  in that size — the whole plan depends on that part being available. If it isn't,
+  the options collapse back to a splice behind the lamp or per-side fusing via a
+  cavity link.
+- **Temperature rating.** 55/60 W immediately behind the terminals. The tier-L
+  2.5 mm\u00b2 wire is GXL/TXL-class (125 \u00b0C) and fine, but the terminals and
+  sleeving must be high-temp too, and a piggyback stacks extra bulk exactly where
+  it is hottest. Ceramic-bodied sockets if available.
+
 ## Notes for future entries
 
 Add new items here as we discover them. Format: `[ ]` (or `[x]` if done, or

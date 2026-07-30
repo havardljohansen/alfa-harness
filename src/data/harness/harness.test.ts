@@ -9,6 +9,7 @@ import { harnessModules, moduleOf, moduleConnectors, MAIN_MODULE_IDS } from "./m
 import { switchComponents } from "./components";
 import { logicalBulkheads } from "./connectors";
 import { wires } from "./wires";
+import { protectionFindings, feedersFor, PROTECTION_EXEMPT } from "./protection";
 
 // ---------------------------------------------------------------------------
 // Model integrity — the harness data must be internally consistent.
@@ -184,6 +185,16 @@ describe("model integrity", () => {
       if (RELAY_IDS.has(componentId)) return ["85", "86", "87", "87a", "30"].includes(terminalId);
       // Fuse-block BUS stud is the input — engine wires it to its feed source.
       if (FUSE_BLOCK_IDS.has(componentId) && terminalId === "BUS") return true;
+      // Unfitted (ratingA 0) fuse positions are spares — neither blade is
+      // wired, by definition. Covers both the output terminal and the `-in`
+      // input blade that non-bussed blocks declare. Listing each spare
+      // individually in ALLOWED_ORPHANS would just be churn every time a
+      // position is freed or taken.
+      if (FUSE_BLOCK_IDS.has(componentId)) {
+        const fuseId = terminalId.endsWith("-in") ? terminalId.slice(0, -3) : terminalId;
+        const f = fuses.find((x) => x.id === fuseId && x.block === componentId);
+        if (f && f.ratingA === 0) return true;
+      }
       return false;
     };
     const touchedTerminals = new Set<string>();
@@ -810,6 +821,80 @@ describe("model integrity", () => {
 });
 
 // ---------------------------------------------------------------------------
+// FUSE-RELAY-LAYOUT.md freshness. That doc is the PRINTABLE bench reference —
+// it's what you have in your hand at the car, so a stale copy is worse than no
+// copy. It sat two months out of date (audit 2026-07-29): still showing the
+// Littelfuse PDM after it was replaced, a deleted relay, and six fuse positions
+// at the wrong rating. Its tables are now generated; this asserts they're current.
+// ---------------------------------------------------------------------------
+describe("FUSE-RELAY-LAYOUT.md", () => {
+  it("generated tables match the model (run: npx tsx scripts/gen-fuse-relay-layout.ts)", async () => {
+    const { currentDoc, expectedDoc } = await import("../../../scripts/gen-fuse-relay-layout");
+    expect(
+      currentDoc() === expectedDoc(),
+      "FUSE-RELAY-LAYOUT.md is stale — the model changed but the doc wasn't regenerated. Run: npx tsx scripts/gen-fuse-relay-layout.ts",
+    ).toBe(true);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Overcurrent protection (audit 2026-07-29) — every load-carrying wire must be
+// backed by a fuse it can actually blow.
+//
+// This replaced a circuit-name heuristic in validateModel() that could not see
+// the defect it was meant to catch: `fuses.find(f => f.circuit === w.circuit)`
+// returned undefined for a circuit with NO fuse row, so the check silently
+// skipped it. c-turn had no fuse at all — the entire turn/hazard load path ran
+// on 1 mm² wire to the front clip and the boot with nothing nearer than the
+// 80 A battery MEGA, and the suite stayed green for two months.
+//
+// protection.ts derives the answer from TOPOLOGY instead: from each fuse's
+// output, reachability stops at any other fuse, so a wire is attributed to the
+// fuse(s) that physically feed it regardless of how it's labelled.
+// ---------------------------------------------------------------------------
+describe("overcurrent protection", () => {
+  it("every load-carrying wire is protected by a fuse below its ampacity", () => {
+    const findings = protectionFindings();
+    expect(
+      findings.map((f) =>
+        f.issue === "unprotected"
+          ? `${f.wire} (${f.mm2} mm², ${f.ampacity} A): NO fuse feeds it — fault current limited only by wire resistance`
+          : `${f.wire} (${f.mm2} mm², ${f.ampacity} A): ${f.worst!.id} @ ${f.worst!.ratingA} A can feed it — won't open before the wire overheats`,
+      ),
+      "unprotected / over-fused wires. Fit a smaller fuse, build the wire heavier, or add it to PROTECTION_EXEMPT in protection.ts WITH the reasoning:",
+    ).toEqual([]);
+  });
+
+  it("the turn/hazard load path is fused (regression: the 2026-07-29 audit defect)", () => {
+    // Named explicitly because this path has no fuse of its own in the factory
+    // architecture and is easy to re-orphan — any refactor that re-bonds the
+    // flasher's cavity-30 pin to the constant stud silently removes the ONLY
+    // protection on six lamps' worth of wire.
+    for (const id of ["w-flasher-feed", "w-turnL-30", "w-turnR-30", "w-turnL-fr",
+                      "w-turnL-rr", "w-turnR-fr", "w-turnR-rr", "w-side-L", "w-side-R"]) {
+      const w = resolvedWires.find((x) => x.id === id);
+      expect(w, `${id} missing from the model`).toBeDefined();
+      const fs = feedersFor(w!);
+      expect(fs.length, `${id} has no fuse feeding it`).toBeGreaterThan(0);
+      for (const f of fs) {
+        expect(
+          f.ratingA,
+          `${id} (${w!.mm2} mm², ${w!.ampacity} A) can be fed by ${f.id} @ ${f.ratingA} A`,
+        ).toBeLessThanOrEqual(w!.ampacity);
+      }
+    }
+  });
+
+  it("every PROTECTION_EXEMPT entry still names a real wire", () => {
+    // Stops the exemption list from silently outliving the wires it excuses —
+    // a stale entry would mask a genuinely new unprotected wire that reuses the id.
+    const ids = new Set(wires.map((w) => w.id));
+    const stale = Object.keys(PROTECTION_EXEMPT).filter((id) => !ids.has(id));
+    expect(stale, `PROTECTION_EXEMPT references wires that no longer exist: ${stale.join(", ")}`).toEqual([]);
+  });
+});
+
+// ---------------------------------------------------------------------------
 // Parasitic drain — sweeping check that with the key OUT and no buttons
 // pressed, no load has a live power input. Catches future regressions where
 // a new load accidentally gets wired to the constant bus without a switch /
@@ -908,10 +993,26 @@ describe("detachable-module coverage", () => {
 // of sync). Each test names the failure mode it protects against.
 // ---------------------------------------------------------------------------
 describe("flasher cavity refinement (rtmr-const cavity 5, Bussmann NO-762-LED)", () => {
-  it("w-flasher-in is GONE (replaced by engine static edge to rtmr-const.BUS)", () => {
-    // Failure mode: someone restores the old external wire alongside the new
-    // cavity arrangement, double-feeding the flasher.
-    expect(wires.find((w) => w.id === "w-flasher-in")).toBeUndefined();
+  it("the flasher feed comes from a FUSE, and there is exactly one of them", () => {
+    // Failure mode this guards (the 2026-07-29 audit defect): the flasher's
+    // cavity-30 pin modeled as an internal bond to the constant stud, which
+    // left the whole turn/hazard LOAD path — both turn-relay commons, four
+    // indicators, two side repeaters, on 1 mm² wire out to the front clip and
+    // the boot — with no protection nearer than the 80 A battery MEGA. It was
+    // the only load circuit in the car without a blade fuse.
+    //
+    // Also guards the opposite error: restoring a second feed alongside the
+    // fused one, which would bypass f-con-2 and put us straight back.
+    const feeds = wires.filter((w) => w.to.component === "flasher" && w.to.terminal === "49");
+    expect(feeds.map((w) => w.id), "the flasher must have exactly ONE feed wire").toEqual(["w-flasher-feed"]);
+    expect(feeds[0].from.component).toBe("rtmr-const");
+    expect(feeds[0].from.terminal, "the feed must come off a FUSE position, not the raw BUS stud").toBe("f-con-2");
+    const f = fuses.find((x) => x.id === "f-con-2")!;
+    expect(f.ratingA, "f-con-2 must be fitted").toBeGreaterThan(0);
+    expect(f.ratingA, "f-con-2 must stay under the 12 A ampacity of the 1 mm² turn wires it protects").toBeLessThanOrEqual(12);
+    // And no lingering static edge bonding flasher.49 to the constant stud.
+    const r = simulate({ ignition: "off", switches: {}, blownFuse: "f-con-2" });
+    expect(r.live.has("flasher.49"), "with f-con-2 blown the flasher must go dead — if it stays live, an unfused feed path still exists").toBe(false);
   });
 
   it("w-flasher-gnd is present (cavity 85 → gnd-eng)", () => {
@@ -943,7 +1044,10 @@ describe("flasher cavity refinement (rtmr-const cavity 5, Bussmann NO-762-LED)",
     expect(front6.ratingA, "f-front-6 is active (horn load)").toBeGreaterThan(0);
     const con2 = fuses.find((x) => x.id === "f-con-2")!;
     const con8 = fuses.find((x) => x.id === "f-con-8")!;
-    expect(con2.ratingA, "f-con-2 freed (horn moved to the front RTMR)").toBe(0);
+    // f-con-2 was freed by the horn move, then REUSED 2026-07-29 (audit) as the
+    // turn/hazard flasher feed — the fuse that path never had. What matters
+    // here is that it's no longer the HORN's fuse.
+    expect(con2.circuit, "f-con-2 is no longer the horn load (it's the flasher feed now)").toBe("c-turn");
     expect(con8.ratingA, "f-con-8 freed (horn coil now taps the front splice)").toBe(0);
   });
 
@@ -1039,63 +1143,53 @@ describe("user stories (power propagation)", () => {
 // is uncontroversial (headlights are well over any switch rating).
 // =============================================================================
 describe("current-draw audit", () => {
-  // Approximate load (A) drawn by each component when energised. Keep
-  // order-of-magnitude — don't sweat exact figures.
-  const COMPONENT_LOAD_A: Record<string, number> = {
-    // --- Headlights (H4 60/55 W) — only ONE filament lights at a time per bulb
-    "hl-L": 5, "hl-R": 5,
-    // --- Position / tail / plate / reverse / turn lamps (incandescent)
-    "park-fl": 0.4, "park-fr": 0.4,
-    "tail-rl": 0.4, "tail-rr": 0.4,
-    "plate-l": 0.4, "plate-r": 0.4,
-    "side-l": 0.4, "side-r": 0.4,
-    "turn-fl": 1.8, "turn-fr": 1.8, "turn-rl": 1.8, "turn-rr": 1.8,
-    "reverse-l": 1.8, "reverse-r": 1.8,
-    "brake-l": 1.8, "brake-r": 1.8,
-    "int-light": 0.3,
-    // --- Horns (~50 W each)
-    "horn-hi": 4, "horn-lo": 4,
-    // --- Motors / pumps
-    "wiper": 5,          // either winding (only one energised at a time)
-    "washer-pump": 5,
-    "fuel-pump": 4,
-    "heater-fan-motor": 8,
-    "fan-motor": 8,
-    // --- Ignition coil (Nord — full-current via ballast bypass while cranking)
-    "coil": 4,
-    // --- Gauges + tell-tales (modern LED tell-tales assumed)
-    "g-fuel": 0.1, "g-temp": 0.1, "g-tach": 0.1, "g-speedo": 0.1, "g-afr": 0.1, "g-oil": 0.1,
-    "wl-oil": 0.05, "wl-fuel": 0.05, "wl-charge": 0.05, "wl-heater-fan": 0.05,
-    "wl-main": 0.05, "wl-turn": 0.05,
-    // --- Instrument-light PWM module (drives the 5-gauge illumination daisy + own draw)
-    "instr-pwm": 0.6,
-    // --- Stereo / USB (modern conveniences)
-    "stereo": 5, "usb-charge": 2,
-  };
+  // Load + contact-rating figures come from the MODEL (components.ts
+  // `loadA` / `contactRatingA`), not a table in this file.
+  //
+  // They used to live here as two hardcoded records, and they rotted: by the
+  // 2026-07-29 audit the table had SEVEN dead keys (plate-l, reverse-l/r,
+  // brake-l/r, heater-fan-motor, fan-motor — all renamed or merged away) and
+  // was silently scoring SEVEN real loads at 0 A, including both front fog
+  // lamps and the heater blower. A lookup table keyed by id in a test file
+  // can't be kept honest; the model can, because the coverage test below
+  // fails the moment a load-kind component appears without a `loadA`.
+  //
+  // `future` components are excluded from the SUM: they aren't fitted, so they
+  // draw nothing today, and counting them double-bills mutually-exclusive
+  // engine variants (rly-starter drives em1.pin-9, which reaches BOTH `starter`
+  // and the future `starter-155` — summing them reads 30 A for a solenoid that
+  // is really 15 A whichever engine is in). Same treatment the parasitic-drain
+  // test already gives future loads.
+  const COMPONENT_LOAD_A: Record<string, number> = Object.fromEntries(
+    allNodes.filter((n) => n.loadA != null && !n.future).map((n) => [n.id, n.loadA!]),
+  );
+  const SWITCH_CONTACT_RATING_A: Record<string, number> = Object.fromEntries(
+    switchComponents.filter((s) => s.contactRatingA != null).map((s) => [s.id, s.contactRatingA!]),
+  );
 
-  // Approximate contact rating (A) for each switch. Vintage Bosch dash
-  // switches are typically 5 A rated. Ignition switches handle higher.
-  const SWITCH_CONTACT_RATING_A: Record<string, number> = {
-    "ignition": 15,        // ign switch handles the whole car's ign bus indirectly
-    "sw-headlight": 5,
-    "sw-instr": 5,
-    "sw-wiper": 5,
-    "sw-turn": 5,
-    "sw-heaterfan": 5,
-    "sw-hazard": 5,
-    "sw-horn": 5,
-    "sw-flash": 5,
-    "sw-brake": 5,
-    "sw-door-l": 5, "sw-door-r": 5,
-    "washer-pump-switch": 5,
-    "sw-oillight": 5,    // sender, not really a switch, but treated as one
-    "sw-temp-warn": 5,
-  };
+  // Kinds that consume current when energised — these MUST carry a loadA.
+  const LOAD_BEARING_KINDS = new Set([
+    "lamp", "warning-light", "motor", "pump", "gauge", "coil",
+    "audio", "horn", "socket", "resistor", "sender", "sensor", "flasher",
+  ]);
 
-  // Relay coil current — typical Bosch/Song Chuan SPST/SPDT (~150 mA).
-  // Used by the switch-overload audit to credit the small coil draw on
-  // a switch's contact when that switch only triggers a relay.
-  const RELAY_COIL_A = 0.15;
+  it("every load-bearing component declares a loadA (new loads can't score 0 A silently)", () => {
+    const missing = allNodes
+      .filter((n) => LOAD_BEARING_KINDS.has(n.kind) && n.loadA == null)
+      .map((n) => `${n.id} (${n.kind}) — ${n.name}`);
+    expect(
+      missing,
+      `components that draw current but declare no loadA. The current-draw audit treats them as 0 A, which is how both fog lamps and the heater blower went unaudited until 2026-07-29. Add loadA to components.ts:\n  ${missing.join("\n  ")}`,
+    ).toEqual([]);
+  });
+
+  it("every switch declares a contactRatingA (no silent 5 A default)", () => {
+    const missing = switchComponents.filter((s) => s.contactRatingA == null).map((s) => s.id);
+    expect(
+      missing,
+      `switches with no contactRatingA — the overload audit would fall back to a 5 A guess: ${missing.join(", ")}`,
+    ).toEqual([]);
+  });
 
   // Walk reachable Component loads from a given starting endpoint, summing
   // loadA. Stops at:

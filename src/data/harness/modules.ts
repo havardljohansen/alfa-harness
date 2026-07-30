@@ -91,6 +91,11 @@ export const harnessModules: HarnessModule[] = [
       // running-light feed + the PARK override at an engine-bay splice so
       // one wire (not two) crosses bh4/bh3 to the front/rear lamps.
       "jct-park-front", "jct-park-rear",
+      // Front-clip constant-feed distribution block (2026-07-29) — the owned
+      // distribution block that fans the 40 A MIDI feed out to the three front
+      // relay commons + the horn coil. Needed because the non-bussed front RTMR
+      // has no bussing at all, making that a 1→4 fanout.
+      "jct-front-pwr",
     ],
     contains: [
       "RTMR constant bus + RTMR ignition bus",
@@ -114,7 +119,7 @@ export const harnessModules: HarnessModule[] = [
       "Front-clip power centre — owned NON-bussed Bussmann RTMR 15305-4-0-4 (replaced the Littelfuse HWB18 PDM 2026-07-27; lives in the same LH front-fender cluster as the two bussed RTMRs). 10 fuse / 5 MICRO-280 relay ways — holds rly-low/high/fog/horn; 4 fuse ways + 1 relay cavity spare = rad-fan headroom (design review H3)",
       "Front-RTMR population: MP-280 sealed terminals from existing stock (no new terminal order); Aptiv 12010300 cavity plugs for EVERY unused cavity (IP66 requirement); mount TERMINALS-DOWN (deep cover, no vent → condensation); #10-32 English mounting screws (NOT the metric M5 of the other two RTMRs) — see the rtmr-front-population BOM gap",
       "ISO-280 relays ×11 in use here: 4 (rly-low + rly-high + rly-fog + rly-horn) in the front RTMR + 7 in the two Bussmanns (rtmr-ign: 4 relays + 1 FREE cavity after rly-fuel was deleted 2026-07-27; rtmr-const: 3 relays + the NO-762-LED flasher in cavity 5 + 1 FREE cavity after rly-horn moved out 2026-07-29). rly-horn moved INTO the non-bussed front RTMR 2026-07-29 (was an external base after M3) — the one-wire ground-type button needs low-side switching, which the bussed RTMRs can't do (pin 86 = ground bus) but the non-bussed front block can. The washer SPST is NOT in this module — it lives in the washer-adapter module since 2026-06-01 (flasher took the rtmr-const cavity 5 it once held).",
-      "Bussmann NO-762-LED ISO-280 electronic flasher in rtmr-const cavity 5 (drop-in for an ISO-280 relay)",
+      "Bussmann NO-762-LED ISO-280 electronic flasher in rtmr-const cavity 5 (drop-in for an ISO-280 relay). Its 49 feed pin is NOT bussed to the constant stud — it takes an explicit jumper from f-con-2 @ 10 A (w-flasher-feed), which is the ONLY overcurrent protection on the entire turn/hazard load path. See the build step below.",
       "MINI/ATM fuses (assorted) + spares",
       "Instrument PWM dimmer module (heater fan is now its own pluggable adapter module — see fan-adapter)",
       "MIDI/MEGA holders ×3 for the bus feeds (constant 80 A, front-RTMR 40 A, alternator-charge 80 A)",
@@ -126,6 +131,8 @@ export const harnessModules: HarnessModule[] = [
       "Wire the ignition-main relay so it feeds the ignition-bus stud (rtmr-ign input).",
       "Terminate the bus outputs and relay-coil triggers into the BH1/BH2/BH3/BH4/SW3 connector halves on the loom side. The front-RTMR beam outputs (rly-low.87 + rly-high.87) + fog output (rly-fog.87) feed across BH4 to the headlights + fog lamps. NOTE each beam relay's single output cavity feeds TWO fuse-input cavities (rly-low.87 → f-front-1 + f-front-2, rly-high.87 → f-front-3 + f-front-4) — that's a short external sealed Y-splice per beam relay (the non-bussed -4 has no internal bus to do it).",
       "Plug in the 11 block-mounted relays (4 in the front RTMR: low/high/fog/horn; 4 in the ignition RTMR; 3 in the constant RTMR) plus the NO-762-LED flasher in rtmr-const cavity 5, and fit the MINI fuses to the ratings on the Fuses page. (rly-horn sits in the non-bussed front RTMR, wired low-side for the one-wire ground-type button — M3.)",
+      "Wire the front RTMR's INTERNALS — it is a grid of terminals with NO bussing of any kind, so every one of these is a jumper you crimp: (a) the 40 A MIDI feed lands on the jct-front-pwr DISTRIBUTION BLOCK (from owned stock), which fans out four legs — rly-high.30, rly-fog.30, rly-horn.30 and rly-horn.86 (the horn is low-side switched, so its coil needs constant +12V); (b) four cavity-to-cavity jumpers from each relay's 87 output to its fuse's INPUT blade (rly-low→f-front-1, rly-high→f-front-3, rly-fog→f-front-5, rly-horn→f-front-6). rly-low.30 is the exception — it does NOT come off the distribution block, it takes f-ign-6 externally (w-hl-lo-com), which is what makes low beams die with the key while high beam stays key-independent. 2.5 mm² throughout (the heaviest an MP-280 cavity barrel accepts).",
+      "DON'T SKIP: run the flasher feed jumper (w-flasher-feed) across the rtmr-const back panel — f-con-2's output cavity → cavity 5's 30-pin. Fit the 10 A blade in f-con-2. This one jumper is the ONLY fuse on the turn/hazard load path: flasher → both turn-relay commons → four indicators + two side repeaters, on 1 mm² wire out to the front clip and the boot. It is easy to leave out because the cavity looks like it should already be bussed to the constant stud (it isn't — same as every other cavity-30 pin in this block, which all take their own wire). Verify by pulling f-con-2 with the hazards on: every indicator must go dark. Added at the 2026-07-29 audit, which found this path unfused.",
       "The single instrument PWM dimmer (instr-pwm) is a dashboard-side component — land the switch-cluster select lines + the dimmer output on the dash side.",
     ],
   },
@@ -166,7 +173,7 @@ export const harnessModules: HarnessModule[] = [
       "Metri-Pack 280 terminals/seals",
     ],
     steps: [
-      "Build the front-lamp bundle: BH4 outputs (beam HI/LO L/R, fog feed, position feed, turn L/R, horn) → headlight sockets, fog lamps (jumper L→R at the lamp), parking lamps (jumper L→R at the lamp), front turn signals (with side repeaters jumpered off them), horns.",
+      "Build the front-lamp bundle: BH4 outputs (beam LO, beam HI, fog feed, position feed, turn L/R, horn — 7 cavities) → headlight sockets (ONE low wire + ONE high wire to the LH lamp, each jumpered L→R with a piggyback spade at the H4 socket — changed 2026-07-29 from per-side feeds; this is the same pattern the fog and parking lamps already used and it took bh4 from 9 cavities to 7), fog lamps (jumper L→R at the lamp), parking lamps (jumper L→R at the lamp), front turn signals (with side repeaters jumpered off them), horns. NOTE: the side-repeater jumpers (w-side-L / w-side-R) are 1 mm² / tier M, not the 0.75 mm² their ~0.33 A draw would suggest — they sit downstream of f-con-2 @ 10 A and 0.75 mm² would be the one wire on the turn circuit below its own fuse (2026-07-29 audit).",
       "Land every front ground on the front-clip block; run its thick trunk back toward the hub. Fog + headlight lamp housings case-ground to the sheet metal (no separate ground wire).",
       "Terminate the BH4 connector half on the front-clip side. The heavy battery feed to the front RTMR stays in main-loom (the RTMR is in the LH front-fender cluster, not the front clip).",
       "Bench-test: with BH4 mated and main-loom live, confirm low/high/flash, fog, position, indicators + repeaters, and horns.",

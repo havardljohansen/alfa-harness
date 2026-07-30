@@ -16,13 +16,21 @@ Engineering decisions behind the model. Everything here is reflected in
 
 | Unit | Owned | Role |
 |---|---|---|
-| Littelfuse HWB18 **PDM** (9-ckt, 100 A, IP69K) | 1 | Headlight power centre — holds the low/high beam relays + beam fuses |
 | Bussmann RTMR **15306-2-2-4** (bussed) | 2 | One **ignition** bus (fed by the ignition main relay), one **constant** battery bus |
+| Bussmann RTMR **15305-4-0-4** (NON-bussed) | 1 | **Front-clip power centre** — low/high beam + fog + horn relays, with their output fuses downstream |
 
-The non-bussed Bussmann RTMR (**15305-4-0-4**) is owned but **not used** in this harness — kept on the shelf as a spare / for a future independent-feed circuit.
+All three mount together in the LH front-fender cluster beside the battery.
 
-Everything — PDM, RTMRs, inter-harness plugs — uses **Aptiv/Delphi Metri-Pack 280**
-terminals, so one crimp system covers the whole car.
+**The Littelfuse HWB18 PDM is no longer in this design.** It was the headlight
+power centre until 2026-07-27, when the already-owned non-bussed RTMR replaced
+it as a drop-in in the same location: 10 fuse ways + 5 relay cavities against
+the PDM's 5 + 2, which is the whole reason for the swap. Being non-bussed, it
+wires each relay common individually — which is what preserves the PDM's
+asymmetric gating (low beam ignition-gated via `f-ign-6`, high beam constant so
+flash-to-pass survives key-off) without needing a beam-master relay.
+
+Everything — all three RTMRs and the inter-harness plugs — uses **Aptiv/Delphi
+Metri-Pack 280** terminals, so one crimp system covers the whole car.
 
 ## Bulkhead connectors — sizes & the 12-way rule
 

@@ -16,9 +16,10 @@ diagram, the BOM and the build sheets all follow.
 - **One wire colour + Dymo heat-shrink labels** — every wire has a short coded label
   (`HORN.TRG`, `HL.LO.OUT.L`, `TEMP.SIG`…) printed at both ends. DIN 72552 terminal
   designations throughout (period-correct — the factory diagram already uses them).
-- **Built around the parts already bought** — the Littelfuse PDM + three Bussmann RTMR
-  fuse/relay centres, 11 Song Chuan relays, and the Aptiv/Delphi Metri-Pack 280 connector
-  ecosystem (see the two Mouser orders in [`reference/`](reference/)).
+- **Built around the parts already bought** — three Bussmann RTMR fuse/relay centres (two
+  bussed for the ignition + constant buses, one non-bussed as the front-clip power centre),
+  13 Song Chuan relays, and the Aptiv/Delphi Metri-Pack 280 connector ecosystem (see the
+  two Mouser orders in [`reference/`](reference/)).
 
 ## The site
 
