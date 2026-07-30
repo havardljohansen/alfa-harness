@@ -448,7 +448,29 @@ export function solveCircleUncached(n: number, edges: REdge[], active: number[],
   const positions = Array.from({ length: n }, (_, i) => {
     const ang = angOf(i);
     const rot = readableAngle((i / n) * 360); // most-horizontal edge for labels
-    return { x: CX + R_BOX * Math.cos(ang) - BOX / 2, y: CY + R_BOX * Math.sin(ang) - BOX / 2, rot: (i / n) * 360, labelRot: rot - (i / n) * 360 };
+    // ROUNDED — do not emit raw trig output here.
+    //
+    // These land verbatim in an SVG `transform="translate(x,y)"` attribute,
+    // which React hydrates by string comparison. Node's Math.cos/sin and
+    // Chrome's can differ in the last ULP, so the server rendered
+    // translate(66.96891982027299,…) while the client computed
+    // translate(66.96891982027296,…) — a one-digit difference that React
+    // reports as "a tree hydrated but some attributes… didn't match" and
+    // explicitly does NOT patch up. It ran on /modules unnoticed because it's
+    // a console error, not a visible break (the e2e caught it only when a
+    // failing assertion happened to linger long enough for React to log it).
+    //
+    // 3 decimals is ~1/1000 of a unit in a ~549-unit viewBox — far below
+    // sub-pixel — and makes the two runtimes agree exactly. The path `d`
+    // strings in this file were already rounded (`.toFixed(1)`); these were
+    // the one place raw floats escaped.
+    const r3 = (v: number) => Math.round(v * 1000) / 1000;
+    return {
+      x: r3(CX + R_BOX * Math.cos(ang) - BOX / 2),
+      y: r3(CY + R_BOX * Math.sin(ang) - BOX / 2),
+      rot: r3((i / n) * 360),
+      labelRot: r3(rot - (i / n) * 360),
+    };
   });
   const rings = Array.from({ length: stats.circles }, (_, k) => radiusOf(k, stats.circles));
 

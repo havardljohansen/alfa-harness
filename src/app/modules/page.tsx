@@ -4,6 +4,7 @@ import { ModuleBuildSteps } from "@/components/module-build-steps";
 import { resolvedWires, allNodes } from "@/data/harness";
 import { modulesForWire } from "@/data/harness/modules";
 import { bomGaps } from "@/data/harness/parts";
+import { DIAGRAM_HIDDEN_MODULES } from "@/data/harness/module-diagram";
 
 const futureNode = new Set(allNodes.filter((n) => n.future).map((n) => n.id));
 
@@ -30,19 +31,6 @@ const tones = {
 
 const tools = bomGaps.filter((g) => g.category === "tool");
 
-// Per-gauge GT 150 service-break modules (g-tach, g-speedo, g-fuel, g-temp,
-// g-afr) — these are visually trivial after the connector refactor (one
-// connector + one gauge + ~8 housing-internal wires showing as a single
-// edge in the circle diagram). Skip rendering the circle diagram + body for
-// these; the header + readiness badge + build steps + interfaces still show.
-const HIDE_DIAGRAM_MODULES = new Set([
-  "g-tach-module",
-  "g-speedo-module",
-  "g-fuel-module",
-  "g-temp-module",
-  "g-afr-module",
-]);
-
 export default function ModulesPage() {
   return (
     <div className="space-y-8">
@@ -62,7 +50,7 @@ export default function ModulesPage() {
       <section className="rounded-lg border bg-panel break-inside-avoid">
         <div className="px-3 py-2 border-b">
           <h2 className="font-semibold">Before you start — tools at the bench</h2>
-          <p className="text-xs text-muted mt-0.5">These cover every module (one terminal family throughout). Skip the lug crimper if you're not on the heavy battery / starter cables today.</p>
+          <p className="text-xs text-muted mt-0.5">These cover every module (one terminal family throughout). Skip the lug crimper if you&apos;re not on the heavy battery / starter cables today.</p>
         </div>
         <ul className="p-3 text-sm space-y-1.5">
           {tools.map((t) => (
@@ -104,7 +92,7 @@ export default function ModulesPage() {
               schedule below (see ModuleSectionBody). Per-gauge connector
               modules skip this — the diagram would be just connector +
               gauge with one edge, no useful signal. */}
-          {!HIDE_DIAGRAM_MODULES.has(m.id) && (
+          {!DIAGRAM_HIDDEN_MODULES.has(m.id) && (
             <div className="p-3 border-b">
               <ModuleSectionBody moduleId={m.id} />
             </div>

@@ -7,7 +7,7 @@
 import { resolvedWires, allNodes } from "./index";
 import { harnessModules, moduleConnectors } from "./modules";
 import { relays } from "./relays";
-import { logicalBulkheads, connectorGroups, groupOf, isConnectorGroup } from "./connectors";
+import { logicalBulkheads, connectorGroups, groupOf } from "./connectors";
 
 const node = new Map(allNodes.map((n) => [n.id, n]));
 const relayBlock = new Map(relays.map((r) => [r.id, r.mountedIn]));
@@ -156,3 +156,26 @@ export function deriveModuleTopology(moduleId: string): ModuleTopology {
     ),
   };
 }
+
+/**
+ * Modules whose circle diagram is deliberately NOT rendered on /modules.
+ *
+ * The per-gauge connector modules are visually trivial after the 2026-06-01
+ * connector refactor (task #39): one connector + one gauge, with the ~8
+ * housing-internal wires collapsing to a single edge. The header, readiness
+ * badge, build steps and interfaces still render — only the diagram is
+ * suppressed.
+ *
+ * Lives HERE, next to `deriveModuleTopology`, rather than in the page,
+ * because both the page and the e2e spec must agree on it. They didn't: the
+ * e2e used "topology has zero boxes" as its skip condition, which stopped
+ * being equivalent the moment the refactor gave these modules two boxes each
+ * — so the suite ran 5 tests red from then until the 2026-07-29 audit.
+ */
+export const DIAGRAM_HIDDEN_MODULES = new Set([
+  "g-tach-module",
+  "g-speedo-module",
+  "g-fuel-module",
+  "g-temp-module",
+  "g-afr-module",
+]);
