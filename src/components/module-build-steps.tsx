@@ -3,7 +3,8 @@
  * Build-step checklist with persistent state. Bench builds often span
  * multiple sessions — "where did I leave off?" is the question this
  * answers. Each step gets a checkbox; ticking it persists to
- * localStorage keyed by (moduleId, stepIdx). A counter at the top shows
+ * localStorage keyed by (moduleId, hash of the step TEXT) — see hashStep
+ * below for why not the index. A counter at the top shows
  * progress at a glance, and a reset button clears the module's progress
  * when you start over.
  *
@@ -14,7 +15,53 @@
 import { useEffect, useState } from "react";
 
 const STORAGE_PREFIX = "alfa-harness.build-step";
-const keyOf = (moduleId: string, idx: number) => `${STORAGE_PREFIX}.${moduleId}.${idx}`;
+
+/**
+ * Progress is keyed by a hash of the STEP TEXT, not by its array index.
+ *
+ * Index keying was silently corrupting progress. AGENTS.md *mandates* revising a
+ * module's build steps in the same change as any model change, and the git
+ * history shows steps being inserted and reworded constantly — this session
+ * alone added two. Insert a step and every tick below it shifts onto the wrong
+ * step, with no warning. "Where did I leave off?" is the entire purpose of this
+ * component, and it was answering wrongly, at the bench, mid-build.
+ *
+ * Text hashing makes reordering and insertion safe. Rewording a step resets that
+ * one step — which is the behaviour you want: if the instruction changed, the
+ * fact that you completed the old wording doesn't mean you've done the new one.
+ *
+ * FNV-1a, base36. Not cryptographic — it only has to be stable across sessions
+ * and collision-free across the handful of steps within one module.
+ */
+function hashStep(text: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(36);
+}
+const keyOf = (moduleId: string, step: string) => `${STORAGE_PREFIX}.${moduleId}.s${hashStep(step)}`;
+const legacyKeyOf = (moduleId: string, idx: number) => `${STORAGE_PREFIX}.${moduleId}.${idx}`;
+const migratedKey = (moduleId: string) => `${STORAGE_PREFIX}.${moduleId}.__migrated-to-text-keys`;
+
+/**
+ * One-shot carry-over from the old index-keyed storage. Applying index i to
+ * whatever step now sits at index i is exactly the old semantics — no worse than
+ * the status quo — so it preserves progress for anyone whose steps haven't moved,
+ * and after the marker is set the index keys are never read again. From then on
+ * insertions and reorderings are safe.
+ */
+function migrateLegacyKeys(moduleId: string, steps: string[]) {
+  if (localStorage.getItem(migratedKey(moduleId))) return;
+  steps.forEach((step, i) => {
+    const legacy = localStorage.getItem(legacyKeyOf(moduleId, i));
+    if (legacy !== null && localStorage.getItem(keyOf(moduleId, step)) === null) {
+      localStorage.setItem(keyOf(moduleId, step), legacy);
+    }
+  });
+  localStorage.setItem(migratedKey(moduleId), "1");
+}
 
 export function ModuleBuildSteps({ moduleId, steps }: { moduleId: string; steps: string[] }) {
   const [checked, setChecked] = useState<boolean[]>(() => steps.map(() => false));
@@ -27,13 +74,11 @@ export function ModuleBuildSteps({ moduleId, steps }: { moduleId: string; steps:
   // update if the module changed before it lands.
   useEffect(() => {
     let cancelled = false;
-    const stepCount = steps.length;
     queueMicrotask(() => {
       if (cancelled) return;
       try {
-        setChecked(
-          Array.from({ length: stepCount }, (_, i) => localStorage.getItem(keyOf(moduleId, i)) === "1"),
-        );
+        migrateLegacyKeys(moduleId, steps);
+        setChecked(steps.map((step) => localStorage.getItem(keyOf(moduleId, step)) === "1"));
       } catch {}
       setHydrated(true);
     });
@@ -47,7 +92,7 @@ export function ModuleBuildSteps({ moduleId, steps }: { moduleId: string; steps:
       const next = c.slice();
       next[i] = !next[i];
       try {
-        localStorage.setItem(keyOf(moduleId, i), next[i] ? "1" : "0");
+        localStorage.setItem(keyOf(moduleId, steps[i]), next[i] ? "1" : "0");
       } catch {}
       return next;
     });
@@ -55,7 +100,11 @@ export function ModuleBuildSteps({ moduleId, steps }: { moduleId: string; steps:
 
   const reset = () => {
     try {
-      for (let i = 0; i < steps.length; i++) localStorage.removeItem(keyOf(moduleId, i));
+      for (const step of steps) localStorage.removeItem(keyOf(moduleId, step));
+      // Also clear the legacy index keys + the marker, so a reset genuinely
+      // starts over rather than resurrecting pre-migration ticks next load.
+      for (let i = 0; i < steps.length; i++) localStorage.removeItem(legacyKeyOf(moduleId, i));
+      localStorage.removeItem(migratedKey(moduleId));
     } catch {}
     setChecked(steps.map(() => false));
   };

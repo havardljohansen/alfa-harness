@@ -82,6 +82,13 @@ table.wtable tr:nth-child(even) td {
   background: #0f141c;
 }
 
+/* ---------------------------------------------------------------------------
+   PRINT — the paper output IS the bench artefact, so it gets real treatment.
+   Before 2026-08-02 this only hid .no-print and forced black-on-white, which
+   left the printout close to unusable: body text was ~2.4:1 on paper, every
+   wire-colour swatch vanished (browsers drop backgrounds unless told not to),
+   interactive-only chrome printed as noise, and page breaks fell mid-table.
+   --------------------------------------------------------------------------- */
 @media print {
   .no-print {
     display: none !important;
@@ -90,10 +97,75 @@ table.wtable tr:nth-child(even) td {
     background: #fff;
     color: #000;
   }
+
+  /* Contrast. --muted (#93a1b5) is tuned for a dark screen; on white paper it
+     is unreadable, and the schedule's From/To/Via/Colour/Notes columns plus
+     every caption use it. Re-point the token rather than chase each call site. */
+  :root {
+    --muted: #3d4653;
+    --border: #b9bfc8;
+    --panel: #fff;
+    --panel-2: #f1f3f6;
+    --panel-3: #e6e9ee;
+  }
+
+  /* Wire-colour swatches, connection dots and chip swatches are CSS
+     backgrounds; browsers strip those in print by default. These carry the
+     insulation colour, which is exactly what you match against the spool. */
+  [style*="background"],
+  .label-chip,
+  table.wtable tr:nth-child(even) td {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Readiness badges are light-on-dark tints — force legible ink. */
+  [class*="text-green-"],
+  [class*="text-amber-"],
+  [class*="text-zinc-"] {
+    color: #000 !important;
+  }
+
   /* Force all collapsible <details> open for paper output — the print is
      the bench artefact; nobody wants a hidden wire schedule when they
      pulled the page off the printer. */
   details > *:not(summary) {
     display: revert !important;
+    content-visibility: visible !important;
+  }
+  /* Belt-and-braces: `display`/`content-visibility` alone do not reliably
+     re-open a CLOSED <details> in Chromium, so the wire schedule also defaults
+     to open in the component. This rule covers the case where it was collapsed
+     by hand before printing. */
+
+  /* Page breaks. `break-inside-avoid` on a section several pages tall is a
+     no-op the browser ignores, so breaks landed mid-table anyway. Break BEFORE
+     each module instead, and protect the small units that actually must stay
+     together. */
+  .print-module {
+    break-before: page;
+    break-inside: auto;
+  }
+  .print-module:first-of-type {
+    break-before: auto;
+  }
+  .print-keep,
+  figure,
+  li {
+    break-inside: avoid;
+  }
+  table {
+    break-inside: auto;
+  }
+  thead {
+    display: table-header-group; /* repeat column headers on every page */
+  }
+  tr {
+    break-inside: avoid;
+  }
+
+  /* Don't print bare URLs after links — the schedule is full of them. */
+  a[href]::after {
+    content: none !important;
   }
 }

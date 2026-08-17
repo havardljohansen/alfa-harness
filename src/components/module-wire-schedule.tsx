@@ -12,8 +12,9 @@
  * against the wire reels you have in hand before starting.
  */
 import { resolvedWires } from "@/data/harness";
+import { lengthBands } from "@/data/harness/zones";
 import { modulesForWire } from "@/data/harness/modules";
-import { logicalBulkheads, connectorGroups } from "@/data/harness/connectors";
+import { connectors, logicalBulkheads, connectorGroups } from "@/data/harness/connectors";
 import { diodes } from "@/data/harness/diodes";
 import { allNodes } from "@/data/harness";
 import { parseWireColor, swatchBackground } from "@/data/harness/wire-colors";
@@ -26,6 +27,46 @@ const mountedIn = new Map(allNodes.filter((n) => n.mountedIn).map((n) => [n.id, 
 // diagram, expand it to its member bulkheads so wires whose via lists
 // reference the individual bulkheads also count as "touching" the group.
 const groupMembers = new Map(connectorGroups.map((g) => [g.id, g.memberIds]));
+
+// VIA — short connector id + CAVITY NUMBER, not the connector's prose name.
+//
+// This column used to render `bulkheadName`, i.e. the full descriptive name
+// ("Front clip — lamps + horn (fed from the front-RTMR + relays in main-loom)").
+// With eight columns and no width control the browser starved it to ~50 px, so
+// it wrapped to roughly one character per line and blew row heights to ~250 px.
+// Unreadable, and it pushed the numbers you actually read off the screen.
+//
+// The short id is also the more useful datum: at the bench, inserting a crimped
+// terminal means knowing "BH4 cavity 3", and the pin number was previously only
+// reachable by clicking the connector box in the diagram. Full name stays on
+// hover/title.
+const pinOfWireLabel = new Map<string, string[]>();
+for (const c of connectors) {
+  // Physical plugs may be chunked (bh2-1, bh2-2) — key by the LOGICAL id so a
+  // wire's `via: ["bh2"]` still resolves, but show the physical plug + cavity.
+  for (const p of c.pins) {
+    if (!p.wireLabel) continue;
+    const arr = pinOfWireLabel.get(p.wireLabel) ?? [];
+    arr.push(`${c.id.toUpperCase()}·${p.pin}`);
+    pinOfWireLabel.set(p.wireLabel, arr);
+  }
+}
+
+// CUT LENGTH — the band cut, not the raw route estimate.
+//
+// `w.lengthMm` is the DEDUCED route length; the band `cutMm` is the length you
+// actually cut to (the band ceiling, which already bakes in routing slack — see
+// zones.ts lengthBands). They differ for every single wire in the model.
+//
+// This column was showing `lengthMm` under a "Cut" header while the diagram
+// tooltip showed the band cut — so the same wire read 1.25 m here and 1.60 m
+// there, and the footer totals under-stated the wire to buy by ~57 m across the
+// harness. Cutting to the estimate leaves ZERO slack. Fixed 2026-07-30: the band
+// cut is what you cut, so it's the primary figure; the estimate is kept as a
+// secondary so the two numbers are reconcilable rather than one silently
+// replacing the other.
+const bandCutMm = new Map(lengthBands.map((b) => [b.id, b.cutMm]));
+const cutOf = (w: (typeof resolvedWires)[number]) => bandCutMm.get(w.lengthBandId) ?? w.lengthMm;
 
 const endLabel = (comp: string, term: string) => {
   const name = nodeName.get(comp);
@@ -91,14 +132,24 @@ export function ModuleWireSchedule({
   for (const w of wires) {
     if (w.future) continue; // exclude future wires from material totals (not built yet)
     const cur = byTier.get(w.tierId) ?? { mm2: w.recMm2, mm: 0, count: 0 };
-    cur.mm += w.lengthMm;
+    cur.mm += cutOf(w); // band cut — what you actually cut to, see cutOf()
     cur.count += 1;
     byTier.set(w.tierId, cur);
   }
   const tiers = [...byTier.entries()].sort((a, b) => b[1].mm2 - a[1].mm2);
 
   return (
-    <details className="mt-4 group">
+    // OPEN by default (2026-08-02). Two reasons, one fix:
+    //   - print: the CSS `details > *:not(summary) { display: revert }` rule
+    //     does NOT actually force a closed <details> open in Chromium (closed
+    //     details hides slotted content via content-visibility, which `display`
+    //     can't override), so the wire schedule — the thing you print — was
+    //     silently absent from every printout.
+    //   - discoverability: while collapsed, the diagram's click-a-box →
+    //     highlight-matching-rows behaviour is invisible, so the page's best
+    //     cross-referencing affordance went unnoticed.
+    // Still collapsible by hand for scrolling past on screen.
+    <details className="mt-4 group" open>
       <summary className="cursor-pointer select-none flex items-baseline justify-between gap-2 flex-wrap list-none [&::-webkit-details-marker]:hidden hover:text-fg">
         <div className="text-[11px] uppercase tracking-wide text-muted flex items-center gap-1.5">
           <span className="inline-block transition-transform group-open:rotate-90 text-accent">▸</span>
@@ -110,21 +161,25 @@ export function ModuleWireSchedule({
         <table className="w-full text-xs">
           <thead className="bg-panel-2 text-muted">
             <tr>
-              <th className="text-left px-2 py-1 font-medium">Label</th>
+              <th className="text-left px-2 py-1 font-medium w-px whitespace-nowrap">Label</th>
               <th className="text-left px-2 py-1 font-medium">From</th>
               <th className="text-left px-2 py-1 font-medium">To</th>
-              <th className="text-left px-2 py-1 font-medium">Via</th>
-              <th className="text-left px-2 py-1 font-medium">Gauge</th>
-              <th className="text-right px-2 py-1 font-medium">Cut</th>
-              <th className="text-left px-2 py-1 font-medium">Colour</th>
-              <th className="text-left px-2 py-1 font-medium">Notes</th>
+              <th className="text-left px-2 py-1 font-medium w-px whitespace-nowrap" title="Physical plug and cavity number to insert the terminal into">Via · cavity</th>
+              <th className="text-left px-2 py-1 font-medium w-px whitespace-nowrap">Gauge</th>
+              <th className="text-right px-2 py-1 font-medium w-px whitespace-nowrap" title="Cut to this length. The small figure is the deduced route length; the cut length is the band ceiling and includes routing slack.">Cut to</th>
+              <th className="text-left px-2 py-1 font-medium w-px whitespace-nowrap">Colour</th>
+              <th className="text-left px-2 py-1 font-medium w-px whitespace-nowrap">Notes</th>
             </tr>
           </thead>
           <tbody>
             {displayWires.map((w) => {
               const colour = parseWireColor(w.color);
               const bg = w.color ? swatchBackground(w.color) : undefined;
-              const via = (w.via ?? []).map((v) => bulkheadName.get(v) ?? v).join(", ");
+              // Prefer the resolved physical plug + cavity; fall back to the
+              // logical bulkhead id when a wire has no pin assignment yet.
+              const viaPins = pinOfWireLabel.get(w.label) ?? [];
+              const via = viaPins.length ? viaPins.join(", ") : (w.via ?? []).map((v) => v.toUpperCase()).join(", ");
+              const viaTitle = (w.via ?? []).map((v) => bulkheadName.get(v) ?? v).join(" · ");
               const touches = hasSelection && wireTouchesSelection(w, selection);
               // Two dimming sources compose: future wires are always
               // 0.55-dimmed; non-matching wires (when a selection is active)
@@ -140,9 +195,12 @@ export function ModuleWireSchedule({
                   <td className="px-2 py-1 font-mono whitespace-nowrap">{w.label}</td>
                   <td className="px-2 py-1 text-muted">{endLabel(w.from.component, w.from.terminal)}</td>
                   <td className="px-2 py-1 text-muted">{endLabel(w.to.component, w.to.terminal)}</td>
-                  <td className="px-2 py-1 text-muted">{via}</td>
+                  <td className="px-2 py-1 font-mono whitespace-nowrap" title={viaTitle}>{via}</td>
                   <td className="px-2 py-1 font-mono whitespace-nowrap"><span className="px-1 rounded bg-panel-2">{w.tierId}</span> {w.recMm2}<span className="text-muted">mm²</span></td>
-                  <td className="px-2 py-1 font-mono text-right whitespace-nowrap">{(w.lengthMm / 1000).toFixed(2)}m</td>
+                  <td className="px-2 py-1 font-mono text-right whitespace-nowrap">
+                    <div className="text-sm leading-tight">{(cutOf(w) / 1000).toFixed(2)}m</div>
+                    <div className="text-muted text-[10px] leading-tight" title={`deduced route length ${(w.lengthMm / 1000).toFixed(2)} m — cut to the band length above, which includes routing slack`}>est {(w.lengthMm / 1000).toFixed(2)}</div>
+                  </td>
                   <td className="px-2 py-1 whitespace-nowrap">
                     {bg && <span className="inline-block w-3 h-3 rounded-sm border align-middle mr-1" style={{ background: bg }} />}
                     <span className="text-muted">{colour ? (colour.stripeName ? `${colour.baseName}/${colour.stripeName}` : colour.baseName) : (w.color ?? "—")}</span>
@@ -159,7 +217,7 @@ export function ModuleWireSchedule({
           {tiers.length > 0 && (
             <tfoot>
               <tr className="bg-panel-2 text-xs">
-                <td colSpan={5} className="px-2 py-1 text-right font-medium text-muted">Active-build cut totals per gauge:</td>
+                <td colSpan={5} className="px-2 py-1 text-right font-medium text-muted">Active-build cut totals per gauge (band cut lengths):</td>
                 <td colSpan={3} className="px-2 py-1 font-mono">
                   {tiers.map(([tierId, t]) => (
                     <span key={tierId} className="mr-3 whitespace-nowrap">

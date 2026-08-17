@@ -45,9 +45,31 @@ export default function ModulesPage() {
         </p>
       </div>
 
+      {/* MODULE INDEX. 14 sections on one route, previously with no anchors and
+          no way in — reaching washer-adapter meant scrolling past ~200 table rows
+          and two full-size SVGs, which is the whole interaction on a phone at the
+          car. Sticky so it survives that scroll, and every entry is a real anchor
+          so /modules#washer-adapter is a shareable, resumable deep link.
+          Screen-only: on paper you just turn the page. */}
+      <nav aria-label="Jump to module" className="no-print sticky top-0 z-20 -mx-2 px-2 py-2 bg-bg/90 backdrop-blur border-b">
+        <div className="flex flex-wrap gap-1">
+          {harnessModules.map((m) => {
+            const r = moduleReadiness(m.id);
+            const dot = r.tone === "ready" ? "bg-green-400" : r.tone === "partial" ? "bg-amber-400" : "bg-zinc-500";
+            return (
+              <a key={m.id} href={`#${m.id}`} title={`${m.name} — ${r.label}`}
+                className="inline-flex items-center gap-1.5 text-[11px] px-2 py-1 rounded border bg-panel hover:bg-panel-2 whitespace-nowrap">
+                <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${dot}`} />
+                {m.id}
+              </a>
+            );
+          })}
+        </div>
+      </nav>
+
       {/* Bench setup — what you need at the workbench BEFORE picking up the first wire.
           Same set for every module (the harness uses one terminal family throughout). */}
-      <section className="rounded-lg border bg-panel break-inside-avoid">
+      <section className="rounded-lg border bg-panel print-keep">
         <div className="px-3 py-2 border-b">
           <h2 className="font-semibold">Before you start — tools at the bench</h2>
           <p className="text-xs text-muted mt-0.5">These cover every module (one terminal family throughout). Skip the lug crimper if you&apos;re not on the heavy battery / starter cables today.</p>
@@ -66,7 +88,7 @@ export default function ModulesPage() {
       </section>
 
       {harnessModules.map((m) => (
-        <section key={m.id} data-module-id={m.id} className="rounded-lg border bg-panel break-inside-avoid">
+        <section key={m.id} id={m.id} data-module-id={m.id} className="rounded-lg border bg-panel print-module scroll-mt-16">
           <div className="px-3 py-2 border-b flex items-baseline justify-between gap-2 flex-wrap">
             <div>
               <div className="flex items-center gap-2 flex-wrap">

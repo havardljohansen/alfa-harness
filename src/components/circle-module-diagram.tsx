@@ -57,7 +57,47 @@ const GROUP_COLOR: Record<CircuitGroup, string> = {
   comfort: "#9a9a9a", future: "#566",
 };
 const shortName = (name: string) => name.replace(/\s*\(.*?\)\s*/g, " ").replace(/ — .*/, "").replace(/ relay.*/i, " relay").trim();
-const code = (id: string) => (id.length > 9 ? id.slice(0, 8) + "…" : id); // shrink-tube short code (the node id)
+/**
+ * Short box codes, guaranteed UNIQUE within the module being drawn.
+ *
+ * The old version was a blind head-truncation (`id.slice(0, 8) + "…"`), which
+ * collapsed distinct parts onto identical labels — verified collisions were
+ * `jct-park-front` + `jct-park-rear` -> "jct-park…" in main-loom,
+ * `washer-pump` + `washer-pump-switch` -> "washer-p…", and
+ * `k6plus-coil-1` + `k6plus-coil-2` + `k6plus-cps` -> "k6plus-c…". Front-vs-rear
+ * and a pump-vs-its-own-switch, i.e. exactly the mix-up this page exists to
+ * prevent. The hover `<title>` disambiguated, which is worth nothing on a tablet
+ * or on paper.
+ *
+ * Head-truncation is kept where it's unambiguous (it reads best), and only the
+ * colliding ids fall back to head+tail elision, which preserves the
+ * distinguishing suffix: "jct-…rear" / "jct-…ront", "wash…pump" / "wash…itch".
+ * If even that collides, the full id is used — never a duplicate label.
+ */
+function shortCodes(ids: string[]): Map<string, string> {
+  const head = (id: string) => (id.length > 9 ? id.slice(0, 8) + "…" : id);
+  const elide = (id: string) => (id.length > 9 ? `${id.slice(0, 4)}…${id.slice(-4)}` : id);
+  const out = new Map<string, string>();
+  const byHead = new Map<string, string[]>();
+  for (const id of ids) {
+    const h = head(id);
+    byHead.set(h, [...(byHead.get(h) ?? []), id]);
+  }
+  const used = new Set<string>();
+  for (const [h, group] of byHead) {
+    if (group.length === 1 && !used.has(h)) {
+      out.set(group[0], h);
+      used.add(h);
+      continue;
+    }
+    for (const id of group) {
+      const candidate = [elide(id), id].find((c) => !used.has(c)) ?? id;
+      out.set(id, candidate);
+      used.add(candidate);
+    }
+  }
+  return out;
+}
 const TWO_PI = Math.PI * 2;
 
 type Box = { id: string; name: string; role: "connector" | "block" | "device"; external: boolean; kind: string; transit?: boolean };
@@ -179,6 +219,12 @@ export function CircleModuleDiagram({
   }, [moduleId]);
 
   const { boxes, conns, grounds } = base;
+  // Per-module unique short codes — see shortCodes() for why this can't be a
+  // blind truncation. Recomputed only when the box set changes.
+  const codeOf = useMemo(() => {
+    const m = shortCodes(boxes.map((b) => b.id));
+    return (id: string) => m.get(id) ?? id;
+  }, [boxes]);
   const n = boxes.length;
 
   // Inline element markers (diodes + fuses) — measured on each render from
@@ -373,8 +419,8 @@ export function CircleModuleDiagram({
 
   return (
     <div>
-      {/* wire toggle list */}
-      <div className="text-[11px] uppercase tracking-wide text-muted mb-1">
+      {/* wire toggle list — interaction only, no value on paper */}
+      <div className="text-[11px] uppercase tracking-wide text-muted mb-1 no-print">
         Connections — click to hide/show
         {isolating && <span className="normal-case text-muted/70 ml-2">(only wires between selected components — boundary stubs visible on the diagram)</span>}
       </div>
@@ -385,14 +431,14 @@ export function CircleModuleDiagram({
             <button key={c.idx} onClick={() => toggleWire(c.idx)} title={connTitle(boxes, c)}
               className={`text-[11px] px-1.5 py-0.5 rounded border flex items-center gap-1 font-mono ${on ? "bg-white/10 border-white/30" : wsel.size ? "opacity-45 border-white/15 hover:opacity-100" : "bg-white/5 border-white/15 hover:bg-white/10"}`}>
               <span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: c.colorBg }} />
-              {code(boxes[c.a].id)} ↔ {code(boxes[c.b].id)}
+              {codeOf(boxes[c.a].id)} ↔ {codeOf(boxes[c.b].id)}
             </button>
           );
         })}
       </div>
 
-      {/* component isolate list */}
-      <div className="text-[11px] uppercase tracking-wide text-muted mb-1">
+      {/* component isolate list — interaction only, no value on paper */}
+      <div className="text-[11px] uppercase tracking-wide text-muted mb-1 no-print">
         Components — click to isolate part of the loom
         {isolating && <button onClick={() => { setSel(new Set()); setFocus(null); }} className="ml-2 text-accent underline normal-case">show all</button>}
       </div>
@@ -402,7 +448,7 @@ export function CircleModuleDiagram({
           return (
             <button key={b.id} onClick={() => toggleBox(i)} title={b.name}
               className={`text-[11px] px-1.5 py-0.5 rounded border font-mono ${on ? "bg-sky-400/20 border-sky-400/60 text-sky-200" : "bg-white/5 border-white/15 hover:bg-white/10"}`}>
-              {code(b.id)}
+              {codeOf(b.id)}
             </button>
           );
         })}
@@ -412,14 +458,14 @@ export function CircleModuleDiagram({
       <div className="rounded-lg border bg-panel relative">
         {/* interaction hints — both affordances are quietly muted but on-screen
             so a new viewer knows what's clickable / hoverable */}
-        <div className="px-3 py-1.5 text-[11px] text-muted border-b flex items-center justify-between gap-3 flex-wrap">
+        <div className="px-3 py-1.5 text-[11px] text-muted border-b flex items-center justify-between gap-3 flex-wrap no-print">
           <span>Hover a wire → tooltip with label, gauge, length, colour</span>
           <span>Click a box → focus only its pin/relay layout below</span>
-          <span className="text-[10px] opacity-70">{focus !== null ? `Focused: ${code(boxes[focus].id)} — click again to clear` : ""}</span>
+          <span className="text-[10px] opacity-70">{focus !== null ? `Focused: ${codeOf(boxes[focus].id)} — click again to clear` : ""}</span>
         </div>
         {/* info icon — tap reveals the code → title legend (no hover on mobile) */}
         <button onClick={() => setInfo((v) => !v)} aria-label="Show component codes"
-          className="absolute top-9 right-2 z-10 w-6 h-6 rounded-full border border-white/30 bg-panel/80 text-xs leading-none hover:bg-white/10">ⓘ</button>
+          className="absolute top-9 right-2 z-10 w-6 h-6 rounded-full border border-white/30 bg-panel/80 text-xs leading-none hover:bg-white/10 no-print">ⓘ</button>
         {info && (
           <div className="absolute top-16 right-2 z-10 max-h-[60%] w-56 overflow-auto rounded border bg-panel/95 backdrop-blur p-2 text-[11px] shadow-lg">
             <div className="uppercase tracking-wide text-muted mb-1">Codes</div>
@@ -527,7 +573,7 @@ export function CircleModuleDiagram({
                       <BoxIcon box={box} bw={bw} />
                       <text x={bw / 2} y={bw - 3}
                         textAnchor="middle" dominantBaseline="text-after-edge" fontSize={Math.max(7, Math.min(10, bw / 4))} fill="#e7ecf3">
-                        {code(box.id)}
+                        {codeOf(box.id)}
                       </text>
                     </g>
                   </g>
@@ -536,7 +582,7 @@ export function CircleModuleDiagram({
             })}
           </svg>
         </div>
-        <div className="px-3 py-1.5 text-[11px] text-muted border-t flex items-center justify-between">
+        <div className="px-3 py-1.5 text-[11px] text-muted border-t flex items-center justify-between no-print">
           <span>{routed.crossings} crossings · {routed.circles} circles · boxes ordered by shortest total connection length</span>
           {isolating && <span>{sel.size} component{sel.size > 1 ? "s" : ""} · {boundary.length} wire{boundary.length === 1 ? "" : "s"} leave the selection (stubs)</span>}
         </div>
