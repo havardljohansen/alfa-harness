@@ -421,6 +421,17 @@ diagram or the actual loom remnant.
 **Model assumes:** two more Song Chuan SPST relays (not bought yet): `rly-low-gate` in front RTMR cavity 5 and `rly-brake` in the last free rtmr-const cavity. Both blocks are then full.
 **Check:** after the relays arrive, seat both and confirm the covers close. Bench-test: key off + LOW → no click from either low-beam relay; key on + LOW → both click. Brake pedal → rly-brake clicks, both stops light; pull `f-con-3` → relay still clicks, stops dark.
 
+### `[ ]` Front RTMR (15305-4-0-4) rear face + seals + distribution block (added 2026-11-30)
+
+**Model assumes** (from the Eaton 1530X drawing + Prolec datasheet 9004, not the block in hand): rear face is a 5×10 grid (columns AA, A = fuses; B, C, D = relays), 50 cavities. Per relay position: odd row B=30, C=open hole, D=86; even row B=85, C=87a, D=87. No internal links. 28 cavities populated, 22 need a 12010300 plug.
+**Check:**
+1. Turn the block over, confirm the grid and labels, and that the five C-odd holes are open (need plugs), not moulded shut.
+2. Seat a relay and buzz each pin to its rear cavity to confirm the pin map above.
+3. Calipers on the real 0.5 mm² and 2.5 mm² wire insulation → pick seals by OD (15324983 1.29–1.70, 15324982 2.03–2.85, 15324980 2.81–3.49, 15324981 3.45–4.30 mm). Identify what the owned 15324985 fits.
+4. Confirm the owned distribution block (jct-front-pwr) has ≥5 outputs, a cover, and ring/stud sizes you can terminate (the IWISS does not crimp rings).
+5. Confirm the 22–20 AWG terminal: parts.ts has 12110843-L, Prolec lists 12110846 for 0.35–0.5 mm². Check the Aptiv drawing before crimping the 12 signal cavities.
+6. Dress the 5 wire-side jumpers (model allows ~150 mm) + 18 exiting wires on the bracket; check the deep cover closes with 5 relays.
+
 ## Mounting / fit-up
 
 ### Battery location (DECIDED)
