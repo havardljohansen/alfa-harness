@@ -473,7 +473,7 @@ export const bomGaps: BomGap[] = [
     qty: "1 kit (40 pieces, assorted ratings)",
     category: "fuse",
     reason:
-      "The three RTMRs ship empty — without fuses no circuit can come up. Design uses 6 × 5 A, 5 × 7.5 A, 6 × 10 A, 4 × 15 A, 2 × 20 A (23 fuses installed — recounted from fuses.ts 2026-11-30). Buying the Littelfuse 'Super Value Pack' 40-piece kit covers every rating used plus a healthy spare of each — one line item, break-even with individual buys, more spares for the glovebox.",
+      "The three RTMRs ship empty — without fuses no circuit can come up. Design uses 7 × 5 A, 5 × 7.5 A, 6 × 10 A, 4 × 15 A, 2 × 20 A (24 fuses installed — recounted from fuses.ts 2026-11-30, incl. f-front-7 horn coil). Buying the Littelfuse 'Super Value Pack' 40-piece kit covers every rating used plus a healthy spare of each — one line item, break-even with individual buys, more spares for the glovebox.",
     suggestion:
       "Mouser 576-00940462Z (Littelfuse 00940462Z 'MINI Super Value Pack' — 40 fuses assorted across 5/7.5/10/15/20/25/30 A ratings, ~$25-30). One kit covers the whole car + spares; no per-rating ordering needed. (Per-rating individual buys are an alternative if the kit's mix doesn't match well, but the design ratings overlap nicely with the kit assortment.)",
   },
@@ -661,13 +661,13 @@ export const bomGaps: BomGap[] = [
   {
     id: "rtmr-front-population",
     item: "Front-RTMR (15305-4-0-4) population + cable seals + mounting hardware",
-    qty: "28 MP-280 cable seals (sized by measured cable OD) + ~40 cavity plugs 12010300 (22 for this block) + mounting screws",
+    qty: "30 MP-280 cable seals (sized by measured cable OD) + ~40 cavity plugs 12010300 (20 for this block) + mounting screws",
     category: "consumable",
     reason: "The non-bussed 15305-4-0-4 is OWNED (no purchase for the block). Its rear cavities take standard Metri-Pack 280 tangless sealed terminals — already covered by the owned terminalByGauge stock (22-20 F 12110843-L, 18-16 F 12110847-L, 16-14 F 12129409-L, 14-12 F 12110845-L), so NO new terminals needed. But two consumables ARE new demand: (1) the per-wire CABLE SEALS — in Metri-Pack 280 the silicone cable seal is a SEPARATE part from the terminal (one per wire entering a cavity, or that cavity isn't IP66), and the front RTMR is NEW MP-280 seal demand — the Littelfuse PDM it replaced used a different terminal system and drew ZERO of these seals, so the owned 15324980/81/83 stock (order 280336112, sized for the GT-280 bulkheads) must be TOPPED UP for this block's ~15 populated cavities; and (2) sealing plugs for the unused cavities. IP66 only holds if every USED cavity has a cable seal AND every UNUSED cavity is plugged — this block has 4 spare fuse ways + 1 spare relay cavity to plug (after the horn relay moved in 2026-07-29), plus the constant-feed Y-splice pigtails.",
     suggestion:
       "Verified (2026-07-27 Bussmann sourcing check):\n" +
       "  • MP-280 CABLE SEALS (separate from terminals — one per populated cavity, 28 wires into this block: 16× 2.5 mm² + 12× 0.5 mm²). CORRECTED 2026-11-30 (audit): seals go by CABLE OUTER DIAMETER, not AWG — Prolec 9004 p.4: 15324983 dark red 1.29–1.70 mm, 15324982 green 2.03–2.85 mm, 15324980 grey 2.81–3.49 mm, 15324981 blue 3.45–4.30 mm. The old text here had 15324983/15324980 swapped. Measure the real wire OD with calipers first: 2.5 mm² is likely grey 15324980 (or blue 15324981, 50 owned, if the insulation is thick); 0.5 mm² is dark red 15324983 only if OD ≤ 1.70 mm. Owned: 100× 15324982 green, 50× 15324981 blue, 100× 15324985 (range unknown — identify before use). Match the seal colour to each wire's gauge; a cavity with a terminal but NO cable seal is not IP66.\n" +
-      "  • Cavity sealing plugs — Aptiv/Delphi 12010300 (MP-280 sealed cavity plug): plug ALL unused rear cavities or the block is NOT IP66. CORRECTED 2026-11-30: the rear is 50 cavities, 28 populated → 22 plugs for THIS block (12 spare-fuse + 5 relay 87a + 5 open relay holes), plus whatever the two bussed blocks leave empty. Order ~40. None owned.\n" +
+      "  • Cavity sealing plugs — Aptiv/Delphi 12010300 (MP-280 sealed cavity plug): plug ALL unused rear cavities or the block is NOT IP66. CORRECTED 2026-11-30: the rear is 50 cavities, 30 populated → 20 plugs for THIS block (10 spare-fuse + 5 relay 87a + 5 open relay holes; f-front-7 took 2 cavities for the horn coil fuse), plus whatever the two bussed blocks leave empty. Order ~40. None owned.\n" +
       "  • MOUNT TERMINALS-DOWN — the deep relay cover has NO Gore vent, so orient it so condensation drains and doesn't pool on the terminals.\n" +
       "  • Mounting screws: #10-32 ENGLISH inserts (this 15305 base) — NOT the metric M5 used on the two 15306-2-2-4 blocks. Don't grab an M5 for it.\n" +
       "  • Relays: MICRO-280 only (5 fit). Do NOT fit mini-280 — the block caps at 3 of those. The Song Chuan 301s are micro-280, so they're correct.\n" +

@@ -33,7 +33,7 @@ the battery + ground hub. Plugs face the firewall.
 | F4 | — | `f-front-4` | `c-future-spare` | _spare_ |
 | F5 | 15 A | `f-front-5` | `c-fog` | Front fog lamps |
 | F6 | 15 A | `f-front-6` | `c-horn` | Horns |
-| F7 | — | `f-front-7` | `c-future-spare` | _spare_ |
+| F7 | 5 A | `f-front-7` | `c-horn` | Horn relay coil |
 | F8 | — | `f-front-8` | `c-future-spare` | _spare_ |
 | F9 | — | `f-front-9` | `c-future-spare` | _spare_ |
 | F10 | — | `f-front-10` | `c-future-spare` | _spare_ |
@@ -44,7 +44,7 @@ the battery + ground hub. Plugs face the firewall.
 | SPST | `rly-low-gate` _(future)_ | rtmr-ign.f-ign-6 | gnd-eng.g | rly-low coil 86 (HL.LO.GATE.OUT) |
 | SPST | `rly-high` | sw-headlight.56a | gnd-eng.g | Both high beams (HL.HI.OUT.L / .R) + main-beam tell-tale |
 | SPST | `rly-fog` | sw3.pin-3 | gnd-eng.g | Front fog lamps (FOG.OUT) |
-| SPST | `rly-horn` | jct-front-pwr.out-horn-coil | sw-horn.in | Both horns (HORN.OUT) |
+| SPST | `rly-horn` | rtmr-front.f-front-7 | sw-horn.in | Both horns (HORN.OUT) |
 | _0 free_ | | | | |
 
 ### Cabin IGNITION bus (RTMR, bussed)
@@ -114,7 +114,7 @@ the battery + ground hub. Plugs face the firewall.
 | `rly-low-gate` | SPST | rtmr-front | rtmr-ign.f-ign-6 | gnd-eng.g |
 | `rly-high` | SPST | rtmr-front | sw-headlight.56a | gnd-eng.g |
 | `rly-fog` | SPST | rtmr-front | sw3.pin-3 | gnd-eng.g |
-| `rly-horn` | SPST | rtmr-front | jct-front-pwr.out-horn-coil | sw-horn.in |
+| `rly-horn` | SPST | rtmr-front | rtmr-front.f-front-7 | sw-horn.in |
 | `rly-fa` | SPDT | fan-adapter | fc.pin-3 | fc.pin-2 |
 | `rly-fan` | SPST | rtmr-ign | rtmr-ign.RELAY-BUS | sw3.pin-6 |
 | `rly-ignmain` | SPST | rtmr-ign | rtmr-ign.RELAY-BUS | ign-switch.15 |
@@ -128,7 +128,7 @@ the battery + ground hub. Plugs face the firewall.
 
 ## Spare capacity
 
-- **Fuse ways free** — rtmr-front: 6 · rtmr-ign: 0 · rtmr-const: 1
+- **Fuse ways free** — rtmr-front: 5 · rtmr-ign: 0 · rtmr-const: 1
 - **Relay cavities free** — rtmr-front: 0 · rtmr-ign: 1 · rtmr-const: 0
 - Fit an Aptiv 12010300 cavity plug in EVERY unused cavity to keep the block's IP66 rating.
 

@@ -1190,4 +1190,14 @@ export const scenarios: Scenario[] = [
       dead: [["rtmr-ign", "BUS"]],
     },
   },
+  {
+    id: "horn-coil-on-its-own-fuse",
+    story: "f-front-7 (horn coil, 5 A) blown, horn button pressed → the horn relay cannot energise, but the relay common and the 40 A front feed are still live. Proves the 0.5 mm² coil leg that runs to the dash button is fed through a 5 A fuse, not straight off the 40 A MIDI (audit 2026-11-30, S5).",
+    state: { ignition: "off", switches: { "sw-horn": "Pressed" }, blownFuse: "f-front-7" },
+    expect: {
+      relaysOff: ["rly-horn"],
+      live: [["rly-horn", "30"]],
+      dead: [["rly-horn", "86"], ["horn-hi", "in"]],
+    },
+  },
 ];

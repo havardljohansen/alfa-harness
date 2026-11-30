@@ -1167,7 +1167,7 @@ const junctions: DeviceComponent[] = [
       t("out-high", "To rly-high.30 — high-beam relay common", "30"),
       t("out-fog", "To rly-fog.30 — fog relay common", "30"),
       t("out-horn", "To rly-horn.30 — horn relay common", "30"),
-      t("out-horn-coil", "To rly-horn.86 — horn relay coil +12V (low-side switched)", "86"),
+      t("out-horn-coil", "To f-front-7 input blade → (5 A) → rly-horn.86 — horn relay coil +12V (low-side switched)", "86"),
     ],
     note: "The non-bussed 15305-4-0-4 has NO input stud and no bussing of any kind \u2014 it is a grid of terminals. The 40 A MIDI feed therefore has to fan out to four separate cavities (three relay commons + the horn coil), which is 1\u21924. Per this project's own rule in FUSE-RELAY-LAYOUT.md (1:2 fine inline, 1:3 borderline, 1:4+ \u2192 distribution post) that is past the point where a sealed butt-splice is appropriate, so it uses one of the DISTRIBUTION BLOCKS ALREADY OWNED (Håvard, 2026-07-29) rather than a Y-splice. Mounts next to the front RTMR in the LH fender cluster. Added 2026-07-29 when these connections stopped being modelled as invisible static edges. UPDATE 2026-11-30 (audit): a 5th leg feeds rly-low.30 (w-hl-lo-com) — the low-beam common left the ignition bus to unload rly-ignmain; ignition now gates the coil via rly-low-gate. The owned block must have ≥5 output positions (PHYSICAL-TODO).",
   },

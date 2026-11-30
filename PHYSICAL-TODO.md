@@ -423,7 +423,7 @@ diagram or the actual loom remnant.
 
 ### `[ ]` Front RTMR (15305-4-0-4) rear face + seals + distribution block (added 2026-11-30)
 
-**Model assumes** (from the Eaton 1530X drawing + Prolec datasheet 9004, not the block in hand): rear face is a 5×10 grid (columns AA, A = fuses; B, C, D = relays), 50 cavities. Per relay position: odd row B=30, C=open hole, D=86; even row B=85, C=87a, D=87. No internal links. 28 cavities populated, 22 need a 12010300 plug.
+**Model assumes** (from the Eaton 1530X drawing + Prolec datasheet 9004, not the block in hand): rear face is a 5×10 grid (columns AA, A = fuses; B, C, D = relays), 50 cavities. Per relay position: odd row B=30, C=open hole, D=86; even row B=85, C=87a, D=87. No internal links. 30 cavities populated, 20 need a 12010300 plug (was 28 / 22 until f-front-7 became the horn coil fuse, 2026-11-30).
 **Check:**
 1. Turn the block over, confirm the grid and labels, and that the five C-odd holes are open (need plugs), not moulded shut.
 2. Seat a relay and buzz each pin to its rear cavity to confirm the pin map above.

@@ -191,6 +191,7 @@ export const PROTECTION_EXEMPT: Record<string, string> = {
   "w-front-pwr-high": "distribution block → rly-high.30; ~150 mm in-block leg, bounded by the relay/cavity rating",
   "w-front-pwr-fog": "distribution block → rly-fog.30; same",
   "w-front-pwr-horn": "distribution block → rly-horn.30; same",
+  "w-front-pwr-horn-coil": "distribution block → f-front-7 input blade; in-block leg upstream of its own 5 A fuse (audit 2026-11-30, S5)",
 
   // --- Relay-output → fuse-input jumpers (front RTMR) ------------------------
   // Downstream-of-relay fusing means these ~150 mm cavity-to-cavity jumpers sit
