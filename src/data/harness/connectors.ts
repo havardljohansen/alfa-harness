@@ -288,14 +288,14 @@ const SIZE_USE: Record<number, string> = {
   6: "Speedo + tach gauge plugs (1 cavity blanked)",
   8: "(unused after Veglia bi-metal fuel-gauge refactor 2026-05-31 — BH3 bumped from 8-way to 12-way to fit the extra fuel-loop wire. The owned 8-way pair (15326655/54) is now a spare. BH4 also uses 12-way per existing config.)",
   10: "(unused — bh1 was 2× 10-way until 2026-05-31, bumped to 2× 12-way to fit wiper outputs + future washer-pump output. Owned 10-way pair kept as spare.)",
-  12: "BH1 dash power (2 plugs) · BH2 dash lighting (2 plugs — bumped 2026-05-31 to fit PARK-override pair + give the firewall symmetric 2×12 layout) · BH3 rear loom · BH4 front clip · EM1 engine boundary",
+  12: "BH1 firewall power side (1 plug since 2026-06-01) · BH3 rear loom · BH4 front clip · EM1 engine boundary. (BH2 is 2× 14-way GT 150 since 2026-06-01 — see the GT 150 housing lines.)",
 };
 /** Owned housing pairs by size (across orders 77657766 + 280336112). */
 const OWNED_PAIRS: Record<number, number> = {
   6: 2,   // gauge connectors (speedo + tach) — 15326640 M + 13521467 F × 2
   8: 1,   // SPARE after 2026-05-31 Veglia refactor — bh3 was 8-way, now 12-way. Pair kept as a spare.
   10: 2,  // SPARE — bh1 was 2× 10-way until 2026-05-31, bumped to 2× 12-way. Owned pair kept on the shelf.
-  12: 3,  // 15326915 M + 15326910 F × 3 on hand. Demand is now 7 (bh1 ×2 + bh2 ×2 + bh3 ×1 + bh4 ×1 + em1 ×1) — need to BUY 4 more pairs (was 1, then 4 after Veglia, now 4 after bh2 bump 2026-05-31).
+  12: 3,  // 15326915 M + 15326910 F × 3 on hand. Demand is DERIVED from the GT 280 groups (bh1 + bh3 + bh4 + em1 = 4 since bh2 moved to GT 150 on 2026-06-01) — buy 1.
   // 4: 0 — fan-adapter (fc connector) STILL TO BUY (13521461 + 13521459)
   // 2: 0 — service-break connectors STILL TO BUY (13518847 + 13518845 for fuel-pump only after engine-bay simplification)
 };
