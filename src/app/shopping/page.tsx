@@ -44,7 +44,10 @@ export default function ShoppingPage() {
             <tbody>
               {completeBom().map((r, i) => (
                 <tr key={i}>
-                  <td className="font-mono font-semibold whitespace-nowrap">{r.qty}</td>
+                  {/* Some quantities are prose ("30 MP-280 cable seals … + mounting screws").
+                      A short count stays bold on one line; a long one wraps, or it
+                      forces the column to ~900 px and pushes the rest off a phone screen. */}
+                  <td className={String(r.qty).length <= 12 ? "font-mono font-semibold whitespace-nowrap" : "text-xs min-w-[7rem] max-w-[14rem]"}>{r.qty}</td>
                   <td className="text-xs">{r.desc}</td>
                   <td className="text-xs">
                     {r.mouserPn ? (
