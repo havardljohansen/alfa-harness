@@ -1560,3 +1560,24 @@ describe("non-bussed front RTMR: one wire per sealed cavity", () => {
     expect(doubled).toEqual([]);
   });
 });
+
+describe("measure checklist", () => {
+  it("MEASURE-CHECKLIST.md matches the model (run: npx tsx scripts/gen-measure-checklist.ts)", async () => {
+    const { expectedChecklist } = await import("../../../scripts/gen-measure-checklist");
+    const { readFileSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const have = readFileSync(join(__dirname, "../../../MEASURE-CHECKLIST.md"), "utf8");
+    expect(have === expectedChecklist(), "MEASURE-CHECKLIST.md is stale — run: npx tsx scripts/gen-measure-checklist.ts").toBe(true);
+  });
+
+  it("every active wire has a position for each end", async () => {
+    const { unplacedWires } = await import("./runs");
+    expect(unplacedWires).toEqual([]);
+  });
+
+  it("every measurement key names a real run", async () => {
+    const { runByKey } = await import("./runs");
+    const { measurements } = await import("./measurements");
+    expect(Object.keys(measurements).filter((k) => !runByKey.has(k))).toEqual([]);
+  });
+});

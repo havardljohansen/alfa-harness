@@ -325,6 +325,9 @@ export interface ResolvedWire extends Wire {
   recAwg: number;
   lengthMm: number;
   lengthBandId: string;
+  /** "measured" when every run the wire follows has a tape measurement
+   *  (measurements.ts); otherwise the zone-route "estimate". */
+  lengthSource?: "measured" | "estimate";
 }
 
 // ---------------------------------------------------------------------------

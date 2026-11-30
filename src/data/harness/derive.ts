@@ -1,5 +1,6 @@
 import type { GaugeClass, LengthBand, ResolvedWire, Wire, WireTier, ZoneId } from "./types";
 import { gaugeSpecs, intraZoneMm, lengthBands, zoneLinks, wireTiers, classToTier } from "./zones";
+import { measuredWireMm, END_ALLOWANCE_MM } from "./runs";
 
 const tierById = new Map<string, WireTier>(wireTiers.map((t) => [t.id, t]));
 
@@ -60,7 +61,14 @@ export function bandFor(lengthMm: number): LengthBand {
 export function resolveWire(w: Wire): ResolvedWire {
   const g = gaugeFor(w.gaugeClass);
   const tier = tierById.get(classToTier[w.gaugeClass])!;
-  const lengthMm = Math.round(deduceLengthMm(w.route, w.slackMm ?? 0));
+  // A tape-measured path wins over the zone estimate (runs.ts / measurements.ts).
+  // slackMm is NOT added to a measured path: it exists to make up for routing
+  // the zone estimate cannot see (e.g. the 1 m across the boot), and the tape
+  // already followed that route.
+  const measured = measuredWireMm(w);
+  const lengthMm = Math.round(
+    measured !== undefined ? measured + END_ALLOWANCE_MM : deduceLengthMm(w.route, w.slackMm ?? 0),
+  );
   const band = bandFor(lengthMm);
   return {
     ...w,
@@ -72,6 +80,7 @@ export function resolveWire(w: Wire): ResolvedWire {
     recAwg: tier.awg,
     lengthMm,
     lengthBandId: band.id,
+    lengthSource: measured !== undefined ? "measured" : "estimate",
   };
 }
 
