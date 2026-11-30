@@ -8,8 +8,10 @@ import { wires } from "./wires";
 import { diodes } from "./diodes";
 import { connectors, connectorBom } from "./connectors";
 import { complianceNotes } from "./compliance";
-import { ownedParts, bomGaps, terminalByGauge } from "./parts";
+import { ownedParts, bomGaps } from "./parts";
 import type { GaugeClass } from "./types";
+// Cycle-safe: terminations.ts reads index exports only inside functions.
+import { orderLines } from "./terminations";
 import { resolveWire, wireTotalsByGauge, wireTotalsByTier, wiresByBand } from "./derive";
 import { protectionFindings } from "./protection";
 
@@ -494,8 +496,6 @@ export interface BomLine {
 
 export function completeBom(): BomLine[] {
   const L: BomLine[] = [];
-  const spares = (n: number) => String(Math.ceil(n * 1.2));
-  const mp = (pn?: string) => (pn && /^\d/.test(pn) ? `829-${pn.replace(/-L$/, "")}` : "");
 
   // 1 — Power centres + relays
   for (const p of ownedParts.filter((p) => p.category === "distribution" || p.category === "relay"))
@@ -509,19 +509,18 @@ export function completeBom(): BomLine[] {
   const halves = connectorBom.reduce((n, c) => n + c.pairsNeeded * 2, 0);
   L.push({ qty: String(halves), mouserPn: "829-15436200", mfgPn: "15436200", desc: "GT 280 secondary lock / TPA (one per connector half)", category: "connector" });
 
-  // 3 — Terminals by gauge × gender (+spares)
-  for (const t of terminalsByGaugeGender()) {
-    const spec = terminalByGauge.find((s) => s.mm2 === t.mm2);
-    if (!spec || spec.isRing) continue;
-    const pn = t.gender === "male" ? spec.malePn : spec.femalePn;
-    L.push({ qty: spares(t.count), mouserPn: mp(pn), mfgPn: pn ?? "", desc: `280-series terminal ${spec.awg} AWG (${t.mm2} mm²) — ${t.gender.toUpperCase()}${spec.owned ? "" : " — BUY"} (GT 280 for plug ends, Metri-Pack 280 for block/device — see gaps for the GT 280 female + seals)`, category: "terminal" });
+  // 3+4 — Every termination, derived per wire end (terminations.ts, alfa-harness#4).
+  // Replaces the old estimate that counted every non-block end as a "spade".
+  for (const o of orderLines()) {
+    if (!o.buy) continue;
+    L.push({
+      qty: String(o.buy),
+      mouserPn: o.mouserPn,
+      mfgPn: o.mfgPn || (o.search ? `(pick: ${o.search})` : ""),
+      desc: `${o.what} — ${o.band}${o.note ? ` (${o.note})` : ""}`,
+      category: "terminal",
+    });
   }
-
-  // 4 — Seals / spades / rings (totals + spares)
-  const term = terminationTally();
-  L.push({ qty: spares(term.seals), mouserPn: "", mfgPn: "15324982 / -81 / -85", desc: "Metri-Pack 280 single-wire seals — block/device side (the GT 280 plugs use GT 280 seals 15366065/66/67 — see gaps)", category: "terminal" });
-  L.push({ qty: spares(term.spade), mouserPn: "829-170187-2", mfgPn: "170187-2 / 1217084-1", desc: "Faston spade receptacles — device ends (250 + 187 series)", category: "terminal" });
-  L.push({ qty: String(term.ring), mouserPn: "", mfgPn: "assorted", desc: "Ring terminals — battery / ground / B+ studs (6 / 16 / 25 mm²)", category: "terminal" });
 
   // 5 — Fuses
   for (const f of fuseShoppingList()) L.push({ qty: String(f.buy), mouserPn: "", mfgPn: `MINI ${f.ratingA}A`, desc: `MINI/ATM blade fuse ${f.ratingA} A (incl. spares)`, category: "fuse" });

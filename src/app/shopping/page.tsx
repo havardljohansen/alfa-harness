@@ -1,31 +1,18 @@
-import { tierTotals, fuseShoppingList, terminationTally, completeBom, terminalsByGaugeGender, recommendedSpares, wireGroundSplit, gt280TerminalPlan } from "@/data/harness";
-import { ownedParts, bomGaps, terminalByGauge } from "@/data/harness/parts";
+import { tierTotals, fuseShoppingList, completeBom, recommendedSpares, wireGroundSplit } from "@/data/harness";
+import { orderLines } from "@/data/harness/terminations";
+import { ownedParts, bomGaps } from "@/data/harness/parts";
 import { connectorBom } from "@/data/harness/connectors";
 import { externalSuggestions } from "@/data/harness/external-suppliers";
 import { BomCsv } from "@/components/bom-csv";
 
 const mouser = (q: string) => `https://www.mouser.com/c/?q=${encodeURIComponent(q)}`;
 const coreParts = ownedParts.filter((p) => p.category === "distribution" || p.category === "relay");
-const sp = (n: number) => Math.ceil(n * 1.2); // +20% spares
 
 export default function ShoppingPage() {
-  const term = terminationTally();
+  const orders = orderLines();
   const wireSplit = wireGroundSplit();
   const wsGround = wireSplit.reduce((s, r) => s + r.groundM, 0);
   const wsNon = wireSplit.reduce((s, r) => s + r.nonGroundM, 0);
-  const byg = terminalsByGaugeGender();
-  const need = (gauge: number, gender: "male" | "female") =>
-    sp(byg.find((t) => t.mm2 === gauge && t.gender === gender)?.count ?? 0);
-
-  // Per-gauge terminal rows (need incl. spares vs owned).
-  const termRows = terminalByGauge
-    .filter((s) => !s.isRing)
-    .flatMap((s) => (["female", "male"] as const).map((g) => {
-      const want = need(s.mm2, g);
-      const have = (g === "female" ? s.ownedF : s.ownedM) ?? 0;
-      return { label: `${s.awg} AWG (${s.mm2} mm²) ${g.toUpperCase()}`, pn: g === "female" ? s.femalePn : s.malePn, want, have, buy: Math.max(0, want - have) };
-    }));
-
   return (
     <div className="space-y-7">
       <div>
@@ -178,39 +165,6 @@ export default function ShoppingPage() {
         </p>
       </section>
 
-      <section>
-        <h2 className="text-lg font-semibold mb-2">GT 280 plug terminals &amp; seals — exact, by gauge</h2>
-        <p className="text-xs text-muted mb-2 max-w-3xl">
-          The {gt280TerminalPlan().reduce((n, r) => n + r.perSide, 0)} wires crossing the GT 280 bulkheads (per side),
-          by terminal size. You own the <strong>male</strong> terminals; the <strong>female</strong> terminals and
-          <strong> all the seals</strong> are the audit gap. Counts include +20% crimp spares.
-        </p>
-        <div className="overflow-auto border rounded-lg">
-          <table className="wtable">
-            <thead>
-              <tr><th>Size (AWG)</th><th>Wires/side</th><th>Male — own</th><th>Male — BUY</th><th>Female — BUY (PN)</th><th>Seals — BUY (PN)</th></tr>
-            </thead>
-            <tbody>
-              {gt280TerminalPlan().map((r) => (
-                <tr key={r.size}>
-                  <td className="font-mono font-semibold">{r.size}</td>
-                  <td className="font-mono">{r.perSide}</td>
-                  <td className="font-mono">{r.maleOwned}</td>
-                  <td className="font-mono font-semibold" style={{ color: r.maleBuy ? "var(--warn)" : "var(--ok)" }}>{r.maleBuy ? `+${r.maleBuy}` : "✓"}</td>
-                  <td className="font-mono font-semibold" style={{ color: "var(--warn)" }}>+{r.femaleBuy} <span className="text-muted font-normal">{r.femalePn}</span></td>
-                  <td className="font-mono font-semibold" style={{ color: "var(--warn)" }}>+{r.sealBuy} <span className="text-muted font-normal">{r.sealPn}</span></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="text-xs text-muted mt-1.5">
-          Seals = one per wire per half (both sides), so ≈2× the per-side count. The male 22-20 is marginally short
-          (you own 25, need 26 + spares) — top it up too. SW3 (the 3-way switch cluster) is a separate small connector,
-          not GT 280.
-        </p>
-      </section>
-
       {/* Buy now: wire + fuses */}
       <section>
         <h2 className="text-lg font-semibold mb-2">Wire & fuses</h2>
@@ -294,36 +248,48 @@ export default function ShoppingPage() {
         </p>
       </section>
 
-      {/* Terminals — per gauge */}
+      {/* Terminals — derived from every wire end */}
       <section>
-        <h2 className="text-lg font-semibold mb-2">Terminals — per gauge (owned vs buy)</h2>
+        <h2 className="text-lg font-semibold mb-2">Terminals, seals, spades &amp; rings — every wire end</h2>
+        <p className="text-xs text-muted mb-2 max-w-3xl">
+          Derived from the wire schedule (active wires only): each wire end is classified once — ring on a stud,
+          Metri-Pack 280 in an RTMR cavity, GT 280 / GT 150 at a boundary connector, butt splice, or a 4.8 / 6.3 mm
+          faston at the device — and sized by its build gauge. Each bulkhead crossing adds one male + one female and
+          two seals. Need includes +20% crimp spares; Own comes from the parts list. Lines without a part number are
+          yours to pick on Mouser (search link).
+        </p>
         <div className="overflow-auto border rounded-lg">
           <table className="wtable">
             <thead>
-              <tr><th>Terminal</th><th>PN</th><th>Need (est.)</th><th>Own</th><th>Buy</th></tr>
+              <tr><th>Termination</th><th>Wire</th><th>Part</th><th>Need</th><th>Own</th><th>Buy</th><th>Note</th></tr>
             </thead>
             <tbody>
-              {termRows.map((r) => (
-                <tr key={r.label}>
-                  <td className="text-xs">{r.label}</td>
-                  <td className="font-mono text-xs text-muted">{r.pn ?? "—"}</td>
-                  <td className="font-mono">~{r.want}</td>
-                  <td className="font-mono">{r.have}</td>
+              {orders.map((r, i) => (
+                <tr key={i}>
+                  <td className="text-xs">{r.what}</td>
+                  <td className="text-xs text-muted">{r.band}</td>
+                  <td className="font-mono text-xs">
+                    {r.mfgPn ? (
+                      r.mouserPn ? <a href={mouser(r.mouserPn)} target="_blank" rel="noreferrer" className="text-accent underline">{r.mfgPn}</a> : r.mfgPn
+                    ) : r.search ? (
+                      <a href={mouser(r.search)} target="_blank" rel="noreferrer" className="text-accent underline">pick on Mouser</a>
+                    ) : (
+                      <span className="text-muted">—</span>
+                    )}
+                  </td>
+                  <td className="font-mono">{r.needWithSpares}</td>
+                  <td className="font-mono">{r.owned}</td>
                   <td className="font-mono font-semibold" style={{ color: r.buy ? "var(--warn)" : "var(--ok)" }}>{r.buy ? `+${r.buy}` : "✓"}</td>
+                  <td className="text-xs text-muted">{r.note ?? ""}</td>
                 </tr>
               ))}
-              <tr><td className="text-xs">Single-wire seals — Metri-Pack 280 (block/device side)</td><td className="text-muted text-xs">15324982/-81/-85</td><td className="font-mono">~{sp(term.seals)}</td><td className="font-mono">250</td><td className="font-mono font-semibold" style={{ color: "var(--ok)" }}>✓</td></tr>
-              <tr><td className="text-xs">Spade (faston) — device ends</td><td className="text-muted text-xs">170187-2 / 1217084-1</td><td className="font-mono">~{sp(term.spade)}</td><td className="font-mono">65</td><td className="font-mono font-semibold" style={{ color: "var(--warn)" }}>+{Math.max(0, sp(term.spade) - 65)}</td></tr>
-              <tr><td className="text-xs">Ring terminals — studs (6/16/25 mm²)</td><td className="text-muted text-xs">assorted</td><td className="font-mono">~{term.ring}</td><td className="font-mono">0</td><td className="font-mono font-semibold" style={{ color: "var(--warn)" }}>+{term.ring}</td></tr>
             </tbody>
           </table>
         </div>
         <p className="text-xs text-muted mt-1.5">
-          ⚠ <strong>Two terminal systems</strong> (audit): the MALE terminals you own are <strong>GT 280</strong> (for the
-          bulkhead-plug male halves); the FEMALE terminals + seals you own are <strong>Metri-Pack 280</strong> (for the
-          RTMR/PDM rears + device ends). The GT 280 plugs additionally need <strong>GT 280 female terminals</strong>
-          (15304718/19/20) <strong>+ GT 280 seals</strong> (15366065/66/67) — you own <strong>zero</strong> of those; see the
-          gaps below. Need = estimate + 20% spares.
+          Device tab sizes (4.8 vs 6.3 mm) and stud sizes are assumed from the part type — check each lamp holder,
+          switch and stud before ordering (PHYSICAL-TODO). GT 150 connector kits often include terminals and seals:
+          subtract what the kits bring.
         </p>
       </section>
 

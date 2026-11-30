@@ -897,3 +897,9 @@ Add new items here as we discover them. Format: `[ ]` (or `[x]` if done, or
 1. Cranking: volt drop from the starter case to battery − while cranking < 0.3 V. More means a bad strap or a painted joint.
 2. Body bond: resistance from a door pillar bare spot to battery − (master On) < 0.1 Ω after paint. If the gnd-eng stud does NOT bolt to bare body metal, add a real body-bond wire to the model (`body.g → gnd-eng.g`) and remove the static link in `engine.ts` `CASE_GROUNDS`.
 3. Door switches: with the door open, continuity from the switch terminal to body.
+
+## Device tab and stud sizes — confirm before the terminal order (added 2026-11-30, alfa-harness#4)
+
+**Model assumes** (`src/data/harness/terminations.ts`): gauges, senders and tell-tales have 4.8 mm tabs; lamps, switches, horns, motors and the coil have 6.3 mm tabs; ring terminals go on the battery posts, ground blocks, engine block, master switch, distribution block, bussed-RTMR studs and the starter/alternator B+ studs. 30 device tabs take 2–3 wires and get piggyback fastons.
+
+**Confirm:** for each device, check the tab width (4.8 or 6.3 mm) and whether it is a tab at all (bullet connectors are common on 1960s lamp holders). For each stud, note the thread (M5 / M6 / M8 / #10). Fix the classifier rules if a device differs — the shopping page recounts from them.

@@ -1,0 +1,234 @@
+// =============================================================================
+// Every wire END → exactly one termination, sized by the wire's build gauge.
+// -----------------------------------------------------------------------------
+// WHY (alfa-harness#4, 2026-11-30): the old tally in index.ts counted every end
+// that was not a block, relay, battery or ground as a "spade" — including the
+// GT 150 gauge connectors, EM1 and SW3 — and never split spades by wire gauge.
+// The owned 6.3 / 4.8 mm receptacles only take 22–18 AWG (0.5–0.75 mm²), so the
+// 1.5 mm² and 2.5 mm² spade ends had nothing to crimp onto and the shopping
+// page could not show it.
+//
+// Rules (first match wins), per END of each ACTIVE (non-future) wire:
+//   stud    — battery posts, ground blocks/hub, engine block, master switch,
+//             the distribution block, bussed-RTMR BUS / RELAY-BUS studs,
+//             starter B+, alternator B+ and case ground → ring terminal
+//   mp280   — any other cavity on an RTMR, or a relay/flasher mounted in one
+//             → Metri-Pack 280 sealed female + seal
+//   gt280 / gt150 — an end AT a boundary connector component (em1, fc, g-*-c,
+//             sw3, wa) → that family's terminal + seal
+//   splice  — an in-loom junction (jct-park-*, jct-turn-tell) → butt splice
+//   spade48 — gauges, senders, warning lamps (small 4.8 mm tabs)
+//   spade63 — everything else: lamps, switches, horns, motors, coil, relay
+//             bases outside a block, sockets → 6.3 mm faston receptacle
+// Plus, per bulkhead CROSSING (`via`): one male + one female terminal and two
+// seals of the via connector's family.
+//
+// The tab sizes of the 1960s lamp holders, switches and senders are ASSUMED
+// (PHYSICAL-TODO: check each device's tab width before ordering).
+// =============================================================================
+import { resolvedWires, nodesById, BUILD_GAUGE_MM2 } from "./index";
+import { relays } from "./relays";
+import { logicalBulkheads } from "./connectors";
+
+export type TermKind = "ring" | "mp280" | "gt280" | "gt150" | "splice" | "spade48" | "spade63" | "piggy48" | "piggy63";
+
+export const TERM_LABEL: Record<TermKind, string> = {
+  ring: "Ring terminal (stud)",
+  mp280: "Metri-Pack 280 sealed female (RTMR / relay cavity)",
+  gt280: "GT 280 terminal (boundary connector)",
+  gt150: "GT 150 terminal (boundary connector)",
+  splice: "Butt splice (in-loom junction)",
+  spade48: "4.8 mm faston receptacle (gauge / sender / tell-tale tab)",
+  spade63: "6.3 mm faston receptacle (lamp / switch / horn / motor tab)",
+  piggy48: "4.8 mm PIGGYBACK faston (2nd/3rd wire on one tab)",
+  piggy63: "6.3 mm PIGGYBACK faston (2nd/3rd wire on one tab)",
+};
+
+/** AWG band a crimp barrel must cover for a given build gauge. */
+export function awgBand(mm2: number): string {
+  if (mm2 <= 0.5) return "22-20 AWG (0.5 mm²)";
+  if (mm2 <= 0.75) return "18 AWG (0.75 mm²)";
+  if (mm2 <= 1.5) return "16-14 AWG (1.5 mm²)";
+  if (mm2 <= 2.5) return "14-12 AWG (2.5 mm²)";
+  if (mm2 <= 6) return "10 AWG (6 mm²)";
+  return `${mm2} mm²`;
+}
+
+const STUD_COMPONENT_KINDS = new Set(["battery", "ground"]);
+const STUD_COMPONENTS = new Set(["sw-master", "jct-front-pwr"]);
+const STUD_TERMINALS = new Set(["BUS", "RELAY-BUS", "starter.B+", "alternator.B+", "alternator.g", "alternator-155.B+", "alternator-155.g", "starter-155.30"]);
+const SPLICES = new Set(["jct-park-front", "jct-park-rear", "jct-turn-tell"]);
+const SMALL_TAB_KINDS = new Set(["gauge", "sender", "warning-light"]);
+
+const relayHost = new Map(relays.map((r) => [r.id, r.mountedIn]));
+const connectorFamily = new Map(logicalBulkheads.map((c) => [c.id, c.family ?? "gt280"]));
+
+export function classifyEnd(component: string, terminal: string): TermKind {
+  const node = nodesById.get(component);
+  const kind = node?.kind ?? "";
+  if (STUD_COMPONENT_KINDS.has(kind) || STUD_COMPONENTS.has(component)) return "ring";
+  if (STUD_TERMINALS.has(terminal) || STUD_TERMINALS.has(`${component}.${terminal}`)) return "ring";
+  if (kind === "fuse-block") return "mp280";
+  const host = relayHost.get(component) ?? (node as { mountedIn?: string } | undefined)?.mountedIn;
+  if (host && nodesById.get(host)?.kind === "fuse-block") return "mp280";
+  if (kind === "connector") return connectorFamily.get(component) === "gt150" ? "gt150" : "gt280";
+  if (SPLICES.has(component)) return "splice";
+  if (SMALL_TAB_KINDS.has(kind)) return "spade48";
+  return "spade63";
+}
+
+export interface TermLine {
+  kind: TermKind;
+  mm2: number;
+  band: string;
+  /** For connector terminals: "male" / "female" / "either" (end at a connector component — the half you crimp decides). */
+  gender?: "male" | "female" | "either";
+  count: number;
+  seals: number;
+  wireIds: string[];
+}
+
+/** Count of every termination the ACTIVE harness needs, by kind × gauge (× gender for connectors). */
+export function terminationsNeeded(): TermLine[] {
+  const lines = new Map<string, TermLine>();
+  const add = (kind: TermKind, mm2: number, wireId: string, gender?: TermLine["gender"], n = 1) => {
+    const key = `${kind}|${mm2}|${gender ?? ""}`;
+    const l = lines.get(key) ?? { kind, mm2, band: awgBand(mm2), gender, count: 0, seals: 0, wireIds: [] };
+    l.count += n;
+    if (kind === "mp280" || kind === "gt280" || kind === "gt150") l.seals += n;
+    if (!l.wireIds.includes(wireId)) l.wireIds.push(wireId);
+    lines.set(key, l);
+  };
+  // Device tabs that take more than one wire: the thickest wire gets the
+  // receptacle, every other wire on that tab a PIGGYBACK faston.
+  const tabs = new Map<string, Array<{ wireId: string; mm2: number; kind: TermKind }>>();
+  for (const w of resolvedWires) {
+    if (w.future) continue;
+    const mm2 = BUILD_GAUGE_MM2[w.gaugeClass];
+    for (const end of [w.from, w.to]) {
+      const k = classifyEnd(end.component, end.terminal);
+      if (k === "spade48" || k === "spade63") {
+        const key = `${end.component}.${end.terminal}`;
+        tabs.set(key, [...(tabs.get(key) ?? []), { wireId: w.id, mm2, kind: k }]);
+        continue;
+      }
+      add(k, mm2, w.id, k === "gt280" || k === "gt150" ? "either" : undefined);
+    }
+    for (const v of w.via ?? []) {
+      const fam = connectorFamily.get(v) === "gt150" ? "gt150" : "gt280";
+      add(fam, mm2, w.id, "male");
+      add(fam, mm2, w.id, "female");
+    }
+  }
+  for (const ends of tabs.values()) {
+    ends.sort((a, b) => b.mm2 - a.mm2);
+    ends.forEach((e, i) => add(i === 0 ? e.kind : e.kind === "spade48" ? "piggy48" : "piggy63", e.mm2, e.wireId));
+  }
+  const order: TermKind[] = ["spade63", "piggy63", "spade48", "piggy48", "ring", "mp280", "gt280", "gt150", "splice"];
+  return [...lines.values()].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || a.mm2 - b.mm2 || (a.gender ?? "").localeCompare(b.gender ?? ""));
+}
+
+// =============================================================================
+// Order list — need (+20 % crimp spares) vs owned → buy, per part number.
+// =============================================================================
+import { ownedParts } from "./parts";
+
+export interface OrderLine {
+  what: string;
+  band: string;
+  /** Manufacturer PN when one is chosen; empty = pick on Mouser (see `search`). */
+  mfgPn: string;
+  mouserPn: string;
+  need: number;
+  needWithSpares: number;
+  owned: number;
+  buy: number;
+  /** Mouser search text when no PN is chosen yet. */
+  search?: string;
+  note?: string;
+}
+
+const SPARES = 1.2;
+const ownedQty = (pn: string) => ownedParts.find((p) => p.mfgPn === pn)?.qtyOwned ?? 0;
+const TE_PNS = new Set(["42238-2", "1217149-1", "42806-2", "62253-2", "62228-1"]);
+const mouserOf = (pn: string) =>
+  ownedParts.find((p) => p.mfgPn === pn)?.mouserPn ?? (TE_PNS.has(pn) ? `571-${pn}` : /^\d/.test(pn) ? `829-${pn.replace(/-L$/, "")}` : "");
+
+/** Part per (termination, gauge, gender). Gauges map onto crimp-barrel bands. */
+function partFor(kind: TermKind, mm2: number, gender?: "male" | "female"): { pn: string; search?: string; note?: string } {
+  const thin = mm2 <= 0.5;
+  const mid = mm2 > 0.5 && mm2 <= 1.5;
+  switch (kind) {
+    case "mp280":
+      if (mm2 <= 0.5) return { pn: "12110843-L" };
+      if (mm2 <= 0.75) return { pn: "12110847-L" };
+      if (mm2 <= 1.5) return { pn: "12129409-L" };
+      if (mm2 <= 2.5) return { pn: "12110845-L" };
+      return { pn: "", note: "6 mm² does not fit an MP-280 cavity — audit S3 (rly-ignmain), see PHYSICAL-TODO" };
+    case "gt280":
+      if (gender === "male")
+        return thin
+          ? { pn: "15304730-L", note: "parts.ts desc of 15304730-L says 14-12 AWG, the GT 280 plan uses it for 22-20 — check the Aptiv drawing before crimping" }
+          : { pn: mid ? "15304731-L" : "15304724-L" };
+      return { pn: thin ? "15304718-L" : mid ? "15304719-L" : "15304720-L" };
+    case "gt150":
+      if (mm2 > 1.5) return { pn: "", note: "GT 150 tops out at 18-16 AWG" };
+      if (gender === "male") return { pn: thin ? "15326268" : "15326269" };
+      return { pn: thin ? "15326266" : "15326267" };
+    // PNs below for the thicker fastons and the piggybacks come from the
+    // parts.ts `spade-ring-terminal-family` entry (verified on Mouser 2026-07-28).
+    case "spade63":
+      if (mm2 <= 0.75) return { pn: "170187-2" };
+      if (mm2 <= 1.5) return { pn: "42238-2" };
+      return { pn: "", search: "faston receptacle 6.35 mm non-insulated 14-12 AWG", note: "2.5 mm² (~13 AWG) sits between 42238-2 (18-14) and 62011-2 (12-10) — pick a barrel that covers 2.5 mm²" };
+    case "spade48":
+      if (mm2 <= 0.75) return { pn: "1217084-1" };
+      return { pn: "1217149-1" };
+    case "piggy63":
+      if (mm2 <= 0.75) return { pn: "", search: "piggyback faston 6.35 mm 22-18 AWG", note: "no 22-18 AWG 6.3 mm piggyback on Mouser (parts.ts) — use 42806-2 with the strip folded double, or join the thin wires into one receptacle" };
+      if (mm2 <= 1.5) return { pn: "42806-2" };
+      return { pn: "62253-2", note: "14-10 AWG barrel — check 2.5 mm² crimps tight" };
+    case "piggy48":
+      return { pn: "62228-1", note: "20-16 AWG; thin 0.51 mm rear tab — mate with a receptacle that accepts it" };
+    case "ring":
+      return { pn: "", search: `ring terminal non-insulated ${awgBand(mm2).split(" ")[0]} AWG`, note: "stud size per device — check each stud (M5/M6/M8) before ordering" };
+    case "splice":
+      return { pn: "", search: `butt splice non-insulated ${awgBand(mm2).split(" ")[0]} AWG`, note: "under adhesive heat-shrink" };
+  }
+}
+
+export function orderLines(): OrderLine[] {
+  const acc = new Map<string, OrderLine>();
+  const push = (what: string, band: string, p: { pn: string; search?: string; note?: string }, n: number) => {
+    const key = p.pn || `${what}|${band}`;
+    const l = acc.get(key) ?? { what, band, mfgPn: p.pn, mouserPn: p.pn ? mouserOf(p.pn) : "", need: 0, needWithSpares: 0, owned: p.pn ? ownedQty(p.pn) : 0, buy: 0, search: p.search, note: p.note };
+    l.need += n;
+    if (band && !l.band.split(" + ").includes(band)) l.band = l.band ? `${l.band} + ${band}` : band;
+    acc.set(key, l);
+  };
+  let mpSeals = 0;
+  const gtSeals = new Map<string, number>();
+  for (const t of terminationsNeeded()) {
+    const genders: Array<["male" | "female" | undefined, number]> =
+      t.gender === "either" ? [["male", Math.ceil(t.count / 2)], ["female", Math.floor(t.count / 2)]] : [[t.gender as "male" | "female" | undefined, t.count]];
+    for (const [g, n] of genders) {
+      if (!n) continue;
+      const label = `${TERM_LABEL[t.kind]}${g ? ` — ${g.toUpperCase()}` : ""}`;
+      push(label, t.band, partFor(t.kind, t.mm2, g), n);
+    }
+    if (t.kind === "mp280") mpSeals += t.seals;
+    if (t.kind === "gt280" || t.kind === "gt150") {
+      const pn = t.kind === "gt150" ? "15366022" : t.mm2 <= 0.5 ? "15366065" : t.mm2 <= 1.5 ? "15366066" : "15366067";
+      gtSeals.set(pn, (gtSeals.get(pn) ?? 0) + t.seals);
+    }
+  }
+  for (const [pn, n] of gtSeals) push(pn === "15366022" ? "GT 150 cable seal" : "GT 280 cable seal", "", { pn, note: pn === "15366022" ? "GREEN 1.40–1.90 mm OD — confirm vs your wire OD" : undefined }, n);
+  const mpOwned = ["15324982", "15324981", "15324985"].reduce((s, pn) => s + ownedQty(pn), 0);
+  const mp = { what: "Metri-Pack 280 cable seal (block cavities)", band: "sized by measured wire OD", mfgPn: "15324983 / 82 / 80 / 81", mouserPn: "", need: mpSeals, needWithSpares: 0, owned: mpOwned, buy: 0, note: "pick each size from the Prolec OD table (PHYSICAL-TODO, front RTMR section); owned total is across sizes" };
+  const lines = [...acc.values(), mp];
+  for (const l of lines) {
+    l.needWithSpares = Math.ceil(l.need * SPARES);
+    l.buy = Math.max(0, l.needWithSpares - l.owned);
+  }
+  return lines;
+}

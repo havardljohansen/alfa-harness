@@ -1581,3 +1581,28 @@ describe("measure checklist", () => {
     expect(Object.keys(measurements).filter((k) => !runByKey.has(k))).toEqual([]);
   });
 });
+
+describe("terminations: every wire end counted once, right family, right barrel", () => {
+  // alfa-harness#4: the old tally called every non-block end a "spade", put the
+  // GT 150 BH2 crossings under GT 280, and never split spades by wire gauge.
+  it("totals = 2 ends per active wire + 2 terminals per bulkhead crossing", async () => {
+    const { terminationsNeeded } = await import("./terminations");
+    const active = wires.filter((w) => !w.future);
+    const expected = active.reduce((n, w) => n + 2 + 2 * (w.via?.length ?? 0), 0);
+    expect(terminationsNeeded().reduce((n, l) => n + l.count, 0)).toBe(expected);
+  });
+
+  it("BH2 crossings count as GT 150, not GT 280", async () => {
+    const { terminationsNeeded } = await import("./terminations");
+    const bh2 = wires.filter((w) => !w.future && w.via?.includes("bh2")).length;
+    const gt150Crossed = terminationsNeeded().filter((l) => l.kind === "gt150" && l.gender === "male").reduce((n, l) => n + l.count, 0);
+    expect(bh2).toBeGreaterThan(0);
+    expect(gt150Crossed).toBeGreaterThanOrEqual(bh2);
+  });
+
+  it("no spade on a 1.5 / 2.5 mm² wire is matched to the owned 22-18 AWG receptacle", async () => {
+    const { orderLines } = await import("./terminations");
+    const bad = orderLines().filter((o) => (o.mfgPn === "170187-2" || o.mfgPn === "1217084-1") && /1\.5 mm²|2\.5 mm²/.test(o.band));
+    expect(bad).toEqual([]);
+  });
+});
