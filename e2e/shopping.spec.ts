@@ -15,3 +15,13 @@ test.describe("shopping spreadsheet — phone width", () => {
     expect(widths[1]).toBeGreaterThan(100);
   });
 });
+
+test("the Power centres & relays table lists what the build needs, not the removed PDM", async ({ page }) => {
+  await page.goto("/shopping");
+  const section = page.locator("section", { has: page.getByRole("heading", { name: "Power centres & relays" }) });
+  const table = section.locator("table");
+  await expect(table.locator("tbody tr").first()).toBeVisible();
+  await expect(table).not.toContainText("HWB18");
+  const spst = table.locator("tr", { hasText: "301-1A-C-R1-U03-12VDC" });
+  await expect(spst.locator("td").nth(1)).toHaveText("9");
+});
