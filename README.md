@@ -41,9 +41,10 @@ pure propagation engine:
 npm test
 ```
 
-23 behaviour specs — key-gated headlights, key-off position lamps & hazards, relay-driven
-turns with diode isolation, wiper speeds + self-park, fuel-pump safety cut-off, and
-fuse-vs-wire ampacity. See [`src/data/harness/scenarios.ts`](src/data/harness/scenarios.ts).
+About 110 behaviour specs (scenarios) — key-gated headlights, key-off position lamps &
+hazards, relay-driven turns with diode isolation, wiper speeds + self-park, ground returns
+and dead shorts, broken-wire and blown-fuse faults — plus a fuse-vs-wire protection audit
+and wrong-wiring checks. See [`src/data/harness/scenarios.ts`](src/data/harness/scenarios.ts).
 
 ## Harness diagram + BOM (WireViz)
 

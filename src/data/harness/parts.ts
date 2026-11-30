@@ -64,7 +64,7 @@ export const ownedParts: PartItem[] = [
     unitPrice: 38.98, // NOK incl. VAT
     currency: "NOK",
     order: "87705868 + 280336112",
-    role: "On/off load relays — 7 assigned, 7 owned → ZERO to buy: rly-low, rly-high, rly-horn, rly-fan, rly-ignmain, rly-washer (washer-adapter sub-build), rly-fog (front fog). 2026-07-27 net-neutral swap: rly-fog was added with the PDM→RTMR change AND the redundant rly-fuel was deleted the same day, so the fog relay reuses the freed SPST — no extra purchase.",
+    role: "On/off load relays — 9 assigned, 7 owned → BUY 2 (rly-low-gate + rly-brake, audit 2026-11-30, see bomGaps relays-audit-2026-11-30). Owned: rly-low, rly-high, rly-horn, rly-fan, rly-ignmain, rly-washer (washer-adapter sub-build), rly-fog (front fog). 2026-07-27 net-neutral swap: rly-fog was added with the PDM→RTMR change AND the redundant rly-fuel was deleted the same day, so the fog relay reuses the freed SPST — no extra purchase.",
   },
 
   // --- Inter-harness connectors (Metri-Pack 280 GT, sealed) -------------------
@@ -409,7 +409,7 @@ export const ownedParts: PartItem[] = [
     unitPrice: 1.23,
     currency: "NOK",
     order: "280336112",
-    role: "Signal-OR isolation diodes: hazard→turn (d-haz-L/R), turn tell-tale (d-tell-L/R) — 4 in use + spares. (The fan-gate diode-OR d-fan-hi-or/d-fan-lo-or was removed 2026-07-27 (F1) as redundant — those 2 are now spare.)",
+    role: "Signal-OR isolation diodes: hazard→turn (d-haz-L/R), turn tell-tale (d-tell-L/R), turn-stalk feed block (d-turn-feed) and foot-pump wiper trigger block (d-foot-wiper), both added by the 2026-11-30 audit — 6 in use + spares. (The fan-gate diode-OR d-fan-hi-or/d-fan-lo-or was removed 2026-07-27 (F1) as redundant — those 2 are now spare.)",
   },
   {
     mfgPn: "1N5822",
@@ -428,6 +428,15 @@ export const ownedParts: PartItem[] = [
 // Gaps — what the harness needs that the two orders do NOT cover.
 // ---------------------------------------------------------------------------
 export const bomGaps: BomGap[] = [
+  {
+    id: "relays-audit-2026-11-30",
+    item: "2× Song Chuan SPST micro-280 relay (same as the 7 owned)",
+    qty: "2",
+    category: "relay",
+    reason:
+      "Audit 2026-11-30 added rly-low-gate (front RTMR cavity 5 — lets the low-beam common leave the ignition bus, unloading rly-ignmain by ~10 A) and rly-brake (rtmr-const last cavity — the brake switch stops carrying lamp current). Both are modelled as future: true until bought; drop the flag on arrival and bump qtyOwned to 9.",
+    suggestion: "893-3011ACR1U0312VDC × 2 (× 3 if you also want the field spare from recommended-spares).",
+  },
   {
     id: "recommended-spares",
     item: "Field-replacement spares — 1× of each relay type + 1× spare pair of each GT 280 housing size + 1× of each smaller TPA",
@@ -464,7 +473,7 @@ export const bomGaps: BomGap[] = [
     qty: "1 kit (40 pieces, assorted ratings)",
     category: "fuse",
     reason:
-      "The three RTMRs ship empty — without fuses no circuit can come up. Design uses 9 × 10 A, 5 × 5 A, 5 × 7.5 A, 3 × 15 A (incl. fog), 1 × 20 A (~23 fuses installed). Buying the Littelfuse 'Super Value Pack' 40-piece kit covers every rating used plus a healthy spare of each — one line item, break-even with individual buys, more spares for the glovebox.",
+      "The three RTMRs ship empty — without fuses no circuit can come up. Design uses 7 × 5 A, 5 × 7.5 A, 6 × 10 A, 4 × 15 A, 2 × 20 A (24 fuses installed — recounted from fuses.ts 2026-11-30, incl. f-front-7 horn coil). Buying the Littelfuse 'Super Value Pack' 40-piece kit covers every rating used plus a healthy spare of each — one line item, break-even with individual buys, more spares for the glovebox.",
     suggestion:
       "Mouser 576-00940462Z (Littelfuse 00940462Z 'MINI Super Value Pack' — 40 fuses assorted across 5/7.5/10/15/20/25/30 A ratings, ~$25-30). One kit covers the whole car + spares; no per-rating ordering needed. (Per-rating individual buys are an alternative if the kit's mix doesn't match well, but the design ratings overlap nicely with the kit assortment.)",
   },
@@ -493,7 +502,7 @@ export const bomGaps: BomGap[] = [
   },
   {
     id: "front-pwr-distribution-block",
-    item: "Distribution block for the front-clip constant feed (jct-front-pwr) — 1 in / 4 out",
+    item: "Distribution block for the front-clip constant feed (jct-front-pwr) — 1 in / 5 out (5th leg rly-low.30 added 2026-11-30)",
     qty: "1 (OWNED — from Håvard's existing stock, confirmed 2026-07-29)",
     category: "distribution",
     reason: "The non-bussed front RTMR (15305-4-0-4) has no input stud and no bussing at all — it is a grid of terminals. The 40 A MIDI feed therefore has to reach four separate cavities (rly-high.30, rly-fog.30, rly-horn.30, rly-horn.86), a 1→4 fanout. FUSE-RELAY-LAYOUT.md's own rule puts 1:4+ past the point where a sealed butt-splice is appropriate, so this uses a distribution block instead. Nothing to buy — noted here so the BOM stops implying the feed just lands on a stud that does not exist.",
@@ -652,13 +661,13 @@ export const bomGaps: BomGap[] = [
   {
     id: "rtmr-front-population",
     item: "Front-RTMR (15305-4-0-4) population + cable seals + mounting hardware",
-    qty: "MP-280 cable seals (~15-20) + cavity plugs + mounting screws (terminals covered by existing stock)",
+    qty: "30 MP-280 cable seals (sized by measured cable OD) + ~40 cavity plugs 12010300 (20 for this block) + mounting screws",
     category: "consumable",
     reason: "The non-bussed 15305-4-0-4 is OWNED (no purchase for the block). Its rear cavities take standard Metri-Pack 280 tangless sealed terminals — already covered by the owned terminalByGauge stock (22-20 F 12110843-L, 18-16 F 12110847-L, 16-14 F 12129409-L, 14-12 F 12110845-L), so NO new terminals needed. But two consumables ARE new demand: (1) the per-wire CABLE SEALS — in Metri-Pack 280 the silicone cable seal is a SEPARATE part from the terminal (one per wire entering a cavity, or that cavity isn't IP66), and the front RTMR is NEW MP-280 seal demand — the Littelfuse PDM it replaced used a different terminal system and drew ZERO of these seals, so the owned 15324980/81/83 stock (order 280336112, sized for the GT-280 bulkheads) must be TOPPED UP for this block's ~15 populated cavities; and (2) sealing plugs for the unused cavities. IP66 only holds if every USED cavity has a cable seal AND every UNUSED cavity is plugged — this block has 4 spare fuse ways + 1 spare relay cavity to plug (after the horn relay moved in 2026-07-29), plus the constant-feed Y-splice pigtails.",
     suggestion:
       "Verified (2026-07-27 Bussmann sourcing check):\n" +
-      "  • MP-280 CABLE SEALS (separate from terminals — one per populated cavity, ~15 wires into this block): top up the owned stock with ~8× 15324983 (829-15324983, TAN 14-12 AWG — the beam/fog/horn OUTPUT wires) + ~8× 15324980 (829-15324980, ORANGE 22-20 AWG — the coil-trigger + signal wires) + margin. Match the seal colour to each wire's gauge; a cavity with a terminal but NO cable seal is not IP66.\n" +
-      "  • Cavity sealing plugs — Aptiv/Delphi 12010300 (MP-280 sealed cavity plug): plug ALL unused rear cavities (4 spare fuse ways + 1 spare relay cavity min.) or the block is NOT IP66.\n" +
+      "  • MP-280 CABLE SEALS (separate from terminals — one per populated cavity, 28 wires into this block: 16× 2.5 mm² + 12× 0.5 mm²). CORRECTED 2026-11-30 (audit): seals go by CABLE OUTER DIAMETER, not AWG — Prolec 9004 p.4: 15324983 dark red 1.29–1.70 mm, 15324982 green 2.03–2.85 mm, 15324980 grey 2.81–3.49 mm, 15324981 blue 3.45–4.30 mm. The old text here had 15324983/15324980 swapped. Measure the real wire OD with calipers first: 2.5 mm² is likely grey 15324980 (or blue 15324981, 50 owned, if the insulation is thick); 0.5 mm² is dark red 15324983 only if OD ≤ 1.70 mm. Owned: 100× 15324982 green, 50× 15324981 blue, 100× 15324985 (range unknown — identify before use). Match the seal colour to each wire's gauge; a cavity with a terminal but NO cable seal is not IP66.\n" +
+      "  • Cavity sealing plugs — Aptiv/Delphi 12010300 (MP-280 sealed cavity plug): plug ALL unused rear cavities or the block is NOT IP66. CORRECTED 2026-11-30: the rear is 50 cavities, 30 populated → 20 plugs for THIS block (10 spare-fuse + 5 relay 87a + 5 open relay holes; f-front-7 took 2 cavities for the horn coil fuse), plus whatever the two bussed blocks leave empty. Order ~40. None owned.\n" +
       "  • MOUNT TERMINALS-DOWN — the deep relay cover has NO Gore vent, so orient it so condensation drains and doesn't pool on the terminals.\n" +
       "  • Mounting screws: #10-32 ENGLISH inserts (this 15305 base) — NOT the metric M5 used on the two 15306-2-2-4 blocks. Don't grab an M5 for it.\n" +
       "  • Relays: MICRO-280 only (5 fit). Do NOT fit mini-280 — the block caps at 3 of those. The Song Chuan 301s are micro-280, so they're correct.\n" +

@@ -22,8 +22,8 @@ requires no chassis-loom modification, only a fuse-blade swap.
 │  (stays with the car)        │ 12-way  │  (goes with the engine)       │
 │                              │ sealed  │                               │
 │  rtmr-ign.f-ign-1 ──────────►┤  ◄══════╪◄── coil.15 (or K6+ power)     │
-│  gnd-eng       ◄─────────────┤  ◄══════╪◄── coil GND (or K6+ GND)      │
-│  g-tach.sig    ◄─────────────┤  ◄══════╪◄── coil.1 (or K6+ tach out)   │
+│  gnd-eng       ◄─────────────┤  ◄══════╪◄── (capped) / K6+ ECU GND     │
+│  (pin 3: spare)              ┤  ◄══════╪    (tach is cable-driven)     │
 │  g-temp.s      ◄─────────────┤  ◄══════╪◄── snd-temp.s (today or new)  │
 │  g-oil.s       ◄─────────────┤  ◄══════╪◄── snd-oil.s (today or new)   │
 │  wl-oil.s      ◄─────────────┤  ◄══════╪◄── sw-oillight.s (today/new)  │
@@ -121,8 +121,8 @@ both engines.
 | Pin | Signal (purpose) | Today (Nord) | Future (155 TS + K6+) | Gauge |
 |----:|---|---|---|---|
 | 1 | Ignition +12V supply | → coil terminal 15 | → ECU + amps + coil power | **high** (2.5 mm²) |
-| 2 | Engine ground | ← coil chassis bond | ← **ECU clean ground ONLY** (amps + coils ground locally to the block — see §4 note) | **high** (2.5 mm²) |
-| 3 | Tach signal | ← coil terminal 1 | ← K6+ tach output | signal |
+| 2 | Engine ground | chassis side wired to gnd-eng; Nord leaves the engine side capped (coil case-grounds) | ← **ECU clean ground ONLY** (amps + coils ground locally to the block — see §4 note) | **high** (2.5 mm²) |
+| 3 | *sealed spare* (was tach signal) | — tach is mechanical (cable from the cam/dist) | — mechanical too (gear adapter) | — |
 | 4 | Coolant temp signal | ← Nord temp sender | ← 155 TS temp sender | signal |
 | 5 | *sealed spare* | — (Nord temp sender case-grounds via block thread) | — (155 TS CTS-gnd bonded internally to ECU gnd at pin 2) | — |
 | 6 | Oil pressure (gauge) | ← Nord oil sender | ← 155 TS oil sender | signal |
@@ -137,9 +137,12 @@ both engines.
 
 Pin 1 carries ~0.5 A today (Nord coil) but ~15 A peak at swap day (K6+ +
 amps + coils). The wire is sized for the FUTURE worst case (**high gauge,
-2.5 mm² / 14 AWG**) so it never needs to change. The fuse can stay at 10 A
-today and bump to 20 A at swap day — the wire's 25 A ampacity comfortably
-protects against either.
+2.5 mm² / 14 AWG** in the model) so it never needs to change. The fuse can stay at 10 A
+today and bump to 20 A at swap day. **Build the chassis-side wire in 4 mm²**
+(design review M1, see the `w-em1-pwr-chassis` note): the model's `high` class
+is 2.5 mm² / 20 A, which would put the swap-day 20 A blade AT ampacity; 4 mm²
+(~30 A) clears it with margin. *(Corrected 2026-11-30 audit: this section
+used to claim a 25 A ampacity for the 2.5 mm² wire.)*
 
 Pin 2 is the engine-management ground return — same logic, sized **high
 gauge** to handle the same 15 A peak.
@@ -147,7 +150,7 @@ gauge** to handle the same 15 A peak.
 Pin 9 (starter solenoid trigger) is `high` gauge already in our model
 because of starter solenoid pull-in current (~10 A) — no change.
 
-The other pins (3-8, 10-12) are signal-level and stay `signal` gauge.
+The other active pins (4, 6-8, 10-11) are signal-level and stay `signal` gauge; 3, 5 and 12 are sealed spares.
 
 ### ECU fan control + grounding (design review 2026-07-27)
 
@@ -221,7 +224,7 @@ These are 2-3 ring nuts to crack at engine swap, separate from EM1.
 | **Total** | **~5** | **~15** |
 
 Current fuse f-ign-1 is 10 A; swap day = bump to 20 A blade in the same RTMR
-slot. No wire change required since EM1 pin 1 is already `high` gauge.
+slot. No wire change required **if the chassis-side pin-1 wire was built in 4 mm²** as the wire note says (2.5 mm² would sit at ampacity under a 20 A blade).
 
 This budget covers only what crosses EM1 pin 1. A **radiator cooling fan**
 (~15–20 A, see §4 H3) is NOT in this total and NOT on EM1 — and per the

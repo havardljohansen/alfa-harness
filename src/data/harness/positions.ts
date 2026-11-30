@@ -167,6 +167,16 @@ export const componentPositions: Record<string, { x: number; y: number }> = {
   "plate-r":   { x:  180, y: 4060 }, // licence plate lamp, RH
   "reverse":   { x:    0, y: 4055 }, // reverse light, centre-rear
 
+  // ----- Placed 2026-11-30 for the run-length checklist (ESTIMATES) -------
+  // These had wires but no position. Rough placements — the in-car tape
+  // session (MEASURE-CHECKLIST.md) is what confirms the runs that matter.
+  "jct-front-pwr": { x: -320, y: 590 },  // distribution block next to rtmr-front
+  "ign-switch":    { x: -420, y: 2070 }, // column / dash, LH of the wheel
+  "fog-l":         { x: -450, y: 120 },  // under-bumper fog lamp, driver side
+  "fog-r":         { x:  450, y: 120 },
+  "engine-block":  { x:    0, y: 1250 }, // strap lug on the block (strap runs to gnd-eng)
+  "rly-fa":        { x:   20, y: 1830 }, // inside the fan adapter at the heater box
+
   // flasher lives inside rtmr-const (not separately positioned)
   // o2-sensor (future) under car at the manifold, would be (50, 2000)
 };

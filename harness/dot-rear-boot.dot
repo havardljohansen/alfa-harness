@@ -14,7 +14,7 @@ digraph "rear-boot" {
   "fuel-pump" [label="Electric fuel pump", fillcolor="#161d28"];
   { rank=min; "bh3"; }
   { rank=max; "tail-rl"; "tail-rr"; "plate"; "plate-r"; "turn-rl"; "turn-rr"; "reverse"; "snd-fuel"; "fuel-pump"; }
-  "bh3" -> "tail-rl" [xlabel="POS.REAR.L", color="#8bd17c", fontcolor="#8bd17c"];
+  "bh3" -> "tail-rl" [xlabel="POS.REAR.L2", color="#8bd17c", fontcolor="#8bd17c"];
   "tail-rl" -> "tail-rr" [xlabel="POS.REAR.R", color="#8bd17c", fontcolor="#8bd17c"];
   "tail-rl" -> "plate" [xlabel="PLATE.L", color="#8bd17c", fontcolor="#8bd17c"];
   "tail-rr" -> "plate-r" [xlabel="PLATE.R", color="#8bd17c", fontcolor="#8bd17c"];
@@ -23,6 +23,8 @@ digraph "rear-boot" {
   "bh3" -> "tail-rl" [xlabel="BRK.OUT.L", color="#56b4e9", fontcolor="#56b4e9"];
   "tail-rl" -> "tail-rr" [xlabel="BRK.JMP", color="#56b4e9", fontcolor="#56b4e9"];
   "bh3" -> "reverse" [xlabel="REV.OUT", color="#56b4e9", fontcolor="#56b4e9"];
-  "snd-fuel" -> "bh3" [xlabel="FUEL.SIG", color="#b07cd1", fontcolor="#b07cd1"];
-  "bh3" -> "fuel-pump" [xlabel="FUEL.OUT", color="#e87c7c", fontcolor="#e87c7c"];
+  "bh3" -> "snd-fuel" [xlabel="FUEL.LOOP.OUT", color="#b07cd1", fontcolor="#b07cd1"];
+  "snd-fuel" -> "bh3" [xlabel="FUEL.LOOP.BACK", color="#b07cd1", fontcolor="#b07cd1"];
+  "snd-fuel" -> "bh3" [xlabel="LOW.FUEL.SIG", color="#b07cd1", fontcolor="#b07cd1"];
+  "bh3" -> "fuel-pump" [xlabel="FUEL.FEED", color="#e87c7c", fontcolor="#e87c7c"];
 }

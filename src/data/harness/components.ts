@@ -46,6 +46,31 @@ const power: DeviceComponent[] = [
     terminals: [t("g", "Rear ground block (boot)", "31")],
     note: "Collects the rear module grounds (tails, plates, fuel pump). One thick trunk (GND.REAR) runs the length of the car straight back to the battery hub — not daisy-chained through the dash.",
   },
+  {
+    id: "engine-block",
+    name: "Engine block (Nord) — case-ground node",
+    kind: "ground",
+    zone: "engine-rear",
+    terminals: [t("g", "Block metal: starter, alternator, coil and sender case grounds", "31")],
+    note: "Audit 2026-11-30 (S7). The block is the return path for the starter (cranking current), the alternator case and the senders, which have no ground wire of their own. It reaches the hub ONLY through the engine strap (w-eng-strap) — before this node existed the cranking return lived in prose and a broken strap could not be tested. Detaches with the engine.",
+  },
+  {
+    id: "engine-block-155",
+    name: "Engine block (155 TS) — case-ground node",
+    kind: "ground",
+    zone: "engine-rear",
+    future: true,
+    terminals: [t("g", "Block metal: 155 starter, alternator, amp and coil-pack case grounds", "31")],
+    note: "FUTURE — the 155 TS block. Same role as engine-block; bonds to the hub through w-eng-strap-155.",
+  },
+  {
+    id: "body",
+    name: "Body shell — case-ground node",
+    kind: "ground",
+    zone: "cabin",
+    terminals: [t("g", "Body metal (door pillars, panels)", "31")],
+    note: "Audit 2026-11-30 (S7). Parts that ground through their mounting to the body steel (the door pin switches) land here. The body is bonded to the hub where the gnd-eng stud bolts through the inner wing — a bolted joint, not a wire, so it is a static link in engine.ts and cannot be 'broken' in a scenario. The battery−→hub path (w-bat-gnd / sw-master / w-master-gnd) still sits upstream, so master Off floats the body too. PHYSICAL-TODO: hub-to-body resistance after paint.",
+  },
   // =========================================================================
   // K6+ kit components (engine-155ts module — FUTURE swap). All marked future
   // so they don't affect today's Nord-engine propagation. Live behind the
@@ -216,6 +241,7 @@ const power: DeviceComponent[] = [
     terminals: [
       t("30", "Battery + (heavy stud, NOT via EM1)", "30"),
       t("50", "Solenoid trigger from EM1 pin 9", "50"),
+      t("31", "Case ground — cranking return through the 155 block (no wire)", "31"),
     ],
     note: "FUTURE — bolts to the 155 TS engine. Same chassis interface as the Nord starter (50 trigger from EM1 pin 9, 30 direct to battery).",
   },
@@ -288,7 +314,7 @@ const power: DeviceComponent[] = [
     zone: "engine-rear",
     /** SOLENOID pull-in only — the cranking current (~150 A) is on the battery-direct B+ cable, which is not part of any fused path */
     loadA: 15,
-    terminals: [t("B+", "Heavy battery feed", "30"), t("50", "Solenoid trigger (crank)", "50")],
+    terminals: [t("B+", "Heavy battery feed", "30"), t("50", "Solenoid trigger (crank)", "50"), t("31", "Case ground — cranking return through the engine block (no wire)", "31")],
   },
   {
     id: "coil",
@@ -1163,12 +1189,13 @@ const junctions: DeviceComponent[] = [
     zone: "engine-front",
     terminals: [
       t("in", "From battery + via the 40 A MIDI (w-front-main, 6 mm\u00b2)", "30"),
+      t("out-low", "To rly-low.30 — low-beam relay common (moved off the ignition bus 2026-11-30)", "30"),
       t("out-high", "To rly-high.30 — high-beam relay common", "30"),
       t("out-fog", "To rly-fog.30 — fog relay common", "30"),
       t("out-horn", "To rly-horn.30 — horn relay common", "30"),
-      t("out-horn-coil", "To rly-horn.86 — horn relay coil +12V (low-side switched)", "86"),
+      t("out-horn-coil", "To f-front-7 input blade → (5 A) → rly-horn.86 — horn relay coil +12V (low-side switched)", "86"),
     ],
-    note: "The non-bussed 15305-4-0-4 has NO input stud and no bussing of any kind \u2014 it is a grid of terminals. The 40 A MIDI feed therefore has to fan out to four separate cavities (three relay commons + the horn coil), which is 1\u21924. Per this project's own rule in FUSE-RELAY-LAYOUT.md (1:2 fine inline, 1:3 borderline, 1:4+ \u2192 distribution post) that is past the point where a sealed butt-splice is appropriate, so it uses one of the DISTRIBUTION BLOCKS ALREADY OWNED (Håvard, 2026-07-29) rather than a Y-splice. Mounts next to the front RTMR in the LH fender cluster. Added 2026-07-29 when these connections stopped being modelled as invisible static edges. NB rly-low.30 is NOT fed from here \u2014 it takes f-ign-6 externally (w-hl-lo-com), which is the asymmetry that makes low beams die with the key while high beam stays key-independent.",
+    note: "The non-bussed 15305-4-0-4 has NO input stud and no bussing of any kind \u2014 it is a grid of terminals. The 40 A MIDI feed therefore has to fan out to four separate cavities (three relay commons + the horn coil), which is 1\u21924. Per this project's own rule in FUSE-RELAY-LAYOUT.md (1:2 fine inline, 1:3 borderline, 1:4+ \u2192 distribution post) that is past the point where a sealed butt-splice is appropriate, so it uses one of the DISTRIBUTION BLOCKS ALREADY OWNED (Håvard, 2026-07-29) rather than a Y-splice. Mounts next to the front RTMR in the LH fender cluster. Added 2026-07-29 when these connections stopped being modelled as invisible static edges. UPDATE 2026-11-30 (audit): a 5th leg feeds rly-low.30 (w-hl-lo-com) — the low-beam common left the ignition bus to unload rly-ignmain; ignition now gates the coil via rly-low-gate. The owned block must have ≥5 output positions (PHYSICAL-TODO).",
   },
   {
     id: "jct-park-front",

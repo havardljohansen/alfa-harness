@@ -277,6 +277,7 @@ exports[`module-diagram topology — per-module snapshots > engine-155ts 1`] = `
     },
   ],
   "grounds": [
+    "engine-block-155",
     "gnd-eng",
   ],
   "pairs": [
@@ -419,6 +420,7 @@ exports[`module-diagram topology — per-module snapshots > engine-nord 1`] = `
     },
   ],
   "grounds": [
+    "engine-block",
     "gnd-eng",
   ],
   "pairs": [
@@ -863,6 +865,8 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
     },
   ],
   "grounds": [
+    "engine-block",
+    "engine-block-155",
     "gnd-dash",
     "gnd-eng",
     "gnd-front",
@@ -877,7 +881,7 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
     {
       "a": "battery",
       "b": "rtmr-const",
-      "wireCount": 2,
+      "wireCount": 1,
     },
     {
       "a": "battery",
@@ -892,16 +896,11 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
     {
       "a": "bh3",
       "b": "rtmr-const",
-      "wireCount": 2,
+      "wireCount": 3,
     },
     {
       "a": "bh3",
       "b": "rtmr-ign",
-      "wireCount": 1,
-    },
-    {
-      "a": "bh3",
-      "b": "sw-brake",
       "wireCount": 1,
     },
     {
@@ -977,7 +976,7 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
     {
       "a": "jct-front-pwr",
       "b": "rtmr-front",
-      "wireCount": 4,
+      "wireCount": 5,
     },
     {
       "a": "jct-park-front",
@@ -1002,7 +1001,7 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
     {
       "a": "rtmr-const",
       "b": "sw-brake",
-      "wireCount": 1,
+      "wireCount": 2,
     },
     {
       "a": "rtmr-front",

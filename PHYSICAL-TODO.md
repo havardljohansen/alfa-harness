@@ -411,6 +411,27 @@ diagram or the actual loom remnant.
 
 ---
 
+### `[ ]` Starter solenoid pull-in + hold current (added 2026-11-30)
+
+**Model assumes:** rly-starter.30 now comes off `f-con-8` @ 20 A (audit 2026-11-30; it was an unfused wire from the battery post). The solenoid is modelled at 15 A.
+**Check:** clamp meter on the EM1 pin-9 wire (or the solenoid trigger lead) while cranking. Note the peak (pull-in, first ~50 ms) and the steady hold current. If the steady current is above ~15 A, or the 20 A blade blows during a long crank, the wire and fuse both need to go up a size — tell the model, don't just fit a bigger blade.
+
+### `[ ]` Brake relay + low-beam gate relay fit (added 2026-11-30)
+
+**Model assumes:** two more Song Chuan SPST relays (not bought yet): `rly-low-gate` in front RTMR cavity 5 and `rly-brake` in the last free rtmr-const cavity. Both blocks are then full.
+**Check:** after the relays arrive, seat both and confirm the covers close. Bench-test: key off + LOW → no click from either low-beam relay; key on + LOW → both click. Brake pedal → rly-brake clicks, both stops light; pull `f-con-3` → relay still clicks, stops dark.
+
+### `[ ]` Front RTMR (15305-4-0-4) rear face + seals + distribution block (added 2026-11-30)
+
+**Model assumes** (from the Eaton 1530X drawing + Prolec datasheet 9004, not the block in hand): rear face is a 5×10 grid (columns AA, A = fuses; B, C, D = relays), 50 cavities. Per relay position: odd row B=30, C=open hole, D=86; even row B=85, C=87a, D=87. No internal links. 30 cavities populated, 20 need a 12010300 plug (was 28 / 22 until f-front-7 became the horn coil fuse, 2026-11-30).
+**Check:**
+1. Turn the block over, confirm the grid and labels, and that the five C-odd holes are open (need plugs), not moulded shut.
+2. Seat a relay and buzz each pin to its rear cavity to confirm the pin map above.
+3. Calipers on the real 0.5 mm² and 2.5 mm² wire insulation → pick seals by OD (15324983 1.29–1.70, 15324982 2.03–2.85, 15324980 2.81–3.49, 15324981 3.45–4.30 mm). Identify what the owned 15324985 fits.
+4. Confirm the owned distribution block (jct-front-pwr) has ≥5 outputs, a cover, and ring/stud sizes you can terminate (the IWISS does not crimp rings).
+5. Confirm the 22–20 AWG terminal: parts.ts has 12110843-L, Prolec lists 12110846 for 0.35–0.5 mm². Check the Aptiv drawing before crimping the 12 signal cavities.
+6. Dress the 5 wire-side jumpers (model allows ~150 mm) + 18 exiting wires on the bracket; check the deep cover closes with 5 relays.
+
 ## Mounting / fit-up
 
 ### Battery location (DECIDED)
@@ -428,9 +449,16 @@ its ~1 m cross-front run via `w-hl-lo-R` / `w-hl-hi-R`).
 - The `-4` has NO input stud — land the 40 A MIDI constant feed as a sealed
   Y-splice feeding rly-high.30 + rly-fog.30 pigtails; each beam relay output
   also needs a short Y-splice (rly-low.87 → f-front-1 + f-front-2, etc.).
+  **SUPERSEDED 2026-07-29 / 2026-11-30:** no Y-splices. The feed lands on the
+  `jct-front-pwr` distribution block (5 legs: rly-low.30, rly-high.30,
+  rly-fog.30, rly-horn.30, f-front-7 → horn coil), and each beam relay feeds
+  ONE fuse (single fuse per beam, L→R piggyback at the lamp). See the main-loom
+  build sheet and "Front RTMR rear face + seals + distribution block" below.
 - Populate cavities with existing MP-280 sealed terminal stock (no new order);
   **plug EVERY unused cavity** (Aptiv 12010300) — IP66 depends on it (4 spare
   fuse ways + 1 spare relay cavity to plug, after the horn relay moved in).
+  **CORRECTED 2026-11-30:** the rear face is 50 cavities; 20 need a plug (see
+  the front RTMR audit section).
 - **Mount TERMINALS-DOWN** — deep relay cover has no Gore vent → condensation.
 - **#10-32 English mounting screws** — NOT the metric M5 of the other two.
 
@@ -442,7 +470,7 @@ battery + reachable from BH4, room for all three blocks. Photograph candidates.
 battery keeps the heavy feeds short:
 - `rtmr-const` input stud → battery + (~30 cm)
 - `rtmr-ign` input stud → ign-main relay output → battery + via constant side
-- `rtmr-front` 40 A feed splice → battery + (~30 cm; no stud — Y-splice)
+- `rtmr-front` 40 A feed → battery + (~30 cm; no stud — lands on the `jct-front-pwr` distribution block, not a Y-splice since 2026-07-29)
 - `gnd-eng` (battery − hub) → engine-bay ground block (~30 cm)
 
 Commit `0b884be` recorded the LEFT side decision; this confirms the specific
@@ -852,3 +880,26 @@ ordering terminals:**
 
 Add new items here as we discover them. Format: `[ ]` (or `[x]` if done, or
 `~~strikethrough~~` if cancelled), short title, **Why** + **How**.
+
+## 0.5 mm² signal wire — confirm the current rating of the wire you buy (added 2026-11-30)
+
+**Model assumes:** `signal` class (0.5 mm²) = 7.5 A continuous, bundled. Derived from FLRY 0.5 mm² datasheets (12 A, single wire, 40 °C ambient, 105 °C conductor — e.g. Eland Cables FLRY-A, DIN 72551-6) × ~0.63, the same bundling factor the other gauge classes use. The protection audit now checks every signal wire against it. Three turn tell-tale wires (`w-tell-L/R/out`) sit on f-con-2 @ 10 A and are exempt only because 10 A < the 12 A single-wire figure.
+
+**Confirm:** when the 0.5 mm² spool is bought, read its datasheet. If its single-wire rating is below 12 A (thin-wall PVC, non-FLRY, or a 20 AWG GPT rather than TXL/GXL), lower `gaugeSpecs.signal.ampacity` in `zones.ts` and re-run `npm test` — the protection audit will list every fuse that must drop.
+
+**The same purchase settles the gauge table:** `zones.ts` pairs mm² with AWG sizes that are not equal (1.0 mm² vs 16 AWG = 1.31 mm²; 2.5 mm² vs 14 AWG = 2.08 mm²), and `BUILD_GAUGE_MM2.medium` says 1.5 mm² while `gaugeSpecs.medium` says 1.0 mm². When the spools are chosen (metric FLRY or AWG TXL/GXL), set one size per class with its datasheet-based ampacity.
+
+## Engine strap and body bond — measure the return paths (added 2026-11-30, audit S7)
+
+**Model assumes:** the starter case returns through the engine block and ONE braided strap (`w-eng-strap`, block → gnd-eng hub). The body shell is bonded to the hub where the gnd-eng stud bolts through the inner wing (static link `body ↔ gnd-eng`, not a wire). Door pin switches ground through the body.
+
+**Confirm:**
+1. Cranking: volt drop from the starter case to battery − while cranking < 0.3 V. More means a bad strap or a painted joint.
+2. Body bond: resistance from a door pillar bare spot to battery − (master On) < 0.1 Ω after paint. If the gnd-eng stud does NOT bolt to bare body metal, add a real body-bond wire to the model (`body.g → gnd-eng.g`) and remove the static link in `engine.ts` `CASE_GROUNDS`.
+3. Door switches: with the door open, continuity from the switch terminal to body.
+
+## Device tab and stud sizes — confirm before the terminal order (added 2026-11-30, alfa-harness#4)
+
+**Model assumes** (`src/data/harness/terminations.ts`): gauges, senders and tell-tales have 4.8 mm tabs; lamps, switches, horns, motors and the coil have 6.3 mm tabs; ring terminals go on the battery posts, ground blocks, engine block, master switch, distribution block, bussed-RTMR studs and the starter/alternator B+ studs. 30 device tabs take 2–3 wires and get piggyback fastons.
+
+**Confirm:** for each device, check the tab width (4.8 or 6.3 mm) and whether it is a tab at all (bullet connectors are common on 1960s lamp holders). For each stud, note the thread (M5 / M6 / M8 / #10). Fix the classifier rules if a device differs — the shopping page recounts from them.

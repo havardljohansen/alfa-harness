@@ -1,6 +1,6 @@
 import type { RelayAssignment, FuseBlock } from "./types";
 
-const SPST = "301-1A-C-R1-U03-12VDC"; // 7 owned (6 from 87705868 + 1 washer from 280336112) = 7 assigned, ZERO to buy: rly-fog (2026-07-27) reuses the SPST freed by deleting the redundant rly-fuel the same day. No beam-master relay (the owned non-bussed front RTMR preserves the PDM's per-relay common split).
+const SPST = "301-1A-C-R1-U03-12VDC"; // 7 owned (6 from 87705868 + 1 washer from 280336112); 9 assigned since 2026-11-30 → BUY 2 (rly-low-gate, rly-brake). History: rly-fog (2026-07-27) reuses the SPST freed by deleting the redundant rly-fuel the same day. No beam-master relay (the owned non-bussed front RTMR preserves the PDM's per-relay common split).
 const SPDT = "301-1C-S-R1-12VDC"; // 6 owned (5 from 77657766 + 1 fan-adapter from 280336112)
 
 // ===========================================================================
@@ -76,13 +76,27 @@ export const relays: RelayAssignment[] = [
     note: "The NON-bussed front RTMR supports per-relay-common external wiring (commons aren't bussed internally) — this is what allows rly-low to take its common from ign-bus (f-ign-6) while rly-high stays on the block's main constant input. Same asymmetric ign-gating the PDM gave, carried over unchanged when the PDM was replaced by the owned non-bussed RTMR 2026-07-27. NB: the propagation engine (engine.ts staticEdges) deliberately omits the rtmr-front.BUS → rly-low.30 internal edge that it has for rly-high — search 'rtmr-front.*rly-high.*30' to find the asymmetry. Don't add the rly-low edge back without changing this architecture. PARKING DRAIN (design review H4, 2026-07-27): because the coil takes a CONSTANT feed, leaving the rotary at LOW with the key off holds the coil energised at ~150 mA (~3.6 Ah/day → a flat battery in ~1.5–2 weeks of storage). ACCEPTED POLICY for now: rotate the headlight knob to OFF when parking; the coil-click at LOW key-off is the audible tell. CLEAN HARDWARE FIX if a relay is later ordered: interpose a small relay so the LOW coil trigger is AND-ed with ignition. See PHYSICAL-TODO 'Low-beam coil parking drain'.",
   },
   {
+    id: "rly-low-gate",
+    name: "Low-beam ignition gate relay",
+    type: "SPST",
+    fn: "Passes the dash LOW signal to rly-low's coil only when the key is on. Signal-level contacts.",
+    mountedIn: "rtmr-front",
+    partRef: SPST,
+    coilFrom: "ign-run",
+    future: true, // NOT bought yet — see bomGaps "relays-audit-2026-11-30". Remove this flag when they arrive.
+    coilTriggerLabel: "HL.LO.GATE.+I",
+    commonFrom: "switched",
+    out87: "rly-low coil 86 (HL.LO.GATE.OUT)",
+    note: "Added 2026-11-30 (audit): lets rly-low take its common from the front constant feed, which unloads rly-ignmain by ~10 A. Fills the front RTMR's 5th relay cavity. Conventional coil (86 = f-ign-6, 85 = ground). NOT owned yet — +1 SPST to buy.",
+  },
+  {
     id: "rly-high",
     name: "High-beam relay",
     type: "SPST",
-    fn: "Feeds both H4 high filaments + blue tell-tale. Coil from dip/flash switch, gated by ignition position I.",
+    fn: "Feeds both H4 high filaments + blue tell-tale. Coil from the headlight switch (High) or the flash stalk, both on constant f-con-5 — key-independent by design.",
     mountedIn: "rtmr-front",
     partRef: SPST,
-    coilFrom: "ign-pos1",
+    coilFrom: "switched", // was "ign-pos1" — stale since high beam went key-independent (audit 2026-11-30)
     coilTriggerLabel: "HL.HI.TRG",
     commonFrom: "battery",
     out87: "Both high beams (HL.HI.OUT.L / .R) + main-beam tell-tale",
@@ -109,7 +123,7 @@ export const relays: RelayAssignment[] = [
     mountedIn: "rtmr-front",
     partRef: SPST,
     coilFrom: "battery",
-    coilTriggerLabel: "HORN.GND",
+    coilTriggerLabel: "HORN.BTN",
     commonFrom: "battery",
     out87: "Both horns (HORN.OUT)",
     note: "Homed in the NON-bussed front RTMR (15305-4-0-4), wired conventionally LOW-side for the one-wire GROUND-TYPE horn button (Håvard confirmed the button has ONE wire → it grounds through the steering column when pressed, can't source +12V). A BUSSED RTMR can't host this (pin 86 = fixed ground bus), but the non-bussed front block has individual cavities so it can: coil 86 = constant +12V from the front constant splice (rtmr-front.BUS), coil 85 → the one-wire button → grounds via the column. Load: common 30 ← the same front constant splice, output 87 → f-front-6 (15 A) → horns via bh4 (downstream-of-relay fusing, same pattern as the beams). Moved here 2026-07-29 — was an external base after M3 (2026-07-27); the RTMR is now the socket, dropping the external base + bracket. This freed rtmr-const's f-con-2 (horn load) + f-con-8 (coil feed) back to spare. rtmr-front now holds 4 relays (low/high/fog/horn), 1 spare cavity.",
@@ -181,6 +195,20 @@ export const relays: RelayAssignment[] = [
   },
 
   // --- SPDT (5) -------------------------------------------------------------
+  {
+    id: "rly-brake",
+    name: "Brake-light relay",
+    type: "SPST",
+    fn: "Carries the stop lamps; the hydraulic pressure switch(es) only trigger the coil.",
+    mountedIn: "rtmr-const",
+    partRef: SPST,
+    coilFrom: "switched",
+    future: true, // NOT bought yet — see bomGaps "relays-audit-2026-11-30". Remove this flag when they arrive.
+    coilTriggerLabel: "BRK.TRG",
+    commonFrom: "battery",
+    out87: "Both stop lamps (BRK.OUT.L, piggyback to R)",
+    note: "Added 2026-11-30 (audit): the brake switch carried the full stop-lamp load, against the trigger-only principle. Takes rtmr-const's last free relay cavity. Bussed block: 86 on RELAY-BUS (ground), switch supplies +12 V on 85. NOT owned yet — +1 SPST to buy.",
+  },
   {
     id: "rly-turnL",
     name: "Turn-signal LEFT relay",

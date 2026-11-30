@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { simulate } from "./engine";
+import { simulate, wireEdges, CASE_GROUNDS } from "./engine";
 import { scenarios } from "./scenarios";
 import { validateModel, resolvedWires, allNodes } from "./index";
 import { relays, fuseBlocks } from "./relays";
@@ -119,10 +119,8 @@ describe("model integrity", () => {
       // wa.pin-4 — spare cavity (wa is 4-way; only 3 active pins. Capped with
       // a sealing plug at build time, like every other spare connector cavity).
       "wa.pin-4",
-      // Flasher feed (DIN 49) — fed from the rtmr-const bus stud through the
-      // ISO-280 cavity (no chassis wire). Handled by an engine.ts static edge
-      // (flasher.49 ↔ rtmr-const.BUS). See the flasher-cavity describe block.
-      "flasher.49",
+      // flasher.49 removed 2026-11-30: w-flasher-feed now wires it, so it must
+      // stay checked like any other terminal.
       // Spare fuse positions — documented as future / reserved in fuses.ts.
       // Front RTMR: f-front-1..5 active (beams+fog), f-front-6 is now the HORN
       // load (relay moved into the front RTMR 2026-07-29), f-front-7..10 spare.
@@ -131,7 +129,7 @@ describe("model integrity", () => {
       // rtmr-const: f-con-2 (was Horns) + f-con-8 (was horn coil feed) FREED
       // 2026-07-29 when the horn relay moved into the front RTMR (load → f-front-6,
       // coil +12V → the front constant splice). Both are spares again.
-      "rtmr-const.f-con-2", "rtmr-const.f-con-8",
+      "rtmr-const.f-con-8", // f-con-2 removed 2026-11-30: it is the active flasher fuse
       // f-con-7 (H1 ign-switch feed) + f-ign-4 (M2 washer feed) remain ACTIVE
       // — each is reached by a wire, so neither may be an allowed orphan.
       // EM1 spare pins (no engine uses them; reserved for future expansion)
@@ -150,9 +148,7 @@ describe("model integrity", () => {
       // bonded to chassis sheet metal. The factory did this; we follow suit.
       // (Each lamp HOUSING gets a single ground bond at its mount; the
       // individual lamp grounds inside the housing share it.)
-      "park-fl.g", "park-fr.g",       // Front parking lamps — grounded via housing (shared with side repeater housing)
-      "fog-l.g", "fog-r.g",           // Front fog lamps — grounded via housing to the front-clip sheet metal (same pattern as the parking lamps)
-      "turn-fl.g", "turn-fr.g",       // Front turn lamps — grounded via housing (shared with park-f housing)
+      // park-fl/fr, fog-l/r, turn-fl/fr: WIRED to gnd-front since 2026-11-30 (audit S8) — no longer orphan exceptions.
       "turn-rl.g", "turn-rr.g",       // Rear turn lamps — grounded via housing (shared with tail-r housing, already wired via w-tail-L-gnd / w-tail-R-gnd)
       "reverse.g",                    // Reverse lamp — grounded via its mount in the rear panel (close to gnd-rear stud)
       "horn-lo.g",                    // Low-tone horn — grounded via its mounting bracket to chassis (twin horn typically shares bracket with hi-tone)
@@ -183,6 +179,8 @@ describe("model integrity", () => {
       if (SWITCH_IDS.has(componentId)) return true;
       // Relay coil terminals (85/86) and outputs (87/87a) handled by the engine.
       if (RELAY_IDS.has(componentId)) return ["85", "86", "87", "87a", "30"].includes(terminalId);
+      // Case grounds (starter body, body shell, door pins) — engine.ts links them.
+      if (CASE_GROUNDS.some(([a, b]) => a === `${componentId}.${terminalId}` || b === `${componentId}.${terminalId}`)) return true;
       // Fuse-block BUS stud is the input — engine wires it to its feed source.
       if (FUSE_BLOCK_IDS.has(componentId) && terminalId === "BUS") return true;
       // Unfitted (ratingA 0) fuse positions are spares — neither blade is
@@ -246,6 +244,8 @@ describe("model integrity", () => {
       "w-alt-155-b",    // 155 TS alternator B+ → battery (future, same as w-alt-b for the K6+ swap)
       "w-alt-155-gnd",  // 155 TS alternator case → gnd-eng (future)
       "w-starter-155-30", // 155 TS starter B+ (future)
+      "w-eng-strap",      // engine block → gnd-eng (braided strap, audit S7)
+      "w-eng-strap-155",  // 155 TS engine block → gnd-eng (future)
       // Gauge-cluster internal spade jumpers — physical jumpers at the back
       // of the dash bezel between adjacent gauges/tell-tales. Not routed
       // through a 12-way bulkhead; just short spade-to-spade jumpers inside
@@ -1034,7 +1034,7 @@ describe("flasher cavity refinement (rtmr-const cavity 5, Bussmann NO-762-LED)",
     expect(r.ground.has("flasher.31"), "flasher.31 must be in the ground set — confirms w-flasher-gnd routes to a real ground node").toBe(true);
   });
 
-  it("horn load is on f-front-6 (front RTMR) after the horn moved in 2026-07-29; f-con-2 + f-con-8 freed", () => {
+  it("horn load is on f-front-6 (front RTMR) after the horn moved in 2026-07-29; f-con-2 + f-con-8 reused", () => {
     // The horn relay moved INTO the non-bussed front RTMR 2026-07-29 (was an
     // external base after M3). Its load is now f-front-6 (downstream-of-relay,
     // c-horn — same pattern as the beams); the old rtmr-const horn fuses
@@ -1048,20 +1048,22 @@ describe("flasher cavity refinement (rtmr-const cavity 5, Bussmann NO-762-LED)",
     // turn/hazard flasher feed — the fuse that path never had. What matters
     // here is that it's no longer the HORN's fuse.
     expect(con2.circuit, "f-con-2 is no longer the horn load (it's the flasher feed now)").toBe("c-turn");
-    expect(con8.ratingA, "f-con-8 freed (horn coil now taps the front splice)").toBe(0);
+    // f-con-8 was freed by the horn move, then REUSED 2026-11-30 (audit) as the
+    // starter relay common fuse, replacing the unfused battery-direct w-starter-30.
+    expect(con8.circuit, "f-con-8 is the starter relay common now").toBe("c-starting");
   });
 
-  it("rtmr-const has exactly 3 in-cavity relays + the flasher = 4 cavities filled (1 free after M3)", () => {
-    // Now 3 relays (turnL, turnR, starter) + flasher in cavity 5 = 4 filled, 1 free.
+  it("rtmr-const has exactly 4 in-cavity relays + the flasher = all 5 cavities filled", () => {
+    // 4 relays (turnL, turnR, starter, brake — brake added 2026-11-30) + flasher in cavity 5 = 5 filled, 0 free.
     // rly-horn was moved OUT of rtmr-const (M3, 2026-07-27) and — 2026-07-29 —
     // homed in the NON-bussed front RTMR: the one-wire GROUND-TYPE button needs
     // low-side coil switching, impossible in a bussed RTMR (pin 86 = ground bus)
     // but fine in the non-bussed front block. Either way this cavity is freed.
     // Failure mode still guarded: the washer-future relay creeping back in.
     const constMounted = relays.filter((r) => r.mountedIn === "rtmr-const");
-    expect(constMounted.length, `rtmr-const should have exactly 3 relay assignments (+ 1 flasher cavity, 1 free), got ${constMounted.length}: ${constMounted.map((r) => r.id).join(", ")}`).toBe(3);
+    expect(constMounted.length, `rtmr-const should have exactly 4 relay assignments (+ 1 flasher cavity, 0 free), got ${constMounted.length}: ${constMounted.map((r) => r.id).join(", ")}`).toBe(4);
     const ways = fuseBlocks.find((b) => b.id === "rtmr-const")!.relayWays;
-    expect(ways).toBe(5); // 3 relays + 1 flasher cavity + 1 free
+    expect(ways).toBe(5); // 4 relays + 1 flasher cavity, block full
     // washer-future MUST be evicted to external mount.
     const washer = relays.find((r) => r.id === "rly-washer")!;
     expect(washer.mountedIn, "rly-washer must be external (flasher took its cavity)").not.toBe("rtmr-const");
@@ -1357,5 +1359,250 @@ describe("current-draw audit", () => {
       underspec,
       `relay sizing — under-spec'd (switching >20 A, may need a heavier relay or two relays in parallel):\n  ${underspec.map(v => `${v.rly}: switches ${v.loadA.toFixed(1)} A`).join("\n  ")}`,
     ).toEqual([]);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Scenario hygiene (audit 2026-11-30). The simulator falls back silently on an
+// unknown switch position, and `dead`/`floating` pass trivially on a terminal
+// that does not exist — so a typo turns a real assertion into a vacuous one.
+// Every name a scenario uses must resolve to something in the model.
+// ---------------------------------------------------------------------------
+describe("scenario names resolve to the model", () => {
+  const terminalSet = new Set(allNodes.flatMap((n) => n.terminals.map((t) => `${n.id}.${t.id}`)));
+  const relayIds = new Set(relays.map((r) => r.id));
+  const fuseIds = new Set(fuses.map((f) => f.id));
+  const wireIds = new Set(wires.map((w) => w.id));
+  const switchById = new Map(switchComponents.map((s) => [s.id, s]));
+
+  for (const s of scenarios) {
+    it(s.id, () => {
+      const problems: string[] = [];
+      for (const [sw, pos] of Object.entries(s.state.switches)) {
+        const c = switchById.get(sw);
+        if (!c) problems.push(`unknown switch ${sw}`);
+        else if (!c.positions?.some((p) => p.name === pos)) problems.push(`unknown position ${sw}=${pos}`);
+      }
+      const e = s.expect;
+      for (const [c, t] of [...(e.live ?? []), ...(e.dead ?? []), ...(e.grounded ?? []), ...(e.floating ?? [])]) {
+        if (!terminalSet.has(`${c}.${t}`)) problems.push(`unknown terminal ${c}.${t}`);
+      }
+      for (const r of [...(e.relaysOn ?? []), ...(e.relaysOff ?? [])]) {
+        if (!relayIds.has(r)) problems.push(`unknown relay ${r}`);
+      }
+      if (s.state.blownFuse && !fuseIds.has(s.state.blownFuse)) problems.push(`unknown fuse ${s.state.blownFuse}`);
+      if (s.state.brokenWire && !wireIds.has(s.state.brokenWire)) problems.push(`unknown wire ${s.state.brokenWire}`);
+      expect(problems).toEqual([]);
+    });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Ground + short checks (audit 2026-11-30). The simulator's `live` set only
+// says the + side of a load has 12 V. A lamp lights only if its RETURN side
+// also reaches battery −, and a node that is both live and grounded is a dead
+// short. Before these tests, a tail circuit shorted to ground and a headlamp
+// with no ground wire both stayed green.
+// ---------------------------------------------------------------------------
+/** Load return terminals that rely on the lamp housing / bracket / dash bezel
+ *  touching body metal instead of a ground wire. Every entry is a deliberate
+ *  design choice (see PHYSICAL-TODO "housing grounds"): a painted or corroded
+ *  mount means the load fails, or back-feeds through a neighbour's filament.
+ *  Adding to this list should be a decision, not a way to silence the test. */
+const BODY_GROUNDED = new Set([
+  // Front park/turn/fog got ground wires 2026-11-30 — keep them OFF this list.
+  "turn-rl.g", "turn-rr.g", "reverse.g", "horn-lo.g", "wl-main.g", "wl-heater-fan.g",
+]);
+const LOAD_KINDS = new Set(["lamp", "horn", "motor", "pump", "gauge", "socket", "audio", "resistor"]);
+const RETURN_TERMINALS = ["g", "31", "-", "gnd"];
+
+describe("ground and short checks", () => {
+  const byId = new Map(allNodes.map((n) => [n.id, n]));
+
+  for (const s of scenarios) {
+    it(`${s.id} — no node is both live and grounded (dead short)`, () => {
+      const r = simulate(s.state);
+      const shorts = [...r.live].filter((n) => r.ground.has(n));
+      expect(shorts, `short circuit at: ${shorts.join(", ")}`).toEqual([]);
+    });
+
+    // A scenario that also lists the load's return as `floating` is asserting
+    // "feed present, load dead" on purpose (ground-fault stories) — skip it.
+    const expectedFloating = new Set((s.expect.floating ?? []).map(([c]) => c));
+    const liveLoads = (s.expect.live ?? []).filter(([c]) => {
+      const n = byId.get(c);
+      return n && !expectedFloating.has(c) && LOAD_KINDS.has(n.kind) && n.terminals.some((t) => RETURN_TERMINALS.includes(t.id));
+    });
+    if (!liveLoads.length) continue;
+    it(`${s.id} — every load asserted live also has a return path`, () => {
+      const r = simulate(s.state);
+      const noReturn: string[] = [];
+      for (const [c] of liveLoads) {
+        const ret = byId.get(c)!.terminals.find((t) => RETURN_TERMINALS.includes(t.id))!.id;
+        const key = `${c}.${ret}`;
+        if (!r.ground.has(key) && !BODY_GROUNDED.has(key)) noReturn.push(key);
+      }
+      expect(noReturn, `live but no ground — the load would NOT work: ${noReturn.join(", ")}`).toEqual([]);
+    });
+  }
+});
+
+// -----------------------------------------------------------------------------
+// Mutation survivors (audit 2026-11-30). Each block below exists because a
+// deliberate wrong-wiring mutation kept every other test green.
+// -----------------------------------------------------------------------------
+
+describe("engine signals land on the right instrument (EM1 pin map)", () => {
+  // The simulator cannot see a crossed sender: a sender is a resistance, not a
+  // source, and its case ground is not modelled. So check the copper instead:
+  // following wires only (no switch or relay contacts), each engine-side
+  // signal must reach its own dash end, and no other engine signal.
+  // Catches M17 (oil gauge ↔ oil lamp), M26 (D+ ↔ oil lamp), M73 (temp ↔ oil).
+  const PAIRS: Record<"nord" | "155", Array<[string, string]>> = {
+    nord: [
+      ["snd-temp.s", "g-temp.s"],
+      ["snd-oil.s", "g-oil.s"],
+      ["sw-oillight.s", "wl-oil.s"],
+      ["alternator.D+", "wl-charge.d"],
+      ["starter.50", "rly-starter.87"],
+      ["coil.15", "rtmr-ign.f-ign-1"],
+    ],
+    "155": [
+      ["snd-temp-155.s", "g-temp.s"],
+      ["snd-oil-155.s", "g-oil.s"],
+      ["sw-oillight-155.s", "wl-oil.s"],
+      ["alternator-155.D+", "wl-charge.d"],
+      ["starter-155.50", "rly-starter.87"],
+      ["k6plus-ecu.+12V", "rtmr-ign.f-ign-1"],
+    ],
+  };
+
+  for (const engine of ["nord", "155"] as const) {
+    const parent = new Map<string, string>();
+    const find = (x: string): string => {
+      let r = x;
+      while (parent.has(r) && parent.get(r) !== r) r = parent.get(r)!;
+      return r;
+    };
+    for (const e of wireEdges(engine)) {
+      if (!parent.has(e.a)) parent.set(e.a, e.a);
+      if (!parent.has(e.b)) parent.set(e.b, e.b);
+      parent.set(find(e.a), find(e.b));
+    }
+
+    for (const [eng, dash] of PAIRS[engine]) {
+      it(`${engine}: ${eng} reaches ${dash} by wire`, () => {
+        expect(parent.has(eng), `${eng} has no wire`).toBe(true);
+        expect(find(eng)).toBe(find(dash));
+      });
+    }
+
+    it(`${engine}: no two engine signals share a net`, () => {
+      const nets = PAIRS[engine].map(([eng]) => find(eng));
+      expect(new Set(nets).size).toBe(nets.length);
+    });
+  }
+});
+
+// Door switches (M45): covered by the scenarios door-open-courtesy-light-on and
+// doors-closed-courtesy-light-off since the body became a ground node (S7).
+
+describe("hazard outputs are diode-isolated from the turn stalk", () => {
+  // The modelled hazard switch links nothing at Off, so removing these diodes
+  // (M4) changes no simulated outcome. They are there for the REAL switch: many
+  // period hazard switches pass the stalk through at Off, and without the
+  // diodes stalk-Left would then also flash Right. PHYSICAL-TODO: check the
+  // switch L–R isolation at Off. Until that is measured, the diodes stay.
+  for (const [wire, diode] of [["w-haz-L-trg", "d-haz-L"], ["w-haz-R-trg", "d-haz-R"]]) {
+    it(`${wire} carries inline ${diode}, anode at the hazard switch`, () => {
+      const w = wires.find((x) => x.id === wire)!;
+      expect(w.diodes ?? []).toContain(diode);
+      expect(w.from.component).toBe("sw-hazard");
+      const edge = wireEdges("nord").find((e) => e.a === `${w.from.component}.${w.from.terminal}` && e.b === `${w.to.component}.${w.to.terminal}`);
+      expect(edge?.directed).toBe(true);
+    });
+  }
+});
+
+describe("wire labels are unique", () => {
+  // A label is what gets printed on the heat-shrink. Two wires with one label
+  // means a builder cannot tell them apart at the bench (audit 2026-11-30:
+  // HORN.GND and FAN.GND were each on two different wires).
+  it("no two wires share a label", () => {
+    const seen = new Map<string, string>();
+    const dupes: string[] = [];
+    for (const w of wires) {
+      if (!w.label || w.label === "(internal)") continue;
+      const prev = seen.get(w.label);
+      if (prev) dupes.push(`${w.label}: ${prev} + ${w.id}`);
+      else seen.set(w.label, w.id);
+    }
+    expect(dupes).toEqual([]);
+  });
+});
+
+describe("non-bussed front RTMR: one wire per sealed cavity", () => {
+  // An MP-280 sealed cavity takes ONE terminal with ONE wire. If two wires land
+  // on the same relay pin or fuse blade of the front block, the build needs a
+  // splice outside the block — the "this needs two slots" surprise (audit
+  // 2026-11-30, R1–R5). Bussed blocks are excluded: their bus studs take rings.
+  it("no rtmr-front cavity has two wires", () => {
+    const blocks = fuseBlocks.filter((b) => !b.bussed).map((b) => b.id);
+    const hosts = new Set([...blocks, ...relays.filter((r) => r.mountedIn && blocks.includes(r.mountedIn)).map((r) => r.id)]);
+    const count = new Map<string, string[]>();
+    for (const w of wires)
+      for (const e of [w.from, w.to])
+        if (hosts.has(e.component)) {
+          const k = `${e.component}.${e.terminal}`;
+          count.set(k, [...(count.get(k) ?? []), w.id]);
+        }
+    const doubled = [...count].filter(([, ws]) => ws.length > 1).map(([k, ws]) => `${k}: ${ws.join(" + ")}`);
+    expect(doubled).toEqual([]);
+  });
+});
+
+describe("measure checklist", () => {
+  it("MEASURE-CHECKLIST.md matches the model (run: npx tsx scripts/gen-measure-checklist.ts)", async () => {
+    const { expectedChecklist } = await import("../../../scripts/gen-measure-checklist");
+    const { readFileSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const have = readFileSync(join(__dirname, "../../../MEASURE-CHECKLIST.md"), "utf8");
+    expect(have === expectedChecklist(), "MEASURE-CHECKLIST.md is stale — run: npx tsx scripts/gen-measure-checklist.ts").toBe(true);
+  });
+
+  it("every active wire has a position for each end", async () => {
+    const { unplacedWires } = await import("./runs");
+    expect(unplacedWires).toEqual([]);
+  });
+
+  it("every measurement key names a real run", async () => {
+    const { runByKey } = await import("./runs");
+    const { measurements } = await import("./measurements");
+    expect(Object.keys(measurements).filter((k) => !runByKey.has(k))).toEqual([]);
+  });
+});
+
+describe("terminations: every wire end counted once, right family, right barrel", () => {
+  // alfa-harness#4: the old tally called every non-block end a "spade", put the
+  // GT 150 BH2 crossings under GT 280, and never split spades by wire gauge.
+  it("totals = 2 ends per active wire + 2 terminals per bulkhead crossing", async () => {
+    const { terminationsNeeded } = await import("./terminations");
+    const active = wires.filter((w) => !w.future);
+    const expected = active.reduce((n, w) => n + 2 + 2 * (w.via?.length ?? 0), 0);
+    expect(terminationsNeeded().reduce((n, l) => n + l.count, 0)).toBe(expected);
+  });
+
+  it("BH2 crossings count as GT 150, not GT 280", async () => {
+    const { terminationsNeeded } = await import("./terminations");
+    const bh2 = wires.filter((w) => !w.future && w.via?.includes("bh2")).length;
+    const gt150Crossed = terminationsNeeded().filter((l) => l.kind === "gt150" && l.gender === "male").reduce((n, l) => n + l.count, 0);
+    expect(bh2).toBeGreaterThan(0);
+    expect(gt150Crossed).toBeGreaterThanOrEqual(bh2);
+  });
+
+  it("no spade on a 1.5 / 2.5 mm² wire is matched to the owned 22-18 AWG receptacle", async () => {
+    const { orderLines } = await import("./terminations");
+    const bad = orderLines().filter((o) => (o.mfgPn === "170187-2" || o.mfgPn === "1217084-1") && /1\.5 mm²|2\.5 mm²/.test(o.band));
+    expect(bad).toEqual([]);
   });
 });

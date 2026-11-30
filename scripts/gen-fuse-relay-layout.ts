@@ -123,6 +123,19 @@ function generate(): string {
   out.push(`- **Fuse ways free** — ${spareF.join(" · ")}`);
   out.push(`- **Relay cavities free** — ${spareR.join(" · ")}`);
   out.push(`- Fit an Aptiv 12010300 cavity plug in EVERY unused cavity to keep the block's IP66 rating.`);
+  // Rear-face cavity count, derived (audit 2026-11-30, R5). Only for the
+  // NON-bussed block, whose grid is known: each fuse way = 2 cavities (input +
+  // output), each relay position = 6 (30, 85, 86, 87, 87a + one open hole).
+  // A cavity is populated when a wire lands on it. The bussed 15306 blocks'
+  // rear grid is not modelled, so their plug count stays a bench check.
+  for (const b of fuseBlocks.filter((x) => !x.bussed)) {
+    const total = b.fuseWays * 2 + b.relayWays * 6;
+    const hosts = new Set([b.id, ...relays.filter((r) => r.mountedIn === b.id).map((r) => r.id)]);
+    const landed = new Set<string>();
+    for (const w of wires)
+      for (const e of [w.from, w.to]) if (hosts.has(e.component)) landed.add(`${e.component}.${e.terminal}`);
+    out.push(`- **${b.id} rear face** — ${total} cavities, ${landed.size} with a wire → **${total - landed.size} cavity plugs** (derived; includes every relay's unused 87a + open hole).`);
+  }
   out.push("");
   out.push(END);
   void pad;

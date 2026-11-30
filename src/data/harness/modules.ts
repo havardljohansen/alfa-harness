@@ -80,7 +80,7 @@ export const harnessModules: HarnessModule[] = [
       // in the cabin next to the mechanical foot pump for parallel-redundant
       // pumping.
       "rly-horn", "rly-fan", "rly-ignmain", "rly-turnL", "rly-turnR",
-      "rly-wlow", "rly-whigh", "rly-low", "rly-high", "rly-fog", "rly-starter", "gnd-eng",
+      "rly-wlow", "rly-whigh", "rly-low", "rly-low-gate", "rly-high", "rly-fog", "rly-starter", "rly-brake", "gnd-eng", "body",
       // rly-washer relocated 2026-06-01 — now mountedIn washer-adapter
       // module (was external-engine-front, listed here in main-loom).
       // Engine-side splice point added 2026-05-31 (firewall-reduction #6):
@@ -93,7 +93,7 @@ export const harnessModules: HarnessModule[] = [
       "jct-park-front", "jct-park-rear",
       // Front-clip constant-feed distribution block (2026-07-29) — the owned
       // distribution block that fans the 40 A MIDI feed out to the three front
-      // relay commons + the horn coil. Needed because the non-bussed front RTMR
+      // relay commons + the horn coil fuse (f-front-7). Needed because the non-bussed front RTMR
       // has no bussing at all, making that a 1→4 fanout.
       "jct-front-pwr",
     ],
@@ -101,7 +101,7 @@ export const harnessModules: HarnessModule[] = [
       "RTMR constant bus + RTMR ignition bus",
       "Front-clip power centre — the owned NON-bussed Bussmann RTMR that REPLACED the Littelfuse HWB18 PDM 2026-07-27; physically clustered with the two bussed RTMRs in the LH front-fender area",
       "Relays: ignition-main, starter, horn, turn L/R, wiper low/high, low-beam, high-beam, front-fog (fuel-pump relay DELETED 2026-07-27 — pump feeds direct off f-ign-8; washer relay is NOT here — relocated into the washer-adapter module 2026-06-01)",
-      "Beam + fog relays (rly-low + rly-high + rly-fog) in the front RTMR (non-bussed, so per-relay common wiring — rly-low ign-gated via f-ign-6, rly-high + rly-fog on the constant input)",
+      "Beam + fog relays (rly-low + rly-low-gate + rly-high + rly-fog) in the front RTMR (non-bussed, so per-relay common wiring — all three load commons on the constant input; LOW is ignition-gated on the COIL side by rly-low-gate, coil from f-ign-6, since 2026-11-30)",
       "fc 3-pin Metri-Pack 280 boundary connector to the fan-adapter module",
       "Loom-side devices (engine-mounted devices are in the engine-nord module, plugged in via EM1; the heater blower lives in the fan-adapter module, plugged in via fc; the front lamps + horns live in the front-clip module, plugged in via BH4)",
     ],
@@ -110,15 +110,15 @@ export const harnessModules: HarnessModule[] = [
       "BH3 → rear/boot module",
       "BH4 → front-clip module (carries front-RTMR beam outputs + fog output + turn-relay outputs + horn-relay output + position-feed forward to the front lamps + horns)",
       "SW3 → 3-way switch cluster",
-      "Battery + (via MIDI 80 A) → constant-bus stud; ignition-main relay feeds the ignition-bus stud; SEPARATE Battery + (via MIDI 40 A) → front-RTMR feed. The non-bussed 15305-4-0-4 has NO stud — that feed lands as a sealed Y-splice into individual cavity pigtails (rly-high.30 + rly-fog.30)",
+      "Battery + (via MIDI 80 A) → constant-bus stud; ignition-main relay feeds the ignition-bus stud; SEPARATE Battery + (via MIDI 40 A) → front-RTMR feed. The non-bussed 15305-4-0-4 has NO stud — that feed lands on the jct-front-pwr distribution block, which fans out 5 legs (rly-low.30, rly-high.30, rly-fog.30, rly-horn.30, and f-front-7 (5 A) for the rly-horn.86 coil feed)",
       "Hub ground block (battery − + engine strap)",
     ],
     ground: "Engine-bay HUB block (gnd-eng) — battery − and engine strap land here; the other modules' trunks return to it.",
     parts: [
       "Bussmann RTMR ×3 (2 bussed: rtmr-const + rtmr-ign; 1 NON-bussed: rtmr-front, the owned unit that replaced the PDM 2026-07-27)",
-      "Front-clip power centre — owned NON-bussed Bussmann RTMR 15305-4-0-4 (replaced the Littelfuse HWB18 PDM 2026-07-27; lives in the same LH front-fender cluster as the two bussed RTMRs). 10 fuse / 5 MICRO-280 relay ways — holds rly-low/high/fog/horn; 4 fuse ways + 1 relay cavity spare = rad-fan headroom (design review H3)",
+      "Front-clip power centre — owned NON-bussed Bussmann RTMR 15305-4-0-4 (replaced the Littelfuse HWB18 PDM 2026-07-27; lives in the same LH front-fender cluster as the two bussed RTMRs). 10 fuse / 5 MICRO-280 relay ways — holds rly-low, rly-low-gate, rly-high, rly-fog, rly-horn (relays FULL since 2026-11-30); 5 fuse ways spare (f-front-2, -4, -8..-10; f-front-7 = horn coil 5 A since 2026-11-30). Rear face is a 5×10 grid = 50 cavities: 30 populated, 20 need a 12010300 cavity plug (10 spare-fuse cavities + 5 relay 87a + 5 open relay holes) — see the audit 2026-11-30.",
       "Front-RTMR population: MP-280 sealed terminals from existing stock (no new terminal order); Aptiv 12010300 cavity plugs for EVERY unused cavity (IP66 requirement); mount TERMINALS-DOWN (deep cover, no vent → condensation); #10-32 English mounting screws (NOT the metric M5 of the other two RTMRs) — see the rtmr-front-population BOM gap",
-      "ISO-280 relays ×11 in use here: 4 (rly-low + rly-high + rly-fog + rly-horn) in the front RTMR + 7 in the two Bussmanns (rtmr-ign: 4 relays + 1 FREE cavity after rly-fuel was deleted 2026-07-27; rtmr-const: 3 relays + the NO-762-LED flasher in cavity 5 + 1 FREE cavity after rly-horn moved out 2026-07-29). rly-horn moved INTO the non-bussed front RTMR 2026-07-29 (was an external base after M3) — the one-wire ground-type button needs low-side switching, which the bussed RTMRs can't do (pin 86 = ground bus) but the non-bussed front block can. The washer SPST is NOT in this module — it lives in the washer-adapter module since 2026-06-01 (flasher took the rtmr-const cavity 5 it once held).",
+      "ISO-280 relays ×13 here: 5 (rly-low + rly-low-gate + rly-high + rly-fog + rly-horn) in the front RTMR — block FULL + 8 in the two Bussmanns (rtmr-ign: 4 relays + 1 FREE cavity after rly-fuel was deleted 2026-07-27; rtmr-const: 4 relays (turnL/turnR/starter/brake) + the NO-762-LED flasher in cavity 5 — block FULL). rly-low-gate and rly-brake were added 2026-11-30 (audit) and are NOT bought yet — see bomGaps relays-audit-2026-11-30. rly-horn moved INTO the non-bussed front RTMR 2026-07-29 (was an external base after M3) — the one-wire ground-type button needs low-side switching, which the bussed RTMRs can't do (pin 86 = ground bus) but the non-bussed front block can. The washer SPST is NOT in this module — it lives in the washer-adapter module since 2026-06-01 (flasher took the rtmr-const cavity 5 it once held).",
       "Bussmann NO-762-LED ISO-280 electronic flasher in rtmr-const cavity 5 (drop-in for an ISO-280 relay). Its 49 feed pin is NOT bussed to the constant stud — it takes an explicit jumper from f-con-2 @ 10 A (w-flasher-feed), which is the ONLY overcurrent protection on the entire turn/hazard load path. See the build step below.",
       "MINI/ATM fuses (assorted) + spares",
       "Instrument PWM dimmer module (heater fan is now its own pluggable adapter module — see fan-adapter)",
@@ -127,12 +127,13 @@ export const harnessModules: HarnessModule[] = [
     ],
     steps: [
       "Mount the three RTMRs together in the LH front-fender cluster; set the hub ground block; bond battery − and the engine block to the hub.",
-      "Run the 3 fused battery feeds: 80 A MIDI → rtmr-const input stud, 40 A MIDI → rtmr-front feed (NO stud on the non-bussed 15305-4-0-4 — land it as a sealed Y-splice feeding rly-high.30 + rly-fog.30 pigtails), 80 A MIDI on the alternator-B+ → battery + charging path. Three MIDI holders on a single bracket next to the battery + post.",
+      "Run the 3 fused battery feeds: 80 A MIDI → rtmr-const input stud, 40 A MIDI → rtmr-front feed (NO stud on the non-bussed 15305-4-0-4 — land it on the jct-front-pwr distribution block, 5 legs out), 80 A MIDI on the alternator-B+ → battery + charging path. Three MIDI holders on a single bracket next to the battery + post.",
       "Wire the ignition-main relay so it feeds the ignition-bus stud (rtmr-ign input).",
-      "Terminate the bus outputs and relay-coil triggers into the BH1/BH2/BH3/BH4/SW3 connector halves on the loom side. The front-RTMR beam outputs (rly-low.87 + rly-high.87) + fog output (rly-fog.87) feed across BH4 to the headlights + fog lamps. NOTE each beam relay's single output cavity feeds TWO fuse-input cavities (rly-low.87 → f-front-1 + f-front-2, rly-high.87 → f-front-3 + f-front-4) — that's a short external sealed Y-splice per beam relay (the non-bussed -4 has no internal bus to do it).",
-      "Plug in the 11 block-mounted relays (4 in the front RTMR: low/high/fog/horn; 4 in the ignition RTMR; 3 in the constant RTMR) plus the NO-762-LED flasher in rtmr-const cavity 5, and fit the MINI fuses to the ratings on the Fuses page. (rly-horn sits in the non-bussed front RTMR, wired low-side for the one-wire ground-type button — M3.)",
-      "Wire the front RTMR's INTERNALS — it is a grid of terminals with NO bussing of any kind, so every one of these is a jumper you crimp: (a) the 40 A MIDI feed lands on the jct-front-pwr DISTRIBUTION BLOCK (from owned stock), which fans out four legs — rly-high.30, rly-fog.30, rly-horn.30 and rly-horn.86 (the horn is low-side switched, so its coil needs constant +12V); (b) four cavity-to-cavity jumpers from each relay's 87 output to its fuse's INPUT blade (rly-low→f-front-1, rly-high→f-front-3, rly-fog→f-front-5, rly-horn→f-front-6). rly-low.30 is the exception — it does NOT come off the distribution block, it takes f-ign-6 externally (w-hl-lo-com), which is what makes low beams die with the key while high beam stays key-independent. 2.5 mm² throughout (the heaviest an MP-280 cavity barrel accepts).",
+      "Terminate the bus outputs and relay-coil triggers into the BH1/BH2/BH3/BH4/SW3 connector halves on the loom side. The front-RTMR beam outputs (rly-low.87 + rly-high.87) + fog output (rly-fog.87) feed across BH4 to the headlights + fog lamps. Each beam relay output feeds ONE fuse input (rly-low.87 → f-front-1, rly-high.87 → f-front-3; single fuse per beam since 2026-07-29, L→R piggyback at the lamp) — no Y-splices at the block.",
+      "Plug in the 13 block-mounted relays (5 in the front RTMR: low/low-gate/high/fog/horn; 4 in the ignition RTMR; 4 in the constant RTMR: turnL/turnR/starter/brake — rly-low-gate + rly-brake not bought yet) plus the NO-762-LED flasher in rtmr-const cavity 5, and fit the MINI fuses to the ratings on the Fuses page. (rly-horn sits in the non-bussed front RTMR, wired low-side for the one-wire ground-type button — M3.)",
+      "Wire the front RTMR's INTERNALS — it is a grid of terminals with NO bussing of any kind, so every one of these is a jumper you crimp: (a) the 40 A MIDI feed lands on the jct-front-pwr DISTRIBUTION BLOCK (from owned stock), which fans out FIVE legs — rly-low.30, rly-high.30, rly-fog.30, rly-horn.30 and the f-front-7 INPUT blade (the horn is low-side switched, so its coil needs constant +12V; since 2026-11-30 that feed goes through f-front-7 @ 5 A, and w-horn-coil-feed (0.5 mm²) runs f-front-7 → rly-horn.86 — the coil leg goes on to the dash button, so it must not sit on the 40 A MIDI); (b) four cavity-to-cavity jumpers from each relay's 87 output to its fuse's INPUT blade (rly-low→f-front-1, rly-high→f-front-3, rly-fog→f-front-5, rly-horn→f-front-6); (c) the LOW ignition gate (2026-11-30): f-ign-6 (5 A) → rly-low-gate.86 (w-hl-lo-gate-coil), rly-low-gate.85 → ground, the dash LOW trigger (w-hl-lo-trg) lands on rly-low-gate.30, and a jumper rly-low-gate.87 → rly-low.86 (w-hl-lo-gate-out). That is what makes low beams die with the key while high beam stays key-independent — and it keeps the ~10 A low-beam load off rly-ignmain. 2.5 mm² throughout (the heaviest an MP-280 cavity barrel accepts).",
       "DON'T SKIP: run the flasher feed jumper (w-flasher-feed) across the rtmr-const back panel — f-con-2's output cavity → cavity 5's 30-pin. Fit the 10 A blade in f-con-2. This one jumper is the ONLY fuse on the turn/hazard load path: flasher → both turn-relay commons → four indicators + two side repeaters, on 1 mm² wire out to the front clip and the boot. It is easy to leave out because the cavity looks like it should already be bussed to the constant stud (it isn't — same as every other cavity-30 pin in this block, which all take their own wire). Verify by pulling f-con-2 with the hazards on: every indicator must go dark. Added at the 2026-07-29 audit, which found this path unfused.",
+      "rtmr-const back-panel jumpers added 2026-11-30 (audit): (a) f-con-8 (20 A) output cavity → rly-starter.30 (w-starter-30) — replaces the old UNFUSED wire from the battery post; (b) f-con-3 (10 A) output cavity → rly-brake.30 (w-brake-com); the brake switch now takes f-con-9 (5 A) and only drives rly-brake coil 85 (w-brake-trg), and the stop-lamp wire leaves from rly-brake.87.",
       "The single instrument PWM dimmer (instr-pwm) is a dashboard-side component — land the switch-cluster select lines + the dimmer output on the dash side.",
     ],
   },
@@ -168,13 +169,13 @@ export const harnessModules: HarnessModule[] = [
     ground: "Front-clip ground block (gnd-front) — all front lamps/horns land here; one thick trunk back to the hub.",
     parts: [
       "GT 280 12-way pair (BH4) — or a 24-way if consolidating",
-      "Front-clip ground block + 6 mm² trunk",
+      "Front-clip ground block (≥12 positions — 11 grounds + trunk) + 6 mm² trunk",
       "H4 headlight sockets, fog-lamp connectors, lamp connectors, horn spade terminals",
       "Metri-Pack 280 terminals/seals",
     ],
     steps: [
       "Build the front-lamp bundle: BH4 outputs (beam LO, beam HI, fog feed, position feed, turn L/R, horn — 7 cavities) → headlight sockets (ONE low wire + ONE high wire to the LH lamp, each jumpered L→R with a piggyback spade at the H4 socket — changed 2026-07-29 from per-side feeds; this is the same pattern the fog and parking lamps already used and it took bh4 from 9 cavities to 7), fog lamps (jumper L→R at the lamp), parking lamps (jumper L→R at the lamp), front turn signals (with side repeaters jumpered off them), horns. NOTE: the side-repeater jumpers (w-side-L / w-side-R) are 1 mm² / tier M, not the 0.75 mm² their ~0.33 A draw would suggest — they sit downstream of f-con-2 @ 10 A and 0.75 mm² would be the one wire on the turn circuit below its own fuse (2026-07-29 audit).",
-      "Land every front ground on the front-clip block; run its thick trunk back toward the hub. Fog + headlight lamp housings case-ground to the sheet metal (no separate ground wire).",
+      "Land every front ground on the front-clip block — 11 lamp/horn grounds (headlights ×2, side markers ×2, park ×2, front turn ×2, fog ×2, hi horn) + the trunk = 12 ring terminations, so the block needs ≥12 positions. Park, front turn and fog got their own ground wires 2026-11-30 (audit S8) instead of relying on the painted housings. Only the low-tone horn still grounds via its bracket. Run the thick trunk back toward the hub.",
       "Terminate the BH4 connector half on the front-clip side. The heavy battery feed to the front RTMR stays in main-loom (the RTMR is in the LH front-fender cluster, not the front clip).",
       "Bench-test: with BH4 mated and main-loom live, confirm low/high/flash, fog, position, indicators + repeaters, and horns.",
     ],
@@ -224,7 +225,7 @@ export const harnessModules: HarnessModule[] = [
       "Hazard switch (in old cigar-lighter location), horn button",
       "Washer push button (drives the electric washer pump — pump install deferred)",
       "Gauges (fuel, temp, oil, speedo, tach) + tell-tales (oil, charge, main-beam, turn)",
-      "Headlight switch is on the CONSTANT bus (period-correct) — HIGH beams + PARK override work key-off; LOW is gated downstream at the relay common (rly-low.30 from ign-bus f-ign-6)",
+      "Headlight switch is on the CONSTANT bus (period-correct) — HIGH beams + PARK override work key-off; LOW is gated downstream by rly-low-gate (coil from ign-bus f-ign-6) since 2026-11-30",
       "Position/tail lamps: auto-on with ignition via f-ign-10 (running lights) OR'd with the PARK detent override at the lamp node (key-off compliance for trafikkreglene § 17)",
       "USB-C fast-charge port + Bluetooth-amp stereo on one ignition-switched accessory feed",
       "Interior light feed",
@@ -240,7 +241,7 @@ export const harnessModules: HarnessModule[] = [
       "5-pin GT 150 sealed kit pair (Aptiv 13519053 + 13519051) for the Veglia bi-metal fuel-gauge service-break — kits include their own terminals + seals; see ARCHITECTURE.md § Dash gauge architecture. Added 2026-05-31.",
       "Dash ground block + trunk",
       "187/250 spade terminals for gauges/switches",
-      "Signal diodes ×4 (turn tell-tale OR-ing ×2, hazard isolation ×2 — 1N4007 or 1N4148) + 2 Schottky for park-light ign-feed OR-isolation (d-park-ign-iso front + rear, 1N5822 or SB540)",
+      "Signal diodes ×6 (turn tell-tale OR-ing ×2, hazard isolation ×2, turn-stalk feed block d-turn-feed on w-sw-turn-feed + foot-pump wiper-trigger block d-foot-wiper on w-foot-wiper-trg — both added 2026-11-30 audit — 1N4007 or 1N4148) + 2 Schottky for park-light ign-feed OR-isolation (d-park-ign-iso front + rear, 1N5822 or SB540)",
       "Period-correct washer push button (low-current trigger; pump install deferred)",
     ],
     steps: [
@@ -286,7 +287,7 @@ export const harnessModules: HarnessModule[] = [
       "Metri-Pack 280 terminals/seals for the engine-end terminations; GT 280 terminals/seals for the bulkhead crossing",
     ],
     steps: [
-      "Build the rear bundle: tail/turn to each cluster, plate lights, reverse, fuel-pump feed (+ground), tank-sender bi-metal LOOP (out → sender → back, two wires through BH3). The brake feed and the position feed each jumper L→R at the rear — one wire apiece through BH3.",
+      "Build the rear bundle: tail/turn to each cluster, plate lights, reverse, fuel-pump feed (+ground), tank-sender bi-metal LOOP (out → sender → back, two wires through BH3). The brake feed (from rly-brake.87 since 2026-11-30 — the pressure switch only triggers the relay now) and the position feed each jumper L→R at the rear — one wire apiece through BH3.",
       "Land every rear ground on the boot block; run its thick trunk the length of the car to the hub.",
       "Terminate into the BH3 12-way connector half.",
       "Bench-test: position/brake/indicators per side, reverse, plate lights, pump runs on its feed. Fuel-gauge bench-test needs the tank float in known positions — verify needle deflection across the heater loop.",
@@ -301,6 +302,8 @@ export const harnessModules: HarnessModule[] = [
       "Everything physically on the original Nord engine, behind the EM1 connector. Detaches with the engine as one assembly. Today's active configuration.",
     componentIds: [
       "coil", "dist", "alternator", "starter", "snd-temp", "snd-oil", "sw-oillight",
+      // Audit 2026-11-30 (S7): the block itself, as the case-ground node.
+      "engine-block",
     ],
     contains: [
       "Ignition coil (single, distributor-fed) + distributor with mechanical advance",
@@ -316,7 +319,7 @@ export const harnessModules: HarnessModule[] = [
       "EM1 — single 12-way Metri-Pack 280 connector to the chassis loom. 7 active pins after the 2026-05-31 temp-ground refactor: ignition +12V, ground, tach, temp signal, oil signal, oil warning, alt D+, starter solenoid trigger. EM1 pin 5 is now SPARE (was temp-sender ground).",
       "Direct stud-mount heavy cables (NOT via EM1): battery + → starter B+; alternator B+ → battery; alternator case → engine block ground bond",
     ],
-    ground: "Local engine-block grounds (coil mount, sender threads, alternator case); the heavy engine-block-to-chassis strap bonds to gnd-eng in the main loom.",
+    ground: "Local engine-block grounds (coil mount, sender threads, starter case) collect on the `engine-block` node; the braided strap w-eng-strap (block → gnd-eng) is the ONLY path back to the hub and carries the whole cranking return. The alternator case has its own wire (w-alt-gnd). Modelled 2026-11-30 (audit S7): a broken strap = relay clicks, no crank (scenario crank-engine-strap-broken-clicks-no-crank).",
     parts: [
       "Original Nord coil (+ amplifier if Bosch CDI; bare coil otherwise) + distributor with mechanical advance + plug leads (4 cylinders)",
       "Modern alternator (Bosch-pattern, 55-65 A) replacing the original generator",
@@ -343,7 +346,7 @@ export const harnessModules: HarnessModule[] = [
       "Documented-only — the future replacement engine and its Alfaholics 3D Mapped Ignition Kit (Emerald K6+). The kit ships with its own pre-fitted loom; for the BASE swap our chassis harness needs zero modification — plug the kit loom into the existing EM1 and bump f-ign-1's blade from 10 A to 20 A. The ONE exception is ECU radiator-fan control, and even that is engine-side: EM1 pin 10 carries the ECU's low-side rad-fan trigger, but per the 2026-07-27 decision the fan + its relay + its fused power feed are added ENGINE-SIDE at swap — NOT provisioned in the chassis (rly-fan is the cabin blower, not a rad fan). rtmr-front's spare cavities (1 relay + 4 fuse ways after the horn moved in) stay available as a mounting home for the relay IF wanted, but nothing is wired now — see ARCHITECTURE.md §4 H2/H3. See ARCHITECTURE.md for the full design.",
     componentIds: [
       "k6plus-ecu", "k6plus-amp-1", "k6plus-amp-2", "k6plus-coil-1", "k6plus-coil-2",
-      "k6plus-cps", "k6plus-tps",
+      "k6plus-cps", "k6plus-tps", "engine-block-155",
       "snd-temp-155", "snd-oil-155", "sw-oillight-155",
       "alternator-155", "starter-155",
     ],
@@ -425,7 +428,7 @@ export const harnessModules: HarnessModule[] = [
     componentIds: ["sw-wiper", "sw-instr", "sw-heaterfan", "sw3"],
     contains: ["Wiper switch", "Instrument-light switch", "Heater-fan switch"],
     interfaces: [
-      "SW3 — one 10-way GT 150 connector: pin-1 +12V in, pin-2 Inst ON (direct from sw-instr.dim), pin-3 Fog trigger (sw-instr top detent → rly-fog coil), pin-4 Wiper LOW, pin-5 Wiper HIGH, pin-6 Heater fan gate (direct from sw-heaterfan.low), pin-7 Heater HIGH-only, pin-8 +12V out to sw-turn, pin-9 RISCALD (dash-only), pin-10 foot-pump → wiper-LOW merge (in)",
+      "SW3 — one 10-way GT 150 connector: pin-1 +12V in, pin-2 Inst ON (direct from sw-instr.dim), pin-3 Fog trigger (sw-instr top detent → rly-fog coil), pin-4 Wiper LOW, pin-5 Wiper HIGH, pin-6 Heater fan gate (direct from sw-heaterfan.low), pin-7 Heater HIGH-only, pin-8 +12V out to sw-turn (through d-turn-feed in the dashboard loom — blocks hazard back-feed into the rail), pin-9 RISCALD (dash-only), pin-10 foot-pump → wiper-LOW merge (in; through d-foot-wiper in the dashboard loom — stops the wipers energising the washer relay)",
       "The three switches are Lucas 31788 (57SA) cumulative Off/On-A/On-A+B toggles — verified terminal map (bench 2026-06-21): in=terminal 1 (feed; jumper the rail off 7), low/dim=terminal 3/4, high/bright=terminal 8, 5/6 changeover leg unused. See PHYSICAL-TODO.md § Switch wiring.",
       "No ground (the switches are pass-through; not illuminated)",
     ],
@@ -613,7 +616,7 @@ export const harnessModules: HarnessModule[] = [
       "wa — 4-pin GT 150 sealed connector pair (3 active + 1 spare)",
       "pin-1: +12V in (ign-fused via f-ign-4, capable of driving ~5 A peak)",
       "pin-2: ground return to gnd-dash",
-      "pin-3 (OPTIONAL): foot-pump trigger OUT — hot when the foot pump is pressed. Connect to sw3.pin-10 if you want the foot pump to also kick the wiper-LOW relay (one-cycle behavior via the motor's self-park). Cap with a sealing plug if you don't.",
+      "pin-3 (OPTIONAL): foot-pump trigger OUT — hot when the foot pump is pressed. Connect to sw3.pin-10 if you want the foot pump to also kick the wiper-LOW relay (one-cycle behavior via the motor's self-park). That link MUST carry d-foot-wiper (anode at wa.pin-3): without it, wipers Low/High back-feed pin-3 and run the washer pump (audit 2026-11-30). Cap with a sealing plug if you don't.",
       "pin-4: spare cavity (4-way is the smallest standard GT 150 size that fits 3 active pins; 3-way doesn't exist)",
     ],
     ground: "gnd-dash (the foot pump, relay, and electric pump all ground locally via wa.pin-2; no separate engine-bay ground needed)",

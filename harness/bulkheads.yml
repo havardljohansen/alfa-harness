@@ -2,97 +2,97 @@
 # Dashboard-disconnect bulkhead plugs (Aptiv/Delphi GT 280, 12-way).
 
 connectors:
-  bh1-1_A_dash:
+  bh1_A_dash:
     type: GT 280 12-way (female / dash)
     pincount: 12
-    pinlabels: ["GND.DASH", "CHG.L", "STRT.TRG", "IGN.30.+B", "IGN.MAIN.TRG", "TURN.SW.+I", "HAZ.+B", "GAUGE.+I", "TEMP.SIG", "OILP.SIG", "OIL.WL", "TACH.SIG"]
-  bh1-1_B_engine:
+    pinlabels: ["IGN.30.+B", "HL.+B", "WIPE.53", "WIPE.53a", "WIPE.53b", "WA.+B", "FAN.OUT", "ACC.+I", "", "", "", ""]
+  bh1_B_engine:
     type: GT 280 12-way (male / engine)
     pincount: 12
-    pinlabels: ["GND.DASH", "CHG.L", "STRT.TRG", "IGN.30.+B", "IGN.MAIN.TRG", "TURN.SW.+I", "HAZ.+B", "GAUGE.+I", "TEMP.SIG", "OILP.SIG", "OIL.WL", "TACH.SIG"]
-  bh1-2_A_dash:
-    type: GT 280 12-way (female / dash)
-    pincount: 12
-    pinlabels: ["WL.+I", "ILL.SW", "WIPE.+I", "WIPE.LO.TRG", "WIPE.HI.TRG", "FAN.+I", "FAN.TRG", "FAN.LOW.EN", "INT.+B", "O2.+I", "O2.SIG", ""]
-  bh1-2_B_engine:
-    type: GT 280 12-way (male / engine)
-    pincount: 12
-    pinlabels: ["WL.+I", "ILL.SW", "WIPE.+I", "WIPE.LO.TRG", "WIPE.HI.TRG", "FAN.+I", "FAN.TRG", "FAN.LOW.EN", "INT.+B", "O2.+I", "O2.SIG", ""]
+    pinlabels: ["IGN.30.+B", "HL.+B", "WIPE.53", "WIPE.53a", "WIPE.53b", "WA.+B", "FAN.OUT", "ACC.+I", "", "", "", ""]
   bh2-1_A_dash:
     type: GT 280 12-way (female / dash)
-    pincount: 12
-    pinlabels: ["HL.LO.TRG", "HL.HI.TRG", "HL.HI.TELL", "POS.SW", "POS.OUT.L", "POS.OUT.R", "TURN.L.TRG", "TURN.R.TRG", "TURN.L.COM", "TURN.R.COM", "TURN.TELL.L", "TURN.TELL.R"]
+    pincount: 14
+    pinlabels: ["CHG.L", "STRT.TRG", "IGN.MAIN.TRG", "HL.LO.TRG", "HL.HI.TRG", "POS.PARK.OVR.F", "POS.PARK.OVR.R", "TURN.L.TRG", "TURN.R.TRG", "TURN.TELL.OUT", "HAZ.+B", "FUEL.LOOP.OUT", "FUEL.LOOP.BACK", "LOW.FUEL.SIG"]
   bh2-1_B_engine:
     type: GT 280 12-way (male / engine)
-    pincount: 12
-    pinlabels: ["HL.LO.TRG", "HL.HI.TRG", "HL.HI.TELL", "POS.SW", "POS.OUT.L", "POS.OUT.R", "TURN.L.TRG", "TURN.R.TRG", "TURN.L.COM", "TURN.R.COM", "TURN.TELL.L", "TURN.TELL.R"]
+    pincount: 14
+    pinlabels: ["CHG.L", "STRT.TRG", "IGN.MAIN.TRG", "HL.LO.TRG", "HL.HI.TRG", "POS.PARK.OVR.F", "POS.PARK.OVR.R", "TURN.L.TRG", "TURN.R.TRG", "TURN.TELL.OUT", "HAZ.+B", "FUEL.LOOP.OUT", "FUEL.LOOP.BACK", "LOW.FUEL.SIG"]
   bh2-2_A_dash:
     type: GT 280 12-way (female / dash)
-    pincount: 12
-    pinlabels: ["HAZ.L.TRG", "HAZ.R.TRG", "HORN.TRG", "", "", "", "", "", "", "", "", ""]
+    pincount: 14
+    pinlabels: ["TEMP.SIG", "OILP.SIG", "OIL.WL", "WL.+I", "FOG.TRG", "SW3.+I", "WIPE.LO.TRG", "WIPE.HI.TRG", "FAN.TRG", "HORN.BTN", "INT.+B", "O2.SIG", "", ""]
   bh2-2_B_engine:
     type: GT 280 12-way (male / engine)
-    pincount: 12
-    pinlabels: ["HAZ.L.TRG", "HAZ.R.TRG", "HORN.TRG", "", "", "", "", "", "", "", "", ""]
+    pincount: 14
+    pinlabels: ["TEMP.SIG", "OILP.SIG", "OIL.WL", "WL.+I", "FOG.TRG", "SW3.+I", "WIPE.LO.TRG", "WIPE.HI.TRG", "FAN.TRG", "HORN.BTN", "INT.+B", "O2.SIG", "", ""]
   bh3_A_dash:
     type: GT 280 12-way (female / dash)
     pincount: 12
-    pinlabels: ["POS.REAR.L", "TURN.L.OUT.R", "TURN.R.OUT.R", "BRK.OUT.L", "BRK.OUT.R", "REV.OUT", "FUEL.SIG", "FUEL.OUT", "", "", "", ""]
+    pinlabels: ["POS.REAR.L2", "TURN.L.OUT.R", "TURN.R.OUT.R", "BRK.OUT.L", "REV.OUT", "FUEL.LOOP.OUT", "FUEL.LOOP.BACK", "LOW.FUEL.SIG", "FUEL.FEED", "", "", ""]
   bh3_B_engine:
     type: GT 280 12-way (male / engine)
     pincount: 12
-    pinlabels: ["POS.REAR.L", "TURN.L.OUT.R", "TURN.R.OUT.R", "BRK.OUT.L", "BRK.OUT.R", "REV.OUT", "FUEL.SIG", "FUEL.OUT", "", "", "", ""]
+    pinlabels: ["POS.REAR.L2", "TURN.L.OUT.R", "TURN.R.OUT.R", "BRK.OUT.L", "REV.OUT", "FUEL.LOOP.OUT", "FUEL.LOOP.BACK", "LOW.FUEL.SIG", "FUEL.FEED", "", "", ""]
+  bh4_A_dash:
+    type: GT 280 12-way (female / dash)
+    pincount: 12
+    pinlabels: ["HL.LO.OUT.L", "HL.HI.OUT.L", "FOG.OUT.L", "POS.OUT.F2", "TURN.L.OUT.F", "TURN.R.OUT.F", "HORN.OUT", "", "", "", "", ""]
+  bh4_B_engine:
+    type: GT 280 12-way (male / engine)
+    pincount: 12
+    pinlabels: ["HL.LO.OUT.L", "HL.HI.OUT.L", "FOG.OUT.L", "POS.OUT.F2", "TURN.L.OUT.F", "TURN.R.OUT.F", "HORN.OUT", "", "", "", "", ""]
 
 cables:
-  bh1-1_cable:
-    wirecount: 12
-    colors: [BK, BK, BK, BK, BK, BK, BK, BK, BK, BK, BK, BK]   # single colour — see Dymo labels
-    length: 0.70 # m
-    wirelabels: ["GND.DASH", "CHG.L", "STRT.TRG", "IGN.30.+B", "IGN.MAIN.TRG", "TURN.SW.+I", "HAZ.+B", "GAUGE.+I", "TEMP.SIG", "OILP.SIG", "OIL.WL", "TACH.SIG"]
-    notes: "Ignition feeds, sender signals (temp/oil/tach), charge lamp, dash power, wiper/fan coil feeds. The main firewall crossing. | gauges (mm2): 6/0.75/1.5"
-  bh1-2_cable:
-    wirecount: 11
-    colors: [BK, BK, BK, BK, BK, BK, BK, BK, BK, BK, BK]   # single colour — see Dymo labels
-    length: 0.70 # m
-    wirelabels: ["WL.+I", "ILL.SW", "WIPE.+I", "WIPE.LO.TRG", "WIPE.HI.TRG", "FAN.+I", "FAN.TRG", "FAN.LOW.EN", "INT.+B", "O2.+I", "O2.SIG"]
-    notes: "Ignition feeds, sender signals (temp/oil/tach), charge lamp, dash power, wiper/fan coil feeds. The main firewall crossing. | gauges (mm2): 0.75"
-  bh2-1_cable:
-    wirecount: 12
-    colors: [BK, BK, BK, BK, BK, BK, BK, BK, BK, BK, BK, BK]   # single colour — see Dymo labels
-    length: 1.30 # m
-    wirelabels: ["HL.LO.TRG", "HL.HI.TRG", "HL.HI.TELL", "POS.SW", "POS.OUT.L", "POS.OUT.R", "TURN.L.TRG", "TURN.R.TRG", "TURN.L.COM", "TURN.R.COM", "TURN.TELL.L", "TURN.TELL.R"]
-    notes: "Relay-coil triggers and low-current lighting from the dash switches: headlight enable/low/high, turn L/R, hazard, horn, position feed, tell-tales. | gauges (mm2): 0.75/1.5"
-  bh2-2_cable:
-    wirecount: 3
-    colors: [BK, BK, BK]   # single colour — see Dymo labels
-    length: 1.30 # m
-    wirelabels: ["HAZ.L.TRG", "HAZ.R.TRG", "HORN.TRG"]
-    notes: "Relay-coil triggers and low-current lighting from the dash switches: headlight enable/low/high, turn L/R, hazard, horn, position feed, tell-tales. | gauges (mm2): 0.75"
-  bh3_cable:
+  bh1_cable:
     wirecount: 8
     colors: [BK, BK, BK, BK, BK, BK, BK, BK]   # single colour — see Dymo labels
+    length: 0.70 # m
+    wirelabels: ["IGN.30.+B", "HL.+B", "WIPE.53", "WIPE.53a", "WIPE.53b", "WA.+B", "FAN.OUT", "ACC.+I"]
+    notes: "Power-side firewall crossing — GT 280 sealed pair carries the medium + high gauge wires (1 mm² and up). Today: 8 wires (6 medium + 2 high) = ignition feed, wiper motor outputs (LOW + PARK + HIGH), washer module supply, headlight switch constant feed, interior light feed, accessory feed, heater-fan high-current output. Reduced from 2× 12-way to 1× 12-way 2026-06-01 by moving all signal + low gauge wires to bh2 (now GT 150). 8/12 used, 4 spare. | gauges (mm2): 1.5/2.5"
+  bh2-1_cable:
+    wirecount: 14
+    colors: [BK, BK, BK, BK, BK, BK, BK, BK, BK, BK, BK, BK, BK, BK]   # single colour — see Dymo labels
+    length: 1.30 # m
+    wirelabels: ["CHG.L", "STRT.TRG", "IGN.MAIN.TRG", "HL.LO.TRG", "HL.HI.TRG", "POS.PARK.OVR.F", "POS.PARK.OVR.R", "TURN.L.TRG", "TURN.R.TRG", "TURN.TELL.OUT", "HAZ.+B", "FUEL.LOOP.OUT", "FUEL.LOOP.BACK", "LOW.FUEL.SIG"]
+    notes: "Signal-side firewall crossing — GT 150 sealed pair carries the signal + low gauge wires (≤0.75 mm²). Today: 26 wires (23 signal + 3 low) = relay-coil triggers from dash switches (hl-lo, hl-hi, turn L/R, fan, horn, wiper LOW/HIGH triggers, ignition-main trigger, starter trigger, fog trigger), sender signals (temp, oil pressure, oil warn, low fuel), charge-lamp + Veglia fuel-gauge bi-metal loop, hazard switch feed, sw3 cluster supply, gauge +12V daisy supply, O2 signal, PARK override pair. Refactor 2026-06-01: switched from GT 280 to GT 150 (lighter, cheaper for signal wires) + bumped from 12-way to 14-way to give 28 cavities (26 used, 2 spare) across 2 pairs. | gauges (mm2): 0.75"
+  bh2-2_cable:
+    wirecount: 12
+    colors: [BK, BK, BK, BK, BK, BK, BK, BK, BK, BK, BK, BK]   # single colour — see Dymo labels
+    length: 1.30 # m
+    wirelabels: ["TEMP.SIG", "OILP.SIG", "OIL.WL", "WL.+I", "FOG.TRG", "SW3.+I", "WIPE.LO.TRG", "WIPE.HI.TRG", "FAN.TRG", "HORN.BTN", "INT.+B", "O2.SIG"]
+    notes: "Signal-side firewall crossing — GT 150 sealed pair carries the signal + low gauge wires (≤0.75 mm²). Today: 26 wires (23 signal + 3 low) = relay-coil triggers from dash switches (hl-lo, hl-hi, turn L/R, fan, horn, wiper LOW/HIGH triggers, ignition-main trigger, starter trigger, fog trigger), sender signals (temp, oil pressure, oil warn, low fuel), charge-lamp + Veglia fuel-gauge bi-metal loop, hazard switch feed, sw3 cluster supply, gauge +12V daisy supply, O2 signal, PARK override pair. Refactor 2026-06-01: switched from GT 280 to GT 150 (lighter, cheaper for signal wires) + bumped from 12-way to 14-way to give 28 cavities (26 used, 2 spare) across 2 pairs. | gauges (mm2): 0.75"
+  bh3_cable:
+    wirecount: 9
+    colors: [BK, BK, BK, BK, BK, BK, BK, BK, BK]   # single colour — see Dymo labels
     length: 0.80 # m
-    wirelabels: ["POS.REAR.L", "TURN.L.OUT.R", "TURN.R.OUT.R", "BRK.OUT.L", "BRK.OUT.R", "REV.OUT", "FUEL.SIG", "FUEL.OUT"]
-    notes: "To the boot: tail, brake, rear turn, plate, reverse, fuel pump, tank sender. | gauges (mm2): 1.5/0.75/2.5"
+    wirelabels: ["POS.REAR.L2", "TURN.L.OUT.R", "TURN.R.OUT.R", "BRK.OUT.L", "REV.OUT", "FUEL.LOOP.OUT", "FUEL.LOOP.BACK", "LOW.FUEL.SIG", "FUEL.FEED"]
+    notes: "To the boot: tail, brake, rear turn, plate, reverse, fuel pump, tank sender (Veglia bi-metal loop = 2 wires) + rear PARK key-off override leg. 9 pins used in a 12-way after the 2026-05-31 Veglia bi-metal fuel-gauge refactor (was 8-way fully populated; adding the second fuel-loop wire pushed it past 8). 3 spare cavities give breathing room for any future rear-loom addition. The owned 8-way GT 280 pair (15326655 + 15326654) becomes a spare since bh3 now uses 12-way (15326915 + 15326910) instead. | gauges (mm2): 1.5/0.75/2.5"
+  bh4_cable:
+    wirecount: 7
+    colors: [BK, BK, BK, BK, BK, BK, BK]   # single colour — see Dymo labels
+    length: 0.80 # m
+    wirelabels: ["HL.LO.OUT.L", "HL.HI.OUT.L", "FOG.OUT.L", "POS.OUT.F2", "TURN.L.OUT.F", "TURN.R.OUT.F", "HORN.OUT"]
+    notes: "Front-of-car lamps + horns unplug here. Carries the front-RTMR beam outputs (rly-low.87 + rly-high.87) forward to the headlights + the fog output (rly-fog.87), plus turn-relay outputs ×2 + horn-relay output + the single merged front-position feed. Piggybacks keep the pin count down: one front-position feed (RH jumpers off LH), the RH fog + parking lamps jumper off the LH, and the side repeaters jumper off the front indicators. The front-clip ground trunk is a separate heavy cable, not through BH4. Notes: the PARK key-off override is NO LONGER a separate leg here — F5 (2026-07-27) merged it into the position feed at jct-park-front engine-side, so only the one merged feed crosses; and the main-beam tell-tale does NOT cross BH4 (re-routed dash-side 2026-06-01). The PDM was replaced by the owned non-bussed front RTMR (2026-07-27), clustered with the two RTMRs + battery in the LH fender — BH4 is the loom→front-lamps umbilical. (Bumped from 8-way to 12-way during the 2026-05 headlight refactor after w-park-override-fr was added.) | gauges (mm2): 2.5/1.5"
 
 connections:
   -
-    - bh1-1_A_dash: [1,2,3,4,5,6,7,8,9,10,11,12]
-    - bh1-1_cable: [1,2,3,4,5,6,7,8,9,10,11,12]
-    - bh1-1_B_engine: [1,2,3,4,5,6,7,8,9,10,11,12]
+    - bh1_A_dash: [1,2,3,4,5,6,7,8]
+    - bh1_cable: [1,2,3,4,5,6,7,8]
+    - bh1_B_engine: [1,2,3,4,5,6,7,8]
   -
-    - bh1-2_A_dash: [1,2,3,4,5,6,7,8,9,10,11]
-    - bh1-2_cable: [1,2,3,4,5,6,7,8,9,10,11]
-    - bh1-2_B_engine: [1,2,3,4,5,6,7,8,9,10,11]
+    - bh2-1_A_dash: [1,2,3,4,5,6,7,8,9,10,11,12,13,14]
+    - bh2-1_cable: [1,2,3,4,5,6,7,8,9,10,11,12,13,14]
+    - bh2-1_B_engine: [1,2,3,4,5,6,7,8,9,10,11,12,13,14]
   -
-    - bh2-1_A_dash: [1,2,3,4,5,6,7,8,9,10,11,12]
-    - bh2-1_cable: [1,2,3,4,5,6,7,8,9,10,11,12]
-    - bh2-1_B_engine: [1,2,3,4,5,6,7,8,9,10,11,12]
+    - bh2-2_A_dash: [1,2,3,4,5,6,7,8,9,10,11,12]
+    - bh2-2_cable: [1,2,3,4,5,6,7,8,9,10,11,12]
+    - bh2-2_B_engine: [1,2,3,4,5,6,7,8,9,10,11,12]
   -
-    - bh2-2_A_dash: [1,2,3]
-    - bh2-2_cable: [1,2,3]
-    - bh2-2_B_engine: [1,2,3]
+    - bh3_A_dash: [1,2,3,4,5,6,7,8,9]
+    - bh3_cable: [1,2,3,4,5,6,7,8,9]
+    - bh3_B_engine: [1,2,3,4,5,6,7,8,9]
   -
-    - bh3_A_dash: [1,2,3,4,5,6,7,8]
-    - bh3_cable: [1,2,3,4,5,6,7,8]
-    - bh3_B_engine: [1,2,3,4,5,6,7,8]
+    - bh4_A_dash: [1,2,3,4,5,6,7]
+    - bh4_cable: [1,2,3,4,5,6,7]
+    - bh4_B_engine: [1,2,3,4,5,6,7]
