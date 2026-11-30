@@ -1523,3 +1523,40 @@ describe("hazard outputs are diode-isolated from the turn stalk", () => {
     });
   }
 });
+
+describe("wire labels are unique", () => {
+  // A label is what gets printed on the heat-shrink. Two wires with one label
+  // means a builder cannot tell them apart at the bench (audit 2026-11-30:
+  // HORN.GND and FAN.GND were each on two different wires).
+  it("no two wires share a label", () => {
+    const seen = new Map<string, string>();
+    const dupes: string[] = [];
+    for (const w of wires) {
+      if (!w.label || w.label === "(internal)") continue;
+      const prev = seen.get(w.label);
+      if (prev) dupes.push(`${w.label}: ${prev} + ${w.id}`);
+      else seen.set(w.label, w.id);
+    }
+    expect(dupes).toEqual([]);
+  });
+});
+
+describe("non-bussed front RTMR: one wire per sealed cavity", () => {
+  // An MP-280 sealed cavity takes ONE terminal with ONE wire. If two wires land
+  // on the same relay pin or fuse blade of the front block, the build needs a
+  // splice outside the block — the "this needs two slots" surprise (audit
+  // 2026-11-30, R1–R5). Bussed blocks are excluded: their bus studs take rings.
+  it("no rtmr-front cavity has two wires", () => {
+    const blocks = fuseBlocks.filter((b) => !b.bussed).map((b) => b.id);
+    const hosts = new Set([...blocks, ...relays.filter((r) => r.mountedIn && blocks.includes(r.mountedIn)).map((r) => r.id)]);
+    const count = new Map<string, string[]>();
+    for (const w of wires)
+      for (const e of [w.from, w.to])
+        if (hosts.has(e.component)) {
+          const k = `${e.component}.${e.terminal}`;
+          count.set(k, [...(count.get(k) ?? []), w.id]);
+        }
+    const doubled = [...count].filter(([, ws]) => ws.length > 1).map(([k, ws]) => `${k}: ${ws.join(" + ")}`);
+    expect(doubled).toEqual([]);
+  });
+});

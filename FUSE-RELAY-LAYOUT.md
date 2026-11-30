@@ -131,6 +131,7 @@ the battery + ground hub. Plugs face the firewall.
 - **Fuse ways free** — rtmr-front: 5 · rtmr-ign: 0 · rtmr-const: 1
 - **Relay cavities free** — rtmr-front: 0 · rtmr-ign: 1 · rtmr-const: 0
 - Fit an Aptiv 12010300 cavity plug in EVERY unused cavity to keep the block's IP66 rating.
+- **rtmr-front rear face** — 50 cavities, 30 with a wire → **20 cavity plugs** (derived; includes every relay's unused 87a + open hole).
 
 <!-- generated:end -->
 
