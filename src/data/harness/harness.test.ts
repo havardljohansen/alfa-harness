@@ -1394,3 +1394,53 @@ describe("scenario names resolve to the model", () => {
     });
   }
 });
+
+// ---------------------------------------------------------------------------
+// Ground + short checks (audit 2026-11-30). The simulator's `live` set only
+// says the + side of a load has 12 V. A lamp lights only if its RETURN side
+// also reaches battery −, and a node that is both live and grounded is a dead
+// short. Before these tests, a tail circuit shorted to ground and a headlamp
+// with no ground wire both stayed green.
+// ---------------------------------------------------------------------------
+/** Load return terminals that rely on the lamp housing / bracket / dash bezel
+ *  touching body metal instead of a ground wire. Every entry is a deliberate
+ *  design choice (see PHYSICAL-TODO "housing grounds"): a painted or corroded
+ *  mount means the load fails, or back-feeds through a neighbour's filament.
+ *  Adding to this list should be a decision, not a way to silence the test. */
+const BODY_GROUNDED = new Set([
+  "park-fl.g", "park-fr.g", "fog-l.g", "fog-r.g", "turn-fl.g", "turn-fr.g",
+  "turn-rl.g", "turn-rr.g", "reverse.g", "horn-lo.g", "wl-main.g", "wl-heater-fan.g",
+]);
+const LOAD_KINDS = new Set(["lamp", "horn", "motor", "pump", "gauge", "socket", "audio", "resistor"]);
+const RETURN_TERMINALS = ["g", "31", "-", "gnd"];
+
+describe("ground and short checks", () => {
+  const byId = new Map(allNodes.map((n) => [n.id, n]));
+
+  for (const s of scenarios) {
+    it(`${s.id} — no node is both live and grounded (dead short)`, () => {
+      const r = simulate(s.state);
+      const shorts = [...r.live].filter((n) => r.ground.has(n));
+      expect(shorts, `short circuit at: ${shorts.join(", ")}`).toEqual([]);
+    });
+
+    // A scenario that also lists the load's return as `floating` is asserting
+    // "feed present, load dead" on purpose (ground-fault stories) — skip it.
+    const expectedFloating = new Set((s.expect.floating ?? []).map(([c]) => c));
+    const liveLoads = (s.expect.live ?? []).filter(([c]) => {
+      const n = byId.get(c);
+      return n && !expectedFloating.has(c) && LOAD_KINDS.has(n.kind) && n.terminals.some((t) => RETURN_TERMINALS.includes(t.id));
+    });
+    if (!liveLoads.length) continue;
+    it(`${s.id} — every load asserted live also has a return path`, () => {
+      const r = simulate(s.state);
+      const noReturn: string[] = [];
+      for (const [c] of liveLoads) {
+        const ret = byId.get(c)!.terminals.find((t) => RETURN_TERMINALS.includes(t.id))!.id;
+        const key = `${c}.${ret}`;
+        if (!r.ground.has(key) && !BODY_GROUNDED.has(key)) noReturn.push(key);
+      }
+      expect(noReturn, `live but no ground — the load would NOT work: ${noReturn.join(", ")}`).toEqual([]);
+    });
+  }
+});
