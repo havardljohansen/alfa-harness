@@ -1,12 +1,14 @@
 import { tierTotals, fuseShoppingList, completeBom, recommendedSpares, wireGroundSplit } from "@/data/harness";
 import { orderLines } from "@/data/harness/terminations";
-import { ownedParts, bomGaps } from "@/data/harness/parts";
+import { bomGaps } from "@/data/harness/parts";
 import { connectorBom } from "@/data/harness/connectors";
 import { externalSuggestions } from "@/data/harness/external-suppliers";
 import { BomCsv } from "@/components/bom-csv";
 
 const mouser = (q: string) => `https://www.mouser.com/c/?q=${encodeURIComponent(q)}`;
-const coreParts = ownedParts.filter((p) => p.category === "distribution" || p.category === "relay");
+// Same lines as the spreadsheet: what the build needs, removed parts left out
+// (reading ownedParts here listed the removed HWB18 PDM and owned relay counts).
+const coreParts = completeBom().filter((l) => l.category === "power/relay");
 
 export default function ShoppingPage() {
   const orders = orderLines();
@@ -75,12 +77,12 @@ export default function ShoppingPage() {
             <tbody>
               {coreParts.map((p) => (
                 <tr key={p.mfgPn}>
-                  <td className="text-xs">{p.desc.split(" / ")[0].split(" — ")[0]}</td>
-                  <td className="font-mono">{p.qtyOwned}</td>
+                  <td className="text-xs">{p.desc}</td>
+                  <td className="font-mono">{p.qty}</td>
                   <td className="font-mono text-xs">{p.mfgPn}</td>
                   <td className="text-xs">
-                    <a href={mouser(p.mouserPn ?? p.mfgPn)} target="_blank" rel="noreferrer" className="text-accent underline font-mono">
-                      {p.mouserPn ?? p.mfgPn}
+                    <a href={mouser(p.mouserPn || p.mfgPn)} target="_blank" rel="noreferrer" className="text-accent underline font-mono">
+                      {p.mouserPn || p.mfgPn}
                     </a>
                   </td>
                 </tr>
