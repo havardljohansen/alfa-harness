@@ -19,7 +19,8 @@ diagram, the BOM and the build sheets all follow.
 - **Built around the parts already bought** — three Bussmann RTMR fuse/relay centres (two
   bussed for the ignition + constant buses, one non-bussed as the front-clip power centre),
   13 Song Chuan relays, and the Aptiv/Delphi Metri-Pack 280 connector ecosystem (see the
-  two Mouser orders in [`reference/`](reference/)).
+  two Mouser orders in `reference/`, a local-only folder that git ignores because it holds
+  invoices).
 
 ## The site
 

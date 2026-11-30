@@ -10,7 +10,8 @@
 // =============================================================================
 import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
-import { join, dirname } from "node:path";
+import { join, dirname, normalize } from "node:path";
+import { execSync } from "node:child_process";
 
 const ROOT = join(import.meta.dirname, "..", "..");
 const mdFiles = [
@@ -26,6 +27,15 @@ const PLANNED: Record<string, string> = {
   "scripts/part-lookup.ts": "alfa-harness#13 (tools research A4)",
 };
 
+// "Exists" means tracked by git: a local-only or git-ignored file (for
+// example reference/, which holds invoices) is missing on GitHub and in CI.
+const tracked = new Set<string>();
+for (const f of execSync("git ls-files", { cwd: ROOT, encoding: "utf8" }).split("\n").filter(Boolean)) {
+  const parts = f.split("/");
+  for (let i = 1; i <= parts.length; i++) tracked.add(parts.slice(0, i).join("/"));
+}
+const inRepo = (p: string) => tracked.has(normalize(p).replace(/\/$/, ""));
+
 let checked = 0;
 const stripFences = (s: string) => s.replace(/^```[\s\S]*?^```/gm, "");
 const isPattern = (p: string) => /[*<>{}$|]/.test(p) || p.includes("...");
@@ -40,13 +50,13 @@ function broken(file: string): string[] {
     p = p.replace(/[#?].*$/, "");
     if (!p) continue;
     checked++;
-    if (!existsSync(join(ROOT, dirname(file), p)) && !existsSync(join(ROOT, p))) out.push(`link ${p}`);
+    if (!inRepo(join(dirname(file), p)) && !inRepo(p)) out.push(`link ${p}`);
   }
   for (const m of text.matchAll(REPO_PATH)) {
     const p = m[1].replace(/\/$/, "");
     if (isPattern(p) || p in PLANNED) continue;
     checked++;
-    if (!existsSync(join(ROOT, p))) out.push(`path ${p}`);
+    if (!inRepo(p)) out.push(`path ${p}`);
   }
   return out;
 }
