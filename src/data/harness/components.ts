@@ -46,6 +46,31 @@ const power: DeviceComponent[] = [
     terminals: [t("g", "Rear ground block (boot)", "31")],
     note: "Collects the rear module grounds (tails, plates, fuel pump). One thick trunk (GND.REAR) runs the length of the car straight back to the battery hub — not daisy-chained through the dash.",
   },
+  {
+    id: "engine-block",
+    name: "Engine block (Nord) — case-ground node",
+    kind: "ground",
+    zone: "engine-rear",
+    terminals: [t("g", "Block metal: starter, alternator, coil and sender case grounds", "31")],
+    note: "Audit 2026-11-30 (S7). The block is the return path for the starter (cranking current), the alternator case and the senders, which have no ground wire of their own. It reaches the hub ONLY through the engine strap (w-eng-strap) — before this node existed the cranking return lived in prose and a broken strap could not be tested. Detaches with the engine.",
+  },
+  {
+    id: "engine-block-155",
+    name: "Engine block (155 TS) — case-ground node",
+    kind: "ground",
+    zone: "engine-rear",
+    future: true,
+    terminals: [t("g", "Block metal: 155 starter, alternator, amp and coil-pack case grounds", "31")],
+    note: "FUTURE — the 155 TS block. Same role as engine-block; bonds to the hub through w-eng-strap-155.",
+  },
+  {
+    id: "body",
+    name: "Body shell — case-ground node",
+    kind: "ground",
+    zone: "cabin",
+    terminals: [t("g", "Body metal (door pillars, panels)", "31")],
+    note: "Audit 2026-11-30 (S7). Parts that ground through their mounting to the body steel (the door pin switches) land here. The body is bonded to the hub where the gnd-eng stud bolts through the inner wing — a bolted joint, not a wire, so it is a static link in engine.ts and cannot be 'broken' in a scenario. The battery−→hub path (w-bat-gnd / sw-master / w-master-gnd) still sits upstream, so master Off floats the body too. PHYSICAL-TODO: hub-to-body resistance after paint.",
+  },
   // =========================================================================
   // K6+ kit components (engine-155ts module — FUTURE swap). All marked future
   // so they don't affect today's Nord-engine propagation. Live behind the
@@ -216,6 +241,7 @@ const power: DeviceComponent[] = [
     terminals: [
       t("30", "Battery + (heavy stud, NOT via EM1)", "30"),
       t("50", "Solenoid trigger from EM1 pin 9", "50"),
+      t("31", "Case ground — cranking return through the 155 block (no wire)", "31"),
     ],
     note: "FUTURE — bolts to the 155 TS engine. Same chassis interface as the Nord starter (50 trigger from EM1 pin 9, 30 direct to battery).",
   },
@@ -288,7 +314,7 @@ const power: DeviceComponent[] = [
     zone: "engine-rear",
     /** SOLENOID pull-in only — the cranking current (~150 A) is on the battery-direct B+ cable, which is not part of any fused path */
     loadA: 15,
-    terminals: [t("B+", "Heavy battery feed", "30"), t("50", "Solenoid trigger (crank)", "50")],
+    terminals: [t("B+", "Heavy battery feed", "30"), t("50", "Solenoid trigger (crank)", "50"), t("31", "Case ground — cranking return through the engine block (no wire)", "31")],
   },
   {
     id: "coil",

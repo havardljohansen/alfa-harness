@@ -1184,7 +1184,7 @@ export const scenarios: Scenario[] = [
     story: "Master disconnect Off (storage), key in Run, headlights on → the battery − is cut from the hub, so nothing has a return path: no relay can energise and no lamp can light. The + side is still live (the isolator is in the ground lead), which is why it is a storage isolator and not a crash kill switch. Mutation M92 (master switch does nothing) stayed green before this scenario.",
     state: { ignition: "run", switches: { "sw-master": "Off", "sw-headlight": "Low" } },
     expect: {
-      floating: [["gnd-eng", "g"], ["gnd-front", "g"], ["gnd-dash", "g"], ["gnd-rear", "g"], ["rly-ignmain", "86"], ["hl-L", "g"]],
+      floating: [["gnd-eng", "g"], ["gnd-front", "g"], ["gnd-dash", "g"], ["gnd-rear", "g"], ["rly-ignmain", "86"], ["hl-L", "g"], ["body", "g"], ["engine-block", "g"]],
       relaysOff: ["rly-ignmain", "rly-low", "rly-low-gate"],
       live: [["rtmr-const", "BUS"]],
       dead: [["rtmr-ign", "BUS"]],
@@ -1198,6 +1198,45 @@ export const scenarios: Scenario[] = [
       relaysOff: ["rly-horn"],
       live: [["rly-horn", "30"]],
       dead: [["rly-horn", "86"], ["horn-hi", "in"]],
+    },
+  },
+  {
+    id: "crank-returns-through-engine-strap",
+    story: "Key to Start → the starter is fed (B+ battery-direct, 50 from the starter relay) AND its case returns through the engine block and the strap to the hub. Audit 2026-11-30 (S7): the cranking return used to exist only in prose.",
+    state: { ignition: "start", switches: {} },
+    expect: {
+      relaysOn: ["rly-starter"],
+      live: [["starter", "B+"], ["starter", "50"]],
+      grounded: [["starter", "31"], ["engine-block", "g"]],
+    },
+  },
+  {
+    id: "crank-engine-strap-broken-clicks-no-crank",
+    story: "Engine strap broken, key to Start → the starter relay still clicks and the solenoid trigger is live, but the starter case has no return: the classic 'clicks but won't crank' fault. The dash and the lamps are not affected — they return through the hub, not the block.",
+    state: { ignition: "start", switches: {}, brokenWire: "w-eng-strap" },
+    expect: {
+      relaysOn: ["rly-starter"],
+      live: [["starter", "50"]],
+      floating: [["starter", "31"], ["engine-block", "g"]],
+      grounded: [["gnd-eng", "g"], ["g-fuel", "g"]],
+    },
+  },
+  {
+    id: "door-open-courtesy-light-on",
+    story: "Left door open, key out → the door pin switch closes to the body, so the courtesy lamp has a return and lights. Audit 2026-11-30 (S7/M45): the body is now a node, so this is simulated, not just pinned in data.",
+    state: { ignition: "off", switches: { "sw-door-l": "Open" } },
+    expect: {
+      live: [["int-light", "+"]],
+      grounded: [["int-light", "sw"], ["body", "g"]],
+    },
+  },
+  {
+    id: "doors-closed-courtesy-light-off",
+    story: "Both doors closed → no door switch closes, so the courtesy lamp has no return and stays dark although its feed is live.",
+    state: { ignition: "off", switches: { "sw-door-l": "Closed", "sw-door-r": "Closed" } },
+    expect: {
+      live: [["int-light", "+"]],
+      floating: [["int-light", "sw"]],
     },
   },
 ];

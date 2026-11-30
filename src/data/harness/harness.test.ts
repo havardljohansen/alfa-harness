@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { simulate, wireEdges } from "./engine";
+import { simulate, wireEdges, CASE_GROUNDS } from "./engine";
 import { scenarios } from "./scenarios";
 import { validateModel, resolvedWires, allNodes } from "./index";
 import { relays, fuseBlocks } from "./relays";
@@ -179,6 +179,8 @@ describe("model integrity", () => {
       if (SWITCH_IDS.has(componentId)) return true;
       // Relay coil terminals (85/86) and outputs (87/87a) handled by the engine.
       if (RELAY_IDS.has(componentId)) return ["85", "86", "87", "87a", "30"].includes(terminalId);
+      // Case grounds (starter body, body shell, door pins) — engine.ts links them.
+      if (CASE_GROUNDS.some(([a, b]) => a === `${componentId}.${terminalId}` || b === `${componentId}.${terminalId}`)) return true;
       // Fuse-block BUS stud is the input — engine wires it to its feed source.
       if (FUSE_BLOCK_IDS.has(componentId) && terminalId === "BUS") return true;
       // Unfitted (ratingA 0) fuse positions are spares — neither blade is
@@ -242,6 +244,8 @@ describe("model integrity", () => {
       "w-alt-155-b",    // 155 TS alternator B+ → battery (future, same as w-alt-b for the K6+ swap)
       "w-alt-155-gnd",  // 155 TS alternator case → gnd-eng (future)
       "w-starter-155-30", // 155 TS starter B+ (future)
+      "w-eng-strap",      // engine block → gnd-eng (braided strap, audit S7)
+      "w-eng-strap-155",  // 155 TS engine block → gnd-eng (future)
       // Gauge-cluster internal spade jumpers — physical jumpers at the back
       // of the dash bezel between adjacent gauges/tell-tales. Not routed
       // through a 12-way bulkhead; just short spade-to-spade jumpers inside
@@ -1500,20 +1504,8 @@ describe("engine signals land on the right instrument (EM1 pin map)", () => {
   }
 });
 
-describe("door switches light the courtesy lamp when a door OPENS", () => {
-  // Door pin switches ground through the door pillar (body metal). The body is
-  // not a node in the model yet (audit S7), so the simulator never sees the
-  // lamp return and cannot tell Open from Closed. Pin the switch data instead.
-  // Catches M45 (door switch positions inverted).
-  for (const id of ["sw-door-l", "sw-door-r"]) {
-    it(`${id}: Open closes in→g, Closed closes nothing`, () => {
-      const sw = switchComponents.find((s) => s.id === id)!;
-      const pos = (n: string) => sw.positions?.find((p) => p.name === n)?.closes ?? [];
-      expect(pos("Open")).toEqual([["in", "g"]]);
-      expect(pos("Closed")).toEqual([]);
-    });
-  }
-});
+// Door switches (M45): covered by the scenarios door-open-courtesy-light-on and
+// doors-closed-courtesy-light-off since the body became a ground node (S7).
 
 describe("hazard outputs are diode-isolated from the turn stalk", () => {
   // The modelled hazard switch links nothing at Off, so removing these diodes

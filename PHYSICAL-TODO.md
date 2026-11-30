@@ -879,3 +879,12 @@ Add new items here as we discover them. Format: `[ ]` (or `[x]` if done, or
 **Model assumes:** `signal` class (0.5 mm²) = 7.5 A continuous, bundled. Derived from FLRY 0.5 mm² datasheets (12 A, single wire, 40 °C ambient, 105 °C conductor — e.g. Eland Cables FLRY-A, DIN 72551-6) × ~0.63, the same bundling factor the other gauge classes use. The protection audit now checks every signal wire against it. Three turn tell-tale wires (`w-tell-L/R/out`) sit on f-con-2 @ 10 A and are exempt only because 10 A < the 12 A single-wire figure.
 
 **Confirm:** when the 0.5 mm² spool is bought, read its datasheet. If its single-wire rating is below 12 A (thin-wall PVC, non-FLRY, or a 20 AWG GPT rather than TXL/GXL), lower `gaugeSpecs.signal.ampacity` in `zones.ts` and re-run `npm test` — the protection audit will list every fuse that must drop.
+
+## Engine strap and body bond — measure the return paths (added 2026-11-30, audit S7)
+
+**Model assumes:** the starter case returns through the engine block and ONE braided strap (`w-eng-strap`, block → gnd-eng hub). The body shell is bonded to the hub where the gnd-eng stud bolts through the inner wing (static link `body ↔ gnd-eng`, not a wire). Door pin switches ground through the body.
+
+**Confirm:**
+1. Cranking: volt drop from the starter case to battery − while cranking < 0.3 V. More means a bad strap or a painted joint.
+2. Body bond: resistance from a door pillar bare spot to battery − (master On) < 0.1 Ω after paint. If the gnd-eng stud does NOT bolt to bare body metal, add a real body-bond wire to the model (`body.g → gnd-eng.g`) and remove the static link in `engine.ts` `CASE_GROUNDS`.
+3. Door switches: with the door open, continuity from the switch terminal to body.

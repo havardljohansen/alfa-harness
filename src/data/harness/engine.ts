@@ -107,6 +107,20 @@ const GROUND_TRIGGERED = new Set([
   "rly-fan", "rly-ignmain", "rly-wlow", "rly-whigh", // rtmr-ign (rly-fuel deleted 2026-07-27, M4)
 ]);
 
+/** Parts that ground through their own metal, with no ground wire (audit
+ *  2026-11-30, S7). The engine block and the body are real nodes, so a broken
+ *  engine strap (w-eng-strap) or master Off is visible to the simulator.
+ *  Body ↔ hub is a bolted stud (gnd-eng through the inner wing), not a wire,
+ *  so it is static. Third field: only for that engine variant. The alternator
+ *  is NOT here — it has its own ground wire (w-alt-gnd). */
+export const CASE_GROUNDS: Array<[string, string, ("nord" | "155")?]> = [
+  ["starter.31", "engine-block.g", "nord"],
+  ["starter-155.31", "engine-block-155.g", "155"],
+  ["body.g", "gnd-eng.g"],
+  ["sw-door-l.g", "body.g"],
+  ["sw-door-r.g", "body.g"],
+];
+
 export interface Edge {
   a: string;
   b: string;
@@ -186,6 +200,13 @@ export function nonWireStaticEdges(engine: "nord" | "155"): Edge[] {
   // already did, so no Y-splices are needed at the relay outputs at all.
   for (const f of fuses.filter((x) => x.block === "rtmr-front" && x.ratingA > 0)) {
     edges.push({ a: ep("rtmr-front", `${f.id}-in`), b: ep("rtmr-front", f.id), directed: false, fuse: f.id });
+  }
+
+  // --- Case grounds (audit 2026-11-30, S7) ----------------------------------
+  // See CASE_GROUNDS below.
+  for (const [a, b, eng] of CASE_GROUNDS) {
+    if (eng && eng !== engine) continue;
+    edges.push({ a, b, directed: false });
   }
 
   // --- K6+ kit internal pass-throughs (engine=155 only) --------------------

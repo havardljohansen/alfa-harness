@@ -80,7 +80,7 @@ export const harnessModules: HarnessModule[] = [
       // in the cabin next to the mechanical foot pump for parallel-redundant
       // pumping.
       "rly-horn", "rly-fan", "rly-ignmain", "rly-turnL", "rly-turnR",
-      "rly-wlow", "rly-whigh", "rly-low", "rly-low-gate", "rly-high", "rly-fog", "rly-starter", "rly-brake", "gnd-eng",
+      "rly-wlow", "rly-whigh", "rly-low", "rly-low-gate", "rly-high", "rly-fog", "rly-starter", "rly-brake", "gnd-eng", "body",
       // rly-washer relocated 2026-06-01 — now mountedIn washer-adapter
       // module (was external-engine-front, listed here in main-loom).
       // Engine-side splice point added 2026-05-31 (firewall-reduction #6):
@@ -302,6 +302,8 @@ export const harnessModules: HarnessModule[] = [
       "Everything physically on the original Nord engine, behind the EM1 connector. Detaches with the engine as one assembly. Today's active configuration.",
     componentIds: [
       "coil", "dist", "alternator", "starter", "snd-temp", "snd-oil", "sw-oillight",
+      // Audit 2026-11-30 (S7): the block itself, as the case-ground node.
+      "engine-block",
     ],
     contains: [
       "Ignition coil (single, distributor-fed) + distributor with mechanical advance",
@@ -317,7 +319,7 @@ export const harnessModules: HarnessModule[] = [
       "EM1 — single 12-way Metri-Pack 280 connector to the chassis loom. 7 active pins after the 2026-05-31 temp-ground refactor: ignition +12V, ground, tach, temp signal, oil signal, oil warning, alt D+, starter solenoid trigger. EM1 pin 5 is now SPARE (was temp-sender ground).",
       "Direct stud-mount heavy cables (NOT via EM1): battery + → starter B+; alternator B+ → battery; alternator case → engine block ground bond",
     ],
-    ground: "Local engine-block grounds (coil mount, sender threads, alternator case); the heavy engine-block-to-chassis strap bonds to gnd-eng in the main loom.",
+    ground: "Local engine-block grounds (coil mount, sender threads, starter case) collect on the `engine-block` node; the braided strap w-eng-strap (block → gnd-eng) is the ONLY path back to the hub and carries the whole cranking return. The alternator case has its own wire (w-alt-gnd). Modelled 2026-11-30 (audit S7): a broken strap = relay clicks, no crank (scenario crank-engine-strap-broken-clicks-no-crank).",
     parts: [
       "Original Nord coil (+ amplifier if Bosch CDI; bare coil otherwise) + distributor with mechanical advance + plug leads (4 cylinders)",
       "Modern alternator (Bosch-pattern, 55-65 A) replacing the original generator",
@@ -344,7 +346,7 @@ export const harnessModules: HarnessModule[] = [
       "Documented-only — the future replacement engine and its Alfaholics 3D Mapped Ignition Kit (Emerald K6+). The kit ships with its own pre-fitted loom; for the BASE swap our chassis harness needs zero modification — plug the kit loom into the existing EM1 and bump f-ign-1's blade from 10 A to 20 A. The ONE exception is ECU radiator-fan control, and even that is engine-side: EM1 pin 10 carries the ECU's low-side rad-fan trigger, but per the 2026-07-27 decision the fan + its relay + its fused power feed are added ENGINE-SIDE at swap — NOT provisioned in the chassis (rly-fan is the cabin blower, not a rad fan). rtmr-front's spare cavities (1 relay + 4 fuse ways after the horn moved in) stay available as a mounting home for the relay IF wanted, but nothing is wired now — see ARCHITECTURE.md §4 H2/H3. See ARCHITECTURE.md for the full design.",
     componentIds: [
       "k6plus-ecu", "k6plus-amp-1", "k6plus-amp-2", "k6plus-coil-1", "k6plus-coil-2",
-      "k6plus-cps", "k6plus-tps",
+      "k6plus-cps", "k6plus-tps", "engine-block-155",
       "snd-temp-155", "snd-oil-155", "sw-oillight-155",
       "alternator-155", "starter-155",
     ],
