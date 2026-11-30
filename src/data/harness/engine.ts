@@ -176,18 +176,19 @@ export function nonWireStaticEdges(engine: "nord" | "155"): Edge[] {
   // The owned NON-bussed 15305-4-0-4 front RTMR is wired like the PDM it
   // replaced. It has NO input stud (the -4 has no bussing/studs at all), so
   // `rtmr-front.BUS` here is a LOGICAL constant-feed SPLICE node, not a
-  // physical stud: the 40 A MIDI feed (w-front-main) lands as a sealed Y-splice
-  // whose pigtails feed the HIGH-beam + fog relay commons (rly-high.30 +
-  // rly-fog.30) in their individual cavities. The LOW-beam relay common takes
-  // its feed EXTERNALLY via w-hl-lo-com (from rtmr-ign.f-ign-6) — the
-  // asymmetric ign-gating that makes LOW key-dependent while HIGH stays
-  // key-independent. A non-bussed block CAN split commons per-relay this way
-  // (a bussed one cannot), which is why no beam-master relay is needed.
+  // physical stud: the 40 A MIDI feed (w-front-main) lands on the jct-front-pwr
+  // distribution block, whose legs feed the relay commons (rly-low/high/fog/
+  // horn.30) and f-front-7 (horn coil) in their individual cavities. Since
+  // 2026-11-30 the LOW-beam common is on this constant feed too; the ignition
+  // gates rly-low's COIL through rly-low-gate instead — that keeps LOW
+  // key-dependent while HIGH stays key-independent, without the ~10 A
+  // low-beam load on rly-ignmain. (Until then the low common took its feed
+  // from rtmr-ign.f-ign-6, which a non-bussed block allows per relay.)
   // THE ONLY internal edges left in this block are the FUSES themselves — the
   // link between each fuse position's input blade and its output blade.
   //
   // Everything else that used to live here as a static edge (the constant feed
-  // to three relay commons + the horn coil, and the six relay-output-to-fuse
+  // to the relay commons + the horn coil, and the relay-output-to-fuse
   // jumpers) is now a REAL WIRE in wires.ts. Håvard's correction 2026-07-29:
   // the non-bussed 15305-4-0-4 "is basically just a grid for terminals, there
   // is no bussing at all" — so every one of those connections is a physical

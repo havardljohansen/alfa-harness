@@ -130,7 +130,7 @@ export const circuits: Circuit[] = [
     id: "c-fuel",
     name: "Electric fuel pump",
     group: "fuel",
-    description: "Relay-driven, ignition-switched, through an inertia/oil-pressure safety cut-off.",
+    description: "Ignition-switched, fed directly off f-ign-8 (rly-fuel deleted 2026-07-27, M4; inertia/oil-pressure cut-off declined for the low-pressure carb pump, M5 — see compliance.ts).",
     status: "upgrade",
     compliance: ["fuel-pump-cutoff"],
   },

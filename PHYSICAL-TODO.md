@@ -449,9 +449,16 @@ its ~1 m cross-front run via `w-hl-lo-R` / `w-hl-hi-R`).
 - The `-4` has NO input stud — land the 40 A MIDI constant feed as a sealed
   Y-splice feeding rly-high.30 + rly-fog.30 pigtails; each beam relay output
   also needs a short Y-splice (rly-low.87 → f-front-1 + f-front-2, etc.).
+  **SUPERSEDED 2026-07-29 / 2026-11-30:** no Y-splices. The feed lands on the
+  `jct-front-pwr` distribution block (5 legs: rly-low.30, rly-high.30,
+  rly-fog.30, rly-horn.30, f-front-7 → horn coil), and each beam relay feeds
+  ONE fuse (single fuse per beam, L→R piggyback at the lamp). See the main-loom
+  build sheet and "Front RTMR rear face + seals + distribution block" below.
 - Populate cavities with existing MP-280 sealed terminal stock (no new order);
   **plug EVERY unused cavity** (Aptiv 12010300) — IP66 depends on it (4 spare
   fuse ways + 1 spare relay cavity to plug, after the horn relay moved in).
+  **CORRECTED 2026-11-30:** the rear face is 50 cavities; 20 need a plug (see
+  the front RTMR audit section).
 - **Mount TERMINALS-DOWN** — deep relay cover has no Gore vent → condensation.
 - **#10-32 English mounting screws** — NOT the metric M5 of the other two.
 
@@ -463,7 +470,7 @@ battery + reachable from BH4, room for all three blocks. Photograph candidates.
 battery keeps the heavy feeds short:
 - `rtmr-const` input stud → battery + (~30 cm)
 - `rtmr-ign` input stud → ign-main relay output → battery + via constant side
-- `rtmr-front` 40 A feed splice → battery + (~30 cm; no stud — Y-splice)
+- `rtmr-front` 40 A feed → battery + (~30 cm; no stud — lands on the `jct-front-pwr` distribution block, not a Y-splice since 2026-07-29)
 - `gnd-eng` (battery − hub) → engine-bay ground block (~30 cm)
 
 Commit `0b884be` recorded the LEFT side decision; this confirms the specific

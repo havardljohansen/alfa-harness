@@ -70,7 +70,7 @@ export const buildOrder: BuildPhase[] = [
       "Ring terminals",
     ],
     steps: [
-      { text: "Battery + → MIDI/MEGA fuse → constant-bus stud; a second ~40 A MIDI fuse → the front-RTMR feed. The non-bussed 15305-4-0-4 has NO input stud — that feed lands as a sealed Y-splice into individual cavity pigtails (rly-high.30 + rly-fog.30), not a ring on a stud.", ref: "/bom" },
+      { text: "Battery + → MIDI/MEGA fuse → constant-bus stud; a second ~40 A MIDI fuse → the front-RTMR feed. The non-bussed 15305-4-0-4 has NO input stud — that feed lands on the jct-front-pwr distribution block, which fans out 5 legs (rly-low.30, rly-high.30, rly-fog.30, rly-horn.30, f-front-7 for the horn coil). No Y-splices.", ref: "/bom" },
       { text: "Alternator B+ → battery via its mega-fuse; D+ to the charge warning lamp." },
       { text: "Battery + → starter (heavy cable) and → starter-relay common." },
     ],
@@ -97,7 +97,7 @@ export const buildOrder: BuildPhase[] = [
     title: "6 · Fit relays & fuses",
     why: "Populate the centres once the wiring behind them is in.",
     parts: [
-      "Song Chuan ISO-280 MICRO-280 relays — 13 total: 11 block-mounted (rtmr-front 4: low/high/fog/horn · rtmr-ign 4 · rtmr-const 3) + rly-washer (washer-adapter) + rly-fa (fan-adapter); plus the NO-762-LED flasher in rtmr-const cavity 5. rly-horn sits in the NON-bussed front RTMR (M3 — one-wire ground-type button needs low-side, which the non-bussed block does and the bussed ones can't). Owned 13 (7 SPST + 6 SPDT) = ZERO to buy (rly-fog reuses the SPST freed by deleting rly-fuel). Front RTMR is micro-280 ONLY — do NOT substitute mini-280 (caps that block at 3 relays)",
+      "Song Chuan ISO-280 MICRO-280 relays — 15 total: 13 block-mounted (rtmr-front 5: low/low-gate/high/fog/horn · rtmr-ign 4 · rtmr-const 4: turnL/turnR/starter/brake) + rly-washer (washer-adapter) + rly-fa (fan-adapter); plus the NO-762-LED flasher in rtmr-const cavity 5. All three blocks' relay cavities are FULL since 2026-11-30. rly-horn sits in the NON-bussed front RTMR (M3 — one-wire ground-type button needs low-side, which the non-bussed block does and the bussed ones can't). Owned 13 (7 SPST + 6 SPDT); BUY 2 SPST for rly-low-gate + rly-brake (audit 2026-11-30, bomGaps relays-audit-2026-11-30). Front RTMR is micro-280 ONLY — do NOT substitute mini-280 (caps that block at 3 relays)",
       "MINI / ATM blade fuses — assorted ratings + spares",
     ],
     steps: [

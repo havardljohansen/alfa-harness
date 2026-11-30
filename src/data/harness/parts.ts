@@ -64,7 +64,7 @@ export const ownedParts: PartItem[] = [
     unitPrice: 38.98, // NOK incl. VAT
     currency: "NOK",
     order: "87705868 + 280336112",
-    role: "On/off load relays — 7 assigned, 7 owned → ZERO to buy: rly-low, rly-high, rly-horn, rly-fan, rly-ignmain, rly-washer (washer-adapter sub-build), rly-fog (front fog). 2026-07-27 net-neutral swap: rly-fog was added with the PDM→RTMR change AND the redundant rly-fuel was deleted the same day, so the fog relay reuses the freed SPST — no extra purchase.",
+    role: "On/off load relays — 9 assigned, 7 owned → BUY 2 (rly-low-gate + rly-brake, audit 2026-11-30, see bomGaps relays-audit-2026-11-30). Owned: rly-low, rly-high, rly-horn, rly-fan, rly-ignmain, rly-washer (washer-adapter sub-build), rly-fog (front fog). 2026-07-27 net-neutral swap: rly-fog was added with the PDM→RTMR change AND the redundant rly-fuel was deleted the same day, so the fog relay reuses the freed SPST — no extra purchase.",
   },
 
   // --- Inter-harness connectors (Metri-Pack 280 GT, sealed) -------------------

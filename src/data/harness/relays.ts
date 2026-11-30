@@ -1,6 +1,6 @@
 import type { RelayAssignment, FuseBlock } from "./types";
 
-const SPST = "301-1A-C-R1-U03-12VDC"; // 7 owned (6 from 87705868 + 1 washer from 280336112) = 7 assigned, ZERO to buy: rly-fog (2026-07-27) reuses the SPST freed by deleting the redundant rly-fuel the same day. No beam-master relay (the owned non-bussed front RTMR preserves the PDM's per-relay common split).
+const SPST = "301-1A-C-R1-U03-12VDC"; // 7 owned (6 from 87705868 + 1 washer from 280336112); 9 assigned since 2026-11-30 → BUY 2 (rly-low-gate, rly-brake). History: rly-fog (2026-07-27) reuses the SPST freed by deleting the redundant rly-fuel the same day. No beam-master relay (the owned non-bussed front RTMR preserves the PDM's per-relay common split).
 const SPDT = "301-1C-S-R1-12VDC"; // 6 owned (5 from 77657766 + 1 fan-adapter from 280336112)
 
 // ===========================================================================

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { harness, resolvedWires, validateModel, fuseShoppingList } from "@/data/harness";
 import { fuses } from "@/data/harness/fuses";
+import { scenarios } from "@/data/harness/scenarios";
 
 export default function Overview() {
   const issues = validateModel();
@@ -54,7 +55,7 @@ export default function Overview() {
         </span>
         <span>
           Model self-check: <strong>{errors.length}</strong> errors,{" "}
-          <strong>{warns.length}</strong> warnings · <strong>23</strong> behaviour specs pass (
+          <strong>{warns.length}</strong> warnings · <strong>{scenarios.length}</strong> behaviour specs pass (
           <code className="text-muted">npm test</code>).
         </span>
       </section>

@@ -67,7 +67,7 @@ export const heavyRunsToMeasure = [
   { label: "Battery − → engine-bay ground hub", note: "Main earth bond (heavy)." },
   { label: "Battery + → starter post", note: "Starter cable — size to the motor." },
   { label: "Alternator B+ → battery / junction", note: "Charge cable (mega-fused)." },
-  { label: "Battery + → front-RTMR feed", note: "Front headlight + fog power feed (MIDI-fused; non-bussed RTMR has no stud → Y-splice)." },
+  { label: "Battery + → front-RTMR feed", note: "Front headlight + fog + horn power feed (MIDI-fused; non-bussed RTMR has no stud → jct-front-pwr distribution block)." },
   { label: "Front-clip ground block → hub", note: "Front module ground trunk." },
   { label: "Dash ground block → hub", note: "Dash module ground trunk." },
   { label: "Rear/boot ground block → hub", note: "Rear module ground trunk (full-length)." },

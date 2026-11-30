@@ -82,8 +82,10 @@ Everything is **right-sized to one spare cavity** — the leanest installed resu
   contact.
 - **Heater fan** — relay for full speed; LOW position drives a PWM/resistor module's
   low-current *enable*. The switch never carries motor current.
-- **Fuel pump** — relay, ignition-fed, **through an inertia/oil-pressure cut-off** so it
-  can't run with the engine stopped (fire safety).
+- **Fuel pump** — ignition-fed directly off f-ign-8, no relay and no cut-off.
+  *(Changed 2026-07-27: the relay was redundant (M4) and the inertia/oil-pressure
+  cut-off was declined for a low-pressure carb pump (M5). The earlier plan here
+  was "relay + inertia/oil-pressure cut-off".)*
 
 ## Diodes (kept on signal wires only)
 
