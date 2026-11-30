@@ -873,3 +873,9 @@ ordering terminals:**
 
 Add new items here as we discover them. Format: `[ ]` (or `[x]` if done, or
 `~~strikethrough~~` if cancelled), short title, **Why** + **How**.
+
+## 0.5 mm² signal wire — confirm the current rating of the wire you buy (added 2026-11-30)
+
+**Model assumes:** `signal` class (0.5 mm²) = 7.5 A continuous, bundled. Derived from FLRY 0.5 mm² datasheets (12 A, single wire, 40 °C ambient, 105 °C conductor — e.g. Eland Cables FLRY-A, DIN 72551-6) × ~0.63, the same bundling factor the other gauge classes use. The protection audit now checks every signal wire against it. Three turn tell-tale wires (`w-tell-L/R/out`) sit on f-con-2 @ 10 A and are exempt only because 10 A < the 12 A single-wire figure.
+
+**Confirm:** when the 0.5 mm² spool is bought, read its datasheet. If its single-wire rating is below 12 A (thin-wall PVC, non-FLRY, or a 20 AWG GPT rather than TXL/GXL), lower `gaugeSpecs.signal.ampacity` in `zones.ts` and re-run `npm test` — the protection audit will list every fuse that must drop.
