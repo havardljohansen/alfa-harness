@@ -498,8 +498,16 @@ export function completeBom(): BomLine[] {
   const L: BomLine[] = [];
 
   // 1 — Power centres + relays
-  for (const p of ownedParts.filter((p) => p.category === "distribution" || p.category === "relay"))
-    L.push({ qty: String(p.qtyOwned), mouserPn: p.mouserPn ?? "", mfgPn: p.mfgPn, desc: p.desc.split(" / ")[0].split(" — ")[0], category: "power/relay" });
+  // This list assumes you own nothing, so a quantity is what the BUILD needs,
+  // not what is on the shelf. A part whose role says it was removed from the
+  // design is left out (the HWB18 PDM, replaced by rtmr-front 2026-07-27).
+  // Relay quantity = relays of that type in the model, deferred ("future")
+  // ones included: they occupy a slot and are on the buy list.
+  for (const p of ownedParts.filter((p) => (p.category === "distribution" || p.category === "relay") && !/^REMOVED/.test(p.role ?? ""))) {
+    const relayType = p.category === "relay" ? (/SPDT/.test(p.desc) ? "SPDT" : "SPST") : undefined;
+    const qty = relayType ? relays.filter((r) => r.type === relayType).length : p.qtyOwned;
+    L.push({ qty: String(qty), mouserPn: p.mouserPn ?? "", mfgPn: p.mfgPn, desc: p.desc.split(" / ")[0].split(" — ")[0], category: "power/relay" });
+  }
 
   // 2 — Connectors (male + female per size)
   for (const c of connectorBom) {

@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { simulate, wireEdges, CASE_GROUNDS } from "./engine";
 import { scenarios } from "./scenarios";
-import { validateModel, resolvedWires, allNodes } from "./index";
+import { validateModel, resolvedWires, allNodes, completeBom } from "./index";
 import { relays, fuseBlocks } from "./relays";
 import { fuses } from "./fuses";
 import { ownedParts } from "./parts";
@@ -1604,5 +1604,19 @@ describe("terminations: every wire end counted once, right family, right barrel"
     const { orderLines } = await import("./terminations");
     const bad = orderLines().filter((o) => (o.mfgPn === "170187-2" || o.mfgPn === "1217084-1") && /1\.5 mm²|2\.5 mm²/.test(o.band));
     expect(bad).toEqual([]);
+  });
+});
+
+describe("build-from-scratch spreadsheet (completeBom) lists what the build needs", () => {
+  const bom = completeBom();
+  it("leaves out parts that were removed from the design", () => {
+    const removed = ownedParts.filter((p) => /^REMOVED/.test(p.role ?? "")).map((p) => p.mfgPn);
+    expect(removed.length).toBeGreaterThan(0); // the HWB18 PDM — keeps this test meaningful
+    expect(bom.filter((l) => removed.includes(l.mfgPn)).map((l) => l.mfgPn)).toEqual([]);
+  });
+  it("relay quantities are the model's relay count per type, deferred ones included", () => {
+    const line = (pn: string) => bom.find((l) => l.mfgPn === pn)?.qty;
+    expect(line("301-1C-S-R1-12VDC")).toBe(String(relays.filter((r) => r.type === "SPDT").length));
+    expect(line("301-1A-C-R1-U03-12VDC")).toBe(String(relays.filter((r) => r.type === "SPST").length));
   });
 });
