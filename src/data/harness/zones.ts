@@ -88,7 +88,12 @@ export const gaugeSpecs: GaugeSpec[] = [
     class: "signal",
     mm2: 0.5,
     awg: 20,
-    ampacity: 5,
+    // 7.5 A since 2026-11-30 (audit S5). Was 5 A, which no source supported:
+    // FLRY 0.5 mm² datasheets give 12 A (single wire, 40 °C ambient, 105 °C
+    // conductor — Eland Cables FLRY-A, DIN 72551-6). The other classes here sit
+    // at ~0.55–0.65 of their datasheet figure for bundling, and 0.63 × 12 A ≈
+    // 7.5 A. Raising it made the protection audit able to cover signal wires.
+    ampacity: 7.5,
     use: "Relay coils, sender/gauge signals, switch trigger wires, warning-lamp feeds. Carries milliamps to ~1 A; 0.5 mm² is chosen for mechanical robustness, not current.",
   },
   {

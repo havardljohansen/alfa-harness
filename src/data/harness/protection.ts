@@ -72,7 +72,15 @@ function buildLinks(): Link[] {
   // the simulator's own topology (fuse links already tagged there).
   // Engine variant "155" is a superset for reachability purposes: it adds the
   // K6+ pass-throughs without removing any chassis edge.
-  for (const e of nonWireStaticEdges("155")) links.push({ a: e.a, b: e.b, fuse: e.fuse });
+  // EXCEPT the K6+ kit's internal links (ECU +12V → 5V-ref / fan-trg-out /
+  // cts-pass, amp +12V → coil-out, sensor +5V → sig). The simulator needs them
+  // to say "this output is on", but in the real kit each one is a regulator or
+  // driver output with its own current limit — not copper from the 12 V fuse.
+  // Tracing f-ign-1 through them flagged 0.5 mm² sensor wires as over-fused
+  // (audit 2026-11-30, S5).
+  const isKitInternal = (e: { a: string; b: string }) =>
+    e.a.split(".")[0] === e.b.split(".")[0] && e.a.startsWith("k6plus-");
+  for (const e of nonWireStaticEdges("155")) if (!isKitInternal(e)) links.push({ a: e.a, b: e.b, fuse: e.fuse });
   for (const e of nonWireStaticEdges("nord")) links.push({ a: e.a, b: e.b, fuse: e.fuse });
 
   // Switch contacts — ALL positions closed (worst case).
@@ -191,6 +199,26 @@ export const PROTECTION_EXEMPT: Record<string, string> = {
   "w-front-pwr-high": "distribution block → rly-high.30; ~150 mm in-block leg, bounded by the relay/cavity rating",
   "w-front-pwr-fog": "distribution block → rly-fog.30; same",
   "w-front-pwr-horn": "distribution block → rly-horn.30; same",
+
+  // --- K6+ ignition amp outputs (future, 155 swap) --------------------------
+  // amp coil-out → coil pack. The amp's driver sets the current (it switches the
+  // coil primary); the 12 V feed side of each amp is fused on f-ign-1. These
+  // read as unprotected only since the kit-internal links left the protection
+  // graph (audit 2026-11-30, S5) — before that they borrowed f-ign-1 through
+  // the amp as if it were copper.
+  "w-k6-coil1-drive": "K6+ amp 1 coil-out → coil 1; current set by the amp driver (future)",
+  "w-k6-coil2-drive": "K6+ amp 2 coil-out → coil 2; same (future)",
+
+  // --- Turn tell-tale taps (audit 2026-11-30, S5) ---------------------------
+  // 0.5 mm² carrying ~0.05 A, but they hang off the turn-relay outputs, so the
+  // largest fuse behind them is f-con-2 @ 10 A (the indicator load fuse; it
+  // cannot drop — hazards draw ~7.7 A incandescent). 10 A is above the 7.5 A
+  // bundled rating but below the 12 A FLRY 0.5 mm² datasheet figure, and the
+  // 1N4007 isolation diode sits in series on the two short engine-bay legs.
+  // Accepted rather than adding an inline fuse for a tell-tale lamp.
+  "w-tell-L": "rly-turnL.87 → tell-tale junction via d-tell-L; f-con-2 10 A < 12 A datasheet rating (S5)",
+  "w-tell-R": "rly-turnR.87 → tell-tale junction via d-tell-R; same",
+  "w-tell-out": "tell-tale junction → wl-turn across bh2; same 10 A vs 12 A reasoning (S5)",
   "w-front-pwr-horn-coil": "distribution block → f-front-7 input blade; in-block leg upstream of its own 5 A fuse (audit 2026-11-30, S5)",
 
   // --- Relay-output → fuse-input jumpers (front RTMR) ------------------------
@@ -259,10 +287,9 @@ const isGroundWire = (w: ResolvedWire) =>
 
 /** Wires whose protection doesn't hold.
  *
- *  Two structural exemptions, both deliberate:
- *  - `signal` wires are control taps (relay coils, sender signals) carrying
- *    milliamps, deliberately fed off a load fuse, and sized 0.5 mm² for
- *    mechanical robustness rather than current.
+ *  One structural exemption, deliberate. (Signal wires were skipped until
+ *  2026-11-30; audit S5 found a 0.5 mm² coil leg on the 40 A MIDI hiding
+ *  behind that skip, so they are checked like every other wire now.)
  *  - GROUND wires carry return current, not source current. A fuse in a ground
  *    path is an anti-pattern — it converts a broken bond into a floating
  *    chassis, which is more dangerous than the fault it guards. Return current
@@ -273,10 +300,15 @@ export function protectionFindings(): ProtectionFinding[] {
   const resolved: ResolvedWire[] = wires.map(resolveWire);
 
   for (const w of resolved) {
-    if (w.gaugeClass === "signal") continue;
     if (isGroundWire(w)) continue;
     if (PROTECTION_EXEMPT[w.id]) continue;
     const fs = feedersFor(w);
+    // A signal wire that NO fuse reaches is on the return side of a load
+    // (gauge → sender, relay coil → ground bus or button): its current is
+    // bounded by that load. Every + side wire is reached by at least the
+    // battery-post MEGA/MIDI, so "no feeder" cannot hide an unfused + wire.
+    // Signal wires are still checked for over-fusing below.
+    if (!fs.length && w.gaugeClass === "signal") continue;
     if (!fs.length) {
       out.push({
         wire: w.id,
