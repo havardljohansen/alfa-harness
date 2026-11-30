@@ -1605,6 +1605,13 @@ describe("terminations: every wire end counted once, right family, right barrel"
     const bad = orderLines().filter((o) => (o.mfgPn === "170187-2" || o.mfgPn === "1217084-1") && /1\.5 mm²|2\.5 mm²/.test(o.band));
     expect(bad).toEqual([]);
   });
+
+  it("every band and Mouser search names a real AWG size (no mm² value read as AWG)", async () => {
+    const { orderLines, awgBand } = await import("./terminations");
+    for (const mm2 of [0.5, 0.75, 1.5, 2.5, 6, 10, 16, 25, 35]) expect(awgBand(mm2)).toMatch(/^\d+(-\d+)? AWG \(/);
+    const bad = orderLines().filter((o) => o.search && /AWG/.test(o.search) && !/^\d+(-\d+)? AWG \(/.test(o.band));
+    expect(bad.map((o) => `${o.band} → ${o.search}`)).toEqual([]);
+  });
 });
 
 describe("build-from-scratch spreadsheet (completeBom) lists what the build needs", () => {

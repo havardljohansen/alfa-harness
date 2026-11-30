@@ -51,6 +51,12 @@ export function awgBand(mm2: number): string {
   if (mm2 <= 1.5) return "16-14 AWG (1.5 mm²)";
   if (mm2 <= 2.5) return "14-12 AWG (2.5 mm²)";
   if (mm2 <= 6) return "10 AWG (6 mm²)";
+  // Battery and starter cables. Without these, a 25 mm² band read "25 mm²"
+  // and the Mouser search text took the first word as the AWG ("25 AWG").
+  if (mm2 <= 10) return "8 AWG (10 mm²)";
+  if (mm2 <= 16) return "6 AWG (16 mm²)";
+  if (mm2 <= 25) return "4 AWG (25 mm²)";
+  if (mm2 <= 35) return "2 AWG (35 mm²)";
   return `${mm2} mm²`;
 }
 
