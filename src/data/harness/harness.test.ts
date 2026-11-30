@@ -1606,6 +1606,13 @@ describe("terminations: every wire end counted once, right family, right barrel"
     expect(bad).toEqual([]);
   });
 
+  it("every 6.3 mm spade and piggyback line has a part (thin piggyback 62274-1, 2.5 mm² 170224-2)", async () => {
+    const { orderLines } = await import("./terminations");
+    const fastons = orderLines().filter((o) => /6\.3 mm/.test(o.what));
+    expect(fastons.length).toBeGreaterThan(0);
+    expect(fastons.filter((o) => !o.mfgPn).map((o) => `${o.what} ${o.band}`)).toEqual([]);
+  });
+
   it("every band and Mouser search names a real AWG size (no mm² value read as AWG)", async () => {
     const { orderLines, awgBand } = await import("./terminations");
     for (const mm2 of [0.5, 0.75, 1.5, 2.5, 6, 10, 16, 25, 35]) expect(awgBand(mm2)).toMatch(/^\d+(-\d+)? AWG \(/);
@@ -1620,6 +1627,16 @@ describe("build-from-scratch spreadsheet (completeBom) lists what the build need
     const removed = ownedParts.filter((p) => /^REMOVED/.test(p.role ?? "")).map((p) => p.mfgPn);
     expect(removed.length).toBeGreaterThan(0); // the HWB18 PDM — keeps this test meaningful
     expect(bom.filter((l) => removed.includes(l.mfgPn)).map((l) => l.mfgPn)).toEqual([]);
+  });
+  it("each terminal part appears once: no planning line repeats the derived terminations", () => {
+    const text = (l: { desc: string; mfgPn: string; mouserPn: string }) => `${l.desc} ${l.mfgPn} ${l.mouserPn}`;
+    for (const pn of ["42238-2", "170224-2", "62274-1", "15304720"]) {
+      const hits = bom.filter((l) => text(l).includes(pn));
+      expect(hits.length, `${pn}: ${hits.map((h) => h.desc.slice(0, 50)).join(" | ")}`).toBe(1);
+    }
+    // The tool advice that left with the planning line is still in the list.
+    expect(bom.some((l) => /Indent \/ dot crimper/.test(l.desc))).toBe(true);
+    expect(bom.some((l) => /Large open-barrel crimper/.test(l.desc))).toBe(true);
   });
   it("relay quantities are the model's relay count per type, deferred ones included", () => {
     const line = (pn: string) => bom.find((l) => l.mfgPn === pn)?.qty;

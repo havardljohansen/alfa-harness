@@ -156,9 +156,22 @@ export interface OrderLine {
 
 const SPARES = 1.2;
 const ownedQty = (pn: string) => ownedParts.find((p) => p.mfgPn === pn)?.qtyOwned ?? 0;
-const TE_PNS = new Set(["42238-2", "1217149-1", "42806-2", "62253-2", "62228-1"]);
+const TE_PNS = new Set(["42238-2", "1217149-1", "42806-2", "62253-2", "62228-1", "170224-2", "62274-1"]);
 const mouserOf = (pn: string) =>
   ownedParts.find((p) => p.mfgPn === pn)?.mouserPn ?? (TE_PNS.has(pn) ? `571-${pn}` : /^\d/.test(pn) ? `829-${pn.replace(/-L$/, "")}` : "");
+
+/** Candidate rings per wire size, by stud (pick ONE family once the studs are
+ *  measured): the Panduit Pan-Term family already planned in parts.ts, or TE
+ *  SOLISTRAND, which also has M8 holes and 25 mm² lugs. TE figures from the
+ *  2026-11-30 shortlist (te.com); Mouser stock confirmed only for the 22-16 AWG
+ *  TE group. Rings need tool-indent-crimp (25 mm²: tool-lug-crimp). */
+function RING_SHORTLIST(mm2: number): string {
+  if (mm2 <= 0.75) return "Shortlist: Panduit P18-10R-C (#10/M5) · P18-8R-C (#8) from the parts.ts ring family, or TE 34109 (M5) · 34113 (M6) · 2-34114-2 (M8), in stock on Mouser 2026-11-30.";
+  if (mm2 <= 1.5) return "Shortlist: Panduit P14-10R-C (#10/M5) · P14-14R-C (M6), or TE 34123 (M5) · 34124 (M6) · 34125 (M8); TE Mouser stock unchecked.";
+  if (mm2 <= 2.5) return "2.5 mm² is above the 18-14 AWG ring barrels (to 2.08 mm²) and below 12-10. TE 34123/34124/34125 and Panduit P14 are 16-14 / 18-14 — confirm 2.5 mm² fits, or use a 12-10 ring and pull-test.";
+  if (mm2 <= 6) return "Shortlist: Panduit P10-10R-L (#10/M5) · P10-14R-L (M6), or TE 322455 (M5) · 33458 (M6) · 33459 (M8); TE Mouser stock unchecked.";
+  return "Shortlist (TE lug, 4 AWG, Mouser stock unchecked): M6 33469 · M8 33115 · M10 33471. Needs a hex lug crimper with a 25 mm² die.";
+}
 
 /** Part per (termination, gauge, gender). Gauges map onto crimp-barrel bands. */
 function partFor(kind: TermKind, mm2: number, gender?: "male" | "female"): { pn: string; search?: string; note?: string } {
@@ -186,20 +199,24 @@ function partFor(kind: TermKind, mm2: number, gender?: "male" | "female"): { pn:
     case "spade63":
       if (mm2 <= 0.75) return { pn: "170187-2" };
       if (mm2 <= 1.5) return { pn: "42238-2" };
-      return { pn: "", search: "faston receptacle 6.35 mm non-insulated 14-12 AWG", note: "2.5 mm² (~13 AWG) sits between 42238-2 (18-14) and 62011-2 (12-10) — pick a barrel that covers 2.5 mm²" };
+      // 42238-2 stops at 2.08 mm² (TE). 170224-2 is 15-10 AWG, 1.65-5.26 mm²
+      // (te.com, checked 2026-11-30); Mouser stock seen 2026-11-30.
+      return { pn: "170224-2", note: "barrel is past the IWC-1424B die — use tool-open-barrel-large, or pull-test each crimp" };
     case "spade48":
       if (mm2 <= 0.75) return { pn: "1217084-1" };
       return { pn: "1217149-1" };
     case "piggy63":
-      if (mm2 <= 0.75) return { pn: "", search: "piggyback faston 6.35 mm 22-18 AWG", note: "no 22-18 AWG 6.3 mm piggyback on Mouser (parts.ts) — use 42806-2 with the strip folded double, or join the thin wires into one receptacle" };
+      // TE 62274-1: 6.35 mm piggyback, 22-18 AWG, 0.32-0.82 mm² (te.com,
+      // checked 2026-11-30). The old "no thin piggyback exists" note was wrong.
+      if (mm2 <= 0.75) return { pn: "62274-1" };
       if (mm2 <= 1.5) return { pn: "42806-2" };
-      return { pn: "62253-2", note: "14-10 AWG barrel — check 2.5 mm² crimps tight" };
+      return { pn: "62253-2", note: "14-10 AWG barrel, past the IWC-1424B die — use tool-open-barrel-large, or pull-test each crimp" };
     case "piggy48":
       return { pn: "62228-1", note: "20-16 AWG; thin 0.51 mm rear tab — mate with a receptacle that accepts it" };
     case "ring":
-      return { pn: "", search: `ring terminal non-insulated ${awgBand(mm2).split(" ")[0]} AWG`, note: "stud size per device — check each stud (M5/M6/M8) before ordering" };
+      return { pn: "", search: `ring terminal non-insulated ${awgBand(mm2).split(" ")[0]} AWG`, note: `stud size per device — measure each stud first. ${RING_SHORTLIST(mm2)}` };
     case "splice":
-      return { pn: "", search: `butt splice non-insulated ${awgBand(mm2).split(" ")[0]} AWG`, note: "under adhesive heat-shrink" };
+      return { pn: "", search: `butt splice non-insulated ${awgBand(mm2).split(" ")[0]} AWG`, note: mm2 <= 1.5 ? "under adhesive heat-shrink. Shortlist: TE 31818 (22-16 AWG, 0.26-1.65 mm², verified at TE; Mouser stock unchecked); needs tool-indent-crimp" : "under adhesive heat-shrink" };
   }
 }
 

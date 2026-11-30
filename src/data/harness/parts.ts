@@ -555,7 +555,7 @@ export const bomGaps: BomGap[] = [
       "  250-series (6.3 mm): 571-170187-2 (22-18, OWNED) · 42238-2 (18-14, ×100 — the lamps/horns/relay-tag workhorse) · 62011-2 (12-10, ×25)\n" +
       "  187-series (4.8 mm): [22-18 owned] · 1217149-1 (18-14, ×50). No 12-10 in 187 — use the 250 62011-2.\n" +
       "PIGGYBACK fastons (receptacle + rear tab, for 2-wire daisy points):\n" +
-      "  250: 42806-2 (18-14, ×25) · 62253-2 (14-10, ×10). NOTE: no 22-18 250 piggyback exists — for 0.5-0.75 mm² doublings use the 187 below.\n" +
+      "  250: 42806-2 (18-14, ×25) · 62253-2 (14-10, ×10). 62274-1 (22-18, 0.32-0.82 mm²) for 0.5-0.75 mm² doublings — the earlier 'no 22-18 250 piggyback exists' note was wrong (te.com, 2026-11-30).\n" +
       "  187: 62228-1 (20-16, ×25; fits 0.5-0.75 mm². Thin 0.51 mm rear tab — mate with a receptacle that accepts it). (187 18-14 piggyback 1217151-1 is TE-active but NOT on Mouser — DigiKey side-order if ever needed.)\n" +
       "MALE tabs (non-insulated, wire-crimp):\n" +
       "  250: 42475-2 (22-18, ×20) · 42474-2 (18-14, ×20). 187: 42490-3 (22-18, ×1 strip = 100).\n" +
@@ -833,6 +833,24 @@ export const bomGaps: BomGap[] = [
     category: "tool",
     reason: "The battery/starter/ground-hub rings are 6–25 mm² — too big for the MP280 crimper. Needs a proper lug crimper.",
     suggestion: "Hex or hydraulic lug crimper covering 6–25 mm² (10–4 AWG).",
+  },
+  {
+    id: "tool-indent-crimp",
+    item: "Indent / dot crimper for CLOSED-barrel non-insulated rings and butt splices (≈0.5–6 mm²)",
+    qty: "1",
+    category: "tool",
+    reason:
+      "The ring terminals (≤6 mm²) and the butt splices in the terminations list are closed-barrel. The open-barrel IWC-1424B folds wings; it cannot crimp a closed barrel. Split out of the spade-ring-terminal-family line 2026-11-30, when that line left the spreadsheet (its quantities are now derived per wire end in terminations.ts).",
+    suggestion: "A plier-type indent crimper for non-insulated terminals (~$20–30, hardware/auto-electrical supplier).",
+  },
+  {
+    id: "tool-open-barrel-large",
+    item: "Large open-barrel crimper (to ~6 mm²) for the 12-10 AWG fastons",
+    qty: "1",
+    category: "tool",
+    reason:
+      "170224-2 (15-10 AWG, the 2.5 mm² 6.3 mm receptacle) and 62253-2 (14-10 piggyback) have barrels sized past the IWC-1424B die. Use this tool, or pull-test each 2.5 mm² crimp made with the 1424B. Split out of spade-ring-terminal-family 2026-11-30.",
+    suggestion: "e.g. IWISS SN-58B (~$25–30) or another open-barrel ratchet with a 4–6 mm² die.",
   },
   {
     id: "tool-label",
