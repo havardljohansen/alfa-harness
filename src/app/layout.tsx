@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import "./globals.css";
+import { SiteNav } from "@/components/site-nav";
 
 export const metadata: Metadata = {
   title: "Alfa GT 1300 Junior — Modern Harness",
@@ -38,17 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   Alfa GT 1300 Junior <span className="text-muted font-normal">· harness</span>
                 </span>
               </Link>
-              <nav className="flex flex-wrap gap-0.5 text-sm">
-                {nav.map((n) => (
-                  <Link
-                    key={n.href}
-                    href={n.href}
-                    className="px-2.5 py-1 rounded text-muted hover:text-fg hover:bg-panel-2 transition-colors"
-                  >
-                    {n.label}
-                  </Link>
-                ))}
-              </nav>
+              <SiteNav items={nav} />
             </div>
           </header>
           <main className="flex-1 px-4 py-6 max-w-[1400px] w-full mx-auto">{children}</main>
