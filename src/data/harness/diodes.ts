@@ -25,6 +25,26 @@ export const diodes: Diode[] = [
     suggestion: "1N4007 — anode at hazard switch.",
   },
   {
+    id: "d-turn-feed",
+    name: "Turn-stalk feed isolation (hazard back-feed block)",
+    purpose:
+      "Audit 2026-11-30. With the key out, hazards On and the stalk still latched L or R, the hazard output reached sw-turn.L/R through d-haz-L/R, crossed the closed stalk contact to sw-turn.in, and back-fed the cluster rail → f-ign-9 → the whole ignition bus (coil, fuel pump, gauges, ~12 A) through the 5 A hazard fuse and a 1 A diode. This diode lets the cluster rail feed the stalk and blocks the reverse. Pinned by scenarios hazard-keyoff-stalk-*-no-ign-backfeed.",
+    onWire: "w-sw-turn-feed",
+    inline: true,
+    currentA: 0.15,
+    suggestion: "1N4007 — anode at sw3.pin-8 (cluster rail), cathode at sw-turn.in.",
+  },
+  {
+    id: "d-foot-wiper",
+    name: "Foot-pump wiper trigger isolation",
+    purpose:
+      "Audit 2026-11-30. washer-pump-switch.out drives both rly-washer.86 and (via wa.pin-3) the wiper-LOW trigger. Without a diode, wipers Low/High back-fed wa.pin-3 and energised rly-washer, so the pump ran whenever the wipers did. This diode lets the foot pump start the wipers and blocks the reverse. Pinned by scenarios wipers-*-no-washer.",
+    onWire: "w-foot-wiper-trg",
+    inline: true,
+    currentA: 0.15,
+    suggestion: "1N4007 — anode at wa.pin-3 (foot-pump side), cathode at sw3.pin-10.",
+  },
+  {
     id: "d-tell-L",
     name: "Turn tell-tale OR-ing, left",
     purpose:

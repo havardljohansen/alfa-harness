@@ -103,7 +103,7 @@ const IGN_POSITION_NAME: Record<IgnitionPos, string> = {
 // hot=86/gnd=85, just with the switch on the GROUND side; it lives in the
 // non-bussed front RTMR, which (unlike a bussed block) can wire that.
 const GROUND_TRIGGERED = new Set([
-  "rly-turnL", "rly-turnR", "rly-starter",   // rtmr-const (rly-horn moved to the non-bussed front RTMR 2026-07-29, M3)
+  "rly-turnL", "rly-turnR", "rly-starter", "rly-brake",   // rtmr-const (rly-horn moved to the non-bussed front RTMR 2026-07-29, M3)
   "rly-fan", "rly-ignmain", "rly-wlow", "rly-whigh", // rtmr-ign (rly-fuel deleted 2026-07-27, M4)
 ]);
 

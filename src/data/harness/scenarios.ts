@@ -108,7 +108,7 @@ export const scenarios: Scenario[] = [
   },
   {
     id: "low-beams-need-key",
-    story: "Key out, dash switch set to LOW → low beams stay OFF. NOTE: this scenario asserts `relaysOn: ['rly-low']` even though the bulbs are dead — that's intentional. The coil energises (sw-headlight LOW output is constant-fed via the dash switch, so rly-low clicks audibly), but the bulbs don't light because the relay COMMON is gated by ignition (rly-low.30 is fed from ign-bus via f-ign-6, and ign-bus is dead with no key). See rly-low's fn description for the asymmetric-gating design. This is what makes the 'set LOW and forget' UX work — driver leaves the switch at LOW permanently and the lights die with the key. Parking lamps also dark (no PARK detent engaged, ign-bus dead means no auto-ign feed).",
+    story: "Key out, dash switch set to LOW → low beams stay OFF. Since 2026-11-30 the ignition gate is on the COIL side: rly-low-gate (coil from f-ign-6) passes the dash LOW signal to rly-low only with the key on, so rly-low does NOT click key-out (the old common-side gate left its coil drawing ~150 mA). rly-low's common is now constant (front distribution block). 'Set LOW and forget' still works: the lights die with the key. Parking lamps also dark (no PARK detent, ign-bus dead).",
     state: { ignition: "off", switches: { "sw-headlight": "Low" } },
     expect: {
       dead: [
@@ -116,8 +116,8 @@ export const scenarios: Scenario[] = [
         ["hl-R", "56b"],
         ["park-fl", "58"],
       ],
-      relaysOn: ["rly-low"], // coil ENERGISES (constant-fed) — the gate is at the relay common, not the coil. See story.
-      relaysOff: ["rly-high"],
+      live: [["rly-low", "30"]], // common is constant now — the gate is the coil
+      relaysOff: ["rly-low", "rly-low-gate", "rly-high"],
     },
   },
   {
@@ -670,11 +670,11 @@ export const scenarios: Scenario[] = [
   },
   {
     id: "fuse-ign-6-blown-low-beam-asymmetric",
-    story: "Key RUN, HL switch at Low, f-ign-6 blown (the ign-gating fuse for low-beam common) → low-beam relay COIL still energises (its trigger comes from sw-headlight via f-con-5) but the relay output is dark because the common feed is gone. Asymmetric design exposed: blowing this single fuse kills LOW even when the switch is set correctly.",
+    story: "Key RUN, HL switch at Low, f-ign-6 blown (the ignition gate fuse, coil side since 2026-11-30) → rly-low-gate drops out, so rly-low never energises and LOW is dark. HIGH still works (constant common + its own trigger), so the driver keeps a beam.",
     state: { ignition: "run", switches: { "sw-headlight": "Low" }, blownFuse: "f-ign-6" },
     expect: {
       dead: [["hl-L", "56b"], ["hl-R", "56b"]],
-      relaysOn: ["rly-low"],
+      relaysOff: ["rly-low-gate", "rly-low"],
     },
   },
   {
@@ -921,8 +921,8 @@ export const scenarios: Scenario[] = [
   // -------------------------------------------------------------------------
   {
     id: "flash-plus-hl-high-no-backfeed",
-    story: "Key off, dash knob OFF + lever HIGH (sw-headlight at Off+Hi) AND column flash pressed simultaneously → high beams fire; both source paths to rly-high.86 (w-hl-hi-trg and w-flash-out) coexist; neither source should back-feed the other's switch (both are sw-headlight.30 and sw-flash.in on constant — same voltage source, no risk; this test asserts the model agrees).",
-    state: { ignition: "off", switches: { "sw-headlight": "Off+Hi", "sw-flash": "Flash" } },
+    story: "Key off, dash switch HIGH AND column flash pressed simultaneously → high beams fire; both source paths to rly-high.86 (w-hl-hi-trg and w-flash-out) coexist; neither source should back-feed the other's switch (both are sw-headlight.30 and sw-flash.in on constant — same voltage source, no risk; this test asserts the model agrees).",
+    state: { ignition: "off", switches: { "sw-headlight": "High", "sw-flash": "Flash" } },
     expect: {
       live: [["hl-L", "56a"], ["hl-R", "56a"]],
       relaysOn: ["rly-high"],
@@ -1092,10 +1092,75 @@ export const scenarios: Scenario[] = [
         ["turn-fl", "L"], ["turn-fr", "R"], // no indicators
         ["reverse", "in"], // not in reverse
         ["tail-rl", "54"], // brake not pressed
-        ["washer-pump", "53c"], // washer not pressed
+        ["washer-pump", "+"], // washer not pressed
       ],
       relaysOn: ["rly-ignmain"], // ign main on; fuel pump auto-on with the key too (direct off f-ign-8, no relay)
       relaysOff: ["rly-low", "rly-high", "rly-fan", "rly-horn", "rly-turnL", "rly-turnR", "rly-wlow", "rly-whigh", "rly-starter", "rly-washer"],
+    },
+  },
+
+  // -------------------------------------------------------------------------
+  // AUDIT 2026-11-30 — real-car behaviour the suite did not pin.
+  // -------------------------------------------------------------------------
+  ...(["Left", "Right"] as const).map((side): Scenario => ({
+    id: `hazard-keyoff-stalk-${side.toLowerCase()}-no-ign-backfeed`,
+    story: `Key out, hazards On, turn stalk still latched ${side} → all four indicators flash, and the hazard feed must NOT back-feed the ignition bus through the stalk and the cluster rail (coil, fuel pump, gauges stay dead).`,
+    state: { ignition: "off", switches: { "sw-hazard": "On", "sw-turn": side } },
+    expect: {
+      relaysOn: ["rly-turnL", "rly-turnR"],
+      live: [["turn-fl", "L"], ["turn-fr", "R"], ["turn-rl", "L"], ["turn-rr", "R"]],
+      dead: [["rtmr-ign", "BUS"], ["coil", "15"], ["fuel-pump", "in"]],
+    },
+  })),
+  {
+    id: "crank-keeps-ignition-alive",
+    story: "Key START → the starter cranks AND the ignition bus, coil and fuel pump stay live during the crank. Without this the engine turns over but never fires.",
+    state: { ignition: "start", switches: {} },
+    expect: {
+      relaysOn: ["rly-starter", "rly-ignmain"],
+      live: [["rtmr-ign", "BUS"], ["coil", "15"], ["fuel-pump", "in"]],
+    },
+  },
+  ...(["Low", "High"] as const).map((speed): Scenario => ({
+    id: `wipers-${speed.toLowerCase()}-no-washer`,
+    story: `Key Run, wipers ${speed} → the wipers run but the washer pump relay stays OFF. Only the foot pump may squirt.`,
+    state: { ignition: "run", switches: { "sw-wiper": speed } },
+    expect: { relaysOff: ["rly-washer"] },
+  })),
+  {
+    id: "low-beam-not-on-ignition-relay",
+    story: "Key RUN, LOW, with rly-ignmain's output wire broken → rly-low.30 is STILL live, because the low-beam common now comes from the front constant feed, not the ignition bus (this is what took ~10 A off rly-ignmain). Only the gate needs ignition, so the beams are off.",
+    state: { ignition: "run", switches: { "sw-headlight": "Low" }, brokenWire: "w-ignmain-bus" },
+    expect: {
+      live: [["rly-low", "30"]],
+      relaysOff: ["rly-low-gate", "rly-low"],
+      dead: [["hl-L", "56b"]],
+    },
+  },
+  {
+    id: "starter-feed-is-fused",
+    story: "Key START with f-con-8 blown → the starter relay common is dead and the solenoid trigger never fires. Proves the crank feed now runs through a fuse instead of straight off the battery post.",
+    state: { ignition: "start", switches: {}, blownFuse: "f-con-8" },
+    expect: {
+      dead: [["rly-starter", "30"], ["em1", "pin-9"]],
+    },
+  },
+  {
+    id: "brake-relay-carries-the-lamps",
+    story: "Key out, brake pressed → the pressure switch energises rly-brake (coil current only) and the relay feeds both stop lamps from f-con-3.",
+    state: { ignition: "off", switches: { "sw-brake": "Pressed" } },
+    expect: {
+      relaysOn: ["rly-brake"],
+      live: [["tail-rl", "54"], ["tail-rr", "54"]],
+    },
+  },
+  {
+    id: "brake-lamp-fuse-separate-from-switch-fuse",
+    story: "Brake pressed with f-con-3 blown → relay still clicks (its trigger is on f-con-9) but the stop lamps are dark. With f-con-9 blown instead → relay never energises.",
+    state: { ignition: "off", switches: { "sw-brake": "Pressed" }, blownFuse: "f-con-3" },
+    expect: {
+      relaysOn: ["rly-brake"],
+      dead: [["tail-rl", "54"], ["tail-rr", "54"]],
     },
   },
 ];

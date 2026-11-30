@@ -119,10 +119,8 @@ describe("model integrity", () => {
       // wa.pin-4 — spare cavity (wa is 4-way; only 3 active pins. Capped with
       // a sealing plug at build time, like every other spare connector cavity).
       "wa.pin-4",
-      // Flasher feed (DIN 49) — fed from the rtmr-const bus stud through the
-      // ISO-280 cavity (no chassis wire). Handled by an engine.ts static edge
-      // (flasher.49 ↔ rtmr-const.BUS). See the flasher-cavity describe block.
-      "flasher.49",
+      // flasher.49 removed 2026-11-30: w-flasher-feed now wires it, so it must
+      // stay checked like any other terminal.
       // Spare fuse positions — documented as future / reserved in fuses.ts.
       // Front RTMR: f-front-1..5 active (beams+fog), f-front-6 is now the HORN
       // load (relay moved into the front RTMR 2026-07-29), f-front-7..10 spare.
@@ -131,7 +129,7 @@ describe("model integrity", () => {
       // rtmr-const: f-con-2 (was Horns) + f-con-8 (was horn coil feed) FREED
       // 2026-07-29 when the horn relay moved into the front RTMR (load → f-front-6,
       // coil +12V → the front constant splice). Both are spares again.
-      "rtmr-const.f-con-2", "rtmr-const.f-con-8",
+      "rtmr-const.f-con-8", // f-con-2 removed 2026-11-30: it is the active flasher fuse
       // f-con-7 (H1 ign-switch feed) + f-ign-4 (M2 washer feed) remain ACTIVE
       // — each is reached by a wire, so neither may be an allowed orphan.
       // EM1 spare pins (no engine uses them; reserved for future expansion)
@@ -1034,7 +1032,7 @@ describe("flasher cavity refinement (rtmr-const cavity 5, Bussmann NO-762-LED)",
     expect(r.ground.has("flasher.31"), "flasher.31 must be in the ground set — confirms w-flasher-gnd routes to a real ground node").toBe(true);
   });
 
-  it("horn load is on f-front-6 (front RTMR) after the horn moved in 2026-07-29; f-con-2 + f-con-8 freed", () => {
+  it("horn load is on f-front-6 (front RTMR) after the horn moved in 2026-07-29; f-con-2 + f-con-8 reused", () => {
     // The horn relay moved INTO the non-bussed front RTMR 2026-07-29 (was an
     // external base after M3). Its load is now f-front-6 (downstream-of-relay,
     // c-horn — same pattern as the beams); the old rtmr-const horn fuses
@@ -1048,20 +1046,22 @@ describe("flasher cavity refinement (rtmr-const cavity 5, Bussmann NO-762-LED)",
     // turn/hazard flasher feed — the fuse that path never had. What matters
     // here is that it's no longer the HORN's fuse.
     expect(con2.circuit, "f-con-2 is no longer the horn load (it's the flasher feed now)").toBe("c-turn");
-    expect(con8.ratingA, "f-con-8 freed (horn coil now taps the front splice)").toBe(0);
+    // f-con-8 was freed by the horn move, then REUSED 2026-11-30 (audit) as the
+    // starter relay common fuse, replacing the unfused battery-direct w-starter-30.
+    expect(con8.circuit, "f-con-8 is the starter relay common now").toBe("c-starting");
   });
 
-  it("rtmr-const has exactly 3 in-cavity relays + the flasher = 4 cavities filled (1 free after M3)", () => {
-    // Now 3 relays (turnL, turnR, starter) + flasher in cavity 5 = 4 filled, 1 free.
+  it("rtmr-const has exactly 4 in-cavity relays + the flasher = all 5 cavities filled", () => {
+    // 4 relays (turnL, turnR, starter, brake — brake added 2026-11-30) + flasher in cavity 5 = 5 filled, 0 free.
     // rly-horn was moved OUT of rtmr-const (M3, 2026-07-27) and — 2026-07-29 —
     // homed in the NON-bussed front RTMR: the one-wire GROUND-TYPE button needs
     // low-side coil switching, impossible in a bussed RTMR (pin 86 = ground bus)
     // but fine in the non-bussed front block. Either way this cavity is freed.
     // Failure mode still guarded: the washer-future relay creeping back in.
     const constMounted = relays.filter((r) => r.mountedIn === "rtmr-const");
-    expect(constMounted.length, `rtmr-const should have exactly 3 relay assignments (+ 1 flasher cavity, 1 free), got ${constMounted.length}: ${constMounted.map((r) => r.id).join(", ")}`).toBe(3);
+    expect(constMounted.length, `rtmr-const should have exactly 4 relay assignments (+ 1 flasher cavity, 0 free), got ${constMounted.length}: ${constMounted.map((r) => r.id).join(", ")}`).toBe(4);
     const ways = fuseBlocks.find((b) => b.id === "rtmr-const")!.relayWays;
-    expect(ways).toBe(5); // 3 relays + 1 flasher cavity + 1 free
+    expect(ways).toBe(5); // 4 relays + 1 flasher cavity, block full
     // washer-future MUST be evicted to external mount.
     const washer = relays.find((r) => r.id === "rly-washer")!;
     expect(washer.mountedIn, "rly-washer must be external (flasher took its cavity)").not.toBe("rtmr-const");
@@ -1358,4 +1358,39 @@ describe("current-draw audit", () => {
       `relay sizing — under-spec'd (switching >20 A, may need a heavier relay or two relays in parallel):\n  ${underspec.map(v => `${v.rly}: switches ${v.loadA.toFixed(1)} A`).join("\n  ")}`,
     ).toEqual([]);
   });
+});
+
+// ---------------------------------------------------------------------------
+// Scenario hygiene (audit 2026-11-30). The simulator falls back silently on an
+// unknown switch position, and `dead`/`floating` pass trivially on a terminal
+// that does not exist — so a typo turns a real assertion into a vacuous one.
+// Every name a scenario uses must resolve to something in the model.
+// ---------------------------------------------------------------------------
+describe("scenario names resolve to the model", () => {
+  const terminalSet = new Set(allNodes.flatMap((n) => n.terminals.map((t) => `${n.id}.${t.id}`)));
+  const relayIds = new Set(relays.map((r) => r.id));
+  const fuseIds = new Set(fuses.map((f) => f.id));
+  const wireIds = new Set(wires.map((w) => w.id));
+  const switchById = new Map(switchComponents.map((s) => [s.id, s]));
+
+  for (const s of scenarios) {
+    it(s.id, () => {
+      const problems: string[] = [];
+      for (const [sw, pos] of Object.entries(s.state.switches)) {
+        const c = switchById.get(sw);
+        if (!c) problems.push(`unknown switch ${sw}`);
+        else if (!c.positions?.some((p) => p.name === pos)) problems.push(`unknown position ${sw}=${pos}`);
+      }
+      const e = s.expect;
+      for (const [c, t] of [...(e.live ?? []), ...(e.dead ?? []), ...(e.grounded ?? []), ...(e.floating ?? [])]) {
+        if (!terminalSet.has(`${c}.${t}`)) problems.push(`unknown terminal ${c}.${t}`);
+      }
+      for (const r of [...(e.relaysOn ?? []), ...(e.relaysOff ?? [])]) {
+        if (!relayIds.has(r)) problems.push(`unknown relay ${r}`);
+      }
+      if (s.state.blownFuse && !fuseIds.has(s.state.blownFuse)) problems.push(`unknown fuse ${s.state.blownFuse}`);
+      if (s.state.brokenWire && !wireIds.has(s.state.brokenWire)) problems.push(`unknown wire ${s.state.brokenWire}`);
+      expect(problems).toEqual([]);
+    });
+  }
 });

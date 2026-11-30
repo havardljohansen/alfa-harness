@@ -174,7 +174,6 @@ export const PROTECTION_EXEMPT: Record<string, string> = {
   // alternator lands on battery.+ — an artifact of tracing through the post,
   // not a real protection claim.
   "w-start-b": "battery + → starter B+ (25 mm²) — battery-direct cranking cable, review M8",
-  "w-starter-30": "battery + → rly-starter.30 (2.5 mm², ~0.9 m) — battery-direct crank feed, review M8",
   "w-starter-155-30": "155 TS equivalent of w-start-b (future)",
   "w-em1-strt-chassis": "rly-starter.87 → em1 pin 9 — momentary solenoid trigger, downstream of the crank feed",
   "w-em1-strt-engine-nord": "engine-side leg of the solenoid trigger",
@@ -188,6 +187,7 @@ export const PROTECTION_EXEMPT: Record<string, string> = {
   // The real bound on each leg is the relay it feeds — 35 A contact, 30 A
   // cavity terminal — and the MIDI is sized to protect the FEED CABLE, not
   // these stubs. Same reasoning as the ignition-bus feed below.
+  "w-hl-lo-com": "distribution block → rly-low.30; same as w-front-pwr-high (moved off f-ign-6 2026-11-30)",
   "w-front-pwr-high": "distribution block → rly-high.30; ~150 mm in-block leg, bounded by the relay/cavity rating",
   "w-front-pwr-fog": "distribution block → rly-fog.30; same",
   "w-front-pwr-horn": "distribution block → rly-horn.30; same",
@@ -198,10 +198,10 @@ export const PROTECTION_EXEMPT: Record<string, string> = {
   // is the 40 A MIDI. Same bound + same terminal-barrel ceiling as the
   // distribution pigtails above.
   //
-  // NB w-hl-lo-fuse is deliberately ABSENT from this list: rly-low's common is
-  // ign-gated from f-ign-6 @ 15 A, so that jumper IS properly protected and the
-  // tracer correctly leaves it alone. If it ever shows up here, the low-beam
-  // ignition-gate has been rewired and that asymmetry is gone.
+  // w-hl-lo-fuse joined this list 2026-11-30: rly-low's common moved from
+  // f-ign-6 to the front constant feed (ignition now gates the coil via
+  // rly-low-gate), so it is the same in-block jumper as its siblings.
+  "w-hl-lo-fuse": "rly-low.87 → f-front-1 input blade; upstream of its own fuse by construction",
   "w-hl-hi-fuse": "rly-high.87 → f-front-3 input blade; upstream of its own fuse by construction",
   "w-fog-fuse": "rly-fog.87 → f-front-5 input blade; same",
   "w-horn-fuse": "rly-horn.87 → f-front-6 input blade; same",

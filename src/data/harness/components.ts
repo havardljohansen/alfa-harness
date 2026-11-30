@@ -1163,6 +1163,7 @@ const junctions: DeviceComponent[] = [
     zone: "engine-front",
     terminals: [
       t("in", "From battery + via the 40 A MIDI (w-front-main, 6 mm\u00b2)", "30"),
+      t("out-low", "To rly-low.30 — low-beam relay common (moved off the ignition bus 2026-11-30)", "30"),
       t("out-high", "To rly-high.30 — high-beam relay common", "30"),
       t("out-fog", "To rly-fog.30 — fog relay common", "30"),
       t("out-horn", "To rly-horn.30 — horn relay common", "30"),

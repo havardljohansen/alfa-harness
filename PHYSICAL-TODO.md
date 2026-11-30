@@ -411,6 +411,16 @@ diagram or the actual loom remnant.
 
 ---
 
+### `[ ]` Starter solenoid pull-in + hold current (added 2026-11-30)
+
+**Model assumes:** rly-starter.30 now comes off `f-con-8` @ 20 A (audit 2026-11-30; it was an unfused wire from the battery post). The solenoid is modelled at 15 A.
+**Check:** clamp meter on the EM1 pin-9 wire (or the solenoid trigger lead) while cranking. Note the peak (pull-in, first ~50 ms) and the steady hold current. If the steady current is above ~15 A, or the 20 A blade blows during a long crank, the wire and fuse both need to go up a size — tell the model, don't just fit a bigger blade.
+
+### `[ ]` Brake relay + low-beam gate relay fit (added 2026-11-30)
+
+**Model assumes:** two more Song Chuan SPST relays (not bought yet): `rly-low-gate` in front RTMR cavity 5 and `rly-brake` in the last free rtmr-const cavity. Both blocks are then full.
+**Check:** after the relays arrive, seat both and confirm the covers close. Bench-test: key off + LOW → no click from either low-beam relay; key on + LOW → both click. Brake pedal → rly-brake clicks, both stops light; pull `f-con-3` → relay still clicks, stops dark.
+
 ## Mounting / fit-up
 
 ### Battery location (DECIDED)

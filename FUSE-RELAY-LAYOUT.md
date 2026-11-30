@@ -40,11 +40,12 @@ the battery + ground hub. Plugs face the firewall.
 
 | Cavity | Occupant | Coil hot (86) | Coil gnd (85) | Switches |
 |---|---|---|---|---|
-| SPST | `rly-low` | sw-headlight.56b | gnd-eng.g | Both low beams (HL.LO.OUT.L / .R) |
+| SPST | `rly-low` | rly-low-gate.87 | gnd-eng.g | Both low beams (HL.LO.OUT.L / .R) |
+| SPST | `rly-low-gate` _(future)_ | rtmr-ign.f-ign-6 | gnd-eng.g | rly-low coil 86 (HL.LO.GATE.OUT) |
 | SPST | `rly-high` | sw-headlight.56a | gnd-eng.g | Both high beams (HL.HI.OUT.L / .R) + main-beam tell-tale |
 | SPST | `rly-fog` | sw3.pin-3 | gnd-eng.g | Front fog lamps (FOG.OUT) |
 | SPST | `rly-horn` | jct-front-pwr.out-horn-coil | sw-horn.in | Both horns (HORN.OUT) |
-| _1 free_ | | | | |
+| _0 free_ | | | | |
 
 ### Cabin IGNITION bus (RTMR, bussed)
 
@@ -57,7 +58,7 @@ the battery + ground hub. Plugs face the firewall.
 | F3 | 10 A | `f-ign-3` | `c-accessory` | Stereo / USB accessory |
 | F4 | 7.5 A | `f-ign-4` | `c-wipers` | Washer feed |
 | F5 | 10 A | `f-ign-5` | `c-wipers` | Wipers |
-| F6 | 15 A | `f-ign-6` | `c-headlights` | Low-beam relay common (ign-gate) |
+| F6 | 5 A | `f-ign-6` | `c-headlights` | Low-beam gate relay coil (ign-gate) |
 | F7 | 7.5 A | `f-ign-7` | `c-reverse` | Reverse light |
 | F8 | 10 A | `f-ign-8` | `c-fuel` | Fuel pump |
 | F9 | 7.5 A | `f-ign-9` | `c-instruments` | 3-way switch cluster + panel dimmer |
@@ -84,16 +85,18 @@ the battery + ground hub. Plugs face the firewall.
 | F5 | 5 A | `f-con-5` | `c-headlights` | Headlight switch + column flash (constant feed) |
 | F6 | 5 A | `f-con-6` | `c-interior` | Interior light |
 | F7 | 5 A | `f-con-7` | `c-ignition` | Ignition switch feed |
-| F8 | — | `f-con-8` | `c-future-spare` | _spare_ |
-| F9–F10 | — | — | — | _unallocated (no model row)_ |
+| F8 | 20 A | `f-con-8` | `c-starting` | Starter relay common |
+| F9 | 5 A | `f-con-9` | `c-brake` | Brake switch (relay trigger) |
+| F10–F10 | — | — | — | _unallocated (no model row)_ |
 
 | Cavity | Occupant | Coil hot (86) | Coil gnd (85) | Switches |
 |---|---|---|---|---|
+| SPST | `rly-brake` _(future)_ | rtmr-const.RELAY-BUS | sw-brake.out | Both stop lamps (BRK.OUT.L, piggyback to R) |
 | SPDT | `rly-turnL` | rtmr-const.RELAY-BUS | sw-turn.L | Left turn lamps F+R + green tell-tale (TURN.L.OUT) |
 | SPDT | `rly-turnR` | rtmr-const.RELAY-BUS | sw-turn.R | Right turn lamps F+R + green tell-tale (TURN.R.OUT) |
 | SPDT | `rly-starter` | rtmr-const.RELAY-BUS | ign-switch.50 | Starter solenoid (DIN 50) |
 | — | `flasher` | _n/a_ | _n/a_ | Turn/hazard flasher (electronic, LED, load-independent) |
-| _1 free_ | | | | |
+| _0 free_ | | | | |
 
 ## Inline protection (battery post)
 
@@ -107,7 +110,8 @@ the battery + ground hub. Plugs face the firewall.
 
 | Relay | Type | Block | Coil hot (86) | Coil gnd (85) |
 |---|---|---|---|---|
-| `rly-low` | SPST | rtmr-front | sw-headlight.56b | gnd-eng.g |
+| `rly-low` | SPST | rtmr-front | rly-low-gate.87 | gnd-eng.g |
+| `rly-low-gate` | SPST | rtmr-front | rtmr-ign.f-ign-6 | gnd-eng.g |
 | `rly-high` | SPST | rtmr-front | sw-headlight.56a | gnd-eng.g |
 | `rly-fog` | SPST | rtmr-front | sw3.pin-3 | gnd-eng.g |
 | `rly-horn` | SPST | rtmr-front | jct-front-pwr.out-horn-coil | sw-horn.in |
@@ -115,6 +119,7 @@ the battery + ground hub. Plugs face the firewall.
 | `rly-fan` | SPST | rtmr-ign | rtmr-ign.RELAY-BUS | sw3.pin-6 |
 | `rly-ignmain` | SPST | rtmr-ign | rtmr-ign.RELAY-BUS | ign-switch.15 |
 | `rly-washer` | SPST | _external_ | washer-pump-switch.out | wa.pin-2 |
+| `rly-brake` | SPST | rtmr-const | rtmr-const.RELAY-BUS | sw-brake.out |
 | `rly-turnL` | SPDT | rtmr-const | rtmr-const.RELAY-BUS | sw-turn.L |
 | `rly-turnR` | SPDT | rtmr-const | rtmr-const.RELAY-BUS | sw-turn.R |
 | `rly-wlow` | SPDT | rtmr-ign | rtmr-ign.RELAY-BUS | sw3.pin-4 |
@@ -123,8 +128,8 @@ the battery + ground hub. Plugs face the firewall.
 
 ## Spare capacity
 
-- **Fuse ways free** — rtmr-front: 6 · rtmr-ign: 0 · rtmr-const: 3
-- **Relay cavities free** — rtmr-front: 1 · rtmr-ign: 1 · rtmr-const: 1
+- **Fuse ways free** — rtmr-front: 6 · rtmr-ign: 0 · rtmr-const: 1
+- **Relay cavities free** — rtmr-front: 0 · rtmr-ign: 1 · rtmr-const: 0
 - Fit an Aptiv 12010300 cavity plug in EVERY unused cavity to keep the block's IP66 rating.
 
 <!-- generated:end -->

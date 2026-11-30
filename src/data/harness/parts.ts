@@ -409,7 +409,7 @@ export const ownedParts: PartItem[] = [
     unitPrice: 1.23,
     currency: "NOK",
     order: "280336112",
-    role: "Signal-OR isolation diodes: hazard→turn (d-haz-L/R), turn tell-tale (d-tell-L/R) — 4 in use + spares. (The fan-gate diode-OR d-fan-hi-or/d-fan-lo-or was removed 2026-07-27 (F1) as redundant — those 2 are now spare.)",
+    role: "Signal-OR isolation diodes: hazard→turn (d-haz-L/R), turn tell-tale (d-tell-L/R), turn-stalk feed block (d-turn-feed) and foot-pump wiper trigger block (d-foot-wiper), both added by the 2026-11-30 audit — 6 in use + spares. (The fan-gate diode-OR d-fan-hi-or/d-fan-lo-or was removed 2026-07-27 (F1) as redundant — those 2 are now spare.)",
   },
   {
     mfgPn: "1N5822",
@@ -428,6 +428,15 @@ export const ownedParts: PartItem[] = [
 // Gaps — what the harness needs that the two orders do NOT cover.
 // ---------------------------------------------------------------------------
 export const bomGaps: BomGap[] = [
+  {
+    id: "relays-audit-2026-11-30",
+    item: "2× Song Chuan SPST micro-280 relay (same as the 7 owned)",
+    qty: "2",
+    category: "relay",
+    reason:
+      "Audit 2026-11-30 added rly-low-gate (front RTMR cavity 5 — lets the low-beam common leave the ignition bus, unloading rly-ignmain by ~10 A) and rly-brake (rtmr-const last cavity — the brake switch stops carrying lamp current). Both are modelled as future: true until bought; drop the flag on arrival and bump qtyOwned to 9.",
+    suggestion: "893-3011ACR1U0312VDC × 2 (× 3 if you also want the field spare from recommended-spares).",
+  },
   {
     id: "recommended-spares",
     item: "Field-replacement spares — 1× of each relay type + 1× spare pair of each GT 280 housing size + 1× of each smaller TPA",
