@@ -1,75 +1,60 @@
-# Auto-generated — Front-clip module. Do not edit by hand.
+# Auto-generated — Front-clip module (front harness / front loom — lamps + horns only). Do not edit by hand.
 # One wire colour (silicone, tinned) — identity is the Dymo label per wire.
 
 connectors:
-  battery:
-    type: "Battery (12 V, neg. ground)  ↗ Main loom (engine-bay hub)"
-    pinlabels: ["+"]
-    bgcolor: "#2a2118"
-  pdm:
-    type: "Headlight power centre (PDM)"
-    pinlabels: ["BUS", "f-pdm-1", "f-pdm-2", "f-pdm-3", "f-pdm-4"]
   gnd-front:
     type: "Ground block — front clip"
     pinlabels: ["g"]
   gnd-eng:
-    type: "Ground HUB — engine bay / battery  ↗ Main loom (engine-bay hub)"
+    type: "Ground HUB — engine bay / battery  ↗ Engine loom (main — everything in front of the firewall)"
     pinlabels: ["g"]
     bgcolor: "#2a2118"
-  sw-dipflash:
-    type: "Dip / flash (column)  ↗ Dashboard module"
-    pinlabels: ["56b", "56a"]
+  rtmr-front:
+    type: "Front-clip power centre (RTMR, NON-bussed)  ↗ Engine loom (main — everything in front of the firewall)"
+    pinlabels: ["f-front-1", "f-front-3", "f-front-5", "f-front-6"]
     bgcolor: "#2a2118"
-  rly-low:
-    type: "Low-beam relay"
-    pinlabels: ["86"]
-  rly-high:
-    type: "High-beam relay"
-    pinlabels: ["86", "87"]
   hl-L:
     type: "Headlight LEFT (H4)"
     pinlabels: ["56b", "56a", "g"]
   hl-R:
     type: "Headlight RIGHT (H4)"
     pinlabels: ["56b", "56a", "g"]
-  wl-main:
-    type: "Tell-tale — main beam (blue)  ↗ Dashboard module"
-    pinlabels: ["in"]
-    bgcolor: "#2a2118"
-  sw-headlight:
-    type: "Headlight / position switch  ↗ Dashboard module"
-    pinlabels: ["58"]
+  fog-l:
+    type: "Front fog lamp LEFT"
+    pinlabels: ["in", "g"]
+  fog-r:
+    type: "Front fog lamp RIGHT"
+    pinlabels: ["in", "g"]
+  jct-park-front:
+    type: "Front parking-lamp OR-junction (engine-side splice)  ↗ Engine loom (main — everything in front of the firewall)"
+    pinlabels: ["out"]
     bgcolor: "#2a2118"
   park-fl:
     type: "Front position/park LEFT"
-    pinlabels: ["58"]
+    pinlabels: ["58", "g"]
   park-fr:
     type: "Front position/park RIGHT"
-    pinlabels: ["58"]
+    pinlabels: ["58", "g"]
   rly-turnL:
-    type: "Turn-signal LEFT relay  ↗ Main loom (engine-bay hub)"
+    type: "Turn-signal LEFT relay  ↗ Engine loom (main — everything in front of the firewall)"
     pinlabels: ["87"]
     bgcolor: "#2a2118"
   turn-fl:
     type: "Front turn LEFT"
-    pinlabels: ["L"]
+    pinlabels: ["L", "g"]
   rly-turnR:
-    type: "Turn-signal RIGHT relay  ↗ Main loom (engine-bay hub)"
+    type: "Turn-signal RIGHT relay  ↗ Engine loom (main — everything in front of the firewall)"
     pinlabels: ["87"]
     bgcolor: "#2a2118"
   turn-fr:
     type: "Front turn RIGHT"
-    pinlabels: ["R"]
+    pinlabels: ["R", "g"]
   side-l:
     type: "Side marker/repeater LEFT (front fender)"
     pinlabels: ["in", "g"]
   side-r:
     type: "Side marker/repeater RIGHT (front fender)"
     pinlabels: ["in", "g"]
-  rly-horn:
-    type: "Horn relay  ↗ Main loom (engine-bay hub)"
-    pinlabels: ["87"]
-    bgcolor: "#2a2118"
   horn-hi:
     type: "Horn (high tone)"
     pinlabels: ["in", "g"]
@@ -78,26 +63,11 @@ connectors:
     pinlabels: ["in"]
 
 cables:
-  w-pdm-main:
-    wirecount: 1
-    colors: [BK]
-    wirelabels: ["PDM.+B"]
-    gauge: 6 mm2
   w-gnd-front:
     wirecount: 1
     colors: [BK]
     wirelabels: ["GND.FRONT"]
     gauge: 6 mm2
-  w-hl-lo-trg:
-    wirecount: 1
-    colors: [BK]
-    wirelabels: ["HL.LO.TRG"]
-    gauge: 0.75 mm2
-  w-hl-hi-trg:
-    wirecount: 1
-    colors: [BK]
-    wirelabels: ["HL.HI.TRG"]
-    gauge: 0.75 mm2
   w-hl-lo-L:
     wirecount: 1
     colors: [BK]
@@ -106,7 +76,7 @@ cables:
   w-hl-lo-R:
     wirecount: 1
     colors: [BK]
-    wirelabels: ["HL.LO.OUT.R"]
+    wirelabels: ["HL.LO.JMP"]
     gauge: 2.5 mm2
   w-hl-hi-L:
     wirecount: 1
@@ -116,13 +86,18 @@ cables:
   w-hl-hi-R:
     wirecount: 1
     colors: [BK]
-    wirelabels: ["HL.HI.OUT.R"]
+    wirelabels: ["HL.HI.JMP"]
     gauge: 2.5 mm2
-  w-hl-tell:
+  w-fog-out-L:
     wirecount: 1
     colors: [BK]
-    wirelabels: ["HL.HI.TELL"]
-    gauge: 0.75 mm2
+    wirelabels: ["FOG.OUT.L"]
+    gauge: 2.5 mm2
+  w-fog-out-R:
+    wirecount: 1
+    colors: [BK]
+    wirelabels: ["FOG.OUT.R"]
+    gauge: 2.5 mm2
   w-hl-L-gnd:
     wirecount: 1
     colors: [BK]
@@ -133,10 +108,10 @@ cables:
     colors: [BK]
     wirelabels: ["HL.GND.R"]
     gauge: 2.5 mm2
-  w-pos-fl:
+  w-pos-front-out:
     wirecount: 1
     colors: [BK]
-    wirelabels: ["POS.OUT.F"]
+    wirelabels: ["POS.OUT.F2"]
     gauge: 1.5 mm2
   w-pos-fr:
     wirecount: 1
@@ -157,12 +132,12 @@ cables:
     wirecount: 1
     colors: [BK]
     wirelabels: ["SIDE.L"]
-    gauge: 0.75 mm2
+    gauge: 1.5 mm2
   w-side-R:
     wirecount: 1
     colors: [BK]
     wirelabels: ["SIDE.R"]
-    gauge: 0.75 mm2
+    gauge: 1.5 mm2
   w-side-L-gnd:
     wirecount: 1
     colors: [BK]
@@ -173,6 +148,36 @@ cables:
     colors: [BK]
     wirelabels: ["SIDE.GND.R"]
     gauge: 0.75 mm2
+  w-park-L-gnd:
+    wirecount: 1
+    colors: [BK]
+    wirelabels: ["PARK.GND.L"]
+    gauge: 1.5 mm2
+  w-park-R-gnd:
+    wirecount: 1
+    colors: [BK]
+    wirelabels: ["PARK.GND.R"]
+    gauge: 1.5 mm2
+  w-turn-fl-gnd:
+    wirecount: 1
+    colors: [BK]
+    wirelabels: ["TURN.GND.FL"]
+    gauge: 1.5 mm2
+  w-turn-fr-gnd:
+    wirecount: 1
+    colors: [BK]
+    wirelabels: ["TURN.GND.FR"]
+    gauge: 1.5 mm2
+  w-fog-L-gnd:
+    wirecount: 1
+    colors: [BK]
+    wirelabels: ["FOG.GND.L"]
+    gauge: 2.5 mm2
+  w-fog-R-gnd:
+    wirecount: 1
+    colors: [BK]
+    wirelabels: ["FOG.GND.R"]
+    gauge: 2.5 mm2
   w-horn-out:
     wirecount: 1
     colors: [BK]
@@ -191,41 +196,33 @@ cables:
 
 connections:
   -
-    - battery: [1]
-    - w-pdm-main: [1]
-    - pdm: [1]
-  -
     - gnd-front: [1]
     - w-gnd-front: [1]
     - gnd-eng: [1]
   -
-    - sw-dipflash: [1]
-    - w-hl-lo-trg: [1]
-    - rly-low: [1]
-  -
-    - sw-dipflash: [2]
-    - w-hl-hi-trg: [1]
-    - rly-high: [1]
-  -
-    - pdm: [2]
+    - rtmr-front: [1]
     - w-hl-lo-L: [1]
     - hl-L: [1]
   -
-    - pdm: [3]
+    - hl-L: [1]
     - w-hl-lo-R: [1]
     - hl-R: [1]
   -
-    - pdm: [4]
+    - rtmr-front: [2]
     - w-hl-hi-L: [1]
     - hl-L: [2]
   -
-    - pdm: [5]
+    - hl-L: [2]
     - w-hl-hi-R: [1]
     - hl-R: [2]
   -
-    - rly-high: [2]
-    - w-hl-tell: [1]
-    - wl-main: [1]
+    - rtmr-front: [3]
+    - w-fog-out-L: [1]
+    - fog-l: [1]
+  -
+    - fog-l: [1]
+    - w-fog-out-R: [1]
+    - fog-r: [1]
   -
     - hl-L: [3]
     - w-hl-L-gnd: [1]
@@ -235,8 +232,8 @@ connections:
     - w-hl-R-gnd: [1]
     - gnd-front: [1]
   -
-    - sw-headlight: [1]
-    - w-pos-fl: [1]
+    - jct-park-front: [1]
+    - w-pos-front-out: [1]
     - park-fl: [1]
   -
     - park-fl: [1]
@@ -267,7 +264,31 @@ connections:
     - w-side-R-gnd: [1]
     - gnd-front: [1]
   -
-    - rly-horn: [1]
+    - park-fl: [2]
+    - w-park-L-gnd: [1]
+    - gnd-front: [1]
+  -
+    - park-fr: [2]
+    - w-park-R-gnd: [1]
+    - gnd-front: [1]
+  -
+    - turn-fl: [2]
+    - w-turn-fl-gnd: [1]
+    - gnd-front: [1]
+  -
+    - turn-fr: [2]
+    - w-turn-fr-gnd: [1]
+    - gnd-front: [1]
+  -
+    - fog-l: [2]
+    - w-fog-L-gnd: [1]
+    - gnd-front: [1]
+  -
+    - fog-r: [2]
+    - w-fog-R-gnd: [1]
+    - gnd-front: [1]
+  -
+    - rtmr-front: [4]
     - w-horn-out: [1]
     - horn-hi: [1]
   -

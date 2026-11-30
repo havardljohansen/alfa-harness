@@ -6,12 +6,12 @@ connectors:
     type: "Ground block — rear / boot"
     pinlabels: ["g"]
   gnd-eng:
-    type: "Ground HUB — engine bay / battery  ↗ Main loom (engine-bay hub)"
+    type: "Ground HUB — engine bay / battery  ↗ Engine loom (main — everything in front of the firewall)"
     pinlabels: ["g"]
     bgcolor: "#2a2118"
-  sw-headlight:
-    type: "Headlight / position switch  ↗ Dashboard module"
-    pinlabels: ["58"]
+  jct-park-rear:
+    type: "Rear tail/park OR-junction (engine-side splice)  ↗ Engine loom (main — everything in front of the firewall)"
+    pinlabels: ["out"]
     bgcolor: "#2a2118"
   tail-rl:
     type: "Tail/position + brake LEFT"
@@ -26,40 +26,40 @@ connectors:
     type: "Number-plate light RIGHT"
     pinlabels: ["58", "g"]
   rly-turnL:
-    type: "Turn-signal LEFT relay  ↗ Main loom (engine-bay hub)"
+    type: "Turn-signal LEFT relay  ↗ Engine loom (main — everything in front of the firewall)"
     pinlabels: ["87"]
     bgcolor: "#2a2118"
   turn-rl:
     type: "Rear turn LEFT"
     pinlabels: ["L"]
   rly-turnR:
-    type: "Turn-signal RIGHT relay  ↗ Main loom (engine-bay hub)"
+    type: "Turn-signal RIGHT relay  ↗ Engine loom (main — everything in front of the firewall)"
     pinlabels: ["87"]
     bgcolor: "#2a2118"
   turn-rr:
     type: "Rear turn RIGHT"
     pinlabels: ["R"]
-  sw-brake:
-    type: "Brake-light switch  ↗ Main loom (engine-bay hub)"
-    pinlabels: ["out"]
+  rly-brake:
+    type: "Brake-light relay  ↗ Engine loom (main — everything in front of the firewall)"
+    pinlabels: ["87"]
     bgcolor: "#2a2118"
   sw-reverse:
-    type: "Reverse switch (gearbox)  ↗ Main loom (engine-bay hub)"
+    type: "Reverse switch (gearbox)  ↗ Engine loom (main — everything in front of the firewall)"
     pinlabels: ["out"]
     bgcolor: "#2a2118"
   reverse:
     type: "Reverse light"
     pinlabels: ["in"]
-  snd-fuel:
-    type: "Fuel-tank sender"
-    pinlabels: ["s"]
-  g-fuel:
-    type: "Fuel gauge (Veglia)  ↗ Dashboard module"
-    pinlabels: ["s"]
+  g-fuel-c:
+    type: "Fuel gauge connector (Veglia bi-metal fuel gauge housing — fuel + wl-fuel)  ↗ Fuel gauge (Veglia bi-metal)"
+    pinlabels: ["pin-5", "pin-6", "pin-2"]
     bgcolor: "#2a2118"
-  rly-fuel:
-    type: "Fuel-pump relay  ↗ Main loom (engine-bay hub)"
-    pinlabels: ["87"]
+  snd-fuel:
+    type: "Fuel-tank sender (bi-metal heater loop)"
+    pinlabels: ["in", "out", "lo"]
+  rtmr-ign:
+    type: "Cabin IGNITION bus (RTMR, bussed)  ↗ Engine loom (main — everything in front of the firewall)"
+    pinlabels: ["f-ign-8"]
     bgcolor: "#2a2118"
   fuel-pump:
     type: "Electric fuel pump"
@@ -71,10 +71,10 @@ cables:
     colors: [BK]
     wirelabels: ["GND.REAR"]
     gauge: 6 mm2
-  w-pos-rear-L:
+  w-pos-rear-out:
     wirecount: 1
     colors: [BK]
-    wirelabels: ["POS.REAR.L"]
+    wirelabels: ["POS.REAR.L2"]
     gauge: 1.5 mm2
   w-pos-rear-R:
     wirecount: 1
@@ -136,15 +136,25 @@ cables:
     colors: [BK]
     wirelabels: ["REV.OUT"]
     gauge: 0.75 mm2
-  w-fuel-sig:
+  w-fuel-loop-out:
     wirecount: 1
     colors: [BK]
-    wirelabels: ["FUEL.SIG"]
+    wirelabels: ["FUEL.LOOP.OUT"]
     gauge: 0.75 mm2
-  w-fuel-out:
+  w-fuel-loop-back:
     wirecount: 1
     colors: [BK]
-    wirelabels: ["FUEL.OUT"]
+    wirelabels: ["FUEL.LOOP.BACK"]
+    gauge: 0.75 mm2
+  w-low-fuel-sig:
+    wirecount: 1
+    colors: [BK]
+    wirelabels: ["LOW.FUEL.SIG"]
+    gauge: 0.75 mm2
+  w-fuel-feed:
+    wirecount: 1
+    colors: [BK]
+    wirelabels: ["FUEL.FEED"]
     gauge: 2.5 mm2
   w-fuel-gnd:
     wirecount: 1
@@ -158,8 +168,8 @@ connections:
     - w-gnd-rear: [1]
     - gnd-eng: [1]
   -
-    - sw-headlight: [1]
-    - w-pos-rear-L: [1]
+    - jct-park-rear: [1]
+    - w-pos-rear-out: [1]
     - tail-rl: [1]
   -
     - tail-rl: [1]
@@ -198,7 +208,7 @@ connections:
     - w-turnR-rr: [1]
     - turn-rr: [1]
   -
-    - sw-brake: [1]
+    - rly-brake: [1]
     - w-brake-L: [1]
     - tail-rl: [3]
   -
@@ -210,12 +220,20 @@ connections:
     - w-rev-out: [1]
     - reverse: [1]
   -
+    - g-fuel-c: [1]
+    - w-fuel-loop-out: [1]
     - snd-fuel: [1]
-    - w-fuel-sig: [1]
-    - g-fuel: [1]
   -
-    - rly-fuel: [1]
-    - w-fuel-out: [1]
+    - snd-fuel: [2]
+    - w-fuel-loop-back: [1]
+    - g-fuel-c: [2]
+  -
+    - snd-fuel: [3]
+    - w-low-fuel-sig: [1]
+    - g-fuel-c: [3]
+  -
+    - rtmr-ign: [1]
+    - w-fuel-feed: [1]
     - fuel-pump: [1]
   -
     - fuel-pump: [2]

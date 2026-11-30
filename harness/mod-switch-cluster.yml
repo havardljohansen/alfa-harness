@@ -1,51 +1,80 @@
-# Auto-generated — 3-way switch cluster (firewall). Do not edit by hand.
+# Auto-generated — 3-way switch cluster (mates with dashboard loom). Do not edit by hand.
 # One wire colour (silicone, tinned) — identity is the Dymo label per wire.
 
 connectors:
-  sw-instr:
-    type: "Instrument-light switch (3-position)"
-    pinlabels: ["dim", "bright", "in"]
+  sw3:
+    type: "3-way switch cluster connector (mates dashboard loom ↔ switch bracket)"
+    pinlabels: ["pin-8", "pin-9", "pin-2", "pin-3", "pin-1", "pin-4", "pin-5", "pin-7", "pin-6", "pin-10"]
+  sw-turn:
+    type: "Turn-signal switch (column) — WEAK CONTACT  ↗ Dashboard loom (main — everything behind the firewall)"
+    pinlabels: ["in"]
+    bgcolor: "#2a2118"
+  g-speedo-c:
+    type: "Speedo gauge connector (Veglia multi-function housing — speedo + GENERAT + RISCALD)  ↗ Speedo gauge (Veglia multi-function: speedo + GENERAT + RISCALD)"
+    pinlabels: ["pin-3"]
+    bgcolor: "#2a2118"
   instr-pwm:
-    type: "Instrument-light PWM dimmer module  ↗ Main loom (engine-bay hub)"
-    pinlabels: ["lo", "hi"]
+    type: "Instrument-light PWM dimmer module  ↗ Dashboard loom (main — everything behind the firewall)"
+    pinlabels: ["on"]
+    bgcolor: "#2a2118"
+  rly-fog:
+    type: "Front fog-lamp relay  ↗ Engine loom (main — everything in front of the firewall)"
+    pinlabels: ["86"]
     bgcolor: "#2a2118"
   rtmr-ign:
-    type: "Cabin IGNITION bus (RTMR, bussed)  ↗ Main loom (engine-bay hub)"
+    type: "Cabin IGNITION bus (RTMR, bussed)  ↗ Engine loom (main — everything in front of the firewall)"
     pinlabels: ["f-ign-9"]
     bgcolor: "#2a2118"
   sw-wiper:
     type: "Wiper switch (3-position) — DEDICATED, low-current"
     pinlabels: ["in", "low", "high"]
+  sw-instr:
+    type: "Instrument-light + fog switch (3-position)"
+    pinlabels: ["in", "fog", "dim"]
   sw-heaterfan:
     type: "Heater-fan switch (3-position) — DEDICATED, low-current"
     pinlabels: ["in", "high", "low"]
   rly-wlow:
-    type: "Wiper LOW + self-park relay  ↗ Main loom (engine-bay hub)"
-    pinlabels: ["86"]
+    type: "Wiper LOW + self-park relay  ↗ Engine loom (main — everything in front of the firewall)"
+    pinlabels: ["85"]
     bgcolor: "#2a2118"
   rly-whigh:
-    type: "Wiper HIGH relay  ↗ Main loom (engine-bay hub)"
-    pinlabels: ["86"]
+    type: "Wiper HIGH relay  ↗ Engine loom (main — everything in front of the firewall)"
+    pinlabels: ["85"]
+    bgcolor: "#2a2118"
+  wa:
+    type: "Washer-adapter interface (chassis loom ↔ self-contained washer module)  ↗ Washer-adapter module (mechanical foot pump + electric pump in parallel)"
+    pinlabels: ["pin-3"]
     bgcolor: "#2a2118"
   rly-fan:
-    type: "Heater-fan relay (HIGH)  ↗ Main loom (engine-bay hub)"
-    pinlabels: ["86"]
+    type: "Heater-fan gate relay  ↗ Engine loom (main — everything in front of the firewall)"
+    pinlabels: ["85"]
     bgcolor: "#2a2118"
-  fan-resistor:
-    type: "Heater-fan PWM / resistor module (low speed, optional)  ↗ Main loom (engine-bay hub)"
-    pinlabels: ["en"]
+  fc:
+    type: "Fan-adapter interface (chassis ↔ fan adapter)  ↗ Dashboard loom (main — everything behind the firewall)"
+    pinlabels: ["pin-3"]
     bgcolor: "#2a2118"
 
 cables:
-  w-ill-dim:
+  w-sw-turn-feed:
     wirecount: 1
     colors: [BK]
-    wirelabels: ["ILL.DIM"]
+    wirelabels: ["TURN.SW.+I"]
     gauge: 0.75 mm2
-  w-ill-brt:
+  w-riscald-sig:
     wirecount: 1
     colors: [BK]
-    wirelabels: ["ILL.BRT"]
+    wirelabels: ["RISCALD.SIG"]
+    gauge: 0.75 mm2
+  w-instr-on:
+    wirecount: 1
+    colors: [BK]
+    wirelabels: ["ILL.ON"]
+    gauge: 0.75 mm2
+  w-fog-trg:
+    wirecount: 1
+    colors: [BK]
+    wirelabels: ["FOG.TRG"]
     gauge: 0.75 mm2
   w-sw3-feed:
     wirecount: 1
@@ -62,6 +91,51 @@ cables:
     colors: [BK]
     wirelabels: ["SW3.+I.J2"]
     gauge: 0.75 mm2
+  w-sw3-int-1:
+    wirecount: 1
+    colors: [BK]
+    wirelabels: ["SW3.INT.1"]
+    gauge: 0.75 mm2
+  w-sw3-int-3:
+    wirecount: 1
+    colors: [BK]
+    wirelabels: ["SW3.INT.3"]
+    gauge: 0.75 mm2
+  w-sw3-int-4:
+    wirecount: 1
+    colors: [BK]
+    wirelabels: ["SW3.INT.4"]
+    gauge: 0.75 mm2
+  w-sw3-int-5:
+    wirecount: 1
+    colors: [BK]
+    wirelabels: ["SW3.INT.5"]
+    gauge: 0.75 mm2
+  w-sw3-int-7:
+    wirecount: 1
+    colors: [BK]
+    wirelabels: ["SW3.INT.7"]
+    gauge: 0.75 mm2
+  w-sw3-int-8:
+    wirecount: 1
+    colors: [BK]
+    wirelabels: ["SW3.INT.8"]
+    gauge: 0.75 mm2
+  w-sw3-int-2:
+    wirecount: 1
+    colors: [BK]
+    wirelabels: ["SW3.INT.2"]
+    gauge: 0.75 mm2
+  w-sw3-int-6:
+    wirecount: 1
+    colors: [BK]
+    wirelabels: ["SW3.INT.6"]
+    gauge: 0.75 mm2
+  w-sw3-int-9:
+    wirecount: 1
+    colors: [BK]
+    wirelabels: ["SW3.INT.9"]
+    gauge: 0.75 mm2
   w-wlow-trg:
     wirecount: 1
     colors: [BK]
@@ -72,51 +146,113 @@ cables:
     colors: [BK]
     wirelabels: ["WIPE.HI.TRG"]
     gauge: 0.75 mm2
+  w-foot-wiper-trg:
+    wirecount: 1
+    colors: [BK]
+    wirelabels: ["WIPE.FOOT"]
+    gauge: 0.75 mm2
+  w-sw3-int-10:
+    wirecount: 1
+    colors: [BK]
+    wirelabels: ["SW3.INT.10"]
+    gauge: 0.75 mm2
   w-fan-trg:
     wirecount: 1
     colors: [BK]
     wirelabels: ["FAN.TRG"]
     gauge: 0.75 mm2
-  w-fan-lo:
+  w-fc-sig-hi:
     wirecount: 1
     colors: [BK]
-    wirelabels: ["FAN.LOW.EN"]
+    wirelabels: ["FAN.HI.SIG"]
     gauge: 0.75 mm2
 
 connections:
   -
-    - sw-instr: [1]
-    - w-ill-dim: [1]
+    - sw3: [1]
+    - w-sw-turn-feed: [1]
+    - sw-turn: [1]
+  -
+    - sw3: [2]
+    - w-riscald-sig: [1]
+    - g-speedo-c: [1]
+  -
+    - sw3: [3]
+    - w-instr-on: [1]
     - instr-pwm: [1]
   -
-    - sw-instr: [2]
-    - w-ill-brt: [1]
-    - instr-pwm: [2]
+    - sw3: [4]
+    - w-fog-trg: [1]
+    - rly-fog: [1]
   -
     - rtmr-ign: [1]
     - w-sw3-feed: [1]
-    - sw-wiper: [1]
+    - sw3: [5]
   -
     - sw-wiper: [1]
     - w-sw3-jmp-wi: [1]
-    - sw-instr: [3]
+    - sw-instr: [1]
   -
-    - sw-instr: [3]
+    - sw-instr: [1]
     - w-sw3-jmp-if: [1]
     - sw-heaterfan: [1]
   -
+    - sw3: [5]
+    - w-sw3-int-1: [1]
+    - sw-wiper: [1]
+  -
+    - sw3: [4]
+    - w-sw3-int-3: [1]
+    - sw-instr: [2]
+  -
+    - sw3: [6]
+    - w-sw3-int-4: [1]
     - sw-wiper: [2]
+  -
+    - sw3: [7]
+    - w-sw3-int-5: [1]
+    - sw-wiper: [3]
+  -
+    - sw3: [8]
+    - w-sw3-int-7: [1]
+    - sw-heaterfan: [2]
+  -
+    - sw3: [1]
+    - w-sw3-int-8: [1]
+    - sw-heaterfan: [1]
+  -
+    - sw3: [3]
+    - w-sw3-int-2: [1]
+    - sw-instr: [3]
+  -
+    - sw3: [9]
+    - w-sw3-int-6: [1]
+    - sw-heaterfan: [3]
+  -
+    - sw3: [2]
+    - w-sw3-int-9: [1]
+    - sw-heaterfan: [3]
+  -
+    - sw3: [6]
     - w-wlow-trg: [1]
     - rly-wlow: [1]
   -
-    - sw-wiper: [3]
+    - sw3: [7]
     - w-whigh-trg: [1]
     - rly-whigh: [1]
   -
-    - sw-heaterfan: [2]
+    - wa: [1]
+    - w-foot-wiper-trg: [1]
+    - sw3: [10]
+  -
+    - sw3: [10]
+    - w-sw3-int-10: [1]
+    - sw-wiper: [2]
+  -
+    - sw3: [9]
     - w-fan-trg: [1]
     - rly-fan: [1]
   -
-    - sw-heaterfan: [3]
-    - w-fan-lo: [1]
-    - fan-resistor: [1]
+    - sw3: [8]
+    - w-fc-sig-hi: [1]
+    - fc: [1]
