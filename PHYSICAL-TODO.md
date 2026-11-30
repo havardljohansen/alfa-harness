@@ -887,6 +887,8 @@ Add new items here as we discover them. Format: `[ ]` (or `[x]` if done, or
 
 **Confirm:** when the 0.5 mm² spool is bought, read its datasheet. If its single-wire rating is below 12 A (thin-wall PVC, non-FLRY, or a 20 AWG GPT rather than TXL/GXL), lower `gaugeSpecs.signal.ampacity` in `zones.ts` and re-run `npm test` — the protection audit will list every fuse that must drop.
 
+**The same purchase settles the gauge table:** `zones.ts` pairs mm² with AWG sizes that are not equal (1.0 mm² vs 16 AWG = 1.31 mm²; 2.5 mm² vs 14 AWG = 2.08 mm²), and `BUILD_GAUGE_MM2.medium` says 1.5 mm² while `gaugeSpecs.medium` says 1.0 mm². When the spools are chosen (metric FLRY or AWG TXL/GXL), set one size per class with its datasheet-based ampacity.
+
 ## Engine strap and body bond — measure the return paths (added 2026-11-30, audit S7)
 
 **Model assumes:** the starter case returns through the engine block and ONE braided strap (`w-eng-strap`, block → gnd-eng hub). The body shell is bonded to the hub where the gnd-eng stud bolts through the inner wing (static link `body ↔ gnd-eng`, not a wire). Door pin switches ground through the body.
