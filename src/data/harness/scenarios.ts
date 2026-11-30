@@ -1179,4 +1179,15 @@ export const scenarios: Scenario[] = [
       floating: [["park-fl", "g"], ["park-fr", "g"], ["turn-fl", "g"], ["turn-fr", "g"], ["fog-l", "g"], ["fog-r", "g"]],
     },
   },
+  {
+    id: "master-off-kills-everything",
+    story: "Master disconnect Off (storage), key in Run, headlights on → the battery − is cut from the hub, so nothing has a return path: no relay can energise and no lamp can light. The + side is still live (the isolator is in the ground lead), which is why it is a storage isolator and not a crash kill switch. Mutation M92 (master switch does nothing) stayed green before this scenario.",
+    state: { ignition: "run", switches: { "sw-master": "Off", "sw-headlight": "Low" } },
+    expect: {
+      floating: [["gnd-eng", "g"], ["gnd-front", "g"], ["gnd-dash", "g"], ["gnd-rear", "g"], ["rly-ignmain", "86"], ["hl-L", "g"]],
+      relaysOff: ["rly-ignmain", "rly-low", "rly-low-gate"],
+      live: [["rtmr-const", "BUS"]],
+      dead: [["rtmr-ign", "BUS"]],
+    },
+  },
 ];

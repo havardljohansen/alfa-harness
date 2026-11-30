@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { simulate } from "./engine";
+import { simulate, wireEdges } from "./engine";
 import { scenarios } from "./scenarios";
 import { validateModel, resolvedWires, allNodes } from "./index";
 import { relays, fuseBlocks } from "./relays";
@@ -1439,6 +1439,95 @@ describe("ground and short checks", () => {
         if (!r.ground.has(key) && !BODY_GROUNDED.has(key)) noReturn.push(key);
       }
       expect(noReturn, `live but no ground — the load would NOT work: ${noReturn.join(", ")}`).toEqual([]);
+    });
+  }
+});
+
+// -----------------------------------------------------------------------------
+// Mutation survivors (audit 2026-11-30). Each block below exists because a
+// deliberate wrong-wiring mutation kept every other test green.
+// -----------------------------------------------------------------------------
+
+describe("engine signals land on the right instrument (EM1 pin map)", () => {
+  // The simulator cannot see a crossed sender: a sender is a resistance, not a
+  // source, and its case ground is not modelled. So check the copper instead:
+  // following wires only (no switch or relay contacts), each engine-side
+  // signal must reach its own dash end, and no other engine signal.
+  // Catches M17 (oil gauge ↔ oil lamp), M26 (D+ ↔ oil lamp), M73 (temp ↔ oil).
+  const PAIRS: Record<"nord" | "155", Array<[string, string]>> = {
+    nord: [
+      ["snd-temp.s", "g-temp.s"],
+      ["snd-oil.s", "g-oil.s"],
+      ["sw-oillight.s", "wl-oil.s"],
+      ["alternator.D+", "wl-charge.d"],
+      ["starter.50", "rly-starter.87"],
+      ["coil.15", "rtmr-ign.f-ign-1"],
+    ],
+    "155": [
+      ["snd-temp-155.s", "g-temp.s"],
+      ["snd-oil-155.s", "g-oil.s"],
+      ["sw-oillight-155.s", "wl-oil.s"],
+      ["alternator-155.D+", "wl-charge.d"],
+      ["starter-155.50", "rly-starter.87"],
+      ["k6plus-ecu.+12V", "rtmr-ign.f-ign-1"],
+    ],
+  };
+
+  for (const engine of ["nord", "155"] as const) {
+    const parent = new Map<string, string>();
+    const find = (x: string): string => {
+      let r = x;
+      while (parent.has(r) && parent.get(r) !== r) r = parent.get(r)!;
+      return r;
+    };
+    for (const e of wireEdges(engine)) {
+      if (!parent.has(e.a)) parent.set(e.a, e.a);
+      if (!parent.has(e.b)) parent.set(e.b, e.b);
+      parent.set(find(e.a), find(e.b));
+    }
+
+    for (const [eng, dash] of PAIRS[engine]) {
+      it(`${engine}: ${eng} reaches ${dash} by wire`, () => {
+        expect(parent.has(eng), `${eng} has no wire`).toBe(true);
+        expect(find(eng)).toBe(find(dash));
+      });
+    }
+
+    it(`${engine}: no two engine signals share a net`, () => {
+      const nets = PAIRS[engine].map(([eng]) => find(eng));
+      expect(new Set(nets).size).toBe(nets.length);
+    });
+  }
+});
+
+describe("door switches light the courtesy lamp when a door OPENS", () => {
+  // Door pin switches ground through the door pillar (body metal). The body is
+  // not a node in the model yet (audit S7), so the simulator never sees the
+  // lamp return and cannot tell Open from Closed. Pin the switch data instead.
+  // Catches M45 (door switch positions inverted).
+  for (const id of ["sw-door-l", "sw-door-r"]) {
+    it(`${id}: Open closes in→g, Closed closes nothing`, () => {
+      const sw = switchComponents.find((s) => s.id === id)!;
+      const pos = (n: string) => sw.positions?.find((p) => p.name === n)?.closes ?? [];
+      expect(pos("Open")).toEqual([["in", "g"]]);
+      expect(pos("Closed")).toEqual([]);
+    });
+  }
+});
+
+describe("hazard outputs are diode-isolated from the turn stalk", () => {
+  // The modelled hazard switch links nothing at Off, so removing these diodes
+  // (M4) changes no simulated outcome. They are there for the REAL switch: many
+  // period hazard switches pass the stalk through at Off, and without the
+  // diodes stalk-Left would then also flash Right. PHYSICAL-TODO: check the
+  // switch L–R isolation at Off. Until that is measured, the diodes stay.
+  for (const [wire, diode] of [["w-haz-L-trg", "d-haz-L"], ["w-haz-R-trg", "d-haz-R"]]) {
+    it(`${wire} carries inline ${diode}, anode at the hazard switch`, () => {
+      const w = wires.find((x) => x.id === wire)!;
+      expect(w.diodes ?? []).toContain(diode);
+      expect(w.from.component).toBe("sw-hazard");
+      const edge = wireEdges("nord").find((e) => e.a === `${w.from.component}.${w.from.terminal}` && e.b === `${w.to.component}.${w.to.terminal}`);
+      expect(edge?.directed).toBe(true);
     });
   }
 });
