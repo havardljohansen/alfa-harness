@@ -148,9 +148,7 @@ describe("model integrity", () => {
       // bonded to chassis sheet metal. The factory did this; we follow suit.
       // (Each lamp HOUSING gets a single ground bond at its mount; the
       // individual lamp grounds inside the housing share it.)
-      "park-fl.g", "park-fr.g",       // Front parking lamps — grounded via housing (shared with side repeater housing)
-      "fog-l.g", "fog-r.g",           // Front fog lamps — grounded via housing to the front-clip sheet metal (same pattern as the parking lamps)
-      "turn-fl.g", "turn-fr.g",       // Front turn lamps — grounded via housing (shared with park-f housing)
+      // park-fl/fr, fog-l/r, turn-fl/fr: WIRED to gnd-front since 2026-11-30 (audit S8) — no longer orphan exceptions.
       "turn-rl.g", "turn-rr.g",       // Rear turn lamps — grounded via housing (shared with tail-r housing, already wired via w-tail-L-gnd / w-tail-R-gnd)
       "reverse.g",                    // Reverse lamp — grounded via its mount in the rear panel (close to gnd-rear stud)
       "horn-lo.g",                    // Low-tone horn — grounded via its mounting bracket to chassis (twin horn typically shares bracket with hi-tone)
@@ -1408,7 +1406,7 @@ describe("scenario names resolve to the model", () => {
  *  mount means the load fails, or back-feeds through a neighbour's filament.
  *  Adding to this list should be a decision, not a way to silence the test. */
 const BODY_GROUNDED = new Set([
-  "park-fl.g", "park-fr.g", "fog-l.g", "fog-r.g", "turn-fl.g", "turn-fr.g",
+  // Front park/turn/fog got ground wires 2026-11-30 — keep them OFF this list.
   "turn-rl.g", "turn-rr.g", "reverse.g", "horn-lo.g", "wl-main.g", "wl-heater-fan.g",
 ]);
 const LOAD_KINDS = new Set(["lamp", "horn", "motor", "pump", "gauge", "socket", "audio", "resistor"]);

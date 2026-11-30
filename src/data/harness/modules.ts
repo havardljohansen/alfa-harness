@@ -169,13 +169,13 @@ export const harnessModules: HarnessModule[] = [
     ground: "Front-clip ground block (gnd-front) — all front lamps/horns land here; one thick trunk back to the hub.",
     parts: [
       "GT 280 12-way pair (BH4) — or a 24-way if consolidating",
-      "Front-clip ground block + 6 mm² trunk",
+      "Front-clip ground block (≥12 positions — 11 grounds + trunk) + 6 mm² trunk",
       "H4 headlight sockets, fog-lamp connectors, lamp connectors, horn spade terminals",
       "Metri-Pack 280 terminals/seals",
     ],
     steps: [
       "Build the front-lamp bundle: BH4 outputs (beam LO, beam HI, fog feed, position feed, turn L/R, horn — 7 cavities) → headlight sockets (ONE low wire + ONE high wire to the LH lamp, each jumpered L→R with a piggyback spade at the H4 socket — changed 2026-07-29 from per-side feeds; this is the same pattern the fog and parking lamps already used and it took bh4 from 9 cavities to 7), fog lamps (jumper L→R at the lamp), parking lamps (jumper L→R at the lamp), front turn signals (with side repeaters jumpered off them), horns. NOTE: the side-repeater jumpers (w-side-L / w-side-R) are 1 mm² / tier M, not the 0.75 mm² their ~0.33 A draw would suggest — they sit downstream of f-con-2 @ 10 A and 0.75 mm² would be the one wire on the turn circuit below its own fuse (2026-07-29 audit).",
-      "Land every front ground on the front-clip block; run its thick trunk back toward the hub. Fog + headlight lamp housings case-ground to the sheet metal (no separate ground wire).",
+      "Land every front ground on the front-clip block — 11 lamp/horn grounds (headlights ×2, side markers ×2, park ×2, front turn ×2, fog ×2, hi horn) + the trunk = 12 ring terminations, so the block needs ≥12 positions. Park, front turn and fog got their own ground wires 2026-11-30 (audit S8) instead of relying on the painted housings. Only the low-tone horn still grounds via its bracket. Run the thick trunk back toward the hub.",
       "Terminate the BH4 connector half on the front-clip side. The heavy battery feed to the front RTMR stays in main-loom (the RTMR is in the LH front-fender cluster, not the front clip).",
       "Bench-test: with BH4 mated and main-loom live, confirm low/high/flash, fog, position, indicators + repeaters, and horns.",
     ],

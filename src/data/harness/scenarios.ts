@@ -1163,4 +1163,20 @@ export const scenarios: Scenario[] = [
       dead: [["tail-rl", "54"], ["tail-rr", "54"]],
     },
   },
+  {
+    id: "front-lamps-ground-by-wire",
+    story: "Front park, turn and fog lamps return through their own ground wires to gnd-front (since 2026-11-30), not through painted housings: grounded normally, floating when the front ground trunk breaks.",
+    state: { ignition: "run", switches: {} },
+    expect: {
+      grounded: [["park-fl", "g"], ["park-fr", "g"], ["turn-fl", "g"], ["turn-fr", "g"], ["fog-l", "g"], ["fog-r", "g"]],
+    },
+  },
+  {
+    id: "front-lamps-ground-trunk-broken",
+    story: "w-gnd-front broken → the front lamp ground wires all float together (one trunk), so park, turn and fog lamps go dark even though their feeds are live.",
+    state: { ignition: "run", switches: {}, brokenWire: "w-gnd-front" },
+    expect: {
+      floating: [["park-fl", "g"], ["park-fr", "g"], ["turn-fl", "g"], ["turn-fr", "g"], ["fog-l", "g"], ["fog-r", "g"]],
+    },
+  },
 ];
