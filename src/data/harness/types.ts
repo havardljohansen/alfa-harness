@@ -328,6 +328,9 @@ export interface ResolvedWire extends Wire {
   /** "measured" when every run the wire follows has a tape measurement
    *  (measurements.ts); otherwise the zone-route "estimate". */
   lengthSource?: "measured" | "estimate";
+  /** Top-view (run-based) length, when both ends have positions. Shown next to
+   *  an estimate so nobody cuts to the 350 mm zone hop (alfa-harness#21). */
+  suggestedMm?: number;
 }
 
 // ---------------------------------------------------------------------------
