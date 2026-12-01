@@ -923,3 +923,9 @@ Add new items here as we discover them. Format: `[ ]` (or `[x]` if done, or
 **Model assumes** (`src/data/harness/pin-lock.ts`): the side nearer the battery crimps FEMALE terminals on every connector — main-loom side of BH1–BH4 and EM1; the loom side of fc, wa, sw3 and the five gauge plugs. The wire schedule on `/modules` shows "female" or "male" per row. Cavity numbers of BH1–BH4 are locked in `PIN_LOCK`.
 
 **Confirm before ordering housings:** in the Aptiv drawing of each housing pair (for example GT 280 12-way 15326915 / 15326910), check which body holds the female terminals. Aptiv names a body "male" or "female" by its shell, not always by the terminal inside. Then check that `parts.ts` orders the housing that takes the terminal gender above, for each side.
+
+## Connector face numbering — which row is cavity 1? (added 2026-12-01)
+
+**Model assumes** (`src/data/harness/pin-lock.ts`, `scripts/gen-pin-lock.ts`): cavity numbers run in wire-direction order, so consecutive numbers hold wires that leave the plug toward the same place. That only keeps the bundle tidy if consecutive numbers are physically next to each other.
+
+**Confirm before crimping:** on the Aptiv drawing (or the moulded numbers on the housing), check how cavities are numbered on each GT 280 12-way, GT 150 14-way and the 2-way: along a row (1–6 top, 7–12 bottom) or zig-zag between rows. If zig-zag, tell the model so the generator can fill row by row. When a plug is crimped, add it to `FROZEN_PLUGS`.

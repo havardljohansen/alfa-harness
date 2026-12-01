@@ -1828,3 +1828,23 @@ describe("service breaks: fuel pump only (#32, owner decision 2026-12-01)", () =
     for (const pn of ["12065171", "12065170", "13510099", "13510085"]) expect(text, pn).not.toContain(pn);
   });
 });
+
+describe("GT plug cavities are grouped by wire direction (owner request 2026-12-01)", () => {
+  it("every plug not yet frozen is in direction order (run: npx tsx scripts/gen-pin-lock.ts --write)", async () => {
+    const { PIN_LOCK } = await import("./pin-lock");
+    const { directionOrder } = await import("../../../scripts/gen-pin-lock");
+    for (const bh of Object.keys(PIN_LOCK)) expect(PIN_LOCK[bh], bh).toEqual(directionOrder(bh));
+  });
+  it("wires to the same place sit in consecutive cavities", async () => {
+    const { PIN_LOCK } = await import("./pin-lock");
+    const { nextOnMaleSide } = await import("../../../scripts/gen-pin-lock");
+    for (const [bh, lock] of Object.entries(PIN_LOCK)) {
+      const places = lock.filter((x): x is string => !!x).map((id) => nextOnMaleSide(wires.find((w) => w.id === id)!, bh));
+      const seen = new Set<string>();
+      places.forEach((p, i) => {
+        if (i > 0 && p !== places[i - 1]) expect(seen.has(p), `${bh}: wires to ${p} are split`).toBe(false);
+        seen.add(p);
+      });
+    }
+  });
+});
