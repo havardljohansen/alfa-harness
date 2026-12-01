@@ -8,7 +8,7 @@ Take a tape measure to the car and work top-down: **critical** first. Measure al
 
 **Measuring points** — parts that sit together are one tape end. Measure from the middle of the group; the short legs inside a group keep their estimate.
 
-- `pt-rtmr` — RTMR cluster (3 Bussmann blocks + front distribution block + hub ground + front-clip plug): `rtmr-front`, `rtmr-const`, `rtmr-ign`, `jct-front-pwr`, `gnd-eng`, `bh4`, `jct-turn-tell`, `jct-park-front`, `jct-park-rear`
+- `pt-rtmr` — RTMR cluster (3 Bussmann blocks + front distribution block + hub ground + front-clip plug): `rtmr-front`, `rtmr-const`, `rtmr-ign`, `jct-front-pwr`, `gnd-eng`, `bh4`, `jct-turn-tell`, `jct-pos-ign`, `jct-turn-com`, `jct-turnL-out`, `jct-turnR-out`, `jct-park-front`, `jct-park-rear`
 - `pt-battery` — Battery + master disconnect: `battery`, `sw-master`
 - `pt-bracket` — Firewall connector bracket (BH1/BH2/BH3/SW3): `bh1`, `bh2`, `bh3`, `sw3`
 - `pt-mastercyl` — Master cylinder (brake switches): `sw-brake`, `sw-brake-2`
@@ -21,8 +21,8 @@ Take a tape measure to the car and work top-down: **critical** first. Measure al
 | Importance | Meaning | Runs | Measured |
 |---|---|---:|---:|
 | **critical** | crosses the firewall, reaches the boot, ≥ 1.5 m, or ends at a fixed module connector — an error means a rebuild | 60 | 0 |
-| **useful** | 0.5–1.5 m inside a zone — an error means a re-crimp | 31 | 0 |
-| **low** | short jumpers and bench-built legs — slack is fine | 11 | 0 |
+| **useful** | 0.5–1.5 m inside a zone — an error means a re-crimp | 32 | 0 |
+| **low** | short jumpers and bench-built legs — slack is fine | 13 | 0 |
 
 ## critical
 
@@ -38,15 +38,15 @@ Take a tape measure to the car and work top-down: **critical** first. Measure al
 | ☐ | `em1~pt-rtmr` | `em1` (Engine-management interface (chassis ↔ engine module)) → `pt-rtmr` (RTMR cluster (3 Bussmann blocks + front distribution block + hub ground + front-clip plug)) | 2100 | ____ | 3 | long run (≥ 1.5 m) |
 | ☐ | `g-tach-c~pt-bracket` | `g-tach-c` (Tach gauge connector (Veglia multi-function housing)) → `pt-bracket` (Firewall connector bracket (BH1/BH2/BH3/SW3)) | 1350 | ____ | 3 | crosses the firewall |
 | ☐ | `g-fuel-c~pt-bracket` | `g-fuel-c` (Fuel gauge connector (Veglia bi-metal fuel gauge housing — fuel + wl-fuel)) → `pt-bracket` (Firewall connector bracket (BH1/BH2/BH3/SW3)) | 900 | ____ | 3 | crosses the firewall |
-| ☐ | `fc~rly-fa` | `fc` (Fan-adapter interface (chassis ↔ fan adapter)) → `rly-fa` (Fan-adapter speed-select relay (SPDT)) | 700 | ____ | 3 | crosses the firewall |
 | ☐ | `pt-bracket~wiper` | `pt-bracket` (Firewall connector bracket (BH1/BH2/BH3/SW3)) → `wiper` (Wiper motor (Bosch-type, 2-speed self-park, DIN 72552 pinout)) | 650 | ____ | 3 | crosses the firewall |
-| ☐ | `pt-battery~pt-rtmr` | `pt-battery` (Battery + master disconnect) → `pt-rtmr` (RTMR cluster (3 Bussmann blocks + front distribution block + hub ground + front-clip plug)) | 600 | ____ | 3 | ends at a fixed module connector |
+| ☐ | `pt-battery~pt-rtmr` | `pt-battery` (Battery + master disconnect) → `pt-rtmr` (RTMR cluster (3 Bussmann blocks + front distribution block + hub ground + front-clip plug)) | 550 | ____ | 3 | ends at a fixed module connector |
 | ☐ | `hl-L~hl-R` | `hl-L` (Headlight LEFT (H4)) → `hl-R` (Headlight RIGHT (H4)) | 1650 | ____ | 2 | long run (≥ 1.5 m) |
 | ☐ | `pt-mastercyl~pt-rtmr` | `pt-mastercyl` (Master cylinder (brake switches)) → `pt-rtmr` (RTMR cluster (3 Bussmann blocks + front distribution block + hub ground + front-clip plug)) | 1550 | ____ | 2 | long run (≥ 1.5 m) |
 | ☐ | `pt-tail-l~pt-tail-r` | `pt-tail-l` (Left tail cluster) → `pt-tail-r` (Right tail cluster) | 1450 | ____ | 2 | reaches the boot |
 | ☐ | `fc~pt-bracket` | `fc` (Fan-adapter interface (chassis ↔ fan adapter)) → `pt-bracket` (Firewall connector bracket (BH1/BH2/BH3/SW3)) | 1150 | ____ | 2 | ends at a fixed module connector |
 | ☐ | `g-speedo-c~pt-bracket` | `g-speedo-c` (Speedo gauge connector (Veglia multi-function housing — speedo + GENERAT + RISCALD)) → `pt-bracket` (Firewall connector bracket (BH1/BH2/BH3/SW3)) | 1050 | ____ | 2 | crosses the firewall |
 | ☐ | `hl-L~pt-rtmr` | `hl-L` (Headlight LEFT (H4)) → `pt-rtmr` (RTMR cluster (3 Bussmann blocks + front distribution block + hub ground + front-clip plug)) | 950 | ____ | 2 | ends at a fixed module connector |
+| ☐ | `fc~rly-fa` | `fc` (Fan-adapter interface (chassis ↔ fan adapter)) → `rly-fa` (Fan-adapter speed-select relay (SPDT)) | 700 | ____ | 2 | crosses the firewall |
 | ☐ | `pt-bracket~pt-washer` | `pt-bracket` (Firewall connector bracket (BH1/BH2/BH3/SW3)) → `pt-washer` (Washer module (foot pump area)) | 700 | ____ | 2 | crosses the firewall |
 | ☐ | `gnd-rear~pt-rtmr` | `gnd-rear` (Ground block — rear / boot) → `pt-rtmr` (RTMR cluster (3 Bussmann blocks + front distribution block + hub ground + front-clip plug)) | 3950 | ____ | 1 | crosses the firewall |
 | ☐ | `pt-bracket~pt-tail-r` | `pt-bracket` (Firewall connector bracket (BH1/BH2/BH3/SW3)) → `pt-tail-r` (Right tail cluster) | 3950 | ____ | 1 | crosses the firewall |
@@ -79,12 +79,12 @@ Take a tape measure to the car and work top-down: **critical** first. Measure al
 | ☐ | `horn-hi~pt-rtmr` | `horn-hi` (Horn (high tone)) → `pt-rtmr` (RTMR cluster (3 Bussmann blocks + front distribution block + hub ground + front-clip plug)) | 800 | ____ | 1 | ends at a fixed module connector |
 | ☐ | `pt-bracket~sw-hazard` | `pt-bracket` (Firewall connector bracket (BH1/BH2/BH3/SW3)) → `sw-hazard` (Hazard switch (added — in the old cigar-lighter location)) | 800 | ____ | 1 | crosses the firewall |
 | ☐ | `em1~snd-oil` | `em1` (Engine-management interface (chassis ↔ engine module)) → `snd-oil` (Oil-pressure gauge sender) | 750 | ____ | 1 | ends at a fixed module connector |
-| ☐ | `fc~heater-fan` | `fc` (Fan-adapter interface (chassis ↔ fan adapter)) → `heater-fan` (Heater blower fan (2-speed, 3-wire motor)) | 750 | ____ | 1 | crosses the firewall |
 | ☐ | `em1~sw-oillight` | `em1` (Engine-management interface (chassis ↔ engine module)) → `sw-oillight` (Oil-pressure warning switch) | 700 | ____ | 1 | ends at a fixed module connector |
-| ☐ | `pt-rtmr~turn-fl` | `pt-rtmr` (RTMR cluster (3 Bussmann blocks + front distribution block + hub ground + front-clip plug)) → `turn-fl` (Front turn LEFT) | 700 | ____ | 1 | ends at a fixed module connector |
+| ☐ | `fc~jct-fa-gnd` | `fc` (Fan-adapter interface (chassis ↔ fan adapter)) → `jct-fa-gnd` (Fan-adapter ground join (splice inside the fan adapter)) | 700 | ____ | 1 | crosses the firewall |
 | ☐ | `em1~starter` | `em1` (Engine-management interface (chassis ↔ engine module)) → `starter` (Starter motor + solenoid) | 650 | ____ | 1 | ends at a fixed module connector |
 | ☐ | `plate-r~pt-tail-r` | `plate-r` (Number-plate light RIGHT) → `pt-tail-r` (Right tail cluster) | 650 | ____ | 1 | reaches the boot |
 | ☐ | `plate~pt-tail-l` | `plate` (Number-plate light LEFT) → `pt-tail-l` (Left tail cluster) | 650 | ____ | 1 | reaches the boot |
+| ☐ | `pt-rtmr~turn-fl` | `pt-rtmr` (RTMR cluster (3 Bussmann blocks + front distribution block + hub ground + front-clip plug)) → `turn-fl` (Front turn LEFT) | 650 | ____ | 1 | ends at a fixed module connector |
 | ☐ | `gnd-rear~plate` | `gnd-rear` (Ground block — rear / boot) → `plate` (Number-plate light LEFT) | 550 | ____ | 1 | reaches the boot |
 | ☐ | `gnd-rear~pt-tail-l` | `gnd-rear` (Ground block — rear / boot) → `pt-tail-l` (Left tail cluster) | 550 | ____ | 1 | reaches the boot |
 | ☐ | `gnd-front~pt-rtmr` | `gnd-front` (Ground block — front clip) → `pt-rtmr` (RTMR cluster (3 Bussmann blocks + front distribution block + hub ground + front-clip plug)) | 500 | ____ | 1 | ends at a fixed module connector |
@@ -93,6 +93,7 @@ Take a tape measure to the car and work top-down: **critical** first. Measure al
 
 | ✓ | Run key | From → to | Suggested | Measured | Wires | Why |
 |---|---|---|---:|---:|---:|---|
+| ☐ | `jct-wa-feed~pt-washer` | `jct-wa-feed` (Washer-adapter feed split (splice inside the washer bracket)) → `pt-washer` (Washer module (foot pump area)) | 250 | ____ | 3 | short leg to a fixed module connector |
 | ☐ | `g-afr-c~g-temp-c` | `g-afr-c` (AFR gauge connector (end of cluster daisy)) → `g-temp-c` (Coolant gauge connector (Veglia bi-metal temp gauge)) | 1050 | ____ | 2 | mid-length run |
 | ☐ | `g-fuel-c~g-temp-c` | `g-fuel-c` (Fuel gauge connector (Veglia bi-metal fuel gauge housing — fuel + wl-fuel)) → `g-temp-c` (Coolant gauge connector (Veglia bi-metal temp gauge)) | 850 | ____ | 2 | mid-length run |
 | ☐ | `g-speedo-c~g-tach-c` | `g-speedo-c` (Speedo gauge connector (Veglia multi-function housing — speedo + GENERAT + RISCALD)) → `g-tach-c` (Tach gauge connector (Veglia multi-function housing)) | 550 | ____ | 2 | mid-length run |
@@ -140,6 +141,8 @@ Take a tape measure to the car and work top-down: **critical** first. Measure al
 | ☐ | `stereo~usb-charge` | `stereo` (Stereo (Bluetooth amplifier + USB jack)) → `usb-charge` (USB-C charge port (12 V → USB-C PD converter)) | 450 | ____ | 1 | short jumper — slack is fine |
 | ☐ | `coil~dist` | `coil` (Ignition coil) → `dist` (Distributor) | 400 | ____ | 1 | short jumper — slack is fine |
 | ☐ | `gnd-dash~pt-column` | `gnd-dash` (Ground block — dash) → `pt-column` (Steering column (ignition switch + stalks + horn)) | 400 | ____ | 1 | short jumper — slack is fine |
+| ☐ | `heater-fan~jct-fa-gnd` | `heater-fan` (Heater blower fan (2-speed, 3-wire motor)) → `jct-fa-gnd` (Fan-adapter ground join (splice inside the fan adapter)) | 300 | ____ | 1 | short jumper — slack is fine |
+| ☐ | `jct-fa-gnd~rly-fa` | `jct-fa-gnd` (Fan-adapter ground join (splice inside the fan adapter)) → `rly-fa` (Fan-adapter speed-select relay (SPDT)) | 250 | ____ | 1 | short jumper — slack is fine |
 
 ## Positions used
 
@@ -175,6 +178,8 @@ Top-view coordinates in mm (origin = front bumper centreline, +x = passenger sid
 | `horn-lo` | 200 | 300 |
 | `instr-pwm` | -80 | 1990 |
 | `int-light` | 0 | 2700 |
+| `jct-fa-gnd` | 40 | 1820 |
+| `jct-wa-feed` | -440 | 2105 |
 | `park-fl` | -540 | 150 |
 | `park-fr` | 540 | 150 |
 | `plate` | -180 | 4060 |
@@ -183,7 +188,7 @@ Top-view coordinates in mm (origin = front bumper centreline, +x = passenger sid
 | `pt-bracket` | -475 | 1700 |
 | `pt-column` | -470 | 2085 |
 | `pt-mastercyl` | -470 | 1738 |
-| `pt-rtmr` | -393 | 624 |
+| `pt-rtmr` | -402 | 618 |
 | `pt-switches` | -453 | 1060 |
 | `pt-tail-l` | -560 | 4038 |
 | `pt-tail-r` | 560 | 4038 |

@@ -1221,6 +1221,80 @@ const junctions: DeviceComponent[] = [
     ],
     note: "Companion to jct-park-front for the rear tails. ORs the ign running-light feed and the PARK override at an engine-bay splice so only ONE wire runs the length of the car across bh3, instead of the ign feed AND a full-length dash→boot override wire. F5 2026-07-27. Schottky d-park-ign-iso-rear stays inline on the in-ign leg. Net: -1 bh3 cavity and several metres of the old rear override run removed (the override now stops at the engine bay).",
   },
+  {
+    id: "jct-pos-ign",
+    name: "Position-feed split (engine-side splice behind rtmr-ign)",
+    kind: "junction",
+    zone: "engine-front",
+    terminals: [
+      t("in", "From rtmr-ign.f-ign-10 — ign running-light feed (one wire in the fuse cavity)", ""),
+      t("out-front", "To jct-park-front.in-ign (via d-park-ign-iso)", ""),
+      t("out-rear", "To jct-park-rear.in-ign (via d-park-ign-iso-rear)", ""),
+    ],
+    note: "One wire per sealed MP-280 cavity (alfa-harness#22, build-readiness audit 2026-12-01): f-ign-10 fed two wires (front and rear position legs) in one sealed cavity. This butt-splice, a few cm behind rtmr-ign, takes the single fuse wire and splits it. Each leg keeps its own isolation diode, so the PARK override still cannot back-feed the ign bus.",
+  },
+  {
+    id: "jct-turn-com",
+    name: "Turn-relay common split (splice behind rtmr-const)",
+    kind: "junction",
+    zone: "engine-front",
+    terminals: [
+      t("in", "From flasher.49a (rtmr-const cavity 5, 87 pin) — flashing feed", ""),
+      t("out-L", "To rly-turnL.30", ""),
+      t("out-R", "To rly-turnR.30", ""),
+    ],
+    note: "One wire per sealed MP-280 cavity (alfa-harness#22, build-readiness audit 2026-12-01): rly-turnL.30 held the flasher wire AND the jumper to rly-turnR.30. The flasher output now goes to this splice, and each relay common gets one wire.",
+  },
+  {
+    id: "jct-turnL-out",
+    name: "Turn-L output split (splice behind rtmr-const)",
+    kind: "junction",
+    zone: "engine-front",
+    terminals: [
+      t("in", "From rly-turnL.87", ""),
+      t("out-front", "To turn-fl.L (via bh4)", ""),
+      t("out-rear", "To turn-rl.L (via bh3)", ""),
+      t("out-tell", "To jct-turn-tell.in-L (via d-tell-L)", ""),
+    ],
+    note: "One wire per sealed MP-280 cavity (alfa-harness#22, build-readiness audit 2026-12-01): rly-turnL.87 held 3 wires (front, rear, tell-tale). One wire now leaves the relay cavity to this splice, which fans out to the three loads.",
+  },
+  {
+    id: "jct-turnR-out",
+    name: "Turn-R output split (splice behind rtmr-const)",
+    kind: "junction",
+    zone: "engine-front",
+    terminals: [
+      t("in", "From rly-turnR.87", ""),
+      t("out-front", "To turn-fr.R (via bh4)", ""),
+      t("out-rear", "To turn-rr.R (via bh3)", ""),
+      t("out-tell", "To jct-turn-tell.in-R (via d-tell-R)", ""),
+    ],
+    note: "One wire per sealed MP-280 cavity (alfa-harness#22, build-readiness audit 2026-12-01): Same as jct-turnL-out, for the right side.",
+  },
+  {
+    id: "jct-wa-feed",
+    name: "Washer-adapter feed split (splice inside the washer bracket)",
+    kind: "junction",
+    zone: "dash",
+    terminals: [
+      t("in", "From wa.pin-1 (module side) — +12 V washer feed", ""),
+      t("out-sw", "To washer-pump-switch.in", ""),
+      t("out-rly", "To rly-washer.30", ""),
+    ],
+    note: "One wire per sealed MP-280 cavity (alfa-harness#22, build-readiness audit 2026-12-01): the module side of wa.pin-1 held two wires (switch input and relay common). The build sheet said 'Y-splice'; this is that splice, now in the model so its terminal and splice are counted.",
+  },
+  {
+    id: "jct-fa-gnd",
+    name: "Fan-adapter ground join (splice inside the fan adapter)",
+    kind: "junction",
+    zone: "engine-rear",
+    terminals: [
+      t("in-coil", "From rly-fa.85 — adapter relay coil ground", "31"),
+      t("in-fan", "From heater-fan.g — blower ground", "31"),
+      t("out", "To fc.pin-2 (module side)", "31"),
+    ],
+    note: "One wire per sealed MP-280 cavity (alfa-harness#22, build-readiness audit 2026-12-01): the module side of fc.pin-2 held two wires (relay coil ground and blower ground). They join here, and one wire goes to the cavity.",
+  },
   // jct-instr-or REMOVED 2026-06-01 — OR moved inside sw3 cluster bracket.
   // jct-sw3-instr-or + jct-sw3-fan-or DELETED 2026-07-27 (simplification F1).
   // Both diode-OR junctions were redundant: the Lucas 31788 cluster switches

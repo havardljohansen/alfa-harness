@@ -91,6 +91,8 @@ export const harnessModules: HarnessModule[] = [
       // running-light feed + the PARK override at an engine-bay splice so
       // one wire (not two) crosses bh4/bh3 to the front/rear lamps.
       "jct-park-front", "jct-park-rear",
+      // One-wire-per-cavity splices behind rtmr-ign / rtmr-const (alfa-harness#22).
+      "jct-pos-ign", "jct-turn-com", "jct-turnL-out", "jct-turnR-out",
       // Front-clip constant-feed distribution block (2026-07-29) — the owned
       // distribution block that fans the 40 A MIDI feed out to the three front
       // relay commons + the horn coil fuse (f-front-7). Needed because the non-bussed front RTMR
@@ -133,6 +135,7 @@ export const harnessModules: HarnessModule[] = [
       "Plug in the 13 block-mounted relays (5 in the front RTMR: low/low-gate/high/fog/horn; 4 in the ignition RTMR; 4 in the constant RTMR: turnL/turnR/starter/brake — rly-low-gate + rly-brake not bought yet) plus the NO-762-LED flasher in rtmr-const cavity 5, and fit the MINI fuses to the ratings on the Fuses page. (rly-horn sits in the non-bussed front RTMR, wired low-side for the one-wire ground-type button — M3.)",
       "Wire the front RTMR's INTERNALS — it is a grid of terminals with NO bussing of any kind, so every one of these is a jumper you crimp: (a) the 40 A MIDI feed lands on the jct-front-pwr DISTRIBUTION BLOCK (from owned stock), which fans out FIVE legs — rly-low.30, rly-high.30, rly-fog.30, rly-horn.30 and the f-front-7 INPUT blade (the horn is low-side switched, so its coil needs constant +12V; since 2026-11-30 that feed goes through f-front-7 @ 5 A, and w-horn-coil-feed (0.5 mm²) runs f-front-7 → rly-horn.86 — the coil leg goes on to the dash button, so it must not sit on the 40 A MIDI); (b) four cavity-to-cavity jumpers from each relay's 87 output to its fuse's INPUT blade (rly-low→f-front-1, rly-high→f-front-3, rly-fog→f-front-5, rly-horn→f-front-6); (c) the LOW ignition gate (2026-11-30): f-ign-6 (5 A) → rly-low-gate.86 (w-hl-lo-gate-coil), rly-low-gate.85 → ground, the dash LOW trigger (w-hl-lo-trg) lands on rly-low-gate.30, and a jumper rly-low-gate.87 → rly-low.86 (w-hl-lo-gate-out). That is what makes low beams die with the key while high beam stays key-independent — and it keeps the ~10 A low-beam load off rly-ignmain. 2.5 mm² throughout (the heaviest an MP-280 cavity barrel accepts).",
       "DON'T SKIP: run the flasher feed jumper (w-flasher-feed) across the rtmr-const back panel — f-con-2's output cavity → cavity 5's 30-pin. Fit the 10 A blade in f-con-2. This one jumper is the ONLY fuse on the turn/hazard load path: flasher → both turn-relay commons → four indicators + two side repeaters, on 1 mm² wire out to the front clip and the boot. It is easy to leave out because the cavity looks like it should already be bussed to the constant stud (it isn't — same as every other cavity-30 pin in this block, which all take their own wire). Verify by pulling f-con-2 with the hazards on: every indicator must go dark. Added at the 2026-07-29 audit, which found this path unfused.",
+      "ONE WIRE PER CAVITY — build the four splices behind the blocks (alfa-harness#22, 2026-12-01). A sealed MP-280 cavity takes one terminal with one wire, so each fan-out is a heat-shrink butt splice a few cm behind its block, with ONE wire into the cavity: (a) rtmr-ign f-ign-10 → POS.IGN → jct-pos-ign → POS.OUT.F (front, via d-park-ign-iso) + POS.REAR.L (rear, via d-park-ign-iso-rear); (b) flasher 49a (cavity 5, 87 pin) → TURN.FLASH → jct-turn-com → TURN.L.COM to rly-turnL.30 + TURN.R.COM to rly-turnR.30; (c) rly-turnL.87 → TURN.L.OUT → jct-turnL-out → TURN.L.OUT.F (bh4) + TURN.L.OUT.R (bh3) + TURN.TELL.L (via d-tell-L); (d) the same on the right with jct-turnR-out. Label each splice; seal it with adhesive heat-shrink before the loom is wrapped.",
       "rtmr-const back-panel jumpers added 2026-11-30 (audit): (a) f-con-8 (20 A) output cavity → rly-starter.30 (w-starter-30) — replaces the old UNFUSED wire from the battery post; (b) f-con-3 (10 A) output cavity → rly-brake.30 (w-brake-com); the brake switch now takes f-con-9 (5 A) and only drives rly-brake coil 85 (w-brake-trg), and the stop-lamp wire leaves from rly-brake.87.",
       "The single instrument PWM dimmer (instr-pwm) is a dashboard-side component — land the switch-cluster select lines + the dimmer output on the dash side.",
     ],
@@ -385,7 +388,7 @@ export const harnessModules: HarnessModule[] = [
     parent: "dashboard",
     summary:
       "Detachable sub-harness behind the fc 3-pin connector that adapts the chassis loom's universal 3-pin (12V / GND / HIGH-sig) to whichever fan is fitted. Today: 3-wire fan (GND + HIGH winding + LOW winding) with a single SPDT relay doing speed select (LOW = the SPDT's default position, absence of the HIGH signal — so no LOW-signal pin is needed). Swap-in compatible with a 2-wire fan (use pins 1+2 only, cap pin 3). Reduced from 4-pin 2026-06-01; def/BOM reconciled to 3-way 2026-07-27 (F3).",
-    componentIds: ["heater-fan", "rly-fa"],
+    componentIds: ["heater-fan", "rly-fa", "jct-fa-gnd"],
     contains: [
       "3-wire 2-speed heater blower motor (GND + HIGH winding ~15 A + LOW winding ~10 A)",
       "Single SPDT speed-select relay (rly-fa) — NC defaults to LOW winding, NO routes to HIGH winding when fc pin 3 (HIGH signal) is hot",
@@ -396,7 +399,7 @@ export const harnessModules: HarnessModule[] = [
       "fc — 3-pin Metri-Pack 280 to the chassis loom. Pin 1 = gated 12V (high current), pin 2 = ground (motor return + coil ground), pin 3 = HIGH signal (drives SPDT coil). LOW is the SPDT's default (absence of pin-3 HIGH) — no LOW-signal pin.",
       "GATE-RELAY PLACEMENT (design review M9, CONSIDERED + DEFERRED): the heater-fan makes a firewall round-trip today — the trigger goes dash→bh2→rly-fan (gate relay in rtmr-ign, engine bay) and the gated power returns engine-bay→bh1→fc (dash). Moving the gate relay (rly-fan) INTO this adapter would collapse that round-trip and free one bh2 cavity + one rtmr-ign relay cavity — BUT it would require a constant-hot fused ~20 A feed run into the cabin loom to the adapter, which is the worse tradeoff (a heavy always-live cabin wire vs a firewall round-trip of thinner wires). Kept in the engine bay.",
     ],
-    ground: "All adapter ground returns (motor + SPDT coil) tie at fc pin 2 inside the adapter, going back through one heavy ground wire to gnd-eng in the main loom.",
+    ground: "All adapter ground returns (motor + SPDT coil) tie at the jct-fa-gnd splice inside the adapter, then ONE wire to fc pin 2, going back through one heavy ground wire to gnd-eng in the main loom.",
     parts: [
       "Song Chuan 301-1C-S-R1 SPDT relay (same as the rest of the harness; spare from prior orders) + 5-pin ISO-280 relay socket with crimp pins",
       "fc connector — sealed 3-way GT 280 / Metri-Pack 280 (Aptiv) — PN PHYSICAL-TODO; needs MP 280 / GT 280-family pin terminals + cable seals for the ~15 A pin 1",
@@ -405,7 +408,7 @@ export const harnessModules: HarnessModule[] = [
     ],
     steps: [
       "Bench-build the adapter on a small board or in a sealed box: mount the SPDT in its socket, run pigtails to the fc female half on one side and to the fan motor's HIGH / LOW / GND leads on the other.",
-      "Wire SPDT pin 30 ← fc pin 1; pin 86 ← fc pin 3; pin 85 → fc pin 2 (coil ground); pin 87 → fan HIGH; pin 87a → fan LOW; fan GND → fc pin 2.",
+      "Wire SPDT pin 30 ← fc pin 1; pin 86 ← fc pin 3; pin 85 → jct-fa-gnd (FA.COIL.GND); pin 87 → fan HIGH; pin 87a → fan LOW; fan GND → jct-fa-gnd (FAN.GND.M). Splice the two grounds at jct-fa-gnd and run ONE wire (FA.GND) to fc pin 2 — the sealed cavity takes one wire (alfa-harness#22).",
       "Install: clip the adapter near the heater housing so it's accessible without removing the heater. Connect fc and route the pigtails to the fan body.",
       "Bench-test: with 12V on fc pin 1, GND on pin 2, signal on pin 3 should pull the SPDT and route 12V to the HIGH wire; signal removed reverts to LOW. Both windings cold when fc pin 1 is dead (OFF).",
       "FOR A 2-WIRE FAN SWAP: build a simpler variant skipping the SPDT — connect fc pin 1 directly to the fan's +12V wire and fc pin 2 to the fan's ground wire. Pin 3 stays capped on the adapter side. Dash switch LOW and HIGH both run the fan at full single speed.",
@@ -605,7 +608,7 @@ export const harnessModules: HarnessModule[] = [
     parent: "dashboard",
     summary:
       "Self-contained washer module that unplugs from the chassis loom behind a 4-pin GT 150 connector (wa: 3 active + 1 spare). Simplified 2026-06-01 from the 6-pin DPST wiper-interlock architecture. Foot pump becomes a pure momentary switch; the relay + electric pump are inside the module; only +12V, ground, and an OPTIONAL foot-pump trigger cross the boundary. No more hard wiper coupling — sw-wiper alone runs the wipers (the optional pin-3 trigger can still kick a single wiper cycle if wired).",
-    componentIds: ["washer-pump-switch", "washer-pump", "rly-washer", "wa"],
+    componentIds: ["washer-pump-switch", "washer-pump", "rly-washer", "wa", "jct-wa-feed"],
     contains: [
       "Mechanical foot pump with built-in 2-terminal momentary switch (washer-pump-switch — in/out)",
       "Washer-pump relay (rly-washer — mounted inside the module bracket near the foot pump)",
@@ -631,9 +634,9 @@ export const harnessModules: HarnessModule[] = [
     steps: [
       "Mount the foot pump pedal under the dash near the brake pedal (factory location). Bracket the rly-washer + electric pump immediately adjacent — keep tubing short between pumps so they share fluid lines.",
       "Bench-build the module internals:",
-      "  - 1× Y-splice at wa.pin-1 → 2 short jumpers (one to washer-pump-switch.in, one to rly-washer.30)",
-      "  - washer-pump-switch.out → rly-washer.85 (coil trigger)",
-      "  - rly-washer.86 → wa.pin-2 (coil ground reference)",
+      "  - wa.pin-1 → ONE wire (WA.INT.FEED) → jct-wa-feed splice → 2 short jumpers (one to washer-pump-switch.in, one to rly-washer.30). The sealed cavity takes one wire (alfa-harness#22).",
+      "  - washer-pump-switch.out → rly-washer.86 (coil trigger, hot side — matches wires.ts WA.INT.SW.OUT)",
+      "  - rly-washer.85 → wa.pin-2 (coil ground reference — WA.INT.RLY.85). Was written 85/86 the other way round until 2026-12-01 (audit N5, #25).",
       "  - rly-washer.87 → washer-pump.+ (pump motor supply)",
       "  - washer-pump.- → wa.pin-2 (pump ground)",
       "Plug the 4-pin wa half into the chassis-loom side (rtmr-ign.f-ign-4 → wa.pin-1 — own fuse since design review M2, decoupled from the wiper fuse f-ign-5; wa.pin-2 → gnd-dash; wa.pin-3 → sw3.pin-10 only if the optional foot-pump→wiper kick is wanted, else cap; wa.pin-4 spare, plugged).",
