@@ -912,3 +912,9 @@ Add new items here as we discover them. Format: `[ ]` (or `[x]` if done, or
 1. Each wire spool: size (mm² or AWG), insulation type (silicone / FLRY / TXL), length left, and the OD measured with calipers. If there is no 0.5 mm² spool, say so — the signal tier then needs a purchase, or a decision to run signals at 0.75 mm² with the 18-16 AWG GT 150 terminals (15326269 / 15326267) instead of 22-20.
 2. The bag of GT 280 male `15304730-L`: the AWG range on the label (#12).
 3. Write the spools into `ownedParts` (`parts.ts`) with size, type and OD. Then check each OD against the seal ranges (GT 150 15366022, GT 280 15366065-67, MP-280 seals) — silicone insulation is often thicker than PVC, and a seal that is too small will not slide on.
+
+## Connector housings — which Aptiv body takes which terminal gender (added 2026-12-01, alfa-harness#24)
+
+**Model assumes** (`src/data/harness/pin-lock.ts`): the side nearer the battery crimps FEMALE terminals on every connector — main-loom side of BH1–BH4 and EM1; the loom side of fc, wa, sw3 and the five gauge plugs. The wire schedule on `/modules` shows "female" or "male" per row. Cavity numbers of BH1–BH4 are locked in `PIN_LOCK`.
+
+**Confirm before ordering housings:** in the Aptiv drawing of each housing pair (for example GT 280 12-way 15326915 / 15326910), check which body holds the female terminals. Aptiv names a body "male" or "female" by its shell, not always by the terminal inside. Then check that `parts.ts` orders the housing that takes the terminal gender above, for each side.

@@ -108,8 +108,10 @@ both engines.
 
 - **Family:** Metri-Pack 280 (matches the rest of our engine-bay connectors)
 - **Ways:** 12 (8 used today + 4 sealed-cavity spares reserved for the swap)
-- **Gender:** chassis-side female / engine-side male (or vice-versa — pick
-  the one that survives the swap intact, since the chassis side stays put)
+- **Gender:** chassis-side female / engine-side male. Decided 2026-12-01
+  (alfa-harness#24, `src/data/harness/pin-lock.ts`): the side nearer the
+  battery takes the female (socket) terminals on every connector, and the
+  chassis side stays put through the swap.
 - **Sealing:** unused cavities get sealing plugs; connector stays IP-rated
   regardless of which pins are populated
 - **Mounting:** chassis-side bracketed to the firewall (upper-driver-side,
