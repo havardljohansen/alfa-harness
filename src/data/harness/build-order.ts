@@ -5,6 +5,19 @@
 // need for it and points at the page with the detail.
 // =============================================================================
 
+import { relays } from "./relays";
+import { diodes } from "./diodes";
+import { connectorBom } from "./connectors";
+
+// Counts in the step text come from the model (#25), so a model change cannot
+// leave the sheet saying "11 relays" while the blocks hold 13.
+const BLOCKS = ["rtmr-front", "rtmr-ign", "rtmr-const"];
+const blockRelays = relays.filter((r) => r.mountedIn && BLOCKS.includes(r.mountedIn));
+const inBlock = (b: string) => blockRelays.filter((r) => r.mountedIn === b);
+const relayList = (b: string) => inBlock(b).map((r) => r.id.replace(/^rly-/, "")).join("/");
+const schottky = diodes.filter((d) => /1N58|SB5|Schottky/i.test(d.suggestion ?? "")).length;
+const gt280Pairs = connectorBom.filter((c) => c.pairsNeeded > 0).map((c) => `${c.pairsNeeded}× ${c.ways}-way`).join(" + ");
+
 export interface BuildStep {
   text: string;
   ref?: string; // app route with the detail
@@ -37,7 +50,7 @@ export const buildOrder: BuildPhase[] = [
     why: "Fix the fixed points first so you can measure looms to them.",
     parts: [
       "Bussmann RTMR ×3 — two 15306-2-2-4 (bussed: constant + ignition bus) + one 15305-4-0-4 (NON-bussed, OWNED; the front-lamp power centre that replaced the Littelfuse PDM 2026-07-27)",
-      "GT 280 12-way connector pairs ×5",
+      `GT 280 sealed connector pairs: ${gt280Pairs} (BH1/BH3/BH4/EM1, fc, the fuel-pump break) — plus the GT 150 plugs (BH2 2× 14-way, gauges, wa, sw3); see /shopping`,
       "Mounting brackets / fasteners",
       "Battery; master cut-off switch (optional)",
     ],
@@ -81,10 +94,10 @@ export const buildOrder: BuildPhase[] = [
     why: "Build each zone's bundle on the bench, terminate into the bulkhead plugs, then drop them in.",
     parts: [
       "GXL/TXL wire: 0.75 / 1.5 / 2.5 mm²",
-      "Metri-Pack 280 terminals (male + female)",
+      "Terminals per wire end, as counted on /shopping: GT 280 / GT 150 for the plugs, Metri-Pack 280 for the RTMR cavities, fastons and rings for the devices",
       "Single-wire seals + GT 280 TPA locks",
       "Metri-Pack 280 crimp tool",
-      "Signal diodes (e.g. 1N4007) ×4",
+      `Diodes ×${diodes.length}: ${diodes.length - schottky}× 1N4007 signal + ${schottky}× Schottky 1N5822 (park-lamp isolation)`,
     ],
     steps: [
       { text: "Cut wires in batches by length band; print + fit the label on each.", ref: "/lengths" },
@@ -101,7 +114,7 @@ export const buildOrder: BuildPhase[] = [
       "MINI / ATM blade fuses — assorted ratings + spares",
     ],
     steps: [
-      { text: "Plug the 11 block-mounted relays into their positions (4 in rtmr-front: low/high/fog/horn — the horn wired low-side for the one-wire ground-type button, M3; 4 in the ignition RTMR; 3 in the constant RTMR). Fit sealing plugs in the 4 spare front-RTMR fuse ways + 1 spare relay cavity to hold IP66.", ref: "/fuses" },
+      { text: `Plug the ${blockRelays.length} block-mounted relays into their positions (${inBlock("rtmr-front").length} in rtmr-front: ${relayList("rtmr-front")} — the horn wired low-side for the one-wire ground-type button, M3; ${inBlock("rtmr-ign").length} in the ignition RTMR: ${relayList("rtmr-ign")}; ${inBlock("rtmr-const").length} in the constant RTMR: ${relayList("rtmr-const")}). Fit a cavity plug in EVERY unused rear cavity of each block to hold IP66 — the front-block count is in FUSE-RELAY-LAYOUT.md.`, ref: "/fuses" },
       { text: "Drop the NO-762-LED electronic flasher into rtmr-const cavity 5 (ISO-280 socket — no external mount). The washer relay is NOT here; it lives in the washer-adapter sub-module (relocated 2026-06-01).", ref: "/fuses" },
       { text: "Fit the MINI blade fuses to the ratings on the Fuses page; keep spares in the kit.", ref: "/fuses" },
     ],
@@ -112,7 +125,7 @@ export const buildOrder: BuildPhase[] = [
     why: "Bring it up one circuit at a time and verify each against its user-story before moving on.",
     parts: [
       "AMP 250 (6.3 mm) + 187 (4.8 mm) spade terminals",
-      "Electronic (load-independent) flasher — mounted external, next to the constant RTMR",
+      "Electronic (load-independent) flasher NO-762-LED — in rtmr-const cavity 5 (ISO-280 socket), not an external mount",
       "H4 headlight bulbs (if upgrading)",
       "(Heater-fan low/high speed is selected by the fan-adapter's SPDT relay picking between the motor's two windings — no dropping resistor)",
       "USB-C PD converter + Bluetooth-amp stereo (accessory circuit)",

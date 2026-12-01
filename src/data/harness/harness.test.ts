@@ -1848,3 +1848,25 @@ describe("GT plug cavities are grouped by wire direction (owner request 2026-12-
     }
   });
 });
+
+describe("build sheets agree with the model (#25)", () => {
+  it("the build order's relay, diode and housing counts are the model's", async () => {
+    const bo = await import("./build-order");
+    const text = JSON.stringify(bo);
+    const blockRelays = relays.filter((r) => r.mountedIn && ["rtmr-front", "rtmr-ign", "rtmr-const"].includes(r.mountedIn)).length;
+    expect(text).toContain(`Plug the ${blockRelays} block-mounted relays`);
+    const { diodes } = await import("./diodes");
+    expect(text).toContain(`Diodes ×${diodes.length}`);
+    expect(text).not.toMatch(/12-way connector pairs ×5|mounted external/);
+  });
+  it("no module sheet calls EM1 or fc Metri-Pack 280, and no gauge housing is 'PN TBD'", () => {
+    const text = JSON.stringify(harnessModules);
+    expect(text).not.toMatch(/(EM1|fc)[^"]{0,40}Metri-Pack 280/);
+    expect(text).not.toMatch(/(g-tach-c|g-speedo-c|g-fuel-c|g-temp-c|g-afr-c|8-way GT 150|6-way GT 150|4-way GT 150)[^"]{0,80}PNs? TBD/);
+  });
+  it("fc is a 4-way GT 280 with 3 pins used (pin 4 plugged)", async () => {
+    const { logicalBulkheads: lbs, cavityPlugsNeeded } = await import("./connectors");
+    expect(lbs.find((b) => b.id === "fc")?.ways).toBe(4);
+    expect(cavityPlugsNeeded().gt280.byConnector.fc).toBe(2);
+  });
+});

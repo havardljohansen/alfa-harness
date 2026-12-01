@@ -104,14 +104,12 @@ export const harnessModules: HarnessModule[] = [
       "Front-clip power centre — the owned NON-bussed Bussmann RTMR that REPLACED the Littelfuse HWB18 PDM 2026-07-27; physically clustered with the two bussed RTMRs in the LH front-fender area",
       "Relays: ignition-main, starter, horn, turn L/R, wiper low/high, low-beam, high-beam, front-fog (fuel-pump relay DELETED 2026-07-27 — pump feeds direct off f-ign-8; washer relay is NOT here — relocated into the washer-adapter module 2026-06-01)",
       "Beam + fog relays (rly-low + rly-low-gate + rly-high + rly-fog) in the front RTMR (non-bussed, so per-relay common wiring — all three load commons on the constant input; LOW is ignition-gated on the COIL side by rly-low-gate, coil from f-ign-6, since 2026-11-30)",
-      "fc 3-pin Metri-Pack 280 boundary connector to the fan-adapter module",
       "Loom-side devices (engine-mounted devices are in the engine-nord module, plugged in via EM1; the heater blower lives in the fan-adapter module, plugged in via fc; the front lamps + horns live in the front-clip module, plugged in via BH4)",
     ],
     interfaces: [
       "BH1 + BH2 → dashboard module",
       "BH3 → rear/boot module",
       "BH4 → front-clip module (carries front-RTMR beam outputs + fog output + turn-relay outputs + horn-relay output + position-feed forward to the front lamps + horns)",
-      "SW3 → 3-way switch cluster",
       "Battery + (via MIDI 80 A) → constant-bus stud; ignition-main relay feeds the ignition-bus stud; SEPARATE Battery + (via MIDI 40 A) → front-RTMR feed. The non-bussed 15305-4-0-4 has NO stud — that feed lands on the jct-front-pwr distribution block, which fans out 5 legs (rly-low.30, rly-high.30, rly-fog.30, rly-horn.30, and f-front-7 (5 A) for the rly-horn.86 coil feed)",
       "Hub ground block (battery − + engine strap)",
     ],
@@ -123,9 +121,8 @@ export const harnessModules: HarnessModule[] = [
       "ISO-280 relays ×13 here: 5 (rly-low + rly-low-gate + rly-high + rly-fog + rly-horn) in the front RTMR — block FULL + 8 in the two Bussmanns (rtmr-ign: 4 relays + 1 FREE cavity after rly-fuel was deleted 2026-07-27; rtmr-const: 4 relays (turnL/turnR/starter/brake) + the NO-762-LED flasher in cavity 5 — block FULL). rly-low-gate and rly-brake were added 2026-11-30 (audit) and are NOT bought yet — see bomGaps relays-audit-2026-11-30. rly-horn moved INTO the non-bussed front RTMR 2026-07-29 (was an external base after M3) — the one-wire ground-type button needs low-side switching, which the bussed RTMRs can't do (pin 86 = ground bus) but the non-bussed front block can. The washer SPST is NOT in this module — it lives in the washer-adapter module since 2026-06-01 (flasher took the rtmr-const cavity 5 it once held).",
       "Bussmann NO-762-LED ISO-280 electronic flasher in rtmr-const cavity 5 (drop-in for an ISO-280 relay). Its 49 feed pin is NOT bussed to the constant stud — it takes an explicit jumper from f-con-2 @ 10 A (w-flasher-feed), which is the ONLY overcurrent protection on the entire turn/hazard load path. See the build step below.",
       "MINI/ATM fuses (assorted) + spares",
-      "Instrument PWM dimmer module (heater fan is now its own pluggable adapter module — see fan-adapter)",
       "MIDI/MEGA holders ×3 for the bus feeds (constant 80 A, front-RTMR 40 A, alternator-charge 80 A)",
-      "Metri-Pack 280 terminals/seals; 16 mm² hub cable",
+      "Terminals per wire end as counted on /shopping: Metri-Pack 280 + cable seals for the RTMR cavities, GT 280 / GT 150 for the BH1–BH4 and EM1 loom-side halves (female), rings for the studs; 16 mm² hub cable",
     ],
     steps: [
       "Mount the three RTMRs together in the LH front-fender cluster; set the hub ground block; bond battery − and the engine block to the hub.",
@@ -174,7 +171,7 @@ export const harnessModules: HarnessModule[] = [
       "GT 280 12-way pair (BH4) — or a 24-way if consolidating",
       "Front-clip ground block (≥12 positions — 11 grounds + trunk) + 6 mm² trunk",
       "H4 headlight sockets, fog-lamp connectors, lamp connectors, horn spade terminals",
-      "Metri-Pack 280 terminals/seals",
+      "GT 280 terminals + seals for the BH4 device-side half (male), fastons for the lamps and horns — counts on /shopping",
     ],
     steps: [
       "Build the front-lamp bundle: BH4 outputs (beam LO, beam HI, fog feed, position feed, turn L/R, horn — 7 cavities) → headlight sockets (ONE low wire + ONE high wire to the LH lamp, each jumpered L→R with a piggyback spade at the H4 socket — changed 2026-07-29 from per-side feeds; this is the same pattern the fog and parking lamps already used and it took bh4 from 9 cavities to 7), fog lamps (jumper L→R at the lamp), parking lamps (jumper L→R at the lamp), front turn signals (with side repeaters jumpered off them), horns. NOTE: the side-repeater jumpers (w-side-L / w-side-R) are 1 mm² / tier M, not the 0.75 mm² their ~0.33 A draw would suggest — they sit downstream of f-con-2 @ 10 A and 0.75 mm² would be the one wire on the turn circuit below its own fuse (2026-07-29 audit).",
@@ -226,7 +223,7 @@ export const harnessModules: HarnessModule[] = [
       "Headlight switch (period 4-pin: dash knob OFF/PARK/HEADLIGHTS + dash lever UP=dipped/DOWN=main)",
       "Column lever — turn signals (sw-turn) AND flash-to-pass (sw-flash) on the same physical lever, separate electrical contacts",
       "Hazard switch (in old cigar-lighter location), horn button",
-      "Washer push button (drives the electric washer pump — pump install deferred)",
+      "(Washer push button DROPPED — the foot pump switch in the washer-adapter drives the pump; see washer-adapter)",
       "Gauges (fuel, temp, oil, speedo, tach) + tell-tales (oil, charge, main-beam, turn)",
       "Headlight switch is on the CONSTANT bus (period-correct) — HIGH beams + PARK override work key-off; LOW is gated downstream by rly-low-gate (coil from ign-bus f-ign-6) since 2026-11-30",
       "Position/tail lamps: auto-on with ignition via f-ign-10 (running lights) OR'd with the PARK detent override at the lamp node (key-off compliance for trafikkreglene § 17)",
@@ -287,7 +284,7 @@ export const harnessModules: HarnessModule[] = [
       "Rear ground block + 6 mm² trunk (full-length run)",
       "Lamp connectors; fuel-pump service break SB-FUEL (2-way GT 280 sealed: pin 1 FUEL.FEED, pin 2 FUEL.GND — the only service break, #32)",
       "Tank sender: 2-wire bi-metal loop (in + out — case-grounded via tank flange) per Veglia architecture — see ARCHITECTURE.md § Dash gauge architecture",
-      "Metri-Pack 280 terminals/seals for the engine-end terminations; GT 280 terminals/seals for the bulkhead crossing",
+      "Fastons / rings for the device ends; GT 280 terminals + seals for the BH3 device-side half (male) and the SB-FUEL break — counts on /shopping",
     ],
     steps: [
       "Build the rear bundle: tail/turn to each cluster, plate lights, reverse, fuel-pump feed (+ground) through the SB-FUEL break (loom half female, pump half male; pin 1 feed, pin 2 ground — about 150 mm from the pump), tank-sender bi-metal LOOP (out → sender → back, two wires through BH3). The brake feed (from rly-brake.87 since 2026-11-30 — the pressure switch only triggers the relay now) and the position feed each jumper L→R at the rear — one wire apiece through BH3.",
@@ -319,7 +316,7 @@ export const harnessModules: HarnessModule[] = [
       "NO inline service-break connectors at any engine sensor — the whole engine pigtail unplugs at em1 (refactor 2026-05-31).",
     ],
     interfaces: [
-      "EM1 — single 12-way Metri-Pack 280 connector to the chassis loom. 7 active pins after the 2026-05-31 temp-ground refactor: ignition +12V, ground, tach, temp signal, oil signal, oil warning, alt D+, starter solenoid trigger. EM1 pin 5 is now SPARE (was temp-sender ground).",
+      "EM1 — single 12-way GT 280 connector to the chassis loom. 7 active pins after the 2026-05-31 temp-ground refactor: ignition +12V, ground, tach, temp signal, oil signal, oil warning, alt D+, starter solenoid trigger. EM1 pin 5 is now SPARE (was temp-sender ground).",
       "Direct stud-mount heavy cables (NOT via EM1): battery + → starter B+; alternator B+ → battery; alternator case → engine block ground bond",
     ],
     ground: "Local engine-block grounds (coil mount, sender threads, starter case) collect on the `engine-block` node; the braided strap w-eng-strap (block → gnd-eng) is the ONLY path back to the hub and carries the whole cranking return. The alternator case has its own wire (w-alt-gnd). Modelled 2026-11-30 (audit S7): a broken strap = relay clicks, no crank (scenario crank-engine-strap-broken-clicks-no-crank).",
@@ -330,11 +327,11 @@ export const harnessModules: HarnessModule[] = [
       "Temperature sender (period thread, period curve to match the gauge)",
       "Oil-pressure sender (1-wire, modern add for the gauge)",
       "Oil-pressure switch (period, 1-wire, factory-style)",
-      "12-way Metri-Pack 280 male/female pair for EM1 (engine side mates with chassis side)",
-      "~30 cm engine-side pigtails per active EM1 pin (8 wires)",
+      "12-way GT 280 male/female pair for EM1 (15326915 / 15326910; engine side male, chassis side female)",
+      "~30 cm engine-side pigtails, 6 wires (ALT.D+, STRT.50, EM1.COIL, TEMP.S, OIL.S, OIL.SW — the count is in the wire schedule)",
     ],
     steps: [
-      "Bench-build the engine-side pigtail bundle: 8 wires from the EM1 male connector half terminating at the coil + senders + alternator D+ + starter solenoid trigger. Wire gauges per the EM1 pin map (high for ignition + ground + starter; signal for the rest).",
+      "Bench-build the engine-side pigtail bundle: 6 wires from the EM1 male connector half terminating at the coil + senders + alternator D+ + starter solenoid trigger. Wire gauges per the EM1 pin map (high for ignition + ground + starter; signal for the rest).",
       "Install the bundle on the engine with appropriate clipping/anti-vibration; route to where EM1 will mate on the firewall bracket.",
       "Land the 2 heavy cables (alt B+, starter B+) and the engine ground strap directly to their stud terminations — NOT through EM1.",
       "With engine in: mate EM1, bolt heavy cables, bolt ground strap. Bench-test: charge lamp on at key-on, engine cranks, tach reads, gauges respond.",
@@ -366,7 +363,7 @@ export const harnessModules: HarnessModule[] = [
     ground: "ECU CLEAN GROUND returned through EM1 pin 2 to gnd-eng. The ignition amps + coil packs ground LOCALLY to the engine block (already bonded to gnd-eng via the strap) — NOT through pin 2 — so the spiky coil-primary di/dt stays off the ECU's logic/sensor reference (design review H5; Emerald 3D-ignition best practice). See ARCHITECTURE.md §4.",
     parts: [
       "Alfaholics 3D Mapped Ignition Kit — Twin Spark variant (single SKU includes everything engine-side)",
-      "12-way Metri-Pack 280 female-half (mates with engine-nord's male-half; carry-over from chassis loom)",
+      "12-way GT 280 female half (mates with engine-nord's male half; carry-over from chassis loom)",
       "20 A MINI blade fuse to replace the 10 A in f-ign-1 at swap day",
       "PENDING VERIFICATION (see PHYSICAL-TODO.md task #17 + the K6+ section): confirm the kit's ECU is actually an Emerald K6+, confirm the amplifier + coil pack part numbers, confirm the 155 TS sensor connector compatibility with our EM1 pinout (may need adapter pigtails inside the kit loom).",
     ],
@@ -396,13 +393,13 @@ export const harnessModules: HarnessModule[] = [
       "Small sealed box / heat-shrink bundle clipped near the heater housing",
     ],
     interfaces: [
-      "fc — 3-pin Metri-Pack 280 to the chassis loom. Pin 1 = gated 12V (high current), pin 2 = ground (motor return + coil ground), pin 3 = HIGH signal (drives SPDT coil). LOW is the SPDT's default (absence of pin-3 HIGH) — no LOW-signal pin.",
+      "fc — 4-way GT 280 to the chassis loom (pin 4 plugged). Pin 1 = gated 12V (high current), pin 2 = ground (motor return + coil ground), pin 3 = HIGH signal (drives SPDT coil). LOW is the SPDT's default (absence of pin-3 HIGH) — no LOW-signal pin.",
       "GATE-RELAY PLACEMENT (design review M9, CONSIDERED + DEFERRED): the heater-fan makes a firewall round-trip today — the trigger goes dash→bh2→rly-fan (gate relay in rtmr-ign, engine bay) and the gated power returns engine-bay→bh1→fc (dash). Moving the gate relay (rly-fan) INTO this adapter would collapse that round-trip and free one bh2 cavity + one rtmr-ign relay cavity — BUT it would require a constant-hot fused ~20 A feed run into the cabin loom to the adapter, which is the worse tradeoff (a heavy always-live cabin wire vs a firewall round-trip of thinner wires). Kept in the engine bay.",
     ],
     ground: "All adapter ground returns (motor + SPDT coil) tie at the jct-fa-gnd splice inside the adapter, then ONE wire to fc pin 2, going back through one heavy ground wire to gnd-eng in the main loom.",
     parts: [
       "Song Chuan 301-1C-S-R1 SPDT relay (same as the rest of the harness; spare from prior orders) + 5-pin ISO-280 relay socket with crimp pins",
-      "fc connector — sealed 3-way GT 280 / Metri-Pack 280 (Aptiv) — PN PHYSICAL-TODO; needs MP 280 / GT 280-family pin terminals + cable seals for the ~15 A pin 1",
+      "fc connector — 4-way GT 280 sealed pair: 829-15326633 (male, BLK) + 829-13521459 (female, MULTI); dry-fit before crimping (PHYSICAL-TODO). GT 280 14-12 AWG terminals + seals for the ~15 A pin 1; a 15305170 cavity plug in pin 4 on both halves",
       "~150 mm of HIGH-gauge wire (motor leads + relay common) and signal-gauge wire (coil trigger + ground)",
       "Small sealed enclosure or large heat-shrink bundle for weatherproofing near the heater box",
     ],
@@ -437,7 +434,7 @@ export const harnessModules: HarnessModule[] = [
     ],
     ground: "None — the switches only pass the +supply to relay coils / PWM select lines, which ground themselves.",
     parts: [
-      "SW3 connector — 10-way GT 150 sealed pair (PNs TBD — confirm at order time per PHYSICAL-TODO). All 10 cavities active (pin-9 RISCALD + pin-10 foot-pump merge were added in the 2026-06-01 OR-inside-cluster refactor). Matches the sw3 component + parts.ts sw3-cluster (both 10-way).",
+      "SW3 connector — 10-way GT 150 sealed pair (candidates 15326847 male / 15326842 female from Waytek — verify the mate before ordering). All 10 cavities active (pin-9 RISCALD + pin-10 foot-pump merge were added in the 2026-06-01 OR-inside-cluster refactor). Matches the sw3 component + parts.ts sw3-cluster (both 10-way).",
       "Cluster-internal jumper leads for the +12V rail (sw-wiper.in → sw-instr.in → sw-heaterfan.in) + the direct first-detent output jumpers (sw-instr.dim → sw3.pin-2; sw-heaterfan.low → sw3.pin-6 gate + pin-9 RISCALD)",
       "NO diodes / OR-junctions in the cluster (F1 2026-07-27): the diode-OR that combined each cumulative switch's two detents was removed as redundant — the first-detent contact is hot in both non-off positions and already IS the OR'd signal",
       "250-series (6.3 mm) faston receptacles for the Lucas 31788 switch tags (Mouser 571-170187-2, rated 22–18 AWG; 0.75 mm²/18 AWG wire sits at the top of the range; 50 owned). NOT 187/4.8 mm — the 31788 has 6.3 mm blades.",
@@ -476,7 +473,7 @@ export const harnessModules: HarnessModule[] = [
     ],
     ground: "Case ground via dash mounting (gnd-dash) — g-fuel-c.pin-1",
     parts: [
-      "Aptiv 8-way GT 150 sealed pair (PNs TBD — confirm at order time per PHYSICAL-TODO)",
+      "Aptiv 8-way GT 150 sealed pair: 829-15326840 male + 829-15326835 female, TPA 829-15418415 (parts.ts per-gauge-connectors)",
       "8× GT 150 terminals + seals (signal-gauge, 22-20 AWG)",
     ],
     steps: [
@@ -496,13 +493,13 @@ export const harnessModules: HarnessModule[] = [
     componentIds: ["g-temp", "g-temp-c"],
     contains: ["Veglia coolant-temp gauge mechanism"],
     interfaces: [
-      "g-temp-c — 6-pin GT 150 sealed pair (PNs TBD per PHYSICAL-TODO)",
+      "g-temp-c — 6-pin GT 150 sealed pair (15397579 male / 15397577 female)",
       "Sender side: 1 wire to em1.pin-4 across bh1 (snd-temp is case-grounded on the engine block — no return wire)",
       "Cluster daisy: pins 2+3 in, pins 5+6 out (ill + +12V pass through to g-afr)",
     ],
     ground: "Case ground via dash mounting (gnd-dash) — g-temp-c.pin-1",
     parts: [
-      "Aptiv 6-way GT 150 sealed pair (PNs TBD per PHYSICAL-TODO)",
+      "Aptiv 6-way GT 150 sealed pair: 829-15397579 male + 829-15397577 female, TPA 829-15317363",
       "6× GT 150 terminals + seals (signal-gauge, 22-20 AWG)",
     ],
     steps: [
@@ -522,13 +519,13 @@ export const harnessModules: HarnessModule[] = [
     componentIds: ["g-afr", "g-afr-c"],
     contains: ["Modern aftermarket AFR gauge (future install)"],
     interfaces: [
-      "g-afr-c — 4-pin GT 150 sealed pair (PNs TBD per PHYSICAL-TODO)",
+      "g-afr-c — 4-pin GT 150 sealed pair (15487755 male / 15487756 female)",
       "Sender side: 1 wire to em1.pin-12 across bh1 (o2-sensor is case-grounded via exhaust manifold)",
       "Cluster daisy: pins 2+3 receive ill + +12V from g-temp-c.pin-5 + .pin-6 — terminus of both daisies",
     ],
     ground: "Case ground via dash mounting (gnd-dash) — g-afr-c.pin-1",
     parts: [
-      "Aptiv 4-way GT 150 sealed pair (PNs TBD per PHYSICAL-TODO)",
+      "Aptiv 4-way GT 150 sealed pair: 829-15487755 male + 829-15487756 female (female on backorder at Mouser until 2027-01 — check Waytek), TPA 829-15418546",
       "4× GT 150 terminals + seals (signal-gauge, 22-20 AWG)",
       "AFR gauge itself (deferred install — pick a brand later)",
     ],
@@ -553,14 +550,14 @@ export const harnessModules: HarnessModule[] = [
       "OLIO low-oil-pressure warning lamp (wl-oil) — fed from oil pressure switch via EM1 pin 7",
     ],
     interfaces: [
-      "8-way GT 150 sealed pair (g-tach-c, 7 active + 1 spare; PNs TBD per PHYSICAL-TODO). This gauge went GT 150 in the task #39 per-gauge refactor (2026-06-01) — the old 6-way GT 280 pair (15326640/13521467) from order 280336112 is now a SPARE, not this connector.",
+      "8-way GT 150 sealed pair (g-tach-c, 7 active + 1 spare; 15326840 / 15326835). This gauge went GT 150 in the task #39 per-gauge refactor (2026-06-01) — the old 6-way GT 280 pair (15326640/13521467) from order 280336112 is now a SPARE, not this connector.",
       "7 active cavities: pin 1 = ground (case bond), pin 2 = ill in (from prev gauge daisy), pin 3 = oil-pressure signal (snd-oil), pin 4 = +12V in (daisy), pin 5 = low-oil-pressure ground (sw-oillight), pin 6 = ill out (daisy → speedo), pin 7 = +12V out (daisy → speedo). Pins 4/6 + 2/7 are the loop-through in/out legs — the daisies pass through the housing so each cavity stays single-wire; the 2-wire piggyback happens INSIDE the housing at the shared spades.",
       "INSTRUMENT VOLTAGE STABILISER (design review M7): the +12V gauge-feed daisy (w-wl-i ← f-ign-2) enters the cluster here at pin 1 (+I) and feeds the BI-METAL fuel + temp gauges raw ~13.8–14.4 V charging voltage. Bi-metal (thermal) gauges are supply-proportional and over-read ~15–20% without a working ~10 V stabiliser (IVR). The model ASSUMES the Veglia gauges self-regulate (or the original in-gauge stabiliser works) — BENCH-VERIFY before freezing the dash loom (PHYSICAL-TODO); if absent, add a modern 10 V solid-state IVR at this daisy entry.",
     ],
     ground: "Case ground via dash mounting (gnd-dash)",
     parts: [
-      "g-tach-c — 8-way GT 150 sealed pair (7 active + 1 spare; PN TBD per PHYSICAL-TODO). NOT the 6-way GT 280 pair (that's now a spare — see the interfaces note).",
-      "GT 150 8-way TPA (PN TBD)",
+      "g-tach-c — 8-way GT 150 sealed pair (7 active + 1 spare; 15326840 male / 15326835 female). NOT the 6-way GT 280 pair (that's now a spare — see the interfaces note).",
+      "GT 150 8-way TPA 829-15418415",
     ],
     steps: [
       "Bench-build the gauge pigtail: 7 wires from the GT 150 connector to the gauge terminals (gauge supports oil pressure + warning lamp).",
@@ -582,16 +579,16 @@ export const harnessModules: HarnessModule[] = [
       "RISCALD heater-fan-on tell-tale (wl-heater-fan) — fed dash-only from sw3.pin-9, which taps sw-heaterfan.low (the cumulative switch's first-detent contact, hot at LOW or HIGH), so the lamp lights whenever the fan is on",
     ],
     interfaces: [
-      "8-way GT 150 sealed pair (g-speedo-c, 7 active + 1 spare; PNs TBD per PHYSICAL-TODO). GT 150 since the task #39 per-gauge refactor — the old 6-way GT 280 pair (15326640/13521467) from order 280336112 is now a SPARE, not this connector.",
+      "8-way GT 150 sealed pair (g-speedo-c, 7 active + 1 spare; 15326840 / 15326835). GT 150 since the task #39 per-gauge refactor — the old 6-way GT 280 pair (15326640/13521467) from order 280336112 is now a SPARE, not this connector.",
       "7 active cavities: pin 1 = ground (case bond → gnd-dash), pin 2 = ill in (from g-tach-c.pin-6), pin 3 = RISCALD signal (heater-fan tell-tale, from sw3.pin-9 dash-only), pin 4 = GENERAT signal (alternator D+ via em1.pin-8), pin 5 = +12V in (from g-tach-c.pin-7), pin 6 = ill out (daisy → g-fuel), pin 7 = +12V out (daisy → g-fuel). Pins are loop-through for the ill + +12V daisies (single-wire cavities; 2-wire piggyback inside the housing).",
     ],
     ground: "Case ground via dash mounting (gnd-dash)",
     parts: [
-      "g-speedo-c — 8-way GT 150 sealed pair (7 active + 1 spare; PN TBD per PHYSICAL-TODO). NOT the 6-way GT 280 pair (now a spare).",
-      "GT 150 8-way TPA (PN TBD)",
+      "g-speedo-c — 8-way GT 150 sealed pair (7 active + 1 spare; 15326840 male / 15326835 female). NOT the 6-way GT 280 pair (now a spare).",
+      "GT 150 8-way TPA 829-15418415",
     ],
     steps: [
-      "Bench-build the gauge pigtail: 6 wires from the GT 280 connector.",
+      "Bench-build the gauge pigtail: 7 wires from the 8-way GT 150 connector g-speedo-c (pin 8 plugged).",
       "Cable from gearbox drives the speedo mechanically.",
       "Plug in and bench-test: alternator D+ floats with key off (lamp dark when self-excited), goes to ground at key-on pre-running (lamp lit), goes to +12V when alternator charges (lamp dark). RISCALD lights when heater-fan switch is at LOW or HIGH.",
     ],

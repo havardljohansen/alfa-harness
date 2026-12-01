@@ -100,14 +100,14 @@ See manufacturer docs linked at the bottom for full pinout + manuals.
 
 ## 4. EM1 boundary connector — heart of the plug-in design
 
-A **12-way Metri-Pack 280 sealed connector** at the engine-bay boundary
+A **12-way GT 280 sealed connector** at the engine-bay boundary
 carries every light-signal engine-related wire. Same pin assignment serves
 both engines.
 
 ### Connector physical spec
 
-- **Family:** Metri-Pack 280 (matches the rest of our engine-bay connectors)
-- **Ways:** 12 (8 used today + 4 sealed-cavity spares reserved for the swap)
+- **Family:** GT 280 (Aptiv 15326915 / 15326910 — the same 12-way pair as BH1, BH3 and BH4). Corrected 2026-12-01 (#25): this said Metri-Pack 280, but the model and the owned stock are GT 280.
+- **Ways:** 12 (7 used today + 5 sealed-cavity spares reserved for the swap)
 - **Gender:** chassis-side female / engine-side male. Decided 2026-12-01
   (alfa-harness#24, `src/data/harness/pin-lock.ts`): the side nearer the
   battery takes the female (socket) terminals on every connector, and the
