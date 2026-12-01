@@ -1,6 +1,7 @@
 import type { ConnectorGroup, ZoneId } from "./types";
 import { wires } from "./wires";
 import { PIN_LOCK } from "./pin-lock";
+import { components as allComponents } from "./components";
 
 // ===========================================================================
 // Bulkhead connectors — the "unplug the dashboard" plugs.
@@ -342,7 +343,9 @@ export const connectorBom: ConnectorBuy[] = (() => {
     // here is one physical plug pair.
     need.set(c.ways, (need.get(c.ways) ?? 0) + 1);
   }
-  need.set(6, (need.get(6) ?? 0) + 2); // two device-side gauge 6-ways
+  // The two "device-side gauge 6-ways" were removed 2026-12-01 (audit N11,
+  // #31): the gauges moved to GT 150 plugs on 2026-06-01, and the two owned
+  // 6-way GT 280 pairs are spares.
   need.set(12, (need.get(12) ?? 0) + 1); // EM1 engine-bay boundary (12-way): pin-level model in components.ts, no longer auto-derived via via:em1 since the refactor 2026-05-29. Manual +1 keeps the connector BOM accurate.
   need.set(3, (need.get(3) ?? 0) + 1); // FC fan-adapter boundary (3-way GT 280): pin-level model in components.ts; wires terminate AT fc rather than passing via, so the auto-derivation misses it. Manual +1 keeps the connector BOM accurate. Was 4-way; reconciled to 3-way 2026-07-27 (F3) — the fc component + connector are both 3-pin now.
   // dl (4-way) dropped 2026-05-31 — dim-adapter sub-module gone.
@@ -365,3 +368,33 @@ export const connectorBom: ConnectorBuy[] = (() => {
       };
     });
 })();
+
+
+/** Empty cavities that need a sealing plug, per connector family: every
+ *  connector half (both halves), ways × plugs minus the cavities with an ACTIVE
+ *  wire. A cavity reserved for a future wire is plugged until it is used.
+ *  Derived 2026-12-01 (#31) — the GT 280 plugs were on no list. */
+export function cavityPlugsNeeded(): Record<"gt280" | "gt150", { cavities: number; byConnector: Record<string, number> }> {
+  const out = { gt280: { cavities: 0, byConnector: {} as Record<string, number> }, gt150: { cavities: 0, byConnector: {} as Record<string, number> } };
+  for (const lb of logicalBulkheads) {
+    const fam = lb.family ?? "gt280";
+    if (fam !== "gt280" && fam !== "gt150") continue;
+    const ways = lb.ways ?? WAYS;
+    const plugs = connectors.filter((c) => c.id === lb.id || c.id.startsWith(`${lb.id}-`));
+    const comp = allComponents.find((c) => c.id === lb.id);
+    let used: number;
+    let nPlugs: number;
+    if (plugs.some((p) => p.pins.length)) {
+      nPlugs = plugs.length;
+      used = plugs.reduce((n, p) => n + p.pins.filter((x) => !x.reserved).length, 0);
+    } else if (comp) {
+      nPlugs = 1;
+      used = comp.terminals.filter((t) => wires.some((w) => !w.future && ((w.from.component === comp.id && w.from.terminal === t.id) || (w.to.component === comp.id && w.to.terminal === t.id)))).length;
+    } else continue;
+    const perHalf = Math.max(0, ways * nPlugs - used);
+    if (!perHalf) continue;
+    out[fam].byConnector[lb.id] = perHalf * 2;
+    out[fam].cavities += perHalf * 2;
+  }
+  return out;
+}

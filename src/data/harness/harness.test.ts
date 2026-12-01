@@ -1767,3 +1767,28 @@ describe("connector cavities are locked; terminal gender per side (alfa-harness#
     expect(at("IGN.30.+B", "bh1", "dashboard")).toBe("male");
   });
 });
+
+describe("shopping gaps derived from the model (#31)", () => {
+  it("cavity plugs = empty cavities on both halves, per family", async () => {
+    const { cavityPlugsNeeded } = await import("./connectors");
+    const p = cavityPlugsNeeded();
+    expect(p.gt280.cavities).toBeGreaterThan(0); // BH1/BH3/BH4/EM1 spares — on no list before 2026-12-01
+    expect(p.gt280.cavities).toBe(Object.values(p.gt280.byConnector).reduce((a, b) => a + b, 0));
+    for (const v of Object.values(p.gt280.byConnector)) expect(v % 2, "both halves").toBe(0);
+    const { orderLines } = await import("./terminations");
+    expect(orderLines().find((o) => o.what.startsWith("GT 280 cavity plug"))?.need).toBe(p.gt280.cavities);
+  });
+  it("no GT 280 6-way is needed for the gauges (they are GT 150 since 2026-06-01)", async () => {
+    const { connectorBom } = await import("./connectors");
+    expect(connectorBom.find((r) => r.ways === 6)?.pairsNeeded ?? 0).toBe(0);
+  });
+  it("the Dymo label line is derived from the wire pieces, not a fixed guess", () => {
+    const line = completeBom().find((l) => l.desc.startsWith("Dymo heat-shrink label tube"));
+    expect(line).toBeDefined();
+    expect(parseInt(line!.qty)).toBeGreaterThanOrEqual(10);
+    expect(completeBom().some((l) => l.desc.startsWith("Dymo Rhino heat-shrink label cartridges"))).toBe(false);
+  });
+  it("the GT 150 family kit no longer repeats the derived GT 150 terminals", () => {
+    expect(completeBom().some((l) => l.desc.startsWith("GT 150 family"))).toBe(false);
+  });
+});

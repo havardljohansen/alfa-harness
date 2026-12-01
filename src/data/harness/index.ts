@@ -491,6 +491,11 @@ export interface BomLine {
   category: string;
 }
 
+/** Printed label length per wire end, and tube per Dymo Rhino cartridge.
+ *  DYMO_CARTRIDGE_M is 1.5 m from memory — confirm on Dymo's page (#31). */
+const LABEL_MM = 35;
+const DYMO_CARTRIDGE_M = 1.5;
+
 export function completeBom(): BomLine[] {
   const L: BomLine[] = [];
 
@@ -533,12 +538,28 @@ export function completeBom(): BomLine[] {
   // 6 — Wire (metres incl. waste)
   for (const t of tierTotals) L.push({ qty: `${t.withWasteM} m`, mouserPn: "", mfgPn: `${t.tier.mm2} mm²`, desc: `Automotive wire ${t.tier.mm2} mm² / ${t.tier.awg} AWG`, category: "wire" });
 
+  // 6b — Heat-shrink labels, DERIVED from the wire pieces (#31). One wire cut at
+  // a connector is several pieces; each piece gets a label at both ends. The
+  // dymo-labels gap said 4–6 cartridges; the build needs about twice that.
+  const pieces = resolvedWires.filter((w) => !w.future).reduce((n, w) => n + 1 + (w.via?.length ?? 0), 0);
+  const labelM = (pieces * 2 * LABEL_MM) / 1000;
+  L.push({
+    qty: `${Math.ceil((labelM * 1.15) / DYMO_CARTRIDGE_M)} cartridges`,
+    mouserPn: "",
+    mfgPn: "Dymo Rhino IND heat-shrink (18053 9 mm / 18055 12 mm mostly)",
+    desc: `Dymo heat-shrink label tube — ${pieces} wire pieces × 2 labels × ${LABEL_MM} mm = ${labelM.toFixed(1)} m (+15 % trial and misprints), ${DYMO_CARTRIDGE_M} m per cartridge. Split by size once the wire OD is measured (dymo-labels entry has the ranges).`,
+    category: "consumable",
+  });
+
   // 7 — Remaining gaps (PWM, diodes, flasher, grounds, main fusing, loom… not already counted above)
   // spade-ring-terminal-family and gt280-terminals-topup are left out because
   // step 3+4 derives those terminals per wire end; listing them again counted
   // the fastons, rings and 15304720 twice. Their tool advice lives in the
-  // tool-indent-crimp and tool-open-barrel-large lines.
-  const skip = new Set(["wire", "mini-fuses", "gauge-connectors", "term-16-14", "spade-ring-terminal-family", "gt280-terminals-topup"]);
+  // tool-indent-crimp and tool-open-barrel-large lines. gt150-family-kit (2026-12-01,
+  // #31) repeated the derived GT 150 terminals, ordered 40 oval-only 15366022
+  // seals and 10 cavity plugs; the terminals, the seal assortment and the
+  // derived cavity-plug line replace it.
+  const skip = new Set(["wire", "mini-fuses", "gauge-connectors", "term-16-14", "spade-ring-terminal-family", "gt280-terminals-topup", "gt150-family-kit", "dymo-labels"]);
   for (const g of bomGaps.filter((g) => !skip.has(g.id)))
     L.push({ qty: g.qty, mouserPn: "", mfgPn: "", desc: `${g.item}${g.suggestion ? ` — ${g.suggestion}` : ""}`, category: "other" });
 
