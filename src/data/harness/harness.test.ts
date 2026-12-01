@@ -1691,6 +1691,21 @@ describe("one build size per wire (alfa-harness#23)", () => {
   });
 });
 
+describe("cable seals: no blind buy; an assortment covers silicone OD", () => {
+  it("the GT 150 seal line names no part until the cavity shape is known", async () => {
+    const { orderLines } = await import("./terminations");
+    const gt150 = orderLines().filter((o) => o.what === "GT 150 cable seal");
+    expect(gt150.length).toBe(1);
+    expect(gt150[0].mfgPn).toBe("");
+    expect(completeBom().some((l) => l.mfgPn === "15366022" && Number(l.qty) > 0)).toBe(false);
+  });
+  it("the assortment is in the spreadsheet and covers both GT 150 cavity families and the large GT 280 / MP-280 sizes", () => {
+    const line = completeBom().find((l) => l.desc.startsWith("Cable seal assortment"));
+    expect(line).toBeDefined();
+    for (const pn of ["15366021", "15366060", "15305351", "15502631", "12191235", "15324980", "15324983"]) expect(line!.qty, pn).toContain(pn);
+  });
+});
+
 describe("connector cavities are locked; terminal gender per side (alfa-harness#24)", () => {
   it("every wire that crosses a bulkhead has exactly one locked cavity, and every lock entry crosses it", async () => {
     const { PIN_LOCK } = await import("./pin-lock");

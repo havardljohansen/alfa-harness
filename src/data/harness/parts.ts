@@ -366,7 +366,7 @@ export const ownedParts: PartItem[] = [
   {
     mfgPn: "15324985",
     mouserPn: "829-15324985",
-    desc: "Aptiv/Delphi single-wire seal (cable seal).",
+    desc: "Aptiv/Delphi Metri-Pack 280 single-wire cable seal — PURPLE, 1.60–2.15 mm OD (Waytek, Mouser and Octopart agree, 2026-12-01; two distributors call it a tan Weather-Pack seal — the colour of the owned bag settles it). Covers the 1.70–2.03 mm gap between 15324983 and 15324982.",
     category: "seal",
     qtyOwned: 100,
     unitPrice: 0.125,
@@ -758,6 +758,22 @@ export const bomGaps: BomGap[] = [
       "  1× 10-way GT 150 sealed male — candidate Aptiv 15326847 (Waytek, 2026-06-02; VERIFY mate + availability before locking) (loom-side half)\n" +
       "  1× 10-way GT 150 sealed female — candidate Aptiv 15326842 (Waytek, pairs with 15326847; VERIFY before locking) (cluster-side half)\n" +
       "  2× Aptiv 15418288 (10-way GT 150 TPA — universal M+F, optional vibration insurance)",
+  },
+  {
+    id: "cable-seal-assortment",
+    item: "Cable seal assortment — every size silicone wire might need, per connector family (added 2026-12-01)",
+    qty: "GT 150: 60× 15366021 + 160× 15366060 + 160× 15305351 · GT 280: 20× 15502631 + 20× 12191235 · MP-280: 50× 15324980 + 30× 15324983",
+    category: "seal",
+    reason:
+      "Seals cost about kr 1 each, and the wire is silicone, whose outside diameter (OD) is larger than PVC and is not measured yet. Typical silicone OD (Lapp SiF / BNTECHGO / Helukabel): 0.5 mm² 1.8–2.1 mm · 0.75 mm² 2.3–2.4 · 1.5 mm² 2.8–3.0 · 2.5 mm² 3.4–3.5. Stocking the neighbouring sizes means the right seal is on the shelf whatever the calipers say. Ranges from Aptiv drawing 12191225 (GT 150 / GT 280, read 2026-12-01) and Waytek/Swe-Check/RS (Metri-Pack 280). Mouser NO showed every part in stock, minimum 1, ~kr 1 each (2026-12-01).",
+    suggestion:
+      "GT 150 — two seal families by CAVITY SHAPE; buy both until the housing is checked:\n" +
+      "  round 4.0 mm cavity: 829-15366021 WHITE 1.2–1.9 mm ×60 · 829-15366060 BLUE 1.86–2.4 mm ×160 (silicone 0.5 / 0.75 mm²)\n" +
+      "  oval 4.0 × 3.2 mm cavity: 829-15305351 YELLOW 1.7–2.1 mm ×160 (silicone 0.5 mm²). 15366022 GREEN 1.4–1.9 is the PVC size of this family.\n" +
+      "  WARNING: no oval-cavity seal on Mouser goes above 2.1 mm (15473821 2.0–2.2 is not sold there) — if the housings are oval, 0.75 mm² silicone may not seal. Check the cavity first.\n" +
+      "GT 280 (5.8 mm cavity, the owned family): 829-15502631 BLUE 2.7–3.4 mm ×20 · 829-12191235 VIOLET 3.4–3.9 mm ×20. 2.5 mm² silicone (~3.4–3.5) is above the owned TAN 15366067 (2.5–3.2). Nothing in this family seals 2.4–2.5 mm.\n" +
+      "Metri-Pack 280 (owned 15324982 ×100, 15324981 ×50, 15324985 ×100): add 829-15324980 2.81–3.49 mm ×50 (1.5 / 2.5 mm² silicone) · 829-15324983 1.29–1.70 mm ×30 (thin PVC 0.5 mm²). The family then runs 1.29–4.30 mm with no gap.\n" +
+      "After the spools are measured (PHYSICAL-TODO, alfa-harness#23), note which size each wire uses in this entry.",
   },
   {
     id: "gt150-family-kit",

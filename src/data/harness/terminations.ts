@@ -267,9 +267,21 @@ export function orderLines(): OrderLine[] {
       gtSeals.set(pn, (gtSeals.get(pn) ?? 0) + t.seals);
     }
   }
-  for (const [pn, n] of gtSeals) push(pn === "15366022" ? "GT 150 cable seal" : "GT 280 cable seal", "", { pn, note: pn === "15366022" ? "GREEN 1.40–1.90 mm OD — confirm vs your wire OD" : undefined }, n);
+  for (const [pn, n] of gtSeals) {
+    if (pn === "15366022") {
+      // GT 150 seals come in two families by CAVITY SHAPE (Aptiv drawing
+      // 12191225): round 4.0 mm (15366021 white 1.2-1.9, 15366060 blue
+      // 1.86-2.4) and oval 4.0 x 3.2 mm (15366022 green 1.4-1.9, 15305351
+      // yellow 1.7-2.1). Which one the owned housings have is not known, and
+      // silicone 0.5 mm² is ~1.8-2.1 mm OD. So no blind buy of 160 green
+      // seals: the cable-seal-assortment line stocks both families.
+      push("GT 150 cable seal", "", { pn: "", note: "pick by cavity shape and wire OD — stocked by the cable-seal-assortment line (parts.ts)" }, n);
+      continue;
+    }
+    push("GT 280 cable seal", "", { pn }, n);
+  }
   const mpOwned = ["15324982", "15324981", "15324985"].reduce((s, pn) => s + ownedQty(pn), 0);
-  const mp = { what: "Metri-Pack 280 cable seal (block cavities)", band: "sized by measured wire OD", mfgPn: "15324983 / 82 / 80 / 81", mouserPn: "", need: mpSeals, needWithSpares: 0, owned: mpOwned, buy: 0, note: "pick each size from the Prolec OD table (PHYSICAL-TODO, front RTMR section); owned total is across sizes" };
+  const mp = { what: "Metri-Pack 280 cable seal (block cavities)", band: "sized by measured wire OD", mfgPn: "15324983 / 82 / 80 / 81", mouserPn: "", need: mpSeals, needWithSpares: 0, owned: mpOwned, buy: 0, note: "pick each size by measured wire OD: 15324983 1.29-1.70 · 15324985 1.60-2.15 · 15324982 2.03-2.85 · 15324980 2.81-3.49 · 15324981 3.45-4.30 mm; owned total is across sizes; the cable-seal-assortment line adds the missing sizes" };
   const lines = [...acc.values(), mp];
   for (const l of lines) {
     l.needWithSpares = Math.ceil(l.need * SPARES);
