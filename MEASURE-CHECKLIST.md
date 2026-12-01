@@ -22,7 +22,7 @@ Take a tape measure to the car and work top-down: **critical** first. Measure al
 |---|---|---:|---:|
 | **critical** | crosses the firewall, reaches the boot, ≥ 1.5 m, or ends at a fixed module connector — an error means a rebuild | 60 | 0 |
 | **useful** | 0.5–1.5 m inside a zone — an error means a re-crimp | 32 | 0 |
-| **low** | short jumpers and bench-built legs — slack is fine | 13 | 0 |
+| **low** | short jumpers and bench-built legs — slack is fine | 14 | 0 |
 
 ## critical
 
@@ -53,10 +53,10 @@ Take a tape measure to the car and work top-down: **critical** first. Measure al
 | ☐ | `pt-bracket~reverse` | `pt-bracket` (Firewall connector bracket (BH1/BH2/BH3/SW3)) → `reverse` (Reverse light) | 3350 | ____ | 1 | crosses the firewall |
 | ☐ | `pt-rtmr~sw-reverse` | `pt-rtmr` (RTMR cluster (3 Bussmann blocks + front distribution block + hub ground + front-clip plug)) → `sw-reverse` (Reverse switch (gearbox)) | 2600 | ____ | 1 | crosses the firewall |
 | ☐ | `pt-battery~starter` | `pt-battery` (Battery + master disconnect) → `starter` (Starter motor + solenoid) | 2250 | ____ | 1 | long run (≥ 1.5 m) |
-| ☐ | `fuel-pump~pt-bracket` | `fuel-pump` (Electric fuel pump) → `pt-bracket` (Firewall connector bracket (BH1/BH2/BH3/SW3)) | 2200 | ____ | 1 | crosses the firewall |
+| ☐ | `pt-bracket~sb-fuel` | `pt-bracket` (Firewall connector bracket (BH1/BH2/BH3/SW3)) → `sb-fuel` | 2000 | ____ | 1 | crosses the firewall |
 | ☐ | `int-light~pt-bracket` | `int-light` (Interior / courtesy light) → `pt-bracket` (Firewall connector bracket (BH1/BH2/BH3/SW3)) | 1850 | ____ | 1 | crosses the firewall |
+| ☐ | `gnd-rear~sb-fuel` | `gnd-rear` (Ground block — rear / boot) → `sb-fuel` | 1800 | ____ | 1 | reaches the boot |
 | ☐ | `gnd-dash~pt-rtmr` | `gnd-dash` (Ground block — dash) → `pt-rtmr` (RTMR cluster (3 Bussmann blocks + front distribution block + hub ground + front-clip plug)) | 1750 | ____ | 1 | crosses the firewall |
-| ☐ | `fuel-pump~gnd-rear` | `fuel-pump` (Electric fuel pump) → `gnd-rear` (Ground block — rear / boot) | 1650 | ____ | 1 | reaches the boot |
 | ☐ | `gnd-front~side-r` | `gnd-front` (Ground block — front clip) → `side-r` (Side marker/repeater RIGHT (front fender)) | 1650 | ____ | 1 | long run (≥ 1.5 m) |
 | ☐ | `gnd-front~hl-R` | `gnd-front` (Ground block — front clip) → `hl-R` (Headlight RIGHT (H4)) | 1550 | ____ | 1 | long run (≥ 1.5 m) |
 | ☐ | `pt-rtmr~turn-fr` | `pt-rtmr` (RTMR cluster (3 Bussmann blocks + front distribution block + hub ground + front-clip plug)) → `turn-fr` (Front turn RIGHT) | 1550 | ____ | 1 | long run (≥ 1.5 m) |
@@ -135,6 +135,7 @@ Take a tape measure to the car and work top-down: **critical** first. Measure al
 | ☐ | `g-tach~g-tach-c` | `g-tach` (Tachometer (mechanical cable-driven)) → `g-tach-c` (Tach gauge connector (Veglia multi-function housing)) | 350 | ____ | 7 | short jumper — slack is fine |
 | ☐ | `g-temp~g-temp-c` | `g-temp` (Coolant-temp gauge) → `g-temp-c` (Coolant gauge connector (Veglia bi-metal temp gauge)) | 400 | ____ | 6 | short jumper — slack is fine |
 | ☐ | `pt-column~sw-hazard` | `pt-column` (Steering column (ignition switch + stalks + horn)) → `sw-hazard` (Hazard switch (added — in the old cigar-lighter location)) | 450 | ____ | 2 | short jumper — slack is fine |
+| ☐ | `fuel-pump~sb-fuel` | `fuel-pump` (Electric fuel pump) → `sb-fuel` | 400 | ____ | 2 | short jumper — slack is fine |
 | ☐ | `pt-column~sw-headlight` | `pt-column` (Steering column (ignition switch + stalks + horn)) → `sw-headlight` (Headlight switch (4-pin: dash knob OFF/PARK/HEADLIGHTS + dash lever UP/DOWN for dip/main)) | 400 | ____ | 2 | short jumper — slack is fine |
 | ☐ | `g-fuel-c~g-speedo-c` | `g-fuel-c` (Fuel gauge connector (Veglia bi-metal fuel gauge housing — fuel + wl-fuel)) → `g-speedo-c` (Speedo gauge connector (Veglia multi-function housing — speedo + GENERAT + RISCALD)) | 350 | ____ | 2 | short jumper — slack is fine |
 | ☐ | `heater-fan~rly-fa` | `heater-fan` (Heater blower fan (2-speed, 3-wire motor)) → `rly-fa` (Fan-adapter speed-select relay (SPDT)) | 250 | ____ | 2 | short jumper — slack is fine |
@@ -195,6 +196,7 @@ Top-view coordinates in mm (origin = front bumper centreline, +x = passenger sid
 | `pt-washer` | -450 | 2093 |
 | `reverse` | 0 | 4055 |
 | `rly-fa` | 20 | 1830 |
+| `sb-fuel` | 0 | 2850 |
 | `side-l` | -780 | 700 |
 | `side-r` | 780 | 700 |
 | `snd-fuel` | 0 | 3550 |

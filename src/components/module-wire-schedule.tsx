@@ -16,7 +16,7 @@ import { lengthBands } from "@/data/harness/zones";
 import { modulesForWire } from "@/data/harness/modules";
 import { connectors, logicalBulkheads, connectorGroups } from "@/data/harness/connectors";
 import { diodes } from "@/data/harness/diodes";
-import { FEMALE_TERMINALS_ON, terminalGenderAt } from "@/data/harness/pin-lock";
+import { FEMALE_TERMINALS_ON, INLINE_BREAKS, terminalGenderAt } from "@/data/harness/pin-lock";
 import { allNodes } from "@/data/harness";
 import { parseWireColor, swatchBackground } from "@/data/harness/wire-colors";
 
@@ -194,6 +194,8 @@ export function ModuleWireSchedule({
               const genders = (w.via ?? [])
                 .concat([w.from.component, w.to.component].filter((c) => FEMALE_TERMINALS_ON[c]))
                 .flatMap((c) => {
+                  // A break inside one module: this row is both halves.
+                  if (INLINE_BREAKS[c]) return [`${c.toUpperCase()} loom female / ${INLINE_BREAKS[c]} male`];
                   const g = terminalGenderAt(w, c, moduleId);
                   return g ? [`${c.toUpperCase()} ${g}`] : [];
                 });

@@ -210,7 +210,9 @@ function partFor(kind: TermKind, mm2: number, gender?: "male" | "female"): { pn:
       if (gender === "male")
         return thin
           ? { pn: "15304730-L", note: "parts.ts desc of 15304730-L says 14-12 AWG, the GT 280 plan uses it for 22-20 — check the Aptiv drawing before crimping" }
-          : { pn: mid ? "15304731-L" : "15304724-L" };
+          : mid
+            ? { pn: "15304731-L" }
+            : { pn: "15304724-L", note: "may be an UNSEALED terminal (research 2026-12-01: sealed 1.5-3 mm² male is 15304732) — read the bag before crimping into a sealed plug (#12)" };
       return { pn: thin ? "15304718-L" : mid ? "15304719-L" : "15304720-L" };
     case "gt150":
       if (mm2 > 1.5) return { pn: "", note: "GT 150 tops out at 18-16 AWG" };

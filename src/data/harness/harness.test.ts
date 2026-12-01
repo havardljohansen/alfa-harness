@@ -1815,3 +1815,16 @@ describe("Mouser BOM upload (mouserOrder)", () => {
     expect(byHand.some((b) => /Ring terminal/.test(b)), "rings wait for the stud sizes").toBe(true);
   });
 });
+
+describe("service breaks: fuel pump only (#32, owner decision 2026-12-01)", () => {
+  it("both pump wires pass the sb-fuel break, and it is the only 2-way GT 280 housing", async () => {
+    const through = wires.filter((w) => w.via?.includes("sb-fuel")).map((w) => w.label).sort();
+    expect(through).toEqual(["FUEL.FEED", "FUEL.GND"]);
+    const { connectorBom } = await import("./connectors");
+    expect(connectorBom.find((r) => r.ways === 2)?.pairsNeeded).toBe(1);
+  });
+  it("no planning line still orders the dropped break housings (GT 150 2-way, MP 280 1-way)", () => {
+    const text = completeBom().map((l) => `${l.qty} ${l.mfgPn} ${l.desc}`).join("\n");
+    for (const pn of ["12065171", "12065170", "13510099", "13510085"]) expect(text, pn).not.toContain(pn);
+  });
+});

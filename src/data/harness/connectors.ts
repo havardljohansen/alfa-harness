@@ -112,6 +112,15 @@ export const logicalBulkheads: LogicalBulkhead[] = [
     purpose: "To the boot: tail, brake, rear turn, plate, reverse, fuel pump, tank sender (Veglia bi-metal loop = 2 wires) + rear PARK key-off override leg. 9 pins used in a 12-way after the 2026-05-31 Veglia bi-metal fuel-gauge refactor (was 8-way fully populated; adding the second fuel-loop wire pushed it past 8). 3 spare cavities give breathing room for any future rear-loom addition. The owned 8-way GT 280 pair (15326655 + 15326654) becomes a spare since bh3 now uses 12-way (15326915 + 15326910) instead.",
   },
   {
+    id: "sb-fuel",
+    name: "Fuel-pump service break (2-way GT 280, in the boot)",
+    zoneA: "rear",
+    zoneB: "rear",
+    family: "gt280",
+    ways: 2,
+    purpose: "Sealed inline plug at the electric fuel pump, so the pump unplugs for replacement instead of being cut out. Pin 1 = pump feed (FUEL.FEED, 2.5 mm²), pin 2 = pump ground (FUEL.GND). Owner decision 2026-12-01 (#32): the ONLY service break — the brake switch, reverse switch and front turn lamps unplug at their own spade terminals.",
+  },
+  {
     id: "bh4",
     name: "Front clip — lamps + horn (fed from the front-RTMR + relays in main-loom)",
     zoneA: "engine-rear",
@@ -290,7 +299,7 @@ export const connectorPairsOwned = 3;
 // 6-ways are device-side, added explicitly. Mouser PN = "829-" + the Aptiv PN.
 // ---------------------------------------------------------------------------
 const GT280_PN: Record<number, { m: string; f: string }> = {
-  2: { m: "13518847", f: "13518845" },  // sealed 2-way (was 15326678 / 15326679 — current PNs verified Custom Connector Kits 2026-05-29)
+  2: { m: "15326678", f: "13518845" },  // sealed 2-way, both black. Aptiv catalog: 15326678 "Mates to: 15326677, 13518845" (read 2026-12-01). 13518847 (the old male here) does not exist in the Aptiv catalog; Mouser stock unverified — Waytek had both  // sealed 2-way (was 15326678 / 15326679 — current PNs verified Custom Connector Kits 2026-05-29)
   4: { m: "13521461", f: "13521459" },
   6: { m: "15326640", f: "13521467" },
   8: { m: "15326655", f: "15326654" },
@@ -349,7 +358,9 @@ export const connectorBom: ConnectorBuy[] = (() => {
   need.set(12, (need.get(12) ?? 0) + 1); // EM1 engine-bay boundary (12-way): pin-level model in components.ts, no longer auto-derived via via:em1 since the refactor 2026-05-29. Manual +1 keeps the connector BOM accurate.
   need.set(3, (need.get(3) ?? 0) + 1); // FC fan-adapter boundary (3-way GT 280): pin-level model in components.ts; wires terminate AT fc rather than passing via, so the auto-derivation misses it. Manual +1 keeps the connector BOM accurate. Was 4-way; reconciled to 3-way 2026-07-27 (F3) — the fc component + connector are both 3-pin now.
   // dl (4-way) dropped 2026-05-31 — dim-adapter sub-module gone.
-  need.set(2, (need.get(2) ?? 0) + 3); // Service-break 2-way GT 280 (×3 build): sw-brake, sw-reverse, fuel-pump. snd-temp's 2-way DROPPED 2026-07-27 (F6): it's a 1-wire case-grounded sender BEHIND em1, and engine-nord explicitly decided no inline service-breaks at engine sensors (the whole pigtail unplugs at em1) — so a 2-way for a 1-wire device there was a contradiction. sw-brake/sw-reverse are 2-terminal switches that could also lose their 2-ways (they disconnect at their own spades), but their under-car sealed breaks are defensible — kept for now.
+  // The manual +3 2-way GT 280 (brake, reverse, fuel pump) was removed 2026-12-01
+  // (#32): the fuel-pump break is now the sb-fuel bulkhead above, derived like
+  // every other plug, and the switches unplug at their own spades. Old note: // Service-break 2-way GT 280 (×3 build): sw-brake, sw-reverse, fuel-pump. snd-temp's 2-way DROPPED 2026-07-27 (F6): it's a 1-wire case-grounded sender BEHIND em1, and engine-nord explicitly decided no inline service-breaks at engine sensors (the whole pigtail unplugs at em1) — so a 2-way for a 1-wire device there was a contradiction. sw-brake/sw-reverse are 2-terminal switches that could also lose their 2-ways (they disconnect at their own spades), but their under-car sealed breaks are defensible — kept for now.
   const mk = (p: string) => ({ mfgPn: p, mouserPn: `829-${p}`, url: mouserUrl(p) });
   return [...need.keys()]
     .sort((a, b) => b - a)
