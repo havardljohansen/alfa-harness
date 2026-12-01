@@ -1792,3 +1792,26 @@ describe("shopping gaps derived from the model (#31)", () => {
     expect(completeBom().some((l) => l.desc.startsWith("GT 150 family"))).toBe(false);
   });
 });
+
+describe("Mouser BOM upload (mouserOrder)", () => {
+  it("one line per Mouser PN, positive buy quantities, Mouser-format PNs", async () => {
+    const { mouserOrder } = await import("./index");
+    const { lines } = mouserOrder();
+    expect(lines.length).toBeGreaterThan(20);
+    expect(new Set(lines.map((l) => l.mouserPn)).size).toBe(lines.length);
+    for (const l of lines) {
+      expect(l.qty, l.mouserPn).toBeGreaterThan(0);
+      expect(l.mouserPn).toMatch(/^\d{3}-\S+$/);
+    }
+  });
+  it("buys what is short, not the build total: 2 SPST relays, the seal assortment, the GT 280 plugs", async () => {
+    const { mouserOrder } = await import("./index");
+    const { lines, byHand } = mouserOrder();
+    const q = (pn: string) => lines.find((l) => l.mouserPn === pn)?.qty;
+    expect(q("893-3011ACR1U0312VDC")).toBe(2);
+    expect(q("829-15366060")).toBe(160);
+    expect(q("829-15305170")).toBeGreaterThan(30);
+    expect(byHand.some((b) => /GT 150 cable seal/.test(b)), "GT 150 seals come from the assortment").toBe(false);
+    expect(byHand.some((b) => /Ring terminal/.test(b)), "rings wait for the stud sizes").toBe(true);
+  });
+});
