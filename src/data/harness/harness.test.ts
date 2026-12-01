@@ -1891,3 +1891,21 @@ describe("sealed connector terminals match their catalog wire range (2026-12-01)
     expect(orderLines().filter((o) => ["12110843-L", "15304724-L"].includes(o.mfgPn)).map((o) => o.what)).toEqual([]);
   });
 });
+
+describe("crimp table (#27)", () => {
+  it("every terminal the model orders has a crimp entry (strip / crimps / tool / source)", async () => {
+    const { crimpRows } = await import("./crimp");
+    const rows = crimpRows();
+    expect(rows.length).toBeGreaterThan(15);
+    expect(rows.filter((r) => !r.spec).map((r) => r.pn)).toEqual([]);
+    // Every terminal order line is in the table (a filter once dropped the MP-280 rows).
+    const { orderLines } = await import("./terminations");
+    const ordered = new Set(orderLines().filter((o) => o.mfgPn && o.need && !/cable seal|cavity plug/i.test(o.what)).map((o) => o.mfgPn));
+    expect([...ordered].filter((pn) => !rows.some((r) => r.pn === pn))).toEqual([]);
+    expect(rows.some((r) => r.pn === "12110846")).toBe(true);
+  });
+  it("every row with a wire size has the USCAR-21 pull-off minimum", async () => {
+    const { crimpRows } = await import("./crimp");
+    expect(crimpRows().filter((r) => !Number.isNaN(r.mm2) && !r.pullN).map((r) => `${r.pn} ${r.mm2}`)).toEqual([]);
+  });
+});

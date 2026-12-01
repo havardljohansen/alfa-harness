@@ -37,3 +37,12 @@ test("the Mouser BOM button downloads a PN + quantity file", async ({ page }) =>
   expect(text.split("\n")[0]).toBe("Mouser Part Number,Quantity,Customer Part Number");
   expect(text).toContain("893-3011ACR1U0312VDC,2,");
 });
+
+test("the build page has the crimp table with the trial-crimp steps", async ({ page }) => {
+  await page.goto("/build");
+  const box = page.getByTestId("crimp-table");
+  await expect(box).toBeVisible();
+  await expect(box.locator("tbody tr")).not.toHaveCount(0);
+  await expect(box).toContainText("12110846");
+  await expect(box).toContainText("Pull-test");
+});

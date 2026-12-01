@@ -4,6 +4,7 @@ import { diodes } from "@/data/harness/diodes";
 import { complianceNotes } from "@/data/harness/compliance";
 import { buildOrder } from "@/data/harness/build-order";
 import { harnessModules } from "@/data/harness/modules";
+import { crimpRows, TRIAL_CRIMP_STEPS } from "@/data/harness/crimp";
 
 const nodeName = new Map(allNodes.map((n) => [n.id, n.name]));
 const compById = new Map(complianceNotes.map((c) => [c.id, c]));
@@ -43,6 +44,58 @@ export default function BuildSheets() {
               </div>
             </div>
           ))}
+        </div>
+      </section>
+
+      <section className="space-y-3" data-testid="crimp-table">
+        <h2 className="text-lg font-semibold">Crimp table — before the first module</h2>
+        <p className="text-sm text-muted">
+          One row per terminal × wire size in this build. Values come from the Aptiv crimp sheets and TE application specs
+          (source in each row). &ldquo;measure&rdquo; means no source gives it: find it with the trial crimps. None of the
+          sheets are for silicone wire.
+        </p>
+        <ol className="list-decimal pl-5 text-sm space-y-1">
+          {TRIAL_CRIMP_STEPS.map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </ol>
+        <div className="overflow-auto border rounded-lg">
+          <table className="wtable">
+            <thead>
+              <tr>
+                <th>Terminal</th>
+                <th>Wire</th>
+                <th>Ends</th>
+                <th>Strip</th>
+                <th>Crimps</th>
+                <th>Crimp height</th>
+                <th>Pull ≥</th>
+                <th>Tool</th>
+                <th>Source / note</th>
+              </tr>
+            </thead>
+            <tbody>
+              {crimpRows().map((r) => (
+                <tr key={`${r.pn}-${r.mm2}`}>
+                  <td className="font-mono text-xs">
+                    {r.pn}
+                    <div className="text-muted">{r.spec ? r.spec.family : "—"}</div>
+                  </td>
+                  <td className="font-mono text-xs whitespace-nowrap">{Number.isNaN(r.mm2) ? "—" : `${r.mm2} mm²`}</td>
+                  <td className="font-mono text-xs">{Number.isNaN(r.ends) ? "—" : r.ends}</td>
+                  <td className="font-mono text-xs whitespace-nowrap">{r.spec && r.spec.stripMm != null ? `${r.spec.stripMm} mm` : "measure"}</td>
+                  <td className="text-xs">{r.spec ? r.spec.crimps : "measure"}</td>
+                  <td className="font-mono text-xs">{r.cch ?? "measure"}</td>
+                  <td className="font-mono text-xs whitespace-nowrap">{r.pullN ? `${r.pullN} N` : "—"}</td>
+                  <td className="text-xs">{r.spec ? r.spec.tool : "no crimp data yet"}</td>
+                  <td className="text-xs text-muted">
+                    {r.spec ? r.spec.source : "—"}
+                    {r.spec && r.spec.note ? ` · ${r.spec.note}` : ""}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </section>
 
