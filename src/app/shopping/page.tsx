@@ -1,4 +1,5 @@
-import { tierTotals, fuseShoppingList, completeBom, recommendedSpares, wireGroundSplit } from "@/data/harness";
+import { tierTotals, fuseShoppingList, completeBom, recommendedSpares, wireGroundSplit, mouserOrder } from "@/data/harness";
+import { MouserBom } from "@/components/mouser-bom";
 import { orderLines } from "@/data/harness/terminations";
 import { bomGaps } from "@/data/harness/parts";
 import { connectorBom } from "@/data/harness/connectors";
@@ -26,6 +27,12 @@ export default function ShoppingPage() {
           gender can&apos;t be ordered wrong; terminal/seal figures are estimates from the wire schedule.
         </p>
       </div>
+
+      {/* Mouser order — what to BUY, as a BOM-tool upload */}
+      <section>
+        <h2 className="text-lg font-semibold mb-2">Mouser order — upload to the BOM tool</h2>
+        <MouserBom {...mouserOrder()} />
+      </section>
 
       {/* Spreadsheet / CSV */}
       <section>

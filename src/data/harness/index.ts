@@ -623,3 +623,51 @@ export {
   ownedParts,
   bomGaps,
 };
+
+// ---------------------------------------------------------------------------
+// Mouser BOM upload (2026-12-01). One line per Mouser part number with the
+// quantity to BUY (need + spares − owned), for Mouser's BOM tool: it shows
+// stock, minimums and lifecycle for every line before anything is in the cart.
+// Lines without a Mouser part number come back in `byHand` so nothing is lost.
+// ---------------------------------------------------------------------------
+export interface MouserLine {
+  mouserPn: string;
+  qty: number;
+  what: string;
+}
+
+export function mouserOrder(): { lines: MouserLine[]; byHand: string[] } {
+  const acc = new Map<string, MouserLine>();
+  const add = (mouserPn: string, qty: number, what: string) => {
+    if (!mouserPn || qty <= 0) return;
+    const l = acc.get(mouserPn) ?? { mouserPn, qty: 0, what };
+    l.qty += qty;
+    acc.set(mouserPn, l);
+  };
+  const byHand: string[] = [];
+
+  // Terminals, seals, cavity plugs — per wire end (terminations.ts).
+  for (const o of orderLines()) {
+    if (o.buy <= 0) continue;
+    if (o.what === "GT 150 cable seal") continue; // bought through the cable-seal-assortment lines below
+    if (o.mouserPn) add(o.mouserPn, o.buy, `${o.what} ${o.band}`.trim());
+    else byHand.push(`${o.buy}× ${o.what} ${o.band}${o.search ? ` — search: ${o.search}` : ""}`.trim());
+  }
+  // GT 280 housings short of stock.
+  for (const c of connectorBom) {
+    if (c.pairsToBuy <= 0) continue;
+    add(c.male.mouserPn, c.pairsToBuy, `${c.ways}-way GT 280 housing, male`);
+    add(c.female.mouserPn, c.pairsToBuy, `${c.ways}-way GT 280 housing, female`);
+  }
+  // Relays beyond what is owned (deferred relays included: they take a slot).
+  for (const p of ownedParts.filter((x) => x.category === "relay")) {
+    const type = /SPDT/.test(p.desc) ? "SPDT" : "SPST";
+    add(p.mouserPn ?? "", relays.filter((r) => r.type === type).length - p.qtyOwned, `${type} relay`);
+  }
+  // Planning entries that carry exact Mouser lines.
+  for (const g of bomGaps) for (const m of g.mouser ?? []) add(m.pn, m.qty, g.item.split(" — ")[0]);
+  // Fuses have no Mouser PN in the model yet.
+  for (const f of fuseShoppingList()) if (f.buy > 0) byHand.push(`${f.buy}× MINI blade fuse ${f.ratingA} A`);
+
+  return { lines: [...acc.values()].sort((a, b) => a.mouserPn.localeCompare(b.mouserPn)), byHand };
+}

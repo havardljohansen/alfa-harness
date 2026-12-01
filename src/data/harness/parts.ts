@@ -676,6 +676,7 @@ export const bomGaps: BomGap[] = [
   },
   {
     id: "firewall-gt150-pair",
+    mouser: [{ pn: "829-15326861", qty: 2 }, { pn: "829-15326856", qty: 2 }, { pn: "829-15430904", qty: 4 }],
     item: "Firewall signal-side — 2× 14-way GT 150 sealed pair (NEW per 2026-06-01 firewall refactor)",
     qty: "2 connector pairs (kits, include terminals + seals)",
     category: "connector-housing",
@@ -762,6 +763,7 @@ export const bomGaps: BomGap[] = [
   },
   {
     id: "cable-seal-assortment",
+    mouser: [{ pn: "829-15366021", qty: 60 }, { pn: "829-15366060", qty: 160 }, { pn: "829-15305351", qty: 160 }, { pn: "829-15502631", qty: 20 }, { pn: "829-12191235", qty: 20 }, { pn: "829-15324980", qty: 50 }, { pn: "829-15324983", qty: 30 }],
     item: "Cable seal assortment — every size silicone wire might need, per connector family (added 2026-12-01)",
     qty: "GT 150: 60× 15366021 + 160× 15366060 + 160× 15305351 · GT 280: 20× 15502631 + 20× 12191235 · MP-280: 50× 15324980 + 30× 15324983",
     category: "seal",
@@ -837,6 +839,7 @@ export const bomGaps: BomGap[] = [
   },
   {
     id: "tool-term-release",
+    mouser: [{ pn: "829-12094429", qty: 1 }],
     item: "Terminal release (extraction) tool — Metri-Pack 280, GT 280 and GT 150",
     qty: "1 (+1 GT-specific only if the first does not release the GT terminals)",
     category: "tool",

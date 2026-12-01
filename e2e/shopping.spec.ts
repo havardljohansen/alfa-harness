@@ -25,3 +25,15 @@ test("the Power centres & relays table lists what the build needs, not the remov
   const spst = table.locator("tr", { hasText: "301-1A-C-R1-U03-12VDC" });
   await expect(spst.locator("td").nth(1)).toHaveText("9");
 });
+
+test("the Mouser BOM button downloads a PN + quantity file", async ({ page }) => {
+  await page.goto("/shopping");
+  const box = page.getByTestId("mouser-bom");
+  await expect(box).toBeVisible();
+  const [download] = await Promise.all([page.waitForEvent("download"), box.getByRole("button", { name: /Download Mouser BOM/ }).click()]);
+  expect(download.suggestedFilename()).toBe("alfa-gt-harness-mouser-bom.csv");
+  const fs = await import("node:fs");
+  const text = fs.readFileSync((await download.path())!, "utf8");
+  expect(text.split("\n")[0]).toBe("Mouser Part Number,Quantity,Customer Part Number");
+  expect(text).toContain("893-3011ACR1U0312VDC,2,");
+});

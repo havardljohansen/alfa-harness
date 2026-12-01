@@ -414,6 +414,10 @@ export interface BomGap {
   category: PartCategory;
   reason: string;
   suggestion?: string;
+  /** Exact Mouser lines to BUY for this entry (Mouser PN + quantity). When set,
+   *  the Mouser BOM upload file includes them; when absent, the entry is listed
+   *  as "order by hand". */
+  mouser?: { pn: string; qty: number }[];
 }
 
 // ---------------------------------------------------------------------------
