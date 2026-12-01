@@ -286,8 +286,8 @@ export function orderLines(): OrderLine[] {
   // plugs (12010300) are counted by the front-RTMR population line.
   const plugs = cavityPlugsNeeded();
   const list = (r: Record<string, number>) => Object.entries(r).map(([k, v]) => `${k} ${v}`).join(", ");
-  push("GT 280 cavity plug (empty cavities, both halves)", "", { pn: "", search: "Aptiv GT 280 cavity plug sealed", note: `per connector: ${list(plugs.gt280.byConnector)}. PN to confirm (research 2026-12-01)` }, plugs.gt280.cavities);
-  push("GT 150 cavity plug (empty cavities, both halves)", "", { pn: "15305171", note: `per connector: ${list(plugs.gt150.byConnector)}. Confirm it fits the cavity shape of the owned housings (round or oval — PHYSICAL-TODO)` }, plugs.gt150.cavities);
+  push("GT 280 cavity plug (empty cavities, both halves)", "", { pn: "15305170", note: `per connector: ${list(plugs.gt280.byConnector)}. White silicone, 5.8 mm cavity — Aptiv GT 280 catalog table; Mouser NO 43 107 in stock 2026-12-01` }, plugs.gt280.cavities);
+  push("GT 150 cavity plug (empty cavities, both halves)", "", { pn: "15305171", note: `per connector: ${list(plugs.gt150.byConnector)}. Green; the GT 150 catalog gives a 4.0 mm round cavity — no source confirms it seals the OVAL cavity, so check the owned housings (PHYSICAL-TODO)` }, plugs.gt150.cavities);
   const lines = [...acc.values(), mp];
   for (const l of lines) {
     l.needWithSpares = Math.ceil(l.need * SPARES);

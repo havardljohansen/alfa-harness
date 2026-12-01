@@ -492,7 +492,8 @@ export interface BomLine {
 }
 
 /** Printed label length per wire end, and tube per Dymo Rhino cartridge.
- *  DYMO_CARTRIDGE_M is 1.5 m from memory — confirm on Dymo's page (#31). */
+ *  DYMO_CARTRIDGE_M: 1.5 m for every Rhino heat-shrink width (Dymo Rhino
+ *  labels guide, read 2026-12-01). */
 const LABEL_MM = 35;
 const DYMO_CARTRIDGE_M = 1.5;
 
