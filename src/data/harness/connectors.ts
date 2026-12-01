@@ -1,5 +1,6 @@
 import type { ConnectorGroup, ZoneId } from "./types";
 import { wires } from "./wires";
+import { PIN_LOCK } from "./pin-lock";
 
 // ===========================================================================
 // Bulkhead connectors — the "unplug the dashboard" plugs.
@@ -234,7 +235,17 @@ export const connectors: ConnectorGroup[] = logicalBulkheads.flatMap((lb) => {
   const lbWires = wires.filter((w) => w.via?.includes(lb.id));
   const family = lb.family ?? "gt280";
   const ways = lb.ways ?? WAYS;
-  const groups = chunk(lbWires, ways);
+  // Cavity order comes from PIN_LOCK (alfa-harness#24), not from the order of
+  // wires.ts. A crossing wire missing from the lock is appended after it so the
+  // site still renders — the pin-lock test fails until it gets a real cavity.
+  // A null entry is a plugged cavity: it keeps its number and holds no wire.
+  const byId = new Map(lbWires.map((w) => [w.id, w]));
+  const lock = PIN_LOCK[lb.id] ?? [];
+  const ordered: (typeof lbWires[number] | null)[] = [
+    ...lock.map((id) => (id ? byId.get(id) ?? null : null)),
+    ...lbWires.filter((w) => !lock.includes(w.id)),
+  ];
+  const groups = chunk(ordered, ways);
   // PN sourcing per family. gt280 uses our verified 12-way bulkhead PNs (the
   // PN-by-size table for other sizes is below). gt150 is TBD across the
   // board — PNs are confirmed at order time. cluster is generic-TBD.
@@ -253,13 +264,17 @@ export const connectors: ConnectorGroup[] = logicalBulkheads.flatMap((lb) => {
     zoneB: lb.zoneB,
     purpose: lb.purpose,
     family,
-    pins: groupWires.map((w, i) => ({
-      pin: i + 1,
-      wireLabel: w.label,
-      signal: w.name,
-      reserved: w.future,
-      color: w.color,
-    })),
+    pins: groupWires.flatMap((w, i) =>
+      w
+        ? [{
+            pin: i + 1,
+            wireLabel: w.label,
+            signal: w.name,
+            reserved: w.future,
+            color: w.color,
+          }]
+        : [],
+    ),
   }));
 });
 

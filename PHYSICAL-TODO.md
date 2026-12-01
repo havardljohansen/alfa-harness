@@ -918,3 +918,8 @@ Add new items here as we discover them. Format: `[ ]` (or `[x]` if done, or
 **Model assumes:** nothing. Aptiv makes two GT 150 seal families by cavity shape (drawing 12191225): round 4.0 mm (15366021 white 1.2–1.9 mm, 15366060 blue 1.86–2.4 mm) and oval 4.0 × 3.2 mm (15366022 green 1.4–1.9 mm, 15305351 yellow 1.7–2.1 mm). The `cable-seal-assortment` line in `parts.ts` stocks both until this is known.
 
 **Confirm:** look into a cavity of each owned GT 150 housing (BH2 14-way, the gauge plugs, wa, sw3), or read its Aptiv drawing, and note round or oval. Then measure the wire OD (the spool item above) and pick the seal. If the cavities are OVAL and the 0.75 mm² silicone is above 2.1 mm OD, no Mouser seal fits — use PVC/FLRY wire for those circuits, or source 15473821 (2.0–2.2 mm) elsewhere.
+## Connector housings — which Aptiv body takes which terminal gender (added 2026-12-01, alfa-harness#24)
+
+**Model assumes** (`src/data/harness/pin-lock.ts`): the side nearer the battery crimps FEMALE terminals on every connector — main-loom side of BH1–BH4 and EM1; the loom side of fc, wa, sw3 and the five gauge plugs. The wire schedule on `/modules` shows "female" or "male" per row. Cavity numbers of BH1–BH4 are locked in `PIN_LOCK`.
+
+**Confirm before ordering housings:** in the Aptiv drawing of each housing pair (for example GT 280 12-way 15326915 / 15326910), check which body holds the female terminals. Aptiv names a body "male" or "female" by its shell, not always by the terminal inside. Then check that `parts.ts` orders the housing that takes the terminal gender above, for each side.
