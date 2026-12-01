@@ -1644,3 +1644,12 @@ describe("build-from-scratch spreadsheet (completeBom) lists what the build need
     expect(line("301-1A-C-R1-U03-12VDC")).toBe(String(relays.filter((r) => r.type === "SPST").length));
   });
 });
+
+describe("cut lengths before the tape session (alfa-harness#21)", () => {
+  it("every positioned active wire has a run-based length", () => {
+    const missing = resolvedWires.filter((w) => !w.future && w.suggestedMm === undefined);
+    // Wires with an unplaced end have no top-view length; keep that list small and known.
+    expect(missing.length).toBeLessThan(60);
+    expect(resolvedWires.filter((w) => !w.future && w.suggestedMm !== undefined).length).toBeGreaterThan(150);
+  });
+});

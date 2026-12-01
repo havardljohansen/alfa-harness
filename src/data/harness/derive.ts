@@ -1,6 +1,6 @@
 import type { GaugeClass, LengthBand, ResolvedWire, Wire, WireTier, ZoneId } from "./types";
 import { gaugeSpecs, intraZoneMm, lengthBands, zoneLinks, wireTiers, classToTier } from "./zones";
-import { measuredWireMm, END_ALLOWANCE_MM } from "./runs";
+import { measuredWireMm, suggestedWireMm, END_ALLOWANCE_MM } from "./runs";
 
 const tierById = new Map<string, WireTier>(wireTiers.map((t) => [t.id, t]));
 
@@ -81,6 +81,7 @@ export function resolveWire(w: Wire): ResolvedWire {
     lengthMm,
     lengthBandId: band.id,
     lengthSource: measured !== undefined ? "measured" : "estimate",
+    suggestedMm: suggestedWireMm(w),
   };
 }
 

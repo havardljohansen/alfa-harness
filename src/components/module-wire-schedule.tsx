@@ -66,7 +66,15 @@ for (const c of connectors) {
 // secondary so the two numbers are reconcilable rather than one silently
 // replacing the other.
 const bandCutMm = new Map(lengthBands.map((b) => [b.id, b.cutMm]));
-const cutOf = (w: (typeof resolvedWires)[number]) => bandCutMm.get(w.lengthBandId) ?? w.lengthMm;
+const bandCutOf = (w: (typeof resolvedWires)[number]) => bandCutMm.get(w.lengthBandId) ?? w.lengthMm;
+// Until a wire is tape-measured, its band cut comes from the zone estimate,
+// which gives a flat 350 mm to every wire with both ends in one zone — far
+// short of the top-view path for many of them (HL.GND.R: 0.50 vs 1.55 m).
+// So an unmeasured wire shows the LONGER of the two, marked "do not cut"
+// (alfa-harness#21). A measured wire keeps the band cut.
+const isEstimate = (w: (typeof resolvedWires)[number]) => w.lengthSource !== "measured";
+const cutOf = (w: (typeof resolvedWires)[number]) =>
+  isEstimate(w) ? Math.max(bandCutOf(w), w.suggestedMm ?? 0) : bandCutOf(w);
 
 const endLabel = (comp: string, term: string) => {
   const name = nodeName.get(comp);
@@ -166,7 +174,7 @@ export function ModuleWireSchedule({
               <th className="text-left px-2 py-1 font-medium">To</th>
               <th className="text-left px-2 py-1 font-medium w-px whitespace-nowrap" title="Physical plug and cavity number to insert the terminal into">Via · cavity</th>
               <th className="text-left px-2 py-1 font-medium w-px whitespace-nowrap">Gauge</th>
-              <th className="text-right px-2 py-1 font-medium w-px whitespace-nowrap" title="Cut to this length. The small figure is the deduced route length; the cut length is the band ceiling and includes routing slack.">Cut to</th>
+              <th className="text-right px-2 py-1 font-medium w-px whitespace-nowrap" title="Cut to this length once it is measured. Until then the figure is an estimate (the longer of the zone band and the top-view path) and is marked do not cut.">Cut to</th>
               <th className="text-left px-2 py-1 font-medium w-px whitespace-nowrap">Colour</th>
               <th className="text-left px-2 py-1 font-medium w-px whitespace-nowrap">Notes</th>
             </tr>
@@ -199,7 +207,17 @@ export function ModuleWireSchedule({
                   <td className="px-2 py-1 font-mono whitespace-nowrap"><span className="px-1 rounded bg-panel-2">{w.tierId}</span> {w.recMm2}<span className="text-muted">mm²</span></td>
                   <td className="px-2 py-1 font-mono text-right whitespace-nowrap">
                     <div className="text-sm leading-tight">{(cutOf(w) / 1000).toFixed(2)}m</div>
-                    <div className="text-muted text-[10px] leading-tight" title={`deduced route length ${(w.lengthMm / 1000).toFixed(2)} m — cut to the band length above, which includes routing slack`}>est {(w.lengthMm / 1000).toFixed(2)}</div>
+                    {isEstimate(w) ? (
+                      <div
+                        className="text-warn text-[10px] leading-tight font-semibold"
+                        data-length="estimate"
+                        title={`ESTIMATE — do not cut. Zone estimate ${(w.lengthMm / 1000).toFixed(2)} m, top-view path ${w.suggestedMm !== undefined ? `${(w.suggestedMm / 1000).toFixed(2)} m` : "unknown (no position)"}. Measure the run in the car first (MEASURE-CHECKLIST.md).`}
+                      >
+                        est · do not cut
+                      </div>
+                    ) : (
+                      <div className="text-ok text-[10px] leading-tight" data-length="measured">measured</div>
+                    )}
                   </td>
                   <td className="px-2 py-1 whitespace-nowrap">
                     {bg && <span className="inline-block w-3 h-3 rounded-sm border align-middle mr-1" style={{ background: bg }} />}

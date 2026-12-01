@@ -196,3 +196,16 @@ export function measuredWireMm(w: { from: { component: string }; to: { component
   }
   return total;
 }
+
+/** Top-view length of a wire: the sum of the suggested lengths of the runs it
+ *  follows (each run already includes one end allowance, so a wire that is cut
+ *  at a connector gets one allowance per piece). Undefined when an end has no
+ *  position. This is the honest estimate before the tape session: the zone
+ *  estimate gives a flat 350 mm to every wire with both ends in one zone. */
+export function suggestedWireMm(w: { from: { component: string }; to: { component: string }; via?: string[]; future?: boolean }): number | undefined {
+  const places = wirePlaces(w);
+  if (!places || places.length < 2) return undefined;
+  let total = 0;
+  for (let i = 0; i < places.length - 1; i++) total += suggest(places[i], places[i + 1]);
+  return total;
+}
