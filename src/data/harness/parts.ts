@@ -224,7 +224,7 @@ export const ownedParts: PartItem[] = [
     unitPrice: 0.364,
     currency: "USD",
     order: "77657766",
-    role: "Female crimp terminals.",
+    role: "UNSEALED tangless 0.35–0.50 mm² (Delphi MP 280 catalog, read 2026-12-01) — NOT for the sealed RTMR cavities; the model uses sealed 12110846 there. Keep for any unsealed use or return. Female crimp terminals.",
   },
   {
     mfgPn: "15304724-L",
@@ -235,7 +235,7 @@ export const ownedParts: PartItem[] = [
     unitPrice: 0.348,
     currency: "USD",
     order: "77657766",
-    role: "GT 280 male crimp — for the GT 280 bulkhead plug MALE halves (≈41 male needed; you own ~75).",
+    role: "UNSEALED GT 280 male 1.5–3.0 mm² (not in the catalog's sealed list, 2026-12-01) — NOT for the sealed GT 280 plugs; the model uses sealed 15304732. GT 280 male crimp — for the GT 280 bulkhead plug MALE halves (≈41 male needed; you own ~75).",
   },
   {
     mfgPn: "15304731-L",
@@ -251,7 +251,7 @@ export const ownedParts: PartItem[] = [
   {
     mfgPn: "15304730-L",
     mouserPn: "829-15304730",
-    desc: "Aptiv/Delphi GT 280 MALE terminal, tin (14-12 AWG).",
+    desc: "Aptiv/Delphi GT 280 MALE sealed terminal, tin, 0.35–0.50 mm² / 22-20 AWG (Aptiv GT 280 catalog, 2026-12-01 — the old '14-12 AWG' text was wrong, #12).",
     category: "terminal",
     qtyOwned: 50, // 25 from order 77657766 + 25 from order 280336112
     unitPrice: 0.389,
@@ -966,10 +966,10 @@ export interface TerminalSpec {
 }
 
 export const terminalByGauge: TerminalSpec[] = [
-  { mm2: 0.5, awg: "22-20", femalePn: "12110843-L", malePn: "15304730-L", owned: true, ownedF: 50, ownedM: 50, note: "Signal wires (20 AWG / 0.5 mm²) — 22-20 AWG terminal covers them. Male bumped to 50 in order 280336112." },
+  { mm2: 0.5, awg: "22-20", femalePn: "12110846" /* sealed; the owned 12110843-L is UNSEALED (2026-12-01) */, malePn: "15304730-L", owned: true, ownedF: 50, ownedM: 50, note: "Signal wires (20 AWG / 0.5 mm²) — 22-20 AWG terminal covers them. Male bumped to 50 in order 280336112." },
   { mm2: 0.75, awg: "18-16", femalePn: "12110847-L", malePn: "15304731-L", owned: true, ownedF: 50, ownedM: 25 },
   { mm2: 1.5, awg: "16-14", femalePn: "12129409-L", malePn: "16-14 male (confirm)", owned: true, ownedF: 25, ownedM: 0, note: "Female 12129409-L now in stock (25 from order 280336112). Male side at this gauge still TBD — confirm need based on final pin assignments." },
-  { mm2: 2.5, awg: "14-12", femalePn: "12110845-L", malePn: "15304724-L", owned: true, ownedF: 25, ownedM: 25 },
+  { mm2: 2.5, awg: "14-12", femalePn: "12110845-L", malePn: "15304732" /* sealed; the owned 15304724-L is UNSEALED (2026-12-01) */, owned: true, ownedF: 25, ownedM: 0 },
   { mm2: 6, awg: "—", owned: false, isRing: true, note: "Ring terminal on a stud — not a connector terminal." },
   { mm2: 25, awg: "—", owned: false, isRing: true, note: "Ring terminal on a stud (battery/starter/ground hub)." },
 ];

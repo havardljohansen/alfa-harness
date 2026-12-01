@@ -1870,3 +1870,24 @@ describe("build sheets agree with the model (#25)", () => {
     expect(cavityPlugsNeeded().gt280.byConnector.fc).toBe(2);
   });
 });
+
+describe("sealed connector terminals match their catalog wire range (2026-12-01)", () => {
+  it("every MP-280 / GT 280 wire end uses a SEALED terminal whose range covers the wire", async () => {
+    const { orderLines, SEALED_RANGE_MM2 } = await import("./terminations");
+    const bad: string[] = [];
+    for (const o of orderLines()) {
+      if (!/Metri-Pack 280 sealed female|GT 280 terminal/.test(o.what) || !o.mfgPn) continue;
+      const r = SEALED_RANGE_MM2[o.mfgPn];
+      if (!r) { bad.push(`${o.mfgPn}: not a known SEALED terminal`); continue; }
+      for (const m of o.band.matchAll(/\(([\d.]+) mm²\)/g)) {
+        const mm2 = Number(m[1]);
+        if (mm2 < r[0] || mm2 > r[1]) bad.push(`${o.mfgPn} ${r[0]}–${r[1]} mm² holds a ${mm2} mm² wire`);
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+  it("the unsealed parts are never ordered for a sealed cavity", async () => {
+    const { orderLines } = await import("./terminations");
+    expect(orderLines().filter((o) => ["12110843-L", "15304724-L"].includes(o.mfgPn)).map((o) => o.what)).toEqual([]);
+  });
+});
