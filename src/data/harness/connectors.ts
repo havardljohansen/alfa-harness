@@ -150,7 +150,7 @@ export const logicalBulkheads: LogicalBulkhead[] = [
     name: "Fan-adapter interface (mates with dashboard loom)",
     zoneA: "dash",
     zoneB: "dash",
-    ways: 3,
+    ways: 4, // 4-way GT 280 housing, pin 4 plugged (2026-12-01, #25): the only GT 280 sealed pair with checked PNs (parts.ts fan-adapter entry). 3 pins used.
     expectedPlugs: 1,
     purpose:
       "Boundary connector between the dashboard loom and the heater-fan adapter. The heater fan + adapter live ON the cabin side of the firewall (the heater box is mounted to the firewall from the inside), so fc mates with the dashboard loom — moved 2026-05-31 from a direct engine-loom interface to a dash-loom interface. Cross-firewall traffic (fan power feed from rly-fan in the engine bay) rides the dashboard loom across bh2 to reach fc. 3-way GT 280 sealed pair — same in-family as the existing bulkhead plugs, uses the same GT 280 terminals + seals you already own. 3 pins on the chassis side: pin 1 = gated 12V (~15 A from Bussmann rly-fan); pin 2 = ground (motor return + coil ground); pin 3 = HIGH-position signal (low current). Today's adapter (3-wire fan = GND + HIGH winding + LOW winding) contains a single SPDT: LOW is the SPDT's default position (absence of the pin-3 HIGH signal), so no separate LOW-signal pin is needed. Reduced from 4-pin to 3-pin 2026-06-01 (the speculative pin-4 LOW/4-wire-smart-fan provision was dropped); connector def + BOM reconciled to 3-way 2026-07-27 (F3). Swapping to a 2-wire fan: build an adapter using only pins 1+2 and capping pin 3. TPA optional but recommended for vibration. PN PHYSICAL-TODO: confirm an exact 3-way GT 280 sealed PN with a high-current terminal + cable seal for pin 1 before crimping.",
@@ -300,7 +300,7 @@ export const connectorPairsOwned = 3;
 // ---------------------------------------------------------------------------
 const GT280_PN: Record<number, { m: string; f: string }> = {
   2: { m: "15326678", f: "13518845" },  // sealed 2-way, both black. Aptiv catalog: 15326678 "Mates to: 15326677, 13518845" (read 2026-12-01). 13518847 (the old male here) does not exist in the Aptiv catalog; Mouser stock unverified — Waytek had both  // sealed 2-way (was 15326678 / 15326679 — current PNs verified Custom Connector Kits 2026-05-29)
-  4: { m: "13521461", f: "13521459" },
+  4: { m: "15326633", f: "13521459" },  // 4-way GT 280 sealed: male BLK 15326633 + female MULTI 13521459 (parts.ts; 13521461 is a 2-way). Dry-fit before crimping (PHYSICAL-TODO).
   6: { m: "15326640", f: "13521467" },
   8: { m: "15326655", f: "15326654" },
   10: { m: "15326661", f: "15326660" },
@@ -308,8 +308,8 @@ const GT280_PN: Record<number, { m: string; f: string }> = {
 };
 const SIZE_USE: Record<number, string> = {
   2: "Service-break connectors at engine-bay devices (brake switch, fuel pump, reverse switch) + spares for front turn signals + side repeaters. Lets you unplug + replace any of these without cutting/recrimping. (snd-temp's 2-way dropped 2026-07-27 F6 — sender is case-grounded behind em1.)",
-  3: "FC fan-adapter boundary (3-way GT 280 — reduced from 4-way 2026-07-27 F3; the speculative pin-4 LOW/4-wire-smart-fan provision was dropped). PN TBD — confirm an exact 3-way GT 280 sealed pair with a high-current terminal + seal for pin 1 (see fc note / PHYSICAL-TODO).",
-  4: "(unused since 2026-07-27 — the FC fan-adapter boundary moved to 3-way GT 280 (F3), and the DL dim-adapter boundary was dropped 2026-05-31. No 4-way GT 280 in the build now.)",
+  3: "(unused since 2026-12-01 — fc moved to a 4-way GT 280 housing with pin 4 plugged, #25.)",
+  4: "FC fan-adapter boundary — 4-way GT 280 sealed (15326633 BLK male + 13521459 MULTI female), 3 pins used, pin 4 plugged. Dry-fit the pair before crimping (PHYSICAL-TODO).",
   6: "Speedo + tach gauge plugs (1 cavity blanked)",
   8: "(unused after Veglia bi-metal fuel-gauge refactor 2026-05-31 — BH3 bumped from 8-way to 12-way to fit the extra fuel-loop wire. The owned 8-way pair (15326655/54) is now a spare. BH4 also uses 12-way per existing config.)",
   10: "(unused — bh1 was 2× 10-way until 2026-05-31, bumped to 2× 12-way to fit wiper outputs + future washer-pump output. Owned 10-way pair kept as spare.)",
@@ -356,7 +356,7 @@ export const connectorBom: ConnectorBuy[] = (() => {
   // #31): the gauges moved to GT 150 plugs on 2026-06-01, and the two owned
   // 6-way GT 280 pairs are spares.
   need.set(12, (need.get(12) ?? 0) + 1); // EM1 engine-bay boundary (12-way): pin-level model in components.ts, no longer auto-derived via via:em1 since the refactor 2026-05-29. Manual +1 keeps the connector BOM accurate.
-  need.set(3, (need.get(3) ?? 0) + 1); // FC fan-adapter boundary (3-way GT 280): pin-level model in components.ts; wires terminate AT fc rather than passing via, so the auto-derivation misses it. Manual +1 keeps the connector BOM accurate. Was 4-way; reconciled to 3-way 2026-07-27 (F3) — the fc component + connector are both 3-pin now.
+  need.set(4, (need.get(4) ?? 0) + 1); // fc is a 4-way GT 280 (pin 4 plugged) since 2026-12-01 (#25); was 3-way with no checked PN. Old note: FC fan-adapter boundary (3-way GT 280): pin-level model in components.ts; wires terminate AT fc rather than passing via, so the auto-derivation misses it. Manual +1 keeps the connector BOM accurate. Was 4-way; reconciled to 3-way 2026-07-27 (F3) — the fc component + connector are both 3-pin now.
   // dl (4-way) dropped 2026-05-31 — dim-adapter sub-module gone.
   // The manual +3 2-way GT 280 (brake, reverse, fuel pump) was removed 2026-12-01
   // (#32): the fuel-pump break is now the sb-fuel bulkhead above, derived like
