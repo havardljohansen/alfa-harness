@@ -29,6 +29,7 @@
 import { resolvedWires, nodesById, BUILD_GAUGE_MM2 } from "./index";
 import { relays } from "./relays";
 import { components } from "./components";
+import { terminalGenderAt } from "./pin-lock";
 import { logicalBulkheads } from "./connectors";
 
 export type TermKind = "ring" | "mp280" | "gt280" | "gt150" | "splice" | "spade48" | "spade63" | "piggy48" | "piggy63";
@@ -129,7 +130,10 @@ export function terminationsNeeded(): TermLine[] {
         joins.set(end.component, [...(joins.get(end.component) ?? []), { wireId: w.id, mm2 }]);
         continue;
       }
-      add(k, mm2, w.id, k === "gt280" || k === "gt150" ? "either" : undefined);
+      // An end at a connector component (em1, fc, wa, sw3, gauge plugs): the
+      // half it lands on decides the gender (pin-lock.ts, #24). Until then it
+      // was "either", split half male / half female.
+      add(k, mm2, w.id, k === "gt280" || k === "gt150" ? (terminalGenderAt(w, end.component, "") ?? "either") : undefined);
     }
     for (const v of w.via ?? []) {
       const fam = connectorFamily.get(v) === "gt150" ? "gt150" : "gt280";

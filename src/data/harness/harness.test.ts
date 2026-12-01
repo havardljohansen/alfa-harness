@@ -5,7 +5,7 @@ import { validateModel, resolvedWires, allNodes, completeBom } from "./index";
 import { relays, fuseBlocks } from "./relays";
 import { fuses } from "./fuses";
 import { ownedParts } from "./parts";
-import { harnessModules, moduleOf, moduleConnectors, MAIN_MODULE_IDS } from "./modules";
+import { harnessModules, moduleOf, moduleConnectors, MAIN_MODULE_IDS, modulesForWire } from "./modules";
 import { switchComponents } from "./components";
 import { logicalBulkheads } from "./connectors";
 import { wires } from "./wires";
@@ -1688,5 +1688,67 @@ describe("one build size per wire (alfa-harness#23)", () => {
     const big = resolvedWires.filter((w) => !w.future && w.recMm2 > 0.75 &&
       ([w.from, w.to].some((e) => classifyEnd(e.component, e.terminal) === "gt150") || (w.via ?? []).some((v) => gt150.has(v))));
     expect(big.map((w) => `${w.label} ${w.recMm2} mm²`)).toEqual([]);
+  });
+});
+
+describe("connector cavities are locked; terminal gender per side (alfa-harness#24)", () => {
+  it("every wire that crosses a bulkhead has exactly one locked cavity, and every lock entry crosses it", async () => {
+    const { PIN_LOCK } = await import("./pin-lock");
+    const problems: string[] = [];
+    for (const lb of logicalBulkheads) {
+      const crossing = wires.filter((w) => w.via?.includes(lb.id)).map((w) => w.id);
+      const lock = PIN_LOCK[lb.id] ?? [];
+      for (const id of crossing) {
+        const n = lock.filter((x) => x === id).length;
+        if (n !== 1) problems.push(`${lb.id}: ${id} has ${n} locked cavities — add it to PIN_LOCK (a free cavity or the end)`);
+      }
+      for (const id of lock) if (id && !crossing.includes(id)) problems.push(`${lb.id}: PIN_LOCK names ${id}, which does not cross it — set the cavity to null`);
+    }
+    expect(problems).toEqual([]);
+  });
+
+  it("the cavity of a wire does not depend on the order of wires.ts", async () => {
+    const { connectors } = await import("./connectors");
+    const { PIN_LOCK } = await import("./pin-lock");
+    for (const c of connectors) {
+      const lbId = c.id.replace(/-\d+$/, "");
+      const lock = PIN_LOCK[lbId];
+      if (!lock) continue;
+      const plug = /-(\d+)$/.test(c.id) ? Number(c.id.match(/-(\d+)$/)![1]) : 1;
+      for (const p of c.pins) {
+        const id = lock[(plug - 1) * c.ways + p.pin - 1];
+        expect(wires.find((w) => w.id === id)?.label, `${c.id} cavity ${p.pin}`).toBe(p.wireLabel);
+      }
+    }
+  });
+
+  it("every connector names the module that holds its FEMALE terminals, and it is one of its two sides", async () => {
+    const { FEMALE_TERMINALS_ON } = await import("./pin-lock");
+    const { components } = await import("./components");
+    const touching = (id: string) =>
+      new Set(resolvedWires.filter((w) => w.via?.includes(id) || w.from.component === id || w.to.component === id).flatMap((w) =>
+        modulesForWire(w).length ? modulesForWire(w) : [],
+      ));
+    const ids = [
+      ...logicalBulkheads.filter((lb) => wires.some((w) => w.via?.includes(lb.id))).map((lb) => lb.id),
+      ...components.filter((c) => c.kind === "connector" && wires.some((w) => w.from.component === c.id || w.to.component === c.id)).map((c) => c.id),
+    ];
+    const missing = ids.filter((id) => !FEMALE_TERMINALS_ON[id]);
+    expect(missing, "add these to FEMALE_TERMINALS_ON").toEqual([]);
+    for (const id of ids) {
+      expect(harnessModules.some((m) => m.id === FEMALE_TERMINALS_ON[id]), `${id}: unknown module ${FEMALE_TERMINALS_ON[id]}`).toBe(true);
+      const sides = touching(id);
+      if (id.startsWith("bh") || id === "em1") expect(sides.has(FEMALE_TERMINALS_ON[id]), `${id}: ${FEMALE_TERMINALS_ON[id]} not in ${[...sides]}`).toBe(true);
+    }
+  });
+
+  it("terminal gender per end: loom half female, device half male; bulkhead by module", async () => {
+    const { terminalGenderAt } = await import("./pin-lock");
+    const at = (label: string, c: string, mod: string) => terminalGenderAt(resolvedWires.find((w) => w.label === label)!, c, mod);
+    expect(at("WA.+B", "wa", "main-loom")).toBe("female"); // loom side of the washer plug
+    expect(at("WA.INT.FEED", "wa", "washer-adapter")).toBe("male"); // module side
+    expect(at("FA.GND", "fc", "fan-adapter")).toBe("male");
+    expect(at("IGN.30.+B", "bh1", "main-loom")).toBe("female"); // battery side
+    expect(at("IGN.30.+B", "bh1", "dashboard")).toBe("male");
   });
 });

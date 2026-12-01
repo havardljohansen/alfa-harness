@@ -16,6 +16,7 @@ import { lengthBands } from "@/data/harness/zones";
 import { modulesForWire } from "@/data/harness/modules";
 import { connectors, logicalBulkheads, connectorGroups } from "@/data/harness/connectors";
 import { diodes } from "@/data/harness/diodes";
+import { FEMALE_TERMINALS_ON, terminalGenderAt } from "@/data/harness/pin-lock";
 import { allNodes } from "@/data/harness";
 import { parseWireColor, swatchBackground } from "@/data/harness/wire-colors";
 
@@ -188,6 +189,14 @@ export function ModuleWireSchedule({
               const viaPins = pinOfWireLabel.get(w.label) ?? [];
               const via = viaPins.length ? viaPins.join(", ") : (w.via ?? []).map((v) => v.toUpperCase()).join(", ");
               const viaTitle = (w.via ?? []).map((v) => bulkheadName.get(v) ?? v).join(" · ");
+              // Terminal gender on THIS module's half of each connector the
+              // wire crosses or ends at (alfa-harness#24, pin-lock.ts).
+              const genders = (w.via ?? [])
+                .concat([w.from.component, w.to.component].filter((c) => FEMALE_TERMINALS_ON[c]))
+                .flatMap((c) => {
+                  const g = terminalGenderAt(w, c, moduleId);
+                  return g ? [`${c.toUpperCase()} ${g}`] : [];
+                });
               const touches = hasSelection && wireTouchesSelection(w, selection);
               // Two dimming sources compose: future wires are always
               // 0.55-dimmed; non-matching wires (when a selection is active)
@@ -203,7 +212,14 @@ export function ModuleWireSchedule({
                   <td className="px-2 py-1 font-mono whitespace-nowrap">{w.label}</td>
                   <td className="px-2 py-1 text-muted">{endLabel(w.from.component, w.from.terminal)}</td>
                   <td className="px-2 py-1 text-muted">{endLabel(w.to.component, w.to.terminal)}</td>
-                  <td className="px-2 py-1 font-mono whitespace-nowrap" title={viaTitle}>{via}</td>
+                  <td className="px-2 py-1 font-mono whitespace-nowrap" title={viaTitle}>
+                    {via}
+                    {genders.length > 0 && (
+                      <div className="text-[10px] leading-tight text-accent-2" data-gender title="Terminal gender to crimp on this module's half of the connector (female = the side nearer the battery)">
+                        {genders.join(", ")}
+                      </div>
+                    )}
+                  </td>
                   <td className="px-2 py-1 font-mono whitespace-nowrap"><span className="px-1 rounded bg-panel-2">{w.tierId}</span> {w.recMm2}<span className="text-muted">mm²</span></td>
                   <td className="px-2 py-1 font-mono text-right whitespace-nowrap">
                     <div className="text-sm leading-tight">{(cutOf(w) / 1000).toFixed(2)}m</div>
