@@ -1675,3 +1675,18 @@ describe("cut lengths before the tape session (alfa-harness#21)", () => {
     expect(resolvedWires.filter((w) => !w.future && w.suggestedMm !== undefined).length).toBeGreaterThan(150);
   });
 });
+
+describe("one build size per wire (alfa-harness#23)", () => {
+  it("the schedule size (purchase tier) equals the terminal size for every wire", async () => {
+    const { BUILD_GAUGE_MM2 } = await import("./index");
+    const off = resolvedWires.filter((w) => w.recMm2 !== BUILD_GAUGE_MM2[w.gaugeClass]).map((w) => `${w.label}: schedule ${w.recMm2} vs terminal ${BUILD_GAUGE_MM2[w.gaugeClass]}`);
+    expect(off).toEqual([]);
+  });
+  it("no wire that ends at or crosses a GT 150 connector is scheduled above 0.75 mm² (18-16 AWG barrel)", async () => {
+    const gt150 = new Set(logicalBulkheads.filter((b) => b.family === "gt150").map((b) => b.id));
+    const { classifyEnd } = await import("./terminations");
+    const big = resolvedWires.filter((w) => !w.future && w.recMm2 > 0.75 &&
+      ([w.from, w.to].some((e) => classifyEnd(e.component, e.terminal) === "gt150") || (w.via ?? []).some((v) => gt150.has(v))));
+    expect(big.map((w) => `${w.label} ${w.recMm2} mm²`)).toEqual([]);
+  });
+});

@@ -136,10 +136,13 @@ export const gaugeSpecs: GaugeSpec[] = [
 // ---------------------------------------------------------------------------
 // Consolidated purchase tiers — so the build uses only a handful of wire
 // sizes. Each wire keeps its ideal gauge (above) but is bought/cut at its
-// tier size. Five sizes cover the whole car.
+// tier size. Six sizes cover the whole car. The tier is also the BUILD size:
+// the schedule, the wire totals and the terminal sizes all read it
+// (BUILD_GAUGE_MM2 in index.ts derives from it — alfa-harness#23).
 // ---------------------------------------------------------------------------
 export const wireTiers: WireTier[] = [
-  { id: "S", label: "Small — signals & light loads", mm2: 0.75, awg: 18, note: "One size for ALL signal/coil/sender wires and small single bulbs. The bulk of the harness. CARVE-OUT (design review L2): this 0.75 mm²/18 AWG consolidation applies to SPADE/ring-terminated signal circuits (250-series tags accept it). GT-150-terminated signal circuits instead use their design gauge — 0.5 mm²/20 AWG (the `signal` gaugeClass) — which is what the GT-150 22-20 AWG barrels (15326268/66) are sized for. Do NOT crimp 0.75/18 tier-S wire into a 22-20 GT-150 terminal; it won't seat. The 3 firewall low-gauge wires are the documented exception (20 AWG on the 18-16 barrel for a cleaner crimp)." },
+  { id: "XS", label: "Extra small — signals", mm2: 0.5, awg: 20, note: "All `signal`-class wires: relay-coil triggers, sender and gauge signals, tell-tales. GT 150 and the thin fastons are sized for it (22-20 AWG barrels). Until 2026-12-01 (alfa-harness#23) these were bought and scheduled as tier S 0.75 mm² while their terminals were bought for 0.5 mm², and 0.75 mm² does not seat in a 22-20 AWG GT 150 terminal." },
+  { id: "S", label: "Small — light loads", mm2: 0.75, awg: 18, note: "`low`-class wires: small single bulbs and light loads. The 3 firewall low-gauge wires go on the 18-16 GT 150 barrel." },
   { id: "M", label: "Medium — general power", mm2: 1.5, awg: 16, note: "Most powered circuits: tail/park, turn, brake, reverse, wiper/washer feeds." },
   { id: "L", label: "Large — headlights & heavy loads", mm2: 2.5, awg: 14, note: "Headlight beams, horns, heater blower, fuel pump — relay outputs." },
   { id: "F", label: "Feed — bus & charge", mm2: 6.0, awg: 10, note: "Fuse-block bus feeds, ignition main relay, alternator B+." },
@@ -148,7 +151,7 @@ export const wireTiers: WireTier[] = [
 
 /** Map each ideal gauge class onto a purchase tier. */
 export const classToTier: Record<GaugeClass, string> = {
-  signal: "S",
+  signal: "XS",
   low: "S",
   medium: "M",
   high: "L",
