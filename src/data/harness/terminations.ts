@@ -195,25 +195,35 @@ function RING_SHORTLIST(mm2: number): string {
   return "Shortlist (TE lug, 4 AWG, Mouser stock unchecked): M6 33469 · M8 33115 · M10 33471. Needs a hex lug crimper with a 25 mm² die.";
 }
 
+/** Catalog wire range (mm²) of every SEALED connector terminal the model
+ *  orders. Sources: Delphi Metri-Pack 280 catalog (280 tangless female
+ *  terminals SEALED) and Aptiv GT 280 catalog (GT 280 male/female terminals
+ *  sealed), read 2026-12-01. A test checks every wire end against it. */
+export const SEALED_RANGE_MM2: Record<string, [number, number]> = {
+  "12110846": [0.35, 0.5], "12110847-L": [0.75, 1.0] /* catalog 0.80-1.00; the Delphi crimp sheet validates 0.75 mm² FLRY-B */, "12129409-L": [1.0, 2.0], "12110845-L": [2.0, 3.0],
+  "15304718-L": [0.35, 0.5], "15304719-L": [0.75, 1.0], "15304720-L": [1.5, 3.0],
+  "15304730-L": [0.35, 0.5], "15304731-L": [0.75, 1.0], "15304732": [1.5, 3.0],
+};
+
 /** Part per (termination, gauge, gender). Gauges map onto crimp-barrel bands. */
 function partFor(kind: TermKind, mm2: number, gender?: "male" | "female"): { pn: string; search?: string; note?: string } {
   const thin = mm2 <= 0.5;
-  const mid = mm2 > 0.5 && mm2 <= 1.5;
   switch (kind) {
     case "mp280":
-      if (mm2 <= 0.5) return { pn: "12110843-L" };
+      // Sealed tangless female, by the Delphi Metri-Pack 280 catalog (see
+      // SEALED_RANGE_MM2). 12110843 is the UNSEALED 0.35-0.50 part — it was
+      // used here until 2026-12-01; the sealed one is 12110846.
+      if (mm2 <= 0.5) return { pn: "12110846" };
       if (mm2 <= 0.75) return { pn: "12110847-L" };
       if (mm2 <= 1.5) return { pn: "12129409-L" };
       if (mm2 <= 2.5) return { pn: "12110845-L" };
       return { pn: "", note: "6 mm² does not fit an MP-280 cavity — audit S3 (rly-ignmain), see PHYSICAL-TODO" };
     case "gt280":
-      if (gender === "male")
-        return thin
-          ? { pn: "15304730-L", note: "parts.ts desc of 15304730-L says 14-12 AWG, the GT 280 plan uses it for 22-20 — check the Aptiv drawing before crimping" }
-          : mid
-            ? { pn: "15304731-L" }
-            : { pn: "15304724-L", note: "may be an UNSEALED terminal (research 2026-12-01: sealed 1.5-3 mm² male is 15304732) — read the bag before crimping into a sealed plug (#12)" };
-      return { pn: thin ? "15304718-L" : mid ? "15304719-L" : "15304720-L" };
+      // Sealed GT 280 terminals by the Aptiv GT 280 catalog (SEALED_RANGE_MM2):
+      // 0.35-0.50 / 0.75-1.00 / 1.50-3.00 mm². Until 2026-12-01 1.5 mm² wires were
+      // on the 0.75-1.00 parts and the 1.5-3.0 male was 15304724 (UNSEALED).
+      if (gender === "male") return { pn: thin ? "15304730-L" : mm2 <= 1.0 ? "15304731-L" : "15304732" };
+      return { pn: thin ? "15304718-L" : mm2 <= 1.0 ? "15304719-L" : "15304720-L" };
     case "gt150":
       if (mm2 > 1.5) return { pn: "", note: "GT 150 tops out at 18-16 AWG" };
       if (gender === "male") return { pn: thin ? "15326268" : "15326269" };

@@ -456,7 +456,7 @@ export function gt280TerminalPlan(): Gt280TermRow[] {
   const meta: Record<string, { malePn: string; femalePn: string; sealPn: string }> = {
     "22-20": { malePn: "15304730-L", femalePn: "15304718-L", sealPn: "15366065" },
     "18-16": { malePn: "15304731-L", femalePn: "15304719-L", sealPn: "15366066" },
-    "14-12": { malePn: "15304724-L", femalePn: "15304720-L", sealPn: "15366067" },
+    "14-12": { malePn: "15304732", femalePn: "15304720-L", sealPn: "15366067" }, // sealed male 1.5-3.0 mm² (15304724 is unsealed — 2026-12-01)
   };
   const owned = new Map(ownedParts.map((p) => [p.mfgPn, p.qtyOwned]));
   const sp = (n: number) => Math.ceil(n * 1.2); // +20% crimp spares

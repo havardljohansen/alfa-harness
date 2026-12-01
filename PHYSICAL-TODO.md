@@ -429,7 +429,7 @@ diagram or the actual loom remnant.
 2. Seat a relay and buzz each pin to its rear cavity to confirm the pin map above.
 3. Calipers on the real 0.5 mm² and 2.5 mm² wire insulation → pick seals by OD (15324983 1.29–1.70, 15324982 2.03–2.85, 15324980 2.81–3.49, 15324981 3.45–4.30 mm). Identify what the owned 15324985 fits.
 4. Confirm the owned distribution block (jct-front-pwr) has ≥5 outputs, a cover, and ring/stud sizes you can terminate (the IWISS does not crimp rings).
-5. Confirm the 22–20 AWG terminal: parts.ts has 12110843-L, Prolec lists 12110846 for 0.35–0.5 mm². Check the Aptiv drawing before crimping the 12 signal cavities.
+5. ~~Confirm the 22–20 AWG terminal: parts.ts has 12110843-L, Prolec lists 12110846 for 0.35–0.5 mm².~~ **Resolved 2026-12-01:** the Delphi Metri-Pack 280 catalog lists 12110843 under "280 tangless female terminals UNSEALED" and 12110846 under SEALED (0.35–0.50 mm²). The model now orders 12110846 for the sealed cavities; the 50 owned 12110843-L are not for these cavities.
 6. Dress the 5 wire-side jumpers (model allows ~150 mm) + 18 exiting wires on the bracket; check the deep cover closes with 5 relays.
 
 ## Mounting / fit-up
