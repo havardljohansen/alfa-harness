@@ -5,12 +5,15 @@ import { resolvedWires, allNodes } from "@/data/harness";
 import { modulesForWire } from "@/data/harness/modules";
 import { bomGaps } from "@/data/harness/parts";
 import { DIAGRAM_HIDDEN_MODULES } from "@/data/harness/module-diagram";
+import { moduleBlockers, type ModuleBlockers } from "@/data/harness/readiness";
 
 const futureNode = new Set(allNodes.filter((n) => n.future).map((n) => n.id));
 
-// "Future" wires + components in a module = work parked for later. A module
-// with zero future is ready to bench-build today; with some, it's mostly
-// ready with provisional items; all-future is a documentation-only module.
+// Readiness (alfa-harness#26). "Future" wires + components = work parked for
+// later; all-future is a documentation-only module. Otherwise a module is
+// ready only with zero blockers: open PHYSICAL-TODO items that name it,
+// unmeasured critical runs, and piece ends with no terminal part chosen
+// (readiness.ts). Before 2026-12-01 green meant only "no future wires".
 function moduleReadiness(moduleId: string) {
   const mod = harnessModules.find((m) => m.id === moduleId)!;
   const futureComponents = mod.componentIds.filter((id) => futureNode.has(id));
@@ -18,16 +21,45 @@ function moduleReadiness(moduleId: string) {
   const futureWires = wires.filter((w) => w.future);
   const total = mod.componentIds.length + wires.length;
   const futureCount = futureComponents.length + futureWires.length;
-  if (futureCount === 0) return { label: "Ready to build", tone: "ready" as const, futureCount, total };
-  if (futureCount === total) return { label: "Future — documentation only", tone: "future" as const, futureCount, total };
-  return { label: `Partial — ${futureCount} future provisions`, tone: "partial" as const, futureCount, total };
+  const blockers = moduleBlockers(moduleId);
+  if (futureCount === total) return { label: "Future — documentation only", tone: "future" as const, futureCount, total, blockers };
+  if (blockers.total > 0) return { label: `Not ready — ${blockers.total} open`, tone: "blocked" as const, futureCount, total, blockers };
+  if (futureCount === 0) return { label: "Ready to build", tone: "ready" as const, futureCount, total, blockers };
+  return { label: `Partial — ${futureCount} future provisions`, tone: "partial" as const, futureCount, total, blockers };
 }
 
 const tones = {
   ready: "bg-green-500/15 text-green-300 border-green-500/30",
   partial: "bg-amber-500/15 text-amber-300 border-amber-500/30",
+  blocked: "bg-red-500/15 text-red-300 border-red-500/30",
   future: "bg-zinc-500/15 text-zinc-300 border-zinc-500/30",
 };
+
+function BlockerList({ b }: { b: ModuleBlockers }) {
+  const unpicked = Object.entries(b.unpicked);
+  return (
+    <details className="px-3 py-2 border-b text-xs" data-testid="blockers">
+      <summary className="cursor-pointer text-muted">What blocks this module ({b.total})</summary>
+      <ul className="mt-1.5 space-y-0.5 list-disc pl-5">
+        {b.todo.map((t) => (
+          <li key={t.line}>
+            {t.title} <span className="text-muted">— PHYSICAL-TODO.md line {t.line}</span>
+          </li>
+        ))}
+        {b.unmeasuredCritical > 0 && (
+          <li>
+            {b.unmeasuredCritical} critical run{b.unmeasuredCritical === 1 ? "" : "s"} not measured <span className="text-muted">— MEASURE-CHECKLIST.md</span>
+          </li>
+        )}
+        {unpicked.map(([kind, n]) => (
+          <li key={kind}>
+            {n} {kind} end{n === 1 ? "" : "s"} with no part chosen <span className="text-muted">— pick lines on /shopping</span>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
 
 const tools = bomGaps.filter((g) => g.category === "tool");
 
@@ -55,7 +87,7 @@ export default function ModulesPage() {
         <div className="flex flex-wrap gap-1">
           {harnessModules.map((m) => {
             const r = moduleReadiness(m.id);
-            const dot = r.tone === "ready" ? "bg-green-400" : r.tone === "partial" ? "bg-amber-400" : "bg-zinc-500";
+            const dot = r.tone === "ready" ? "bg-green-400" : r.tone === "partial" ? "bg-amber-400" : r.tone === "blocked" ? "bg-red-400" : "bg-zinc-500";
             return (
               <a key={m.id} href={`#${m.id}`} title={`${m.name} — ${r.label}`}
                 className="inline-flex items-center gap-1.5 text-[11px] px-2 py-1 rounded border bg-panel hover:bg-panel-2 whitespace-nowrap">
@@ -105,9 +137,13 @@ export default function ModulesPage() {
             </div>
             {(() => {
               const r = moduleReadiness(m.id);
-              return <span className={`text-[11px] px-2 py-0.5 rounded border whitespace-nowrap shrink-0 ${tones[r.tone]}`}>{r.label}</span>;
+              return <span className={`text-[11px] px-2 py-0.5 rounded border whitespace-nowrap shrink-0 ${tones[r.tone]}`} data-testid="readiness">{r.label}</span>;
             })()}
           </div>
+          {(() => {
+            const r = moduleReadiness(m.id);
+            return r.tone !== "future" && r.blockers.total > 0 ? <BlockerList b={r.blockers} /> : null;
+          })()}
 
           {/* Circular routing diagram + toggles + per-component detail.
               Selecting a box in the diagram highlights its wires in the
