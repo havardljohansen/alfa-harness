@@ -275,7 +275,7 @@ export interface ProtectionFinding {
 const GROUND_NODES = new Set(components.filter((c) => c.kind === "ground").map((c) => c.id));
 const GROUND_TERMINAL_IDS = new Set(["g", "gnd", "-", "31"]);
 const terminalsOf = new Map(components.map((c) => [c.id, c.terminals]));
-function isGroundTerminal(comp: string, term: string): boolean {
+export function isGroundTerminal(comp: string, term: string): boolean {
   if (GROUND_TERMINAL_IDS.has(term)) return true;
   return terminalsOf.get(comp)?.find((t) => t.id === term)?.din === "31";
 }

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { circuits } from "@/data/harness/circuits";
 import { resolvedWires, allNodes } from "@/data/harness";
 import { diodes } from "@/data/harness/diodes";
@@ -17,6 +18,10 @@ export default function BuildSheets() {
         <p className="text-muted text-sm mt-0.5">
           The recommended sequence to assemble the harness (with the parts each step needs),
           followed by one wiring sheet per circuit. Print (Cmd/Ctrl-P) to take into the garage.
+        </p>
+        <p className="text-sm mt-1">
+          <Link href="/tests" className="underline">Test sheets</Link> — bench continuity per module, and the first
+          power-up one fuse at a time.
         </p>
       </div>
 
