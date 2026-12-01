@@ -449,15 +449,12 @@ export const bomGaps: BomGap[] = [
       "  893-301-1C-S-R1-12VD × 1 (SPDT — was 5 owned; current allocation = 6; this makes 7 = +1 spare)\n" +
       "  893-3011ACR1U0312VDC × 1 (SPST — current = 7 owned, 6 active + 1 future washer; this makes 8 = +1 spare)\n" +
       "\nGT 280 housing spare pairs (1× M + 1× F each size in use):\n" +
-      "  829-15326678 + 829-15326677 (2-way GT 280) — order 5 instead of 4 (+1 spare pair) — see service-break-connectors\n" +
-      "  829-12065171 + 829-12065170 (1-way MP 280) — order 4 instead of 3 (+1 spare pair) — for snd-oil + sw-oillight + o2-sensor\n" +
+      "  2-way GT 280 (fuel-pump break sb-fuel) — order 2 pairs instead of 1 (+1 spare pair); PN pair per the 2-way GT 280 line on /shopping (being verified 2026-12-01). The 1-way MP 280 spare is DROPPED: the engine sensors have no breaks since 2026-07-27, and #32 (2026-12-01) keeps only the fuel-pump break.\n" +
       "  829-15326633 + 829-13521459 (4-way GT 280 sealed) — fc uses 3 of the 4 pins (pin-4 capped, F3 reduced fc to 3 pins); dl was removed 2026-05-31. Order 2 (fc + 1 spare pair)\n" +
-      "  829-15326640 + 829-13521467 (6-way) — order 1 spare pair (you have 2 build-spec)\n" +
-      "  829-15326655 + 829-15326654 (8-way) — order 1 spare pair (you have 1 build-spec)\n" +
-      "  829-15326661 + 829-15326660 (10-way) — order 1 spare pair (you have 2 build-spec)\n" +
+      "  6-, 8- and 10-way GT 280: NO order — the owned pairs of these sizes are not used by the build any more (spare-inventory entry), so they ARE the spares (2026-12-01).\n" +
       "  829-15326915 + 829-15326910 (12-way) — order 1 spare pair (you have 3 build-spec)\n" +
       "\nGT 280 TPA spares (1× each smaller size — 12-way already has 2 spares incoming from 280336112):\n" +
-      "  829-15430899 (2-way) — order 5 instead of 4 (+1 spare)\n" +
+      "  829-15430899 (2-way) — order 2 (sb-fuel pair + 1 spare)\n" +
       "  829-15430898 (4-way) — order 3 instead of 2 (+1 spare)\n" +
       "  829-15436198 (6-way) — order 3 instead of 2 (+1 spare)\n" +
       "  829-15430896 (8-way) — order 3 instead of 2 (+1 spare)\n" +
@@ -578,25 +575,13 @@ export const bomGaps: BomGap[] = [
   },
   {
     id: "service-break-connectors",
-    item: "Service-break connectors — chassis-loom inline disconnects (3-family mix after 2026-05-31 refactor)",
-    qty: "2× 2-way GT 280 + 3× 2-way GT 150 + 2× 1-way MP 280 = 7 connector pairs",
+    item: "Service break — fuel pump only (2-way GT 280 sealed pair)",
+    qty: "1 pair — derived from the sb-fuel bulkhead (connectors.ts), so it is in the GT 280 housing lines, not here",
     category: "connector-housing",
     reason:
-      "Inline sealed connectors at devices that are routinely replaced or environmentally exposed — unplug for swap instead of cut-and-recrimp. REFACTORED 2026-05-31: engine sensors (snd-temp, snd-oil, sw-oillight, o2-sensor) NO LONGER get service-breaks — the entire engine pigtail unplugs as a unit at em1, no per-sensor break needed. Right-sized to actual wire count: fuel-pump stays GT 280 (high current ~5 A); brake + reverse switches move to the lighter GT 150 family (signal-gauge wires fit GT 150's 1.5 mm tab); front blinkers (turn-fl, turn-fr) use 1-way MP 280 (case-grounded at the fender, single signal feed).",
+      "Owner decision 2026-12-01 (alfa-harness#32): the fuel pump is the only inline service break. The brake switch, reverse switch and front turn lamps connect with spade terminals, so they unplug at their own terminals. The earlier plan (2× 2-way GT 280 + 3× 2-way GT 150 + 2× 1-way MP 280) was never in the model and disagreed with connectors.ts; the 1-way MP 280 for the turn lamps was also wrong after the lamps got ground wires. Now sb-fuel is a modelled connector: FUEL.FEED and FUEL.GND pass through it, so its housings, 4 GT 280 terminals (2.5 mm²), seals and pin numbers are derived.",
     suggestion:
-      "TWO-WAY GT 280 sealed (for fuel-pump only — high current, must stay GT 280):\n" +
-      "  829-15326678 × 2 (2-way GT 280 MALE, PN 15326678, Mouser EU active stock — fuel-pump + 1 spare)\n" +
-      "  829-15326677 × 2 (2-way GT 280 FEMALE, PN 15326677, Mouser EU active stock)\n" +
-      "  829-15430899 × 2 (2-way GT 280 TPA grey)\n" +
-      "\nTWO-WAY GT 150 sealed (for sw-brake + sw-reverse — signal-gauge service breaks):\n" +
-      "  829-13510099 × 3 (2-way GT 150 MALE — brake + reverse + 1 spare; volume tier at qty 5 if cart math allows)\n" +
-      "  829-13510085 × 3 (2-way GT 150 FEMALE)\n" +
-      "  829-15355128 × 3 (2-way GT 150 TPA — Corsa GT150.45-TPA-2)\n" +
-      "\nONE-WAY MP 280 sealed (for turn-fl + turn-fr front blinkers — case-grounded at the fender):\n" +
-      "  829-12065171 × 2 (1-way MP 280 MALE)\n" +
-      "  829-12065170 × 2 (1-way MP 280 FEMALE)\n" +
-      "  (No TPA — 1-way primary lock is sufficient. No spare — these are simple, replace from next order if borked.)\n" +
-      "\nTerminals + seals: 2-way GT 280 + 1-way MP 280 use existing GT 280 / MP 280 stock. 2-way GT 150 draws from the consolidated gt150-family-kit entry below (covers dl + sw3 + the 2-way breaks). NOT modeled as wire-graph nodes — these are physical service-break points the builder inserts during assembly.",
+      "Housing pair (derived, connectors.ts GT280_PN[2]): 829-15326678 male + 829-13518845 female, both black, sealed — Aptiv catalog lists them as mates (2026-12-01). 15326677 is also a valid female but is a factory special order on Mouser. TPA 15430899 (one PN for both halves; may come fitted). Terminals: the GT 280 14-12 AWG lines on /shopping (female is sealed; for the male see #12 — the owned male may be the unsealed version). Seals: by wire OD (cable-seal-assortment).",
   },
   {
     id: "per-gauge-connectors",

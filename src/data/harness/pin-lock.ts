@@ -22,6 +22,10 @@
 import { moduleOf } from "./modules";
 
 export const PIN_LOCK: Record<string, (string | null)[]> = {
+  "sb-fuel": [
+    /*  1 */ "w-fuel-feed",
+    /*  2 */ "w-fuel-gnd",
+  ],
   bh1: [
     /*  1 */ "w-ign-30",
     /*  2 */ "w-hl-in",
@@ -88,6 +92,9 @@ export const FEMALE_TERMINALS_ON: Record<string, string> = {
   bh3: "main-loom",
   bh4: "main-loom",
   em1: "main-loom",
+  // In-module break: both halves are in rear-boot. Loom half female, pump half
+  // male (INLINE_BREAKS below tells the schedule which is which).
+  "sb-fuel": "rear-boot",
   fc: "dashboard",
   wa: "dashboard",
   sw3: "dashboard",
@@ -102,6 +109,9 @@ export const FEMALE_TERMINALS_ON: Record<string, string> = {
  *  DEVICE side. A wire whose other end is in that module lands on the device
  *  half; every other wire lands on the loom half. The loom half is the one
  *  named in FEMALE_TERMINALS_ON. */
+/** Breaks inside ONE module: the device whose pigtail holds the MALE half. */
+export const INLINE_BREAKS: Record<string, string> = { "sb-fuel": "fuel-pump" };
+
 export const DEVICE_SIDE: Record<string, string[]> = {
   em1: ["engine-nord", "engine-155ts"],
   fc: ["fan-adapter"],

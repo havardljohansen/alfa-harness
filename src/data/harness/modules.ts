@@ -285,12 +285,12 @@ export const harnessModules: HarnessModule[] = [
     parts: [
       "GT 280 12-way pair (BH3 — bumped from 8-way to 12-way 2026-05-31 to fit the second fuel-loop wire; 9/12 cavities used, 3 spare)",
       "Rear ground block + 6 mm² trunk (full-length run)",
-      "Lamp connectors; fuel-pump connector (2-way GT 280 sealed for the 5 A pump + ground)",
+      "Lamp connectors; fuel-pump service break SB-FUEL (2-way GT 280 sealed: pin 1 FUEL.FEED, pin 2 FUEL.GND — the only service break, #32)",
       "Tank sender: 2-wire bi-metal loop (in + out — case-grounded via tank flange) per Veglia architecture — see ARCHITECTURE.md § Dash gauge architecture",
       "Metri-Pack 280 terminals/seals for the engine-end terminations; GT 280 terminals/seals for the bulkhead crossing",
     ],
     steps: [
-      "Build the rear bundle: tail/turn to each cluster, plate lights, reverse, fuel-pump feed (+ground), tank-sender bi-metal LOOP (out → sender → back, two wires through BH3). The brake feed (from rly-brake.87 since 2026-11-30 — the pressure switch only triggers the relay now) and the position feed each jumper L→R at the rear — one wire apiece through BH3.",
+      "Build the rear bundle: tail/turn to each cluster, plate lights, reverse, fuel-pump feed (+ground) through the SB-FUEL break (loom half female, pump half male; pin 1 feed, pin 2 ground — about 150 mm from the pump), tank-sender bi-metal LOOP (out → sender → back, two wires through BH3). The brake feed (from rly-brake.87 since 2026-11-30 — the pressure switch only triggers the relay now) and the position feed each jumper L→R at the rear — one wire apiece through BH3.",
       "Land every rear ground on the boot block; run its thick trunk the length of the car to the hub.",
       "Terminate into the BH3 12-way connector half.",
       "Bench-test: position/brake/indicators per side, reverse, plate lights, pump runs on its feed. Fuel-gauge bench-test needs the tank float in known positions — verify needle deflection across the heater loop.",

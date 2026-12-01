@@ -164,6 +164,7 @@ export const componentPositions: Record<string, { x: number; y: number }> = {
   // ----- Boot / rear loom (Y ≈ 3300-4080) ----------------------------------
   "snd-fuel":  { x:    0, y: 3550 }, // tank-top sender
   "fuel-pump": { x:    0, y: 3000 }, // MEASURED 2026-05-29 — centreline, fwd of tank
+  "sb-fuel":   { x:    0, y: 2850 }, // fuel-pump service break (#32), on the pump pigtail ~150 mm forward of the pump
   "gnd-rear":  { x: -350, y: 3950 }, // rear ground hub, under boot floor LH
 
   "tail-rl":   { x: -560, y: 4030 },
