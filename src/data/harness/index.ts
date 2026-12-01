@@ -542,7 +542,8 @@ export function completeBom(): BomLine[] {
   // 6b — Heat-shrink labels, DERIVED from the wire pieces (#31). One wire cut at
   // a connector is several pieces; each piece gets a label at both ends. The
   // dymo-labels gap said 4–6 cartridges; the build needs about twice that.
-  const pieces = resolvedWires.filter((w) => !w.future).reduce((n, w) => n + 1 + (w.via?.length ?? 0), 0);
+  // RTMR busbar links ("(internal)") are not pieces (#28).
+  const pieces = resolvedWires.filter((w) => !w.future && w.label !== "(internal)").reduce((n, w) => n + 1 + (w.via?.length ?? 0), 0);
   const labelM = (pieces * 2 * LABEL_MM) / 1000;
   L.push({
     qty: `${Math.ceil((labelM * 1.15) / DYMO_CARTRIDGE_M)} cartridges`,

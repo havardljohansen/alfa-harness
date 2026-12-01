@@ -209,3 +209,15 @@ export function suggestedWireMm(w: { from: { component: string }; to: { componen
   for (let i = 0; i < places.length - 1; i++) total += suggest(places[i], places[i + 1]);
   return total;
 }
+
+/** Length of ONE piece between two components or connectors (alfa-harness#28):
+ *  the tape measurement of that run when there is one, else its top-view
+ *  suggestion. Undefined when an end has no position, or both ends sit in one
+ *  measuring point (a short jumper — the caller keeps the zone estimate). */
+export function legMm(a: string, b: string): { mm: number; measured: boolean } | undefined {
+  const pa = placeOf(a);
+  const pb = placeOf(b);
+  if (!pa || !pb || pa === pb) return undefined;
+  const m = measurements[keyOf(pa, pb)];
+  return m ? { mm: m.mm, measured: true } : { mm: suggest(pa, pb), measured: false };
+}
