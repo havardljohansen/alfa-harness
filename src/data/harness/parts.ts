@@ -532,7 +532,8 @@ export const bomGaps: BomGap[] = [
     reason:
       "One wire colour — the printed heat-shrink labels are the identity. Pick the cartridge whose RECOVERED Ø range covers the wire OD so it slides on then shrinks snug. Silicone insulation is fatter than PVC, so size UP one step. Recovered ranges: 6mm 18051 = 1.18–2.33, 9mm 18053 = 1.73–3.73, 12mm 18055 = 2.97–5.13, 19mm 18057 = 4.64–8.70, 24mm 1805443 = 6.00–11.0 mm. Silicone-adjusted mapping: 0.75 mm² → 9mm (18053); 1.5 + 2.5 mm² → 12mm (18055); 6 mm² → 19mm (18057); 25 mm² → 24mm (1805443). MEASURE your actual wire OD and confirm before buying.",
     suggestion:
-      "DYMO Rhino 18053 (9 mm) + 18055 (12 mm) cover the signal/power wires; 18057 (19 mm) + 1805443 (24 mm) for the heavy feeds. https://dymo.eu/labels-tapes/rhino-tapes/heat-shrink-tubing.html",
+      "DYMO Rhino 18053 (9 mm) + 18055 (12 mm) cover the signal/power wires; 18057 (19 mm) + 1805443 (24 mm) for the heavy feeds. https://dymo.eu/labels-tapes/rhino-tapes/heat-shrink-tubing.html\n" +
+      "QUANTITY is derived on the spreadsheet (one label per piece end, 1.5 m per cartridge — Dymo Rhino labels guide, 2026-12-01). SIZE by measured wire OD (dymo.eu ranges): 6 mm 18051 1.18–2.33 · 9 mm 18053 1.73–3.73 · 12 mm 18055 2.97–5.13 · 19 mm 18057 4.64–8.70 mm. WARNING: 18055 does not grip below 2.97 mm — check the 1.5 mm² silicone OD before buying 12 mm.",
   },
   {
     id: "heatshrink-spade",
@@ -836,11 +837,11 @@ export const bomGaps: BomGap[] = [
   },
   {
     id: "tool-term-release",
-    item: "GT 280 / MP280 terminal release (extraction) tool",
-    qty: "1 set",
+    item: "Terminal release (extraction) tool — Metri-Pack 280, GT 280 and GT 150",
+    qty: "1 (+1 GT-specific only if the first does not release the GT terminals)",
     category: "tool",
-    reason: "To back terminals out of GT 280 / MP280 cavities cleanly when fixing a mis-pin or re-pinning the bulkheads — you will need this.",
-    suggestion: "Aptiv/Delphi MP280 release tool, or a generic automotive terminal-removal kit that includes the 2.8 mm size.",
+    reason: "To back terminals out of GT 150 / GT 280 / MP280 cavities cleanly when fixing a mis-pin or re-pinning the bulkheads — you will need this. Until 2026-12-01 only a 2.8 mm tool was named, so GT 150 had none (audit N11, #31).",
+    suggestion: "829-12094429 Aptiv 12094429 — sold for Metri-Pack 150/280, GT 150 and GT 280 (fit list from two resellers, not an Aptiv document); Mouser NO 4 430 in stock, ~kr 103 (2026-12-01). Fallback: 829-15315247 Aptiv GT-series tool, ~kr 504 (189 in stock), or the Rennsteig 680-15315247 equivalent (~USD 32, Waytek). Do NOT buy 15381651 (Micro 064 terminals).",
   },
   {
     id: "tool-lug-crimp",
