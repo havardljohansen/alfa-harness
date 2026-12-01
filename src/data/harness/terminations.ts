@@ -28,6 +28,7 @@
 // =============================================================================
 import { resolvedWires, nodesById, BUILD_GAUGE_MM2 } from "./index";
 import { relays } from "./relays";
+import { components } from "./components";
 import { logicalBulkheads } from "./connectors";
 
 export type TermKind = "ring" | "mp280" | "gt280" | "gt150" | "splice" | "spade48" | "spade63" | "piggy48" | "piggy63";
@@ -63,7 +64,10 @@ export function awgBand(mm2: number): string {
 const STUD_COMPONENT_KINDS = new Set(["battery", "ground"]);
 const STUD_COMPONENTS = new Set(["sw-master", "jct-front-pwr"]);
 const STUD_TERMINALS = new Set(["BUS", "RELAY-BUS", "starter.B+", "alternator.B+", "alternator.g", "alternator-155.B+", "alternator-155.g", "starter-155.30"]);
-const SPLICES = new Set(["jct-park-front", "jct-park-rear", "jct-turn-tell"]);
+// Every junction component is an in-loom butt splice (jct-park-*, jct-turn-*,
+// jct-pos-ign, jct-wa-feed, jct-fa-gnd — #22). Derived from the kind, so a new
+// junction is counted without a list edit.
+const SPLICES = new Set(components.filter((c) => c.kind === "junction").map((c) => c.id));
 const SMALL_TAB_KINDS = new Set(["gauge", "sender", "warning-light"]);
 
 const relayHost = new Map(relays.map((r) => [r.id, r.mountedIn]));
@@ -108,6 +112,9 @@ export function terminationsNeeded(): TermLine[] {
   // Device tabs that take more than one wire: the thickest wire gets the
   // receptacle, every other wire on that tab a PIGGYBACK faston.
   const tabs = new Map<string, Array<{ wireId: string; mm2: number; kind: TermKind }>>();
+  // Every wire end at a junction meets the others in ONE butt splice. Counting
+  // per end made a 4-wire join read as 4 splices (alfa-harness#22).
+  const joins = new Map<string, Array<{ wireId: string; mm2: number }>>();
   for (const w of resolvedWires) {
     if (w.future) continue;
     const mm2 = BUILD_GAUGE_MM2[w.gaugeClass];
@@ -116,6 +123,10 @@ export function terminationsNeeded(): TermLine[] {
       if (k === "spade48" || k === "spade63") {
         const key = `${end.component}.${end.terminal}`;
         tabs.set(key, [...(tabs.get(key) ?? []), { wireId: w.id, mm2, kind: k }]);
+        continue;
+      }
+      if (k === "splice") {
+        joins.set(end.component, [...(joins.get(end.component) ?? []), { wireId: w.id, mm2 }]);
         continue;
       }
       add(k, mm2, w.id, k === "gt280" || k === "gt150" ? "either" : undefined);
@@ -129,6 +140,13 @@ export function terminationsNeeded(): TermLine[] {
   for (const ends of tabs.values()) {
     ends.sort((a, b) => b.mm2 - a.mm2);
     ends.forEach((e, i) => add(i === 0 ? e.kind : e.kind === "spade48" ? "piggy48" : "piggy63", e.mm2, e.wireId));
+  }
+  // One splice per junction, sized by its thickest wire. With 3 or 4 wires,
+  // two go in one side of the barrel: the barrel must take their sum.
+  for (const ends of joins.values()) {
+    if (ends.length < 2) continue;
+    const thickest = ends.reduce((a, b) => (b.mm2 > a.mm2 ? b : a));
+    add("splice", thickest.mm2, thickest.wireId);
   }
   const order: TermKind[] = ["spade63", "piggy63", "spade48", "piggy48", "ring", "mp280", "gt280", "gt150", "splice"];
   return [...lines.values()].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || a.mm2 - b.mm2 || (a.gender ?? "").localeCompare(b.gender ?? ""));

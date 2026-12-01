@@ -115,7 +115,7 @@ the battery + ground hub. Plugs face the firewall.
 | `rly-high` | SPST | rtmr-front | sw-headlight.56a | gnd-eng.g |
 | `rly-fog` | SPST | rtmr-front | sw3.pin-3 | gnd-eng.g |
 | `rly-horn` | SPST | rtmr-front | rtmr-front.f-front-7 | sw-horn.in |
-| `rly-fa` | SPDT | fan-adapter | fc.pin-3 | fc.pin-2 |
+| `rly-fa` | SPDT | fan-adapter | fc.pin-3 | jct-fa-gnd.in-coil |
 | `rly-fan` | SPST | rtmr-ign | rtmr-ign.RELAY-BUS | sw3.pin-6 |
 | `rly-ignmain` | SPST | rtmr-ign | rtmr-ign.RELAY-BUS | ign-switch.15 |
 | `rly-washer` | SPST | _external_ | washer-pump-switch.out | wa.pin-2 |

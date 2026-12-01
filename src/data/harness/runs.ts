@@ -67,7 +67,7 @@ const BOUNDARY_CONNECTORS = new Set(["pt-bracket", "pt-rtmr", "pt-washer", "em1"
 export const MEASURE_POINTS: Record<string, { name: string; members: string[] }> = {
   "pt-rtmr": {
     name: "RTMR cluster (3 Bussmann blocks + front distribution block + hub ground + front-clip plug)",
-    members: ["rtmr-front", "rtmr-const", "rtmr-ign", "jct-front-pwr", "gnd-eng", "bh4", "jct-turn-tell", "jct-park-front", "jct-park-rear"],
+    members: ["rtmr-front", "rtmr-const", "rtmr-ign", "jct-front-pwr", "gnd-eng", "bh4", "jct-turn-tell", "jct-pos-ign", "jct-turn-com", "jct-turnL-out", "jct-turnR-out", "jct-park-front", "jct-park-rear"],
   },
   "pt-battery": { name: "Battery + master disconnect", members: ["battery", "sw-master"] },
   "pt-bracket": { name: "Firewall connector bracket (BH1/BH2/BH3/SW3)", members: ["bh1", "bh2", "bh3", "sw3"] },

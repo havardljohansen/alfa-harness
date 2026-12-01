@@ -552,7 +552,7 @@ describe("model integrity", () => {
       // rtmr-ign.f-ign-8 removed from the pigtail list 2026-07-27 (M4): rly-fuel
       // was deleted, so f-ign-8 now feeds the pump with a single wire (w-fuel-feed)
       // — no longer a fanout.
-      "rtmr-ign.f-ign-10", // 1-to-2 (front position + rear-L position). Same.
+      // rtmr-ign.f-ign-10 removed 2026-12-01 (#22): one wire to jct-pos-ign.
       // rtmr-const.f-con-2 removed from the pigtail list 2026-07-29: the horn relay
       // moved into the front RTMR, so f-con-2 is now an unwired spare (no fanout).
       // rly-fan.85 removed from the pigtail list 2026-07-27 (F1): the fan
@@ -560,7 +560,8 @@ describe("model integrity", () => {
       // from sw3.pin-6) — no longer a fanout. The 2-wire node is now
       // sw-heaterfan.low's vintage spade (w-sw3-int-6 gate + w-sw3-int-9
       // RISCALD), which natively holds 2 wires.
-      "rly-turnL.30", "rly-turnL.87", "rly-turnR.87", // RTMR back-panel jumpers + load outputs. Each is a short cavity-to-cavity jumper across the back of the Bussmann; sometimes 3 wires sharing one cavity. May need junctions OR distribution-post cleanup.
+      // rly-turnL.30 / rly-turnL.87 / rly-turnR.87 removed 2026-12-01 (#22):
+      // jct-turn-com and jct-turnL/R-out take the fan-out behind rtmr-const.
     ]);
 
     const counts = new Map<string, string[]>();
@@ -870,7 +871,7 @@ describe("overcurrent protection", () => {
     // architecture and is easy to re-orphan — any refactor that re-bonds the
     // flasher's cavity-30 pin to the constant stud silently removes the ONLY
     // protection on six lamps' worth of wire.
-    for (const id of ["w-flasher-feed", "w-turnL-30", "w-turnR-30", "w-turnL-fr",
+    for (const id of ["w-flasher-feed", "w-flasher-out", "w-turnL-30", "w-turnR-30", "w-turnL-87", "w-turnR-87", "w-turnL-fr",
                       "w-turnL-rr", "w-turnR-fr", "w-turnR-rr", "w-side-L", "w-side-R"]) {
       const w = resolvedWires.find((x) => x.id === id);
       expect(w, `${id} missing from the model`).toBeDefined();
@@ -1079,17 +1080,21 @@ describe("flasher cavity refinement (rtmr-const cavity 5, Bussmann NO-762-LED)",
     // indicators light SOLID instead of flashing — a real-world bug we'd
     // miss in the boolean simulator without this assertion.
     //
-    // We test this by reading the wires file: the ONLY wire ending at
-    // rly-turnL.30 (other than the BUS path through flasher) should be from
-    // flasher.49a; and rly-turnR.30 should come from rly-turnL.30 only.
-    const incomingL = wires.filter((w) => w.to.component === "rly-turnL" && w.to.terminal === "30").concat(wires.filter((w) => w.from.component === "rly-turnL" && w.from.terminal === "30"));
-    const sourcesL = incomingL.map((w) => `${w.from.component}.${w.from.terminal}→${w.to.component}.${w.to.terminal}`);
-    // The only source touching rly-turnL.30 should be flasher.49a (incoming)
-    // and rly-turnR.30 (jumper outgoing).
-    const expectedTouches = new Set(["flasher.49a→rly-turnL.30", "rly-turnL.30→rly-turnR.30"]);
-    for (const t of sourcesL) {
-      expect(expectedTouches.has(t), `Unexpected wire touching rly-turnL.30: ${t} — the only legitimate connections are flasher.49a (incoming) and the rly-turnR.30 jumper (outgoing).`).toBe(true);
-    }
+    // We test this by reading the wires file. Since #22 (2026-12-01) the
+    // flasher output goes to the splice jct-turn-com, which feeds each relay
+    // common with one wire. So: every wire touching rly-turnL.30 / rly-turnR.30
+    // comes from that splice, and the splice touches ONLY flasher.49a and the
+    // two commons.
+    const touches = (c: string, t: string) =>
+      wires.filter((w) => !w.future && ((w.from.component === c && w.from.terminal === t) || (w.to.component === c && w.to.terminal === t)))
+        .map((w) => `${w.from.component}.${w.from.terminal}→${w.to.component}.${w.to.terminal}`);
+    expect(touches("rly-turnL", "30")).toEqual(["jct-turn-com.out-L→rly-turnL.30"]);
+    expect(touches("rly-turnR", "30")).toEqual(["jct-turn-com.out-R→rly-turnR.30"]);
+    const splice = wires.filter((w) => !w.future && (w.from.component === "jct-turn-com" || w.to.component === "jct-turn-com"))
+      .map((w) => `${w.from.component}.${w.from.terminal}→${w.to.component}.${w.to.terminal}`).sort();
+    expect(splice, "jct-turn-com must touch only the flasher output and the two relay commons").toEqual(
+      ["flasher.49a→jct-turn-com.in", "jct-turn-com.out-L→rly-turnL.30", "jct-turn-com.out-R→rly-turnR.30"],
+    );
   });
 });
 
@@ -1541,18 +1546,19 @@ describe("wire labels are unique", () => {
   });
 });
 
-describe("non-bussed front RTMR: one wire per sealed cavity", () => {
+describe("RTMR blocks: one wire per sealed cavity", () => {
   // An MP-280 sealed cavity takes ONE terminal with ONE wire. If two wires land
-  // on the same relay pin or fuse blade of the front block, the build needs a
-  // splice outside the block — the "this needs two slots" surprise (audit
-  // 2026-11-30, R1–R5). Bussed blocks are excluded: their bus studs take rings.
-  it("no rtmr-front cavity has two wires", () => {
-    const blocks = fuseBlocks.filter((b) => !b.bussed).map((b) => b.id);
+  // on the same relay pin or fuse blade, the build needs a splice outside the
+  // block — the "this needs two slots" surprise (audit 2026-11-30, R1–R5).
+  // Extended to the two bussed blocks 2026-12-01 (#22); their bus STUDS take
+  // rings and are excluded.
+  it("no cavity in any RTMR block has two wires", () => {
+    const blocks = fuseBlocks.map((b) => b.id);
     const hosts = new Set([...blocks, ...relays.filter((r) => r.mountedIn && blocks.includes(r.mountedIn)).map((r) => r.id)]);
     const count = new Map<string, string[]>();
     for (const w of wires)
       for (const e of [w.from, w.to])
-        if (hosts.has(e.component)) {
+        if (hosts.has(e.component) && !["BUS", "RELAY-BUS"].includes(e.terminal) && !w.future) {
           const k = `${e.component}.${e.terminal}`;
           count.set(k, [...(count.get(k) ?? []), w.id]);
         }
@@ -1585,11 +1591,17 @@ describe("measure checklist", () => {
 describe("terminations: every wire end counted once, right family, right barrel", () => {
   // alfa-harness#4: the old tally called every non-block end a "spade", put the
   // GT 150 BH2 crossings under GT 280, and never split spades by wire gauge.
-  it("totals = 2 ends per active wire + 2 terminals per bulkhead crossing", async () => {
-    const { terminationsNeeded } = await import("./terminations");
+  it("totals = 2 ends per active wire + 2 terminals per bulkhead crossing, with each junction's ends in ONE splice", async () => {
+    const { terminationsNeeded, classifyEnd } = await import("./terminations");
     const active = wires.filter((w) => !w.future);
-    const expected = active.reduce((n, w) => n + 2 + 2 * (w.via?.length ?? 0), 0);
-    expect(terminationsNeeded().reduce((n, l) => n + l.count, 0)).toBe(expected);
+    const allEnds = active.reduce((n, w) => n + 2 + 2 * (w.via?.length ?? 0), 0);
+    // Wire ends that land in a splice, grouped per junction: N ends make 1 splice.
+    const spliceEnds = new Map<string, number>();
+    for (const w of active)
+      for (const e of [w.from, w.to])
+        if (classifyEnd(e.component, e.terminal) === "splice") spliceEnds.set(e.component, (spliceEnds.get(e.component) ?? 0) + 1);
+    const collapsed = [...spliceEnds.values()].reduce((n, k) => n + (k >= 2 ? k - 1 : k), 0);
+    expect(terminationsNeeded().reduce((n, l) => n + l.count, 0)).toBe(allEnds - collapsed);
   });
 
   it("BH2 crossings count as GT 150, not GT 280", async () => {
@@ -1604,6 +1616,16 @@ describe("terminations: every wire end counted once, right family, right barrel"
     const { orderLines } = await import("./terminations");
     const bad = orderLines().filter((o) => (o.mfgPn === "170187-2" || o.mfgPn === "1217084-1") && /1\.5 mm²|2\.5 mm²/.test(o.band));
     expect(bad).toEqual([]);
+  });
+
+  it("one butt splice per junction, not one per wire end (#22)", async () => {
+    const { terminationsNeeded, classifyEnd } = await import("./terminations");
+    const { components } = await import("./components");
+    // jct-front-pwr is a junction with STUDS (ring terminals), not a splice.
+    const used = components.filter((c) => c.kind === "junction" && classifyEnd(c.id, c.terminals[0].id) === "splice" && resolvedWires.some((w) => !w.future && (w.from.component === c.id || w.to.component === c.id)));
+    const splices = terminationsNeeded().filter((l) => l.kind === "splice").reduce((n, l) => n + l.count, 0);
+    expect(used.length).toBeGreaterThanOrEqual(9);
+    expect(splices).toBe(used.length);
   });
 
   it("every 6.3 mm spade and piggyback line has a part (thin piggyback 62274-1, 2.5 mm² 170224-2)", async () => {

@@ -491,13 +491,18 @@ exports[`module-diagram topology — per-module snapshots > fan-adapter 1`] = `
       "id": "heater-fan",
       "role": "device",
     },
+    {
+      "external": false,
+      "id": "jct-fa-gnd",
+      "role": "device",
+    },
   ],
   "grounds": [],
   "pairs": [
     {
       "a": "fan-adapter",
       "b": "fc",
-      "wireCount": 3,
+      "wireCount": 2,
     },
     {
       "a": "fan-adapter",
@@ -505,8 +510,18 @@ exports[`module-diagram topology — per-module snapshots > fan-adapter 1`] = `
       "wireCount": 2,
     },
     {
+      "a": "fan-adapter",
+      "b": "jct-fa-gnd",
+      "wireCount": 1,
+    },
+    {
       "a": "fc",
-      "b": "heater-fan",
+      "b": "jct-fa-gnd",
+      "wireCount": 1,
+    },
+    {
+      "a": "heater-fan",
+      "b": "jct-fa-gnd",
       "wireCount": 1,
     },
   ],
@@ -820,7 +835,27 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
     },
     {
       "external": false,
+      "id": "jct-pos-ign",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "jct-turn-com",
+      "role": "device",
+    },
+    {
+      "external": false,
       "id": "jct-turn-tell",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "jct-turnL-out",
+      "role": "device",
+    },
+    {
+      "external": false,
+      "id": "jct-turnR-out",
       "role": "device",
     },
     {
@@ -895,8 +930,18 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
     },
     {
       "a": "bh3",
+      "b": "jct-turnL-out",
+      "wireCount": 1,
+    },
+    {
+      "a": "bh3",
+      "b": "jct-turnR-out",
+      "wireCount": 1,
+    },
+    {
+      "a": "bh3",
       "b": "rtmr-const",
-      "wireCount": 3,
+      "wireCount": 1,
     },
     {
       "a": "bh3",
@@ -915,8 +960,13 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
     },
     {
       "a": "bh4",
-      "b": "rtmr-const",
-      "wireCount": 2,
+      "b": "jct-turnL-out",
+      "wireCount": 1,
+    },
+    {
+      "a": "bh4",
+      "b": "jct-turnR-out",
+      "wireCount": 1,
     },
     {
       "a": "bh4",
@@ -980,18 +1030,43 @@ exports[`module-diagram topology — per-module snapshots > main-loom 1`] = `
     },
     {
       "a": "jct-park-front",
-      "b": "rtmr-ign",
+      "b": "jct-pos-ign",
       "wireCount": 1,
     },
     {
       "a": "jct-park-rear",
+      "b": "jct-pos-ign",
+      "wireCount": 1,
+    },
+    {
+      "a": "jct-pos-ign",
       "b": "rtmr-ign",
       "wireCount": 1,
     },
     {
-      "a": "jct-turn-tell",
+      "a": "jct-turn-com",
       "b": "rtmr-const",
-      "wireCount": 2,
+      "wireCount": 3,
+    },
+    {
+      "a": "jct-turn-tell",
+      "b": "jct-turnL-out",
+      "wireCount": 1,
+    },
+    {
+      "a": "jct-turn-tell",
+      "b": "jct-turnR-out",
+      "wireCount": 1,
+    },
+    {
+      "a": "jct-turnL-out",
+      "b": "rtmr-const",
+      "wireCount": 1,
+    },
+    {
+      "a": "jct-turnR-out",
+      "b": "rtmr-const",
+      "wireCount": 1,
     },
     {
       "a": "rtmr-const",
@@ -1189,6 +1264,11 @@ exports[`module-diagram topology — per-module snapshots > washer-adapter 1`] =
   "boxes": [
     {
       "external": false,
+      "id": "jct-wa-feed",
+      "role": "device",
+    },
+    {
+      "external": false,
       "id": "rly-washer",
       "role": "device",
     },
@@ -1211,9 +1291,24 @@ exports[`module-diagram topology — per-module snapshots > washer-adapter 1`] =
   "grounds": [],
   "pairs": [
     {
+      "a": "jct-wa-feed",
+      "b": "rly-washer",
+      "wireCount": 1,
+    },
+    {
+      "a": "jct-wa-feed",
+      "b": "wa",
+      "wireCount": 1,
+    },
+    {
+      "a": "jct-wa-feed",
+      "b": "washer-pump-switch",
+      "wireCount": 1,
+    },
+    {
       "a": "rly-washer",
       "b": "wa",
-      "wireCount": 2,
+      "wireCount": 1,
     },
     {
       "a": "rly-washer",
@@ -1233,7 +1328,7 @@ exports[`module-diagram topology — per-module snapshots > washer-adapter 1`] =
     {
       "a": "wa",
       "b": "washer-pump-switch",
-      "wireCount": 2,
+      "wireCount": 1,
     },
   ],
 }
