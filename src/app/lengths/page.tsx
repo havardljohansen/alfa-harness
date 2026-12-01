@@ -46,8 +46,8 @@ export default function LengthsPage() {
           </table>
         </div>
         <p className="text-xs text-muted mt-1.5">
-          {wireTiers.length} sizes cover the whole car — signals share one small size, most power one
-          medium, headlights one large, plus feed and battery/starter.
+          {wireTiers.length} sizes cover the whole car — signals one extra-small size, light loads one small,
+          most power one medium, headlights one large, plus feed and battery/starter.
         </p>
       </section>
 

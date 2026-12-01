@@ -1,5 +1,5 @@
 import type { DeviceComponent, ResolvedWire, Terminal } from "./types";
-import { zones, zoneLinks, gaugeSpecs, lengthBands, wireTiers } from "./zones";
+import { zones, zoneLinks, gaugeSpecs, lengthBands, wireTiers, classToTier } from "./zones";
 import { components, switchComponents } from "./components";
 import { relays, fuseBlocks } from "./relays";
 import { fuses } from "./fuses";
@@ -302,16 +302,13 @@ export function terminationTally(): TerminationTally {
   return { mp280, mp280Male, mp280Female, seals, spade, ring };
 }
 
-// Build gauge per functional class — matches the clean-build recommendation in
-// gaugeSpecs (signal = 0.5 mm² / 20 AWG, sized for mechanical robustness).
-export const BUILD_GAUGE_MM2: Record<GaugeClass, number> = {
-  signal: 0.5,
-  low: 0.75,
-  medium: 1.5,
-  high: 2.5,
-  feed: 6,
-  main: 25,
-};
+// Build gauge per functional class. DERIVED from the purchase tier, so the
+// wire you buy, the size on the schedule and the terminal you crimp are one
+// number (alfa-harness#23 — they used to be two tables that disagreed on
+// signal wires: 0.75 vs 0.5 mm²).
+export const BUILD_GAUGE_MM2: Record<GaugeClass, number> = Object.fromEntries(
+  (Object.keys(classToTier) as GaugeClass[]).map((c) => [c, wireTiers.find((t) => t.id === classToTier[c])!.mm2]),
+) as Record<GaugeClass, number>;
 
 /** MP280 terminal estimate by BUILD gauge AND gender — for ordering the right
  *  terminal PN per gauge. Each bulkhead crossing = 1 male + 1 female at the

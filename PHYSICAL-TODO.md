@@ -903,3 +903,12 @@ Add new items here as we discover them. Format: `[ ]` (or `[x]` if done, or
 **Model assumes** (`src/data/harness/terminations.ts`): gauges, senders and tell-tales have 4.8 mm tabs; lamps, switches, horns, motors and the coil have 6.3 mm tabs; ring terminals go on the battery posts, ground blocks, engine block, master switch, distribution block, bussed-RTMR studs and the starter/alternator B+ studs. 30 device tabs take 2–3 wires and get piggyback fastons.
 
 **Confirm:** for each device, check the tab width (4.8 or 6.3 mm) and whether it is a tab at all (bullet connectors are common on 1960s lamp holders). For each stud, note the thread (M5 / M6 / M8 / #10). Fix the classifier rules if a device differs — the shopping page recounts from them.
+
+## Wire spools and terminal bags in hand — read them before the order (added 2026-12-01, alfa-harness#23, #12)
+
+**Model assumes** (`zones.ts` `wireTiers`, one table for buy size, schedule size and terminal size since #23): signal wires 0.5 mm² (tier XS), light loads 0.75, power 1.5, headlights 2.5, feeds 6, battery/starter 25 mm². The silicone wire ordered 2026-05-28 from a non-Mouser supplier is not in `parts.ts` (`ownedParts`), so the model does not know which sizes are on the shelf or their outer diameter (OD).
+
+**Confirm, at the shelf (about 15 minutes):**
+1. Each wire spool: size (mm² or AWG), insulation type (silicone / FLRY / TXL), length left, and the OD measured with calipers. If there is no 0.5 mm² spool, say so — the signal tier then needs a purchase, or a decision to run signals at 0.75 mm² with the 18-16 AWG GT 150 terminals (15326269 / 15326267) instead of 22-20.
+2. The bag of GT 280 male `15304730-L`: the AWG range on the label (#12).
+3. Write the spools into `ownedParts` (`parts.ts`) with size, type and OD. Then check each OD against the seal ranges (GT 150 15366022, GT 280 15366065-67, MP-280 seals) — silicone insulation is often thicker than PVC, and a seal that is too small will not slide on.
