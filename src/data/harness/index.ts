@@ -537,7 +537,11 @@ export function completeBom(): BomLine[] {
   for (const t of tierTotals) L.push({ qty: `${t.withWasteM} m`, mouserPn: "", mfgPn: `${t.tier.mm2} mm²`, desc: `Automotive wire ${t.tier.mm2} mm² / ${t.tier.awg} AWG`, category: "wire" });
 
   // 7 — Remaining gaps (PWM, diodes, flasher, grounds, main fusing, loom… not already counted above)
-  const skip = new Set(["wire", "mini-fuses", "gauge-connectors", "term-16-14"]);
+  // spade-ring-terminal-family and gt280-terminals-topup are left out because
+  // step 3+4 derives those terminals per wire end; listing them again counted
+  // the fastons, rings and 15304720 twice. Their tool advice lives in the
+  // tool-indent-crimp and tool-open-barrel-large lines.
+  const skip = new Set(["wire", "mini-fuses", "gauge-connectors", "term-16-14", "spade-ring-terminal-family", "gt280-terminals-topup"]);
   for (const g of bomGaps.filter((g) => !skip.has(g.id)))
     L.push({ qty: g.qty, mouserPn: "", mfgPn: "", desc: `${g.item}${g.suggestion ? ` — ${g.suggestion}` : ""}`, category: "other" });
 
