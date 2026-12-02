@@ -23,7 +23,7 @@ import { harnessModules, moduleConnectors } from "./modules";
 import { logicalBulkheads, connectors, GT280_PN, OWNED_PAIRS } from "./connectors";
 import { FEMALE_TERMINALS_ON } from "./pin-lock";
 import { piecesForModule } from "./cut-list";
-import { orderLines } from "./terminations";
+import { orderLines, type TermKind } from "./terminations";
 
 export type BomStatus = "owned" | "to-buy" | "pick";
 
@@ -177,3 +177,31 @@ function mergeWhat(a: string, b: string): string {
 }
 
 export const moduleBom = (moduleId: string) => moduleBoms().get(moduleId) ?? [];
+
+// ---------------------------------------------------------------------------
+// Crimp counts per module (alfa-harness#9). The owner's decision on #9
+// (2026-12-01): keep the counts, drop the time estimate.
+// Formula: one crimp per END of each built cut-list piece in the module
+// (future wires are left out), grouped by terminal type. A butt splice
+// counts once per wire end that goes into it.
+// ---------------------------------------------------------------------------
+export const CRIMP_SHORT: Record<TermKind, string> = {
+  gt150: "GT 150",
+  gt280: "GT 280",
+  mp280: "MP 280",
+  spade63: "6.3 faston",
+  piggy63: "6.3 piggyback",
+  spade48: "4.8 faston",
+  piggy48: "4.8 piggyback",
+  ring: "ring",
+  splice: "splice",
+};
+
+export function crimpCounts(moduleId: string): { kind: TermKind; n: number }[] {
+  const n = new Map<TermKind, number>();
+  for (const p of piecesForModule(moduleId)) {
+    if (p.wire.future) continue;
+    for (const e of [p.a, p.b]) n.set(e.kind, (n.get(e.kind) ?? 0) + 1);
+  }
+  return [...n.entries()].map(([kind, c]) => ({ kind, n: c })).sort((a, b) => b.n - a.n);
+}

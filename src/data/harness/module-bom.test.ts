@@ -45,3 +45,14 @@ describe("owned vs to-buy per module (alfa-harness#6)", () => {
     expect(moduleBom("front-clip").some((l) => l.what.includes("male half") && l.what.includes("bh4"))).toBe(true);
   });
 });
+
+describe("crimp counts per module (alfa-harness#9)", () => {
+  it("add up to two crimps per built piece over all modules", async () => {
+    const { allPieces } = await import("./cut-list");
+    const { crimpCounts } = await import("./module-bom");
+    const built = allPieces.filter((p) => !p.wire.future && p.module !== "unassigned");
+    let total = 0;
+    for (const m of harnessModules) total += crimpCounts(m.id).reduce((s, c) => s + c.n, 0);
+    expect(total).toBe(built.length * 2);
+  });
+});
