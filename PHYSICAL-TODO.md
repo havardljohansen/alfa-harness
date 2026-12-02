@@ -474,6 +474,7 @@ Drives the 3-RTMR mounting cluster decisions below.
 
 ### `[ ]` Bussed RTMRs (15306-2-2-4): is pin 86 on the busbar, with no rear cavity? (added 2026-12-02)
 
+**Blocks:** main-loom
 **Model assumes** (`wires.ts`, the 8 `RELAY-BUS → 86` links on `rtmr-const` and `rtmr-ign`): a factory busbar joins every relay's pin 86 inside the block, so there is nothing to crimp. The order counts no terminal for these 8 ends (alfa-harness#28).
 **Insurance:** 8 extra 12110846 are on the order (`UNCONFIRMED_SPARES` in `terminations.ts`), the owner's decision 2026-12-02, because the blocks cannot be checked before the order.
 **Check:** turn each bussed block over. Pin-86 positions with no rear cavity (or a closed one) = the model is right: delete the `UNCONFIRMED_SPARES` entry. An open pin-86 cavity = each needs a 0.5 mm² wire to the bus: add 8 wires to the model and keep the spares.
