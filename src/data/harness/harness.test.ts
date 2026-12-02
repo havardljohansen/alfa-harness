@@ -1592,8 +1592,9 @@ describe("terminations: every wire end counted once, right family, right barrel"
   // alfa-harness#4: the old tally called every non-block end a "spade", put the
   // GT 150 BH2 crossings under GT 280, and never split spades by wire gauge.
   it("totals = 2 ends per active wire + 2 terminals per bulkhead crossing, with each junction's ends in ONE splice", async () => {
-    const { terminationsNeeded, classifyEnd } = await import("./terminations");
-    const active = wires.filter((w) => !w.future);
+    const { terminationsNeeded, classifyEnd, isBuiltWire } = await import("./terminations");
+    // RTMR busbar links ("(internal)") are not wires: no terminals (#28).
+    const active = wires.filter(isBuiltWire);
     const allEnds = active.reduce((n, w) => n + 2 + 2 * (w.via?.length ?? 0), 0);
     // Wire ends that land in a splice, grouped per junction: N ends make 1 splice.
     const spliceEnds = new Map<string, number>();

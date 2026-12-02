@@ -99,7 +99,52 @@ export interface TermLine {
   wireIds: string[];
 }
 
-/** Count of every termination the ACTIVE harness needs, by kind × gauge (× gender for connectors). */
+/** An RTMR busbar link (RELAY-BUS → relay 86): a connection inside the block,
+ *  not a wire. No piece to cut, no terminal to crimp (alfa-harness#28). */
+export const isInternalLink = (w: { label: string }) => w.label === "(internal)";
+
+/** A wire somebody cuts and crimps: active and not a busbar link. */
+export const isBuiltWire = (w: { future?: boolean; label: string }) => !w.future && !isInternalLink(w);
+
+/** Terminal kind of a built wire END.
+ *  Device tabs that take more than one wire: the thickest wire gets the
+ *  receptacle, every other wire on that tab a PIGGYBACK faston. */
+let endKinds: Map<string, TermKind> | undefined;
+/** Lazy: index.ts imports this module, so nothing here may read resolvedWires at load time. */
+export function endKind(wireId: string, side: "from" | "to"): TermKind | undefined {
+  endKinds ??= buildEndKinds();
+  return endKinds.get(`${wireId}:${side}`);
+}
+function buildEndKinds(): Map<string, TermKind> {
+  const m = new Map<string, TermKind>();
+  const tabs = new Map<string, Array<{ key: string; mm2: number; kind: TermKind }>>();
+  for (const w of resolvedWires) {
+    if (!isBuiltWire(w)) continue;
+    const mm2 = BUILD_GAUGE_MM2[w.gaugeClass];
+    for (const [side, end] of [["from", w.from], ["to", w.to]] as const) {
+      const key = `${w.id}:${side}`;
+      const k = classifyEnd(end.component, end.terminal);
+      m.set(key, k);
+      if (k === "spade48" || k === "spade63") {
+        const tab = `${end.component}.${end.terminal}`;
+        tabs.set(tab, [...(tabs.get(tab) ?? []), { key, mm2, kind: k }]);
+      }
+    }
+  }
+  for (const ends of tabs.values()) {
+    ends.sort((a, b) => b.mm2 - a.mm2);
+    ends.forEach((e, i) => { if (i > 0) m.set(e.key, e.kind === "spade48" ? "piggy48" : "piggy63"); });
+  }
+  return m;
+}
+
+/** GT 280 cable seal PN by wire size; GT 150 is picked by cavity shape. */
+export function gtSealPn(kind: "gt280" | "gt150", mm2: number): string {
+  if (kind === "gt150") return "15366022";
+  return mm2 <= 0.5 ? "15366065" : mm2 <= 1.5 ? "15366066" : "15366067";
+}
+
+/** Count of every termination the built harness needs, by kind × gauge (× gender for connectors). */
 export function terminationsNeeded(): TermLine[] {
   const lines = new Map<string, TermLine>();
   const add = (kind: TermKind, mm2: number, wireId: string, gender?: TermLine["gender"], n = 1) => {
@@ -110,22 +155,14 @@ export function terminationsNeeded(): TermLine[] {
     if (!l.wireIds.includes(wireId)) l.wireIds.push(wireId);
     lines.set(key, l);
   };
-  // Device tabs that take more than one wire: the thickest wire gets the
-  // receptacle, every other wire on that tab a PIGGYBACK faston.
-  const tabs = new Map<string, Array<{ wireId: string; mm2: number; kind: TermKind }>>();
   // Every wire end at a junction meets the others in ONE butt splice. Counting
   // per end made a 4-wire join read as 4 splices (alfa-harness#22).
   const joins = new Map<string, Array<{ wireId: string; mm2: number }>>();
   for (const w of resolvedWires) {
-    if (w.future) continue;
+    if (!isBuiltWire(w)) continue;
     const mm2 = BUILD_GAUGE_MM2[w.gaugeClass];
-    for (const end of [w.from, w.to]) {
-      const k = classifyEnd(end.component, end.terminal);
-      if (k === "spade48" || k === "spade63") {
-        const key = `${end.component}.${end.terminal}`;
-        tabs.set(key, [...(tabs.get(key) ?? []), { wireId: w.id, mm2, kind: k }]);
-        continue;
-      }
+    for (const [side, end] of [["from", w.from], ["to", w.to]] as const) {
+      const k = endKind(w.id, side)!;
       if (k === "splice") {
         joins.set(end.component, [...(joins.get(end.component) ?? []), { wireId: w.id, mm2 }]);
         continue;
@@ -141,12 +178,6 @@ export function terminationsNeeded(): TermLine[] {
       add(fam, mm2, w.id, "female");
     }
   }
-  for (const ends of tabs.values()) {
-    ends.sort((a, b) => b.mm2 - a.mm2);
-    ends.forEach((e, i) => add(i === 0 ? e.kind : e.kind === "spade48" ? "piggy48" : "piggy63", e.mm2, e.wireId));
-  }
-  // One splice per junction, sized by its thickest wire. With 3 or 4 wires,
-  // two go in one side of the barrel: the barrel must take their sum.
   for (const ends of joins.values()) {
     if (ends.length < 2) continue;
     const thickest = ends.reduce((a, b) => (b.mm2 > a.mm2 ? b : a));
@@ -206,7 +237,7 @@ export const SEALED_RANGE_MM2: Record<string, [number, number]> = {
 };
 
 /** Part per (termination, gauge, gender). Gauges map onto crimp-barrel bands. */
-function partFor(kind: TermKind, mm2: number, gender?: "male" | "female"): { pn: string; search?: string; note?: string } {
+export function partFor(kind: TermKind, mm2: number, gender?: "male" | "female"): { pn: string; search?: string; note?: string } {
   const thin = mm2 <= 0.5;
   switch (kind) {
     case "mp280":
@@ -275,7 +306,7 @@ export function orderLines(): OrderLine[] {
     }
     if (t.kind === "mp280") mpSeals += t.seals;
     if (t.kind === "gt280" || t.kind === "gt150") {
-      const pn = t.kind === "gt150" ? "15366022" : t.mm2 <= 0.5 ? "15366065" : t.mm2 <= 1.5 ? "15366066" : "15366067";
+      const pn = gtSealPn(t.kind, t.mm2);
       gtSeals.set(pn, (gtSeals.get(pn) ?? 0) + t.seals);
     }
   }
