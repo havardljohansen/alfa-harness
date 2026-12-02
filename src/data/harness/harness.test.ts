@@ -1910,3 +1910,17 @@ describe("crimp table (#27)", () => {
     expect(crimpRows().filter((r) => !Number.isNaN(r.mm2) && !r.pullN).map((r) => `${r.pn} ${r.mm2}`)).toEqual([]);
   });
 });
+
+// Owner's decision 2026-12-02: 8 × 12110846 stay on the order until the
+// pin-86 busbar on the bussed RTMRs is checked (PHYSICAL-TODO).
+import { orderLines as _orderLinesSpares, UNCONFIRMED_SPARES } from "./terminations";
+describe("unconfirmed-assumption spares", () => {
+  it("the order adds each UNCONFIRMED_SPARES quantity on top of need + 20 %", () => {
+    for (const [pn, x] of Object.entries(UNCONFIRMED_SPARES)) {
+      const l = _orderLinesSpares().find((o) => o.mfgPn === pn);
+      expect(l, pn).toBeDefined();
+      expect(l!.needWithSpares, pn).toBe(Math.ceil(l!.need * 1.2) + x.qty);
+      expect(l!.note, pn).toContain(x.why);
+    }
+  });
+});

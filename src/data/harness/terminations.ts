@@ -208,6 +208,18 @@ export interface OrderLine {
 }
 
 const SPARES = 1.2;
+
+/** Extra parts bought as insurance for a model assumption no one has checked
+ *  on the car yet. Added on top of need + 20 %. Remove the entry when the
+ *  check is done. */
+export const UNCONFIRMED_SPARES: Record<string, { qty: number; why: string }> = {
+  // Owner's decision 2026-12-02: the blocks cannot be checked until late
+  // December, and the order goes now.
+  "12110846": {
+    qty: 8,
+    why: "+8 in case pin 86 on the bussed RTMRs (15306-2-2-4) has a rear cavity — the model says a factory busbar (PHYSICAL-TODO, alfa-harness#30)",
+  },
+};
 const ownedQty = (pn: string) => ownedParts.find((p) => p.mfgPn === pn)?.qtyOwned ?? 0;
 const TE_PNS = new Set(["42238-2", "1217149-1", "42806-2", "62253-2", "62228-1", "170224-2", "62274-1"]);
 const mouserOf = (pn: string) =>
@@ -333,8 +345,10 @@ export function orderLines(): OrderLine[] {
   push("GT 150 cavity plug (empty cavities, both halves)", "", { pn: "15305171", note: `per connector: ${list(plugs.gt150.byConnector)}. Green; the GT 150 catalog gives a 4.0 mm round cavity — no source confirms it seals the OVAL cavity, so check the owned housings (PHYSICAL-TODO)` }, plugs.gt150.cavities);
   const lines = [...acc.values(), mp];
   for (const l of lines) {
-    l.needWithSpares = Math.ceil(l.need * SPARES);
+    const extra = UNCONFIRMED_SPARES[l.mfgPn];
+    l.needWithSpares = Math.ceil(l.need * SPARES) + (extra?.qty ?? 0);
     l.buy = Math.max(0, l.needWithSpares - l.owned);
+    if (extra) l.note = l.note ? `${l.note}; ${extra.why}` : extra.why;
   }
   return lines;
 }
