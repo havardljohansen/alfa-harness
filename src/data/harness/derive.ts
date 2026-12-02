@@ -1,6 +1,7 @@
 import type { GaugeClass, LengthBand, ResolvedWire, Wire, WireTier, ZoneId } from "./types";
 import { gaugeSpecs, intraZoneMm, lengthBands, zoneLinks, wireTiers, classToTier } from "./zones";
 import { measuredWireMm, suggestedWireMm, END_ALLOWANCE_MM } from "./runs";
+import { wireTotalCutMm } from "./piece-lengths";
 
 const tierById = new Map<string, WireTier>(wireTiers.map((t) => [t.id, t]));
 
@@ -125,11 +126,10 @@ export interface TierTotal {
 export function wireTotalsByTier(resolved: ResolvedWire[]): TierTotal[] {
   return wireTiers
     .map((tier) => {
-      const ws = resolved.filter((w) => w.tierId === tier.id);
-      const cutMm = ws.reduce((a, w) => {
-        const band = lengthBands.find((b) => b.id === w.lengthBandId)!;
-        return a + band.cutMm;
-      }, 0);
+      // Busbar links are not wire (alfa-harness#52, finding 4).
+      const ws = resolved.filter((w) => w.tierId === tier.id && w.label !== "(internal)");
+      // The sum of the pieces you cut, not one band length per wire (#52, finding 1).
+      const cutMm = ws.reduce((a, w) => a + wireTotalCutMm(w), 0);
       return { tier, count: ws.length, cutMm, withWasteM: Math.ceil((cutMm * 1.15) / 1000) };
     })
     .filter((t) => t.count > 0);
