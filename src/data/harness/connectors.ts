@@ -315,14 +315,14 @@ const SIZE_USE: Record<number, string> = {
   10: "(unused — bh1 was 2× 10-way until 2026-05-31, bumped to 2× 12-way to fit wiper outputs + future washer-pump output. Owned 10-way pair kept as spare.)",
   12: "BH1 firewall power side (1 plug since 2026-06-01) · BH3 rear loom · BH4 front clip · EM1 engine boundary. (BH2 is 2× 14-way GT 150 since 2026-06-01 — see the GT 150 housing lines.)",
 };
-/** Owned housing pairs by size (across orders 77657766 + 280336112). */
+/** Owned housing pairs by size (across orders 77657766 + 280336112 + 280539672). */
 export const OWNED_PAIRS: Record<number, number> = {
   6: 2,   // gauge connectors (speedo + tach) — 15326640 M + 13521467 F × 2
   8: 1,   // SPARE after 2026-05-31 Veglia refactor — bh3 was 8-way, now 12-way. Pair kept as a spare.
   10: 2,  // SPARE — bh1 was 2× 10-way until 2026-05-31, bumped to 2× 12-way. Owned pair kept on the shelf.
-  12: 3,  // 15326915 M + 15326910 F × 3 on hand. Demand is DERIVED from the GT 280 groups (bh1 + bh3 + bh4 + em1 = 4 since bh2 moved to GT 150 on 2026-06-01) — buy 1.
-  // 4: 0 — fan-adapter (fc connector) STILL TO BUY (13521461 + 13521459)
-  // 2: 0 — service-break connectors STILL TO BUY (13518847 + 13518845 for fuel-pump only after engine-bay simplification)
+  12: 4,  // 15326915 M + 15326910 F × 4 (3 + 1 from 280539672). Demand is DERIVED from the GT 280 groups (bh1 + bh3 + bh4 + em1 = 4).
+  4: 1,   // fc: 15326633 M + 13521459 F (order 280539672; the female is BACKORDERED, In Stock 2026-12-02)
+  2: 1,   // sb-fuel: 15326678 M + 15326677 F (order 280539672; 15326677 is a valid mate of 15326678)
 };
 
 export const mouserUrl = (mfgPn: string) => `https://www.mouser.com/c/?q=${mfgPn}`;

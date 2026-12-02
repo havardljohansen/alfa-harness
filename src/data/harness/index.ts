@@ -637,6 +637,17 @@ export interface MouserLine {
   what: string;
 }
 
+/** Littelfuse MINI (297) blade fuses by rating, Mouser PNs. */
+export const MINI_FUSE_PN: Record<number, string> = {
+  5: "576-0297005.WXNV",
+  7.5: "576-0297007.WXNV",
+  10: "576-0297010.WXNV",
+  15: "576-0297015.WXNV",
+  20: "576-0297020.WXNV",
+  25: "576-0297025.WXNV",
+  30: "576-0297030.WXNV",
+};
+
 export function mouserOrder(): { lines: MouserLine[]; byHand: string[] } {
   const acc = new Map<string, MouserLine>();
   const add = (mouserPn: string, qty: number, what: string) => {
@@ -652,7 +663,8 @@ export function mouserOrder(): { lines: MouserLine[]; byHand: string[] } {
     if (o.buy <= 0) continue;
     if (o.what === "GT 150 cable seal") continue; // bought through the cable-seal-assortment lines below
     if (o.mouserPn) add(o.mouserPn, o.buy, `${o.what} ${o.band}`.trim());
-    else byHand.push(`${o.buy}× ${o.what} ${o.band}${o.search ? ` — search: ${o.search}` : ""}`.trim());
+    // No PN and no search text: the note says why (e.g. "does not fit — audit S3"), so print it.
+    else byHand.push(`${o.buy}× ${o.what} ${o.band}${o.search ? ` — search: ${o.search}` : o.note ? ` — ${o.note}` : ""}`.trim());
   }
   // GT 280 housings short of stock.
   for (const c of connectorBom) {
@@ -667,8 +679,18 @@ export function mouserOrder(): { lines: MouserLine[]; byHand: string[] } {
   }
   // Planning entries that carry exact Mouser lines.
   for (const g of bomGaps) for (const m of g.mouser ?? []) add(m.pn, m.qty, g.item.split(" — ")[0]);
-  // Fuses have no Mouser PN in the model yet.
-  for (const f of fuseShoppingList()) if (f.buy > 0) byHand.push(`${f.buy}× MINI blade fuse ${f.ratingA} A`);
+  // MINI blade fuses: Littelfuse 297 series (verify each line in the BOM tool).
+  // The 40-piece kit 576-00940462Z is 5 of each rating, so on its own it
+  // cannot cover the 11 × 5 A this build needs (order check 2026-12-02).
+  // The owned kit (order 280539672) gives 5 of each rating.
+  const kitEach = 5 * (ownedParts.find((p) => p.mfgPn === "00940462Z")?.qtyOwned ?? 0);
+  for (const f of fuseShoppingList()) {
+    const buy = f.buy - (MINI_FUSE_PN[f.ratingA] ? kitEach : 0);
+    if (buy <= 0) continue;
+    const pn = MINI_FUSE_PN[f.ratingA];
+    if (pn) add(pn, buy, `MINI blade fuse ${f.ratingA} A`);
+    else byHand.push(`${buy}× MINI blade fuse ${f.ratingA} A`);
+  }
 
   return { lines: [...acc.values()].sort((a, b) => a.mouserPn.localeCompare(b.mouserPn)), byHand };
 }

@@ -1014,3 +1014,16 @@ Every open item also needs a `**Blocks:** <module ids>` line (or `all`, or `none
 **Model assumes** (`src/data/harness/pin-lock.ts`, `scripts/gen-pin-lock.ts`): cavity numbers run in wire-direction order, so consecutive numbers hold wires that leave the plug toward the same place. That only keeps the bundle tidy if consecutive numbers are physically next to each other.
 
 **Confirm before crimping:** on the Aptiv drawing (or the moulded numbers on the housing), check how cavities are numbered on each GT 280 12-way, GT 150 14-way and the 2-way: along a row (1–6 top, 7–12 bottom) or zig-zag between rows. If zig-zag, tell the model so the generator can fill row by row. When a plug is crimped, add it to `FROZEN_PLUGS`.
+
+## Mouser backorders still open (read 2026-12-02 from the order 280539672 status page)
+
+The model counts these as owned, so the next order does not buy them again. Check each one when it arrives, and when all have arrived, record the date here.
+
+- [ ] 2× 576-04981038HXFC MIDI bolt-down fuse holder — "In Stock"
+- [ ] 1× 829-13521459 4-way GT 280 female (fc) — "In Stock"
+- [ ] 2× 829-15326856 14-way GT 150 female (BH2) — "In Stock"
+- [ ] 4× 829-15430904 14-way GT 150 TPA (BH2) — "In Stock"
+- [ ] 2× 829-15436200 12-way GT 280 TPA — "In Stock". Order 280336112 also showed 2 pending for this part; the model assumes these are the same 2.
+- [ ] 2× 829-15487755 4-way GT 150 male (AFR, wa) — "In Stock"
+- [ ] 2× 829-15487756 4-way GT 150 female (AFR, wa) — Mouser date 05-Jan-27, "Production in Progress"
+- [ ] 2× 829-15436198 6-way GT 280 TPA (order 280336112, pending 2) — spares only
