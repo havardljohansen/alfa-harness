@@ -838,7 +838,7 @@ export const scenarios: Scenario[] = [
   },
   {
     id: "flasher-cavity-fuse-freed",
-    story: "f-con-8 (was 'Flasher constant feed', now spare) is no longer in the c-turn path — even with hazards on, the fuse position is bussed but it doesn't sit between the bus and the flasher anymore. Confirms the freed fuse is genuinely free (not silently still load-bearing).",
+    story: "f-con-8 (was 'Flasher constant feed', now the 20 A starter relay common) is no longer in the c-turn path — even with hazards on, the fuse position is bussed but it doesn't sit between the bus and the flasher anymore. Confirms the turn circuit no longer depends on it.",
     state: { ignition: "off", switches: { "sw-hazard": "On" } },
     expect: {
       // Hazards still work — full-system live test of the refactor:

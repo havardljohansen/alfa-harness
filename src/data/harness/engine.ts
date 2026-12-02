@@ -32,6 +32,9 @@ export interface SimState {
    * PDM explicit edges land on the same endpoint. Boolean outcome: every load
    * fed exclusively through that fuse goes dark. */
   blownFuse?: string;
+  /** Several fuses out at once — the power-up sheet (test-sheets.ts) uses it
+   *  for "only the fuses fitted so far are in". Same effect as blownFuse per id. */
+  blownFuses?: string[];
   /** Wire id to simulate as physically broken / open-circuit. Use for ground-
    * strap fault tests (e.g. "w-gnd-dash" simulates the dash-to-engine ground
    * trunk failing). Also useful for any "what dies if this single wire is cut"
@@ -365,12 +368,10 @@ export function simulate(state: SimState): SimResult {
   // Fault injection: blown fuse — remove every edge touching the fuse position.
   // Works uniformly for bussed RTMR fuses (drops the BUS↔fuse edge) and PDM
   // fuses with explicit incoming edges (drops the rly-X.87→f-front-N edge).
-  if (state.blownFuse) {
-    const fuse = fuses.find((f) => f.id === state.blownFuse);
-    if (fuse) {
-      const ep_blown = ep(fuse.block, fuse.id);
-      baseStatic = baseStatic.filter((e) => e.a !== ep_blown && e.b !== ep_blown);
-    }
+  const blown = [...(state.blownFuses ?? []), ...(state.blownFuse ? [state.blownFuse] : [])];
+  if (blown.length) {
+    const eps = new Set(fuses.filter((f) => blown.includes(f.id)).map((f) => ep(f.block, f.id)));
+    baseStatic = baseStatic.filter((e) => !eps.has(e.a) && !eps.has(e.b));
   }
   // Fault injection: broken wire — remove that specific wire's edge(s).
   if (state.brokenWire) {
