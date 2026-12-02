@@ -2,7 +2,7 @@
 import { describe, it, expect } from "vitest";
 import { resolvedWires } from "./index";
 import { harnessModules } from "./modules";
-import { allPieces, piecesOf } from "./cut-list";
+import { allPieces, piecesOf, wireCutMm, JUMPER_MM } from "./cut-list";
 import { isBuiltWire, orderLines, terminationsNeeded } from "./terminations";
 import { INLINE_BREAKS } from "./pin-lock";
 
@@ -59,5 +59,17 @@ describe("cut list: one row per physical piece (#28)", () => {
       expect(p.mm, `${p.wire.label} ${p.n}`).toBeGreaterThan(0);
       if (p.wire.lengthSource !== "measured" && p.of === 1) expect(p.measured).toBe(false);
     }
+  });
+  it("piece lengths: a cluster jumper is a jumper, and the pieces cover the whole wire", () => {
+    for (const w of resolvedWires) {
+      const ps = piecesOf(w);
+      if (ps.length < 2 || ps.some((p) => p.measured)) continue;
+      const sum = ps.reduce((s, p) => s + p.mm, 0);
+      expect(sum, w.label).toBeGreaterThanOrEqual(wireCutMm(w));
+    }
+    // Fable review of #46: rtmr-front → bh4 is a jumper inside the front cluster, not half the wire.
+    const lo = piecesOf(resolvedWires.find((w) => w.id === "w-hl-lo-L")!);
+    expect(lo[0].mm).toBe(JUMPER_MM);
+    expect(lo[1].mm).toBeGreaterThan(lo[0].mm);
   });
 });
