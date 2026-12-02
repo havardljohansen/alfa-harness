@@ -73,3 +73,49 @@ describe("cut list: one row per physical piece (#28)", () => {
     expect(lo[1].mm).toBeGreaterThan(lo[0].mm);
   });
 });
+
+describe("cut list follow-ups from the #46 review (alfa-harness#52)", () => {
+  it("findings 1, 3, 4: the wire meters per size are the sum of the pieces you cut, busbar links left out", async () => {
+    const { tierTotals } = await import("./index");
+    // Independent of isBuiltWire: every piece in the cut list, by its wire's size.
+    const byTier = new Map<string, number>();
+    for (const p of allPieces) byTier.set(p.wire.tierId, (byTier.get(p.wire.tierId) ?? 0) + p.mm);
+    for (const t of tierTotals) expect(t.cutMm, t.tier.id).toBe(byTier.get(t.tier.id) ?? 0);
+    expect(tierTotals.reduce((n, t) => n + t.count, 0)).toBe(resolvedWires.filter((w) => w.label !== "(internal)").length);
+  });
+
+  it("finding 2: ends with no part number (rings, picks) agree with the order list by kind and size", async () => {
+    const { BUILD_GAUGE_MM2 } = await import("./index");
+    const { awgBand, TERM_LABEL } = await import("./terminations");
+    const ends = new Map<string, number>();
+    for (const p of pieces)
+      for (const e of [p.a, p.b]) {
+        if (e.pn || e.kind === "splice") continue; // splices are counted per join, not per end (#22)
+        const key = `${TERM_LABEL[e.kind]}|${awgBand(BUILD_GAUGE_MM2[p.wire.gaugeClass])}`;
+        ends.set(key, (ends.get(key) ?? 0) + 1);
+      }
+    expect(ends.size).toBeGreaterThan(0);
+    const lines = orderLines().filter((o) => !o.mfgPn && !/splice|cable seal|cavity plug/i.test(o.what));
+    for (const o of lines) expect(ends.get(`${o.what}|${o.band}`) ?? 0, `${o.what} ${o.band}`).toBe(o.need);
+    for (const k of ends.keys()) expect(lines.some((o) => `${o.what}|${o.band}` === k), k).toBe(true);
+  });
+
+  it("finding 5 (checked, not a defect): a single-piece wire at a connector component is on the side the connector rule gives", async () => {
+    const { DEVICE_SIDE, FEMALE_TERMINALS_ON } = await import("./pin-lock");
+    const { moduleOf } = await import("./modules");
+    let checked = 0;
+    for (const w of built) {
+      const ps = piecesOf(w);
+      if (ps.length !== 1) continue;
+      for (const end of [w.from.component, w.to.component]) {
+        if (!DEVICE_SIDE[end]) continue;
+        const other = end === w.from.component ? w.to.component : w.from.component;
+        const otherModule = w.module ?? moduleOf(other);
+        const want = otherModule && DEVICE_SIDE[end].includes(otherModule) ? otherModule : FEMALE_TERMINALS_ON[end];
+        expect(ps[0].module, `${w.label} at ${end}`).toBe(want);
+        checked++;
+      }
+    }
+    expect(checked).toBeGreaterThan(10);
+  });
+});

@@ -19,12 +19,13 @@
 //   - RTMR busbar links ("(internal)") are not pieces: nothing to cut.
 // =============================================================================
 import { resolvedWires, nodesById, BUILD_GAUGE_MM2 } from "./index";
-import { lengthBands } from "./zones";
 import { moduleOf } from "./modules";
 import { connectors, logicalBulkheads } from "./connectors";
 import { FEMALE_TERMINALS_ON, DEVICE_SIDE, INLINE_BREAKS, terminalGenderAt } from "./pin-lock";
 import { endKind, isInternalLink, partFor, gtSealPn, classifyEnd, type TermKind } from "./terminations";
-import { legMm, END_ALLOWANCE_MM } from "./runs";
+import { pieceLengths, wireCutMm, JUMPER_MM } from "./piece-lengths";
+
+export { wireCutMm, JUMPER_MM };
 
 type Wire = (typeof resolvedWires)[number];
 
@@ -54,18 +55,6 @@ export interface Piece {
   a: PieceEnd;
   b: PieceEnd;
 }
-
-const bandCutMm = new Map(lengthBands.map((b) => [b.id, b.cutMm]));
-const bandCutOf = (w: Wire) => bandCutMm.get(w.lengthBandId) ?? w.lengthMm;
-const round50 = (mm: number) => Math.ceil(mm / 50) * 50;
-/** A piece with both ends in ONE measuring point (a cluster jumper, e.g.
- *  rtmr-front → bh4): members sit within ~150 mm of the point's centre, so up
- *  to 300 mm apart, plus the end allowance. An estimate — never cut from it. */
-export const JUMPER_MM = round50(300 + END_ALLOWANCE_MM);
-
-/** Cut length of a WHOLE wire: the band cut, or — until it is measured — the
- *  longer of the band cut and the top-view path (alfa-harness#21). */
-export const wireCutMm = (w: Wire) => (w.lengthSource !== "measured" ? Math.max(bandCutOf(w), w.suggestedMm ?? 0) : bandCutOf(w));
 
 const viaIds = new Set(logicalBulkheads.map((b) => b.id));
 // Physical plug + cavity per (logical connector, wire label).
@@ -137,25 +126,11 @@ export function piecesOf(w: Wire): Piece[] {
   for (let i = 1; i < of; i++) modules[i] = modules[i - 1] && acrossModule(places[i], modules[i - 1]!, places[i + 1]);
   // The last piece is decided by its own end when that is unambiguous.
   if (of > 1) modules[of - 1] = endModule(w, w.to.component) ?? modules[of - 1];
-  const whole = wireCutMm(w);
-  // Per-piece length: the tape run when measured, else its top-view
-  // suggestion, else (both ends in one point) a jumper estimate. Until every
-  // piece is measured, the unmeasured pieces are scaled up so the wire's pieces
-  // add up to at least the whole-wire cut (band floor, alfa-harness#21).
-  const legs = places.slice(0, -1).map((p, i) => (of > 1 ? legMm(p, places[i + 1]) : undefined));
-  const est = legs.map((l) => (l ? l.mm : JUMPER_MM));
-  if (of > 1) {
-    const fixed = est.reduce((s, mm, i) => s + (legs[i]?.measured ? mm : 0), 0);
-    const loose = est.reduce((s, mm, i) => s + (legs[i]?.measured ? 0 : mm), 0);
-    const need = whole - fixed;
-    if (loose > 0 && need > loose) for (let i = 0; i < of; i++) if (!legs[i]?.measured) est[i] = round50((est[i] * need) / loose);
-  }
+  const lengths = pieceLengths(w);
   return places.slice(0, -1).map((p, i) => {
     const q = places[i + 1];
     const mod = modules[i] ?? "unassigned";
-    const leg = legs[i];
-    const mm = of === 1 ? whole : est[i];
-    const measured = of === 1 ? w.lengthSource === "measured" : !!leg?.measured;
+    const { mm, measured } = lengths[i];
     const a = i === 0 ? componentEnd(w, "from") : viaEnd(w, p, mod, q);
     const b = i === of - 1 ? componentEnd(w, "to") : viaEnd(w, q, mod, p);
     return { wire: w, n: i + 1, of, module: mod, mm, measured, a, b };
