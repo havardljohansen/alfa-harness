@@ -298,7 +298,7 @@ export const connectorPairsOwned = 3;
 // cluster counts are DERIVED from the connector groups above; the two gauge
 // 6-ways are device-side, added explicitly. Mouser PN = "829-" + the Aptiv PN.
 // ---------------------------------------------------------------------------
-const GT280_PN: Record<number, { m: string; f: string }> = {
+export const GT280_PN: Record<number, { m: string; f: string }> = {
   2: { m: "15326678", f: "13518845" },  // sealed 2-way, both black. Aptiv catalog: 15326678 "Mates to: 15326677, 13518845" (read 2026-12-01). 13518847 (the old male here) does not exist in the Aptiv catalog; Mouser stock unverified — Waytek had both  // sealed 2-way (was 15326678 / 15326679 — current PNs verified Custom Connector Kits 2026-05-29)
   4: { m: "15326633", f: "13521459" },  // 4-way GT 280 sealed: male BLK 15326633 + female MULTI 13521459 (parts.ts; 13521461 is a 2-way). Dry-fit before crimping (PHYSICAL-TODO).
   6: { m: "15326640", f: "13521467" },
@@ -316,7 +316,7 @@ const SIZE_USE: Record<number, string> = {
   12: "BH1 firewall power side (1 plug since 2026-06-01) · BH3 rear loom · BH4 front clip · EM1 engine boundary. (BH2 is 2× 14-way GT 150 since 2026-06-01 — see the GT 150 housing lines.)",
 };
 /** Owned housing pairs by size (across orders 77657766 + 280336112). */
-const OWNED_PAIRS: Record<number, number> = {
+export const OWNED_PAIRS: Record<number, number> = {
   6: 2,   // gauge connectors (speedo + tach) — 15326640 M + 13521467 F × 2
   8: 1,   // SPARE after 2026-05-31 Veglia refactor — bh3 was 8-way, now 12-way. Pair kept as a spare.
   10: 2,  // SPARE — bh1 was 2× 10-way until 2026-05-31, bumped to 2× 12-way. Owned pair kept on the shelf.
