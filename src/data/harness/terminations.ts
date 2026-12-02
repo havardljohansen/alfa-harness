@@ -180,8 +180,15 @@ export function terminationsNeeded(): TermLine[] {
   }
   for (const ends of joins.values()) {
     if (ends.length < 2) continue;
+    // A butt splice has two barrels, and each barrel takes the SUM of the
+    // wires put into it. Split the ends between the two barrels (heaviest
+    // first, each to the lighter barrel) and size the splice by the fuller
+    // barrel. Sizing by the thickest single wire bought 16-14 splices for
+    // 3 × 1.5 mm² joins (order check 2026-12-02).
+    const barrels = [0, 0];
+    for (const e of [...ends].sort((a, b) => b.mm2 - a.mm2)) barrels[barrels[0] <= barrels[1] ? 0 : 1] += e.mm2;
     const thickest = ends.reduce((a, b) => (b.mm2 > a.mm2 ? b : a));
-    add("splice", thickest.mm2, thickest.wireId);
+    add("splice", Math.max(...barrels), thickest.wireId);
   }
   const order: TermKind[] = ["spade63", "piggy63", "spade48", "piggy48", "ring", "mp280", "gt280", "gt150", "splice"];
   return [...lines.values()].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || a.mm2 - b.mm2 || (a.gender ?? "").localeCompare(b.gender ?? ""));

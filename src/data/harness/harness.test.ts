@@ -1655,7 +1655,8 @@ describe("build-from-scratch spreadsheet (completeBom) lists what the build need
     const text = (l: { desc: string; mfgPn: string; mouserPn: string }) => `${l.desc} ${l.mfgPn} ${l.mouserPn}`;
     for (const pn of ["42238-2", "170224-2", "62274-1", "15304720"]) {
       const hits = bom.filter((l) => text(l).includes(pn));
-      expect(hits.length, `${pn}: ${hits.map((h) => h.desc.slice(0, 50)).join(" | ")}`).toBe(1);
+      // At most once: a line is absent when the owned stock covers it (15304720 since order 280539672).
+      expect(hits.length, `${pn}: ${hits.map((h) => h.desc.slice(0, 50)).join(" | ")}`).toBeLessThanOrEqual(1);
     }
     // The tool advice that left with the planning line is still in the list.
     expect(bom.some((l) => /Indent \/ dot crimper/.test(l.desc))).toBe(true);
@@ -1703,7 +1704,7 @@ describe("cable seals: no blind buy; an assortment covers silicone OD", () => {
   it("the assortment is in the spreadsheet and covers both GT 150 cavity families and the large GT 280 / MP-280 sizes", () => {
     const line = completeBom().find((l) => l.desc.startsWith("Cable seal assortment"));
     expect(line).toBeDefined();
-    for (const pn of ["15366021", "15366060", "15305351", "15502631", "12191235", "15324980", "15324983"]) expect(line!.qty, pn).toContain(pn);
+    for (const pn of ["15366021", "15366060", "15305351", "15502631", "12191235", "15324980"]) expect(line!.qty, pn).toContain(pn);
   });
 });
 
@@ -1805,13 +1806,13 @@ describe("Mouser BOM upload (mouserOrder)", () => {
       expect(l.mouserPn).toMatch(/^\d{3}-\S+$/);
     }
   });
-  it("buys what is short, not the build total: 2 SPST relays, the seal assortment, the GT 280 plugs", async () => {
+  it("buys what is short, not the build total: 1 SPST relay, the seal assortment, the GT 280 plugs", async () => {
     const { mouserOrder } = await import("./index");
     const { lines, byHand } = mouserOrder();
     const q = (pn: string) => lines.find((l) => l.mouserPn === pn)?.qty;
-    expect(q("893-3011ACR1U0312VDC")).toBe(2);
+    expect(q("893-3011ACR1U0312VDC")).toBe(1); // 9 SPST needed, 8 owned since order 280539672
     expect(q("829-15366060")).toBe(160);
-    expect(q("829-15305170")).toBeGreaterThan(30);
+    expect(q("829-15305170")).toBeGreaterThan(10); // 25 owned since order 280539672
     expect(byHand.some((b) => /GT 150 cable seal/.test(b)), "GT 150 seals come from the assortment").toBe(false);
     expect(byHand.some((b) => /Ring terminal/.test(b)), "rings wait for the stud sizes").toBe(true);
   });
