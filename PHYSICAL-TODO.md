@@ -66,6 +66,8 @@ quadrifolio (general 2- vs 4-headlight switch knowledge), Neil Martin
 (Spider experience). Thread reference recorded in task #17 closure.
 
 ### `[ ]` Headlight switch — rotary + lever position count (final detail)
+
+**Blocks:** none — no longer blocks the design
 **Status partially resolved by the above** — forum responses are consistent
 with the simpler 4-position model (Off / Park / Low / High, mutually
 exclusive). Physical confirmation of exact knob/lever geometry still
@@ -76,6 +78,8 @@ combination. Probe the 4 output pins. Confirm the contact map matches
 what's now in `sw-headlight.positions`.
 
 ### `[ ]` Headlight switch — does the knob have a "press in" flash function?
+
+**Blocks:** none — same end behaviour as the column stalk
 **Why:** the Owner's Manual mentions "press on the knob" as a separate
 action. We've put flash-to-pass on the column lever (`sw-flash`) — if your
 dash knob also has a press-in flash, we'd want to know (though it doesn't
@@ -86,6 +90,8 @@ stalk).
 and see if the HIGH output pin energises momentarily.
 
 ### `[ ]` Headlight switch — count actual wires + their colours
+
+**Blocks:** none — the build uses one colour and printed labels
 **Why:** confirms the 4-wire architecture. Cross-references which output
 terminal carries which colour in the factory loom (informs the wire colour
 assignments in `wires.ts`).
@@ -182,6 +188,8 @@ mapping against the motor data sheet, don't rely on colour alone.
 ## Wire route lengths — measurements to refine the model
 
 ### `[ ]` Measure actual cross-zone routes
+
+**Blocks:** none — lengths are gated by the critical-run check (MEASURE-CHECKLIST.md)
 **Why:** `zones.ts` `zoneLinks` derives wire lengths from estimated route
 distances. Real measurements would let us cut wires more precisely (less
 waste). Currently each zone link has a `routeMm` estimate; the deduced lengths
@@ -215,6 +223,8 @@ the measurement.
   actually using it. Confirm and consider removing.
 
 ### `[ ]` Confirm cross-car jumper lengths (front + rear panels)
+
+**Blocks:** front-clip, rear-boot
 **Why:** `wires.ts` has `slackMm: 1000` on the L→R jumpers (`w-pos-fr`,
 `w-pos-rear-R`, `w-brake-R`) based on the blueprint dimensions (car width 1580,
 track 1324). Measure the actual panel-traversal distance you'll route.
@@ -223,6 +233,8 @@ track 1324). Measure the actual panel-traversal distance you'll route.
 from LH lamp socket to RH lamp socket along your planned wire path.
 
 ### `[ ]` Wire route from dash ground block to engine-bay hub (BH1 path)
+
+**Blocks:** main-loom, dashboard
 **Why:** the dash ground trunk is heavy (6 mm²) and currently routed dash →
 engine-rear. Verify the actual path (might want to go around BH1's connector
 position rather than through it).
@@ -239,6 +251,8 @@ upfront, but nothing breaks if you mix-and-match incandescent and LED, or if
 you ever revert to incandescent.
 
 ### `[ ]` When LEDs land — confirm flasher unit is LED-compatible
+
+**Blocks:** none — only when LEDs are fitted
 **Why:** the turn-signal flasher rate is current-sensitive on classic
 bi-metallic / thermal flashers — drop the load to LED levels and the flash
 rate goes fast/erratic (the "hyperflash" problem signaling a blown bulb on
@@ -247,6 +261,8 @@ LED loads, but worth verifying when you actually fit the LEDs that the rate
 stays compliant (~60-120 flashes/min per ECE R48).
 
 ### `[ ]` When LEDs land — confirm no flicker on parking/tail circuits
+
+**Blocks:** none — only when LEDs are fitted
 **Why:** LEDs on the ignition-on auto-running-light feed (via f-ign-10)
 should be steady. Some cheaper LED bulbs flicker on slightly-rippled DC if
 the alternator output isn't smooth. Easy bench-check.
@@ -303,6 +319,8 @@ spades). sw-instr + sw-heaterfan positions made cumulative — the cluster
 diode-OR absorbs it with no wiring change. Wiper is the exception, below.
 
 ### `[ ]` Wiper exclusivity — cumulative switch needs the rly-whigh speed-select cascade
+
+**Blocks:** main-loom, switch-cluster
 **Why:** the Lucas 31788 is CUMULATIVE, so at On-2 (High) terminal 3/4 (low)
 STAYS live alongside terminal 8 (high). With the model's current
 two-independent-coil wiring (sw-wiper.low→rly-wlow, sw-wiper.high→rly-whigh)
@@ -340,6 +358,8 @@ Physical check remaining: confirm your Bosch motor's 53/53a/53b terminal
 assignment matches the model (see the terminal-colours item below).
 
 ### `[ ]` Wiper motor terminal colours at 53 / 53a / 53b
+
+**Blocks:** none — colour only
 **Why:** we committed to `w-wpark-out: White/Black` (53a, park) and
 `w-whigh-out: Red` (53b, high) based on Bosch convention. Your motor might
 differ.
@@ -348,6 +368,8 @@ differ.
 to which terminal number.
 
 ### `[ ]` Flasher cavity 5 — physical clearance under the RTMR cover (added 2026-06-14)
+
+**Blocks:** main-loom
 **Why:** the model treats the flasher as a 1:1 drop-in for a standard
 ISO-280 micro relay (`components.ts:957`, `modules.ts:113`). The EP29-style
 form factor measures ~26.4 mm × 47 mm — width is normal for the ISO-280
@@ -372,6 +394,8 @@ remembers the cavity-5 relay can't be a standard ISO-280 swap-in for the
 flasher without choosing a flasher that fits the unmodified cover.
 
 ### `[ ]` Flasher unit pinout (49 / 49a / 31 / C) — Bussmann NO-762-LED label decode + cavity orientation
+
+**Blocks:** main-loom
 **Why:** the model assumes 49=input from constant, 49a=flashed output, 31=ground,
 C=tell-tale. The Bussmann NO-762-LED uses the DIN 72552 short labels
 (confirmed via product photo 2026-06-14):
@@ -399,11 +423,15 @@ Powering up with "+12" on the ground pin will destroy the flasher
 immediately.
 
 ### `[ ]` Horn relay common colour (factory)
+
+**Blocks:** none — colour only
 **Why:** `w-horn-30` is set to Violet to match the heavy horn wire convention,
 but the factory horn-relay COMMON might be a different colour (probably Black
 or Red, fed direct from the battery feed). Flagged as a best-guess.
 
 ### `[ ]` Interior light feed colour
+
+**Blocks:** none — colour only
 **Why:** `w-int-feed` is set to Black based on the factory schematic showing
 Black for the interior light circuit. Some `105`-series cars used Red for the
 constant feed and Black only for the door-switch returns. Confirm against the
@@ -413,15 +441,21 @@ diagram or the actual loom remnant.
 
 ### `[ ]` Starter solenoid pull-in + hold current (added 2026-11-30)
 
+**Blocks:** main-loom
+
 **Model assumes:** rly-starter.30 now comes off `f-con-8` @ 20 A (audit 2026-11-30; it was an unfused wire from the battery post). The solenoid is modelled at 15 A.
 **Check:** clamp meter on the EM1 pin-9 wire (or the solenoid trigger lead) while cranking. Note the peak (pull-in, first ~50 ms) and the steady hold current. If the steady current is above ~15 A, or the 20 A blade blows during a long crank, the wire and fuse both need to go up a size — tell the model, don't just fit a bigger blade.
 
 ### `[ ]` Brake relay + low-beam gate relay fit (added 2026-11-30)
 
+**Blocks:** main-loom
+
 **Model assumes:** two more Song Chuan SPST relays (not bought yet): `rly-low-gate` in front RTMR cavity 5 and `rly-brake` in the last free rtmr-const cavity. Both blocks are then full.
 **Check:** after the relays arrive, seat both and confirm the covers close. Bench-test: key off + LOW → no click from either low-beam relay; key on + LOW → both click. Brake pedal → rly-brake clicks, both stops light; pull `f-con-3` → relay still clicks, stops dark.
 
 ### `[ ]` Front RTMR (15305-4-0-4) rear face + seals + distribution block (added 2026-11-30)
+
+**Blocks:** main-loom
 
 **Model assumes** (from the Eaton 1530X drawing + Prolec datasheet 9004, not the block in hand): rear face is a 5×10 grid (columns AA, A = fuses; B, C, D = relays), 50 cavities. Per relay position: odd row B=30, C=open hole, D=86; even row B=85, C=87a, D=87. No internal links. 30 cavities populated, 20 need a 12010300 plug (was 28 / 22 until f-front-7 became the horn coil fuse, 2026-11-30).
 **Check:**
@@ -445,6 +479,8 @@ Drives the 3-RTMR mounting cluster decisions below.
 **Check:** turn each bussed block over. Pin-86 positions with no rear cavity (or a closed one) = the model is right: delete the `UNCONFIRMED_SPARES` entry. An open pin-86 cavity = each needs a 0.5 mm² wire to the bus: add 8 wires to the model and keep the spares.
 
 ### `[ ]` Front RTMR (15305-4-0-4) mount + population — within the front-left cluster
+
+**Blocks:** main-loom
 **Why:** the owned NON-bussed 15305-4-0-4 REPLACED the PDM 2026-07-27 and
 lives in the SAME front-left cluster (co-located with the two bussed RTMRs,
 user-confirmed) — NOT at the exposed front clip. It feeds the front lamps via
@@ -472,6 +508,8 @@ its ~1 m cross-front run via `w-hl-lo-R` / `w-hl-hi-R`).
 battery + reachable from BH4, room for all three blocks. Photograph candidates.
 
 ### `[ ]` RTMR mounting — all THREE blocks on the left of the engine bay
+
+**Blocks:** main-loom
 **Why:** each RTMR is ~100 × 100 × 60 mm. Mounting all three alongside the
 battery keeps the heavy feeds short:
 - `rtmr-const` input stud → battery + (~30 cm)
@@ -487,6 +525,8 @@ area (front-left, alongside battery) now holds THREE blocks, not two + a PDM.
 (#10-32 on rtmr-front, M5 on the other two).
 
 ### `[ ]` BH1 / BH2 / BH3 / BH4 bulkhead grommet locations
+
+**Blocks:** main-loom, dashboard, front-clip, rear-boot
 **Why:** the factory had specific firewall pass-throughs. Modern Metri-Pack /
 GT 280 connectors need either re-using those or drilling new grommets.
 Bulkhead positions should be reachable from the front-left RTMR cluster
@@ -498,6 +538,8 @@ re-drilling, place near the LEFT side of the firewall for shortest dash-side
 runs from the engine-bay cluster.
 
 ### `[ ]` Ground stud locations
+
+**Blocks:** main-loom, front-clip, dashboard, rear-boot
 **Why:** every detachable module's ground block needs a chassis-side stud to
 land its trunk. Four spots:
 - **`gnd-eng`** (engine-bay hub): front-left, near battery − (decided)
@@ -522,6 +564,8 @@ the indent/dot crimper on that BOM line, NOT the open-barrel IWISS.
 
 ## Fan-adapter module — verify when adapter is built (added 2026-05-29)
 
+**Blocks:** fan-adapter, dashboard
+
 **Context:** The 3-wire heater fan (GND + HIGH winding + LOW winding) plugs into the chassis loom via a new 4-pin connector `fc`. Behind `fc`, a tiny detachable `fan-adapter` sub-harness houses 1× SPDT relay (`rly-fa`) and the motor itself. The chassis loom carries a single gate relay (`rly-fan` in `rtmr-ign`) and a 2-diode OR (1N4007 × 2) for the gate-coil trigger.
 
 - [x] **fc connector exact PN — RESOLVED 2026-05-29, AMENDED 2026-06-02.** Aptiv 4-way GT 280 sealed pair: male **15326633** (BLK, replaces earlier-misidentified 13521461 which is actually a 2-way) + female **13521459** (MULTI — only 4-way GT 280 SLD female stocked) + optional grey 4-way TPA **15430898**. Same terminal/seal family as the 12-way bulkhead plugs (uses 15304718/19/20-L female, 15304724/30/31-L male, seals 15366065/66/67).
@@ -536,6 +580,8 @@ the indent/dot crimper on that BOM line, NOT the open-barrel IWISS.
 - [ ] **Order the +1 SPDT** (Song Chuan 301-1C-S-R1 — same PN as existing chassis relays) when the next Mouser order goes out. Already noted in the fan-adapter sub-build BOM.
 
 ## Top-view positions — refine against the body shop manual (added 2026-05-29)
+
+**Blocks:** none — lengths are gated by the critical-run check (MEASURE-CHECKLIST.md)
 
 **Context:** `src/data/harness/positions.ts` carries approximate (x, y)
 positions in car-frame mm for every spatially-relevant component. The
@@ -564,6 +610,8 @@ real wire lengths.
       approximation note from each updated entry.
 
 ## GT 150 PN verification — `dl` + `sw3` (added 2026-05-30)
+
+**Blocks:** switch-cluster, dashboard
 
 **Context:** On 2026-05-30 the model switched two connectors from GT 280 to
 GT 150: `dl` (4-way, dim-adapter boundary) and `sw3` (10-way, 3-way switch
@@ -606,6 +654,8 @@ Verify before crimping.
 
 ## Veglia dash gauges — verify wiring against the gauges on hand (added 2026-05-31)
 
+**Blocks:** g-fuel-module, g-temp-module, g-tach-module, g-speedo-module, dashboard
+
 **Context:** The user confirmed original Veglia/Jaeger gauges (not modern
 replacements). On 2026-05-31 we refactored `g-fuel` from a 4-wire
 voltage-sensing model to the correct 5-wire bi-metal heater architecture
@@ -632,6 +682,8 @@ from the fuel gauge?
       need to revert to the simpler architecture.
 
 ## Separate-supplier orders — not at Mouser (added 2026-06-02)
+
+**Blocks:** main-loom
 
 The bulk of the build is consolidated into the Mouser order(s). A few items
 are NOT stocked at Mouser and need a separate order from a specialty
@@ -665,6 +717,8 @@ deliveries arriving and "wait, the car still can't flash".
       `components.ts`.
 
 ## Design review 2026-07-27 — HIGH-impact items needing a real-world decision
+
+**Blocks:** main-loom, front-clip
 
 These came out of the Fable design-improvement pass. The documentation/model
 side is already committed; the items below are the parts that need YOU +
@@ -734,6 +788,8 @@ the car (a policy call, a bench measurement, or a future-swap decision).
 
 ## Design review 2026-07-27 — MEDIUM-batch physical checks
 
+**Blocks:** g-fuel-module, g-temp-module, dashboard
+
 - [x] **Horn button — CONFIRMED one-wire GROUND-TYPE; model rewired low-side external (design review M3, resolved 2026-07-27).**
       Håvard confirmed the original horn button has just ONE wire → it's
       ground-type (grounds through the steering column when pressed). The old
@@ -765,6 +821,8 @@ the car (a policy call, a bench measurement, or a future-swap decision).
 
 ### `[ ]` Pick + spec the front-clip distribution block (`jct-front-pwr`)
 
+**Blocks:** main-loom
+
 Added 2026-07-29 (audit). Håvard confirmed he already OWNS suitable distribution
 blocks, so nothing to buy — this is a "choose which one and where it mounts" item.
 
@@ -788,6 +846,8 @@ static edges, so they appeared in no BOM and no build sheet).
   that exemption.
 
 ### `[ ]` Does the non-bussed RTMR (15305-4-0-4) accept a cavity link / segmented busbar?
+
+**Blocks:** none — only needed if the H4 item below fails
 
 Raised 2026-07-30. **This decides whether per-side headlight fusing is available
 without breaking IP66.**
@@ -832,6 +892,8 @@ the problem — an in-block jumper is fully sealed at both ends and is already h
 gives back the 2 bh4 cavities the piggyback freed.
 
 ### `[ ]` How do the H4 headlights terminate — spade tabs or moulded 3-pin?
+
+**Blocks:** front-clip
 
 Raised 2026-07-30. **2026-07-30 (recollection, NOT yet verified):** Håvard
 recalls the H4 presents THREE SEPARATE MALE SPADE CONNECTORS. If that holds when
@@ -887,7 +949,11 @@ ordering terminals:**
 Add new items here as we discover them. Format: `[ ]` (or `[x]` if done, or
 `~~strikethrough~~` if cancelled), short title, **Why** + **How**.
 
-## 0.5 mm² signal wire — confirm the current rating of the wire you buy (added 2026-11-30)
+Every open item also needs a `**Blocks:** <module ids>` line (or `all`, or `none — <why>`) under its heading. The /modules badge stays "Not ready" for each module it names, and a test (`readiness.test.ts`) fails when an open item has no Blocks line (alfa-harness#26).
+
+## `[ ]` 0.5 mm² signal wire — confirm the current rating of the wire you buy (added 2026-11-30)
+
+**Blocks:** all
 
 **Model assumes:** `signal` class (0.5 mm²) = 7.5 A continuous, bundled. Derived from FLRY 0.5 mm² datasheets (12 A, single wire, 40 °C ambient, 105 °C conductor — e.g. Eland Cables FLRY-A, DIN 72551-6) × ~0.63, the same bundling factor the other gauge classes use. The protection audit now checks every signal wire against it. Three turn tell-tale wires (`w-tell-L/R/out`) sit on f-con-2 @ 10 A and are exempt only because 10 A < the 12 A single-wire figure.
 
@@ -895,7 +961,9 @@ Add new items here as we discover them. Format: `[ ]` (or `[x]` if done, or
 
 **The same purchase settles the gauge table:** `zones.ts` pairs mm² with AWG sizes that are not equal (1.0 mm² vs 16 AWG = 1.31 mm²; 2.5 mm² vs 14 AWG = 2.08 mm²), and `BUILD_GAUGE_MM2.medium` says 1.5 mm² while `gaugeSpecs.medium` says 1.0 mm². When the spools are chosen (metric FLRY or AWG TXL/GXL), set one size per class with its datasheet-based ampacity.
 
-## Engine strap and body bond — measure the return paths (added 2026-11-30, audit S7)
+## `[ ]` Engine strap and body bond — measure the return paths (added 2026-11-30, audit S7)
+
+**Blocks:** main-loom, engine-nord
 
 **Model assumes:** the starter case returns through the engine block and ONE braided strap (`w-eng-strap`, block → gnd-eng hub). The body shell is bonded to the hub where the gnd-eng stud bolts through the inner wing (static link `body ↔ gnd-eng`, not a wire). Door pin switches ground through the body.
 
@@ -904,13 +972,17 @@ Add new items here as we discover them. Format: `[ ]` (or `[x]` if done, or
 2. Body bond: resistance from a door pillar bare spot to battery − (master On) < 0.1 Ω after paint. If the gnd-eng stud does NOT bolt to bare body metal, add a real body-bond wire to the model (`body.g → gnd-eng.g`) and remove the static link in `engine.ts` `CASE_GROUNDS`.
 3. Door switches: with the door open, continuity from the switch terminal to body.
 
-## Device tab and stud sizes — confirm before the terminal order (added 2026-11-30, alfa-harness#4)
+## `[ ]` Device tab and stud sizes — confirm before the terminal order (added 2026-11-30, alfa-harness#4)
+
+**Blocks:** all
 
 **Model assumes** (`src/data/harness/terminations.ts`): gauges, senders and tell-tales have 4.8 mm tabs; lamps, switches, horns, motors and the coil have 6.3 mm tabs; ring terminals go on the battery posts, ground blocks, engine block, master switch, distribution block, bussed-RTMR studs and the starter/alternator B+ studs. 30 device tabs take 2–3 wires and get piggyback fastons.
 
 **Confirm:** for each device, check the tab width (4.8 or 6.3 mm) and whether it is a tab at all (bullet connectors are common on 1960s lamp holders). For each stud, note the thread (M5 / M6 / M8 / #10). Fix the classifier rules if a device differs — the shopping page recounts from them.
 
-## Wire spools and terminal bags in hand — read them before the order (added 2026-12-01, alfa-harness#23, #12)
+## `[ ]` Wire spools and terminal bags in hand — read them before the order (added 2026-12-01, alfa-harness#23, #12)
+
+**Blocks:** all
 
 **Model assumes** (`zones.ts` `wireTiers`, one table for buy size, schedule size and terminal size since #23): signal wires 0.5 mm² (tier XS), light loads 0.75, power 1.5, headlights 2.5, feeds 6, battery/starter 25 mm². The silicone wire ordered 2026-05-28 from a non-Mouser supplier is not in `parts.ts` (`ownedParts`), so the model does not know which sizes are on the shelf or their outer diameter (OD).
 
@@ -919,18 +991,24 @@ Add new items here as we discover them. Format: `[ ]` (or `[x]` if done, or
 2. The bag of GT 280 male `15304730-L`: the AWG range on the label (#12).
 3. Write the spools into `ownedParts` (`parts.ts`) with size, type and OD. Then check each OD against the seal ranges (GT 150 15366022, GT 280 15366065-67, MP-280 seals) — silicone insulation is often thicker than PVC, and a seal that is too small will not slide on.
 
-## GT 150 housings — round or oval cavity? (added 2026-12-01)
+## `[ ]` GT 150 housings — round or oval cavity? (added 2026-12-01)
+
+**Blocks:** main-loom, dashboard, switch-cluster, washer-adapter, g-fuel-module, g-temp-module, g-afr-module, g-tach-module, g-speedo-module
 
 **Model assumes:** nothing. Aptiv makes two GT 150 seal families by cavity shape (drawing 12191225): round 4.0 mm (15366021 white 1.2–1.9 mm, 15366060 blue 1.86–2.4 mm) and oval 4.0 × 3.2 mm (15366022 green 1.4–1.9 mm, 15305351 yellow 1.7–2.1 mm). The `cable-seal-assortment` line in `parts.ts` stocks both until this is known.
 
 **Confirm:** look into a cavity of each owned GT 150 housing (BH2 14-way, the gauge plugs, wa, sw3), or read its Aptiv drawing, and note round or oval. Then measure the wire OD (the spool item above) and pick the seal. If the cavities are OVAL and the 0.75 mm² silicone is above 2.1 mm OD, no Mouser seal fits — use PVC/FLRY wire for those circuits, or source 15473821 (2.0–2.2 mm) elsewhere.
-## Connector housings — which Aptiv body takes which terminal gender (added 2026-12-01, alfa-harness#24)
+## `[ ]` Connector housings — which Aptiv body takes which terminal gender (added 2026-12-01, alfa-harness#24)
+
+**Blocks:** all
 
 **Model assumes** (`src/data/harness/pin-lock.ts`): the side nearer the battery crimps FEMALE terminals on every connector — main-loom side of BH1–BH4 and EM1; the loom side of fc, wa, sw3 and the five gauge plugs. The wire schedule on `/modules` shows "female" or "male" per row. Cavity numbers of BH1–BH4 are locked in `PIN_LOCK`.
 
 **Confirm before ordering housings:** in the Aptiv drawing of each housing pair (for example GT 280 12-way 15326915 / 15326910), check which body holds the female terminals. Aptiv names a body "male" or "female" by its shell, not always by the terminal inside. Then check that `parts.ts` orders the housing that takes the terminal gender above, for each side.
 
-## Connector face numbering — which row is cavity 1? (added 2026-12-01)
+## `[ ]` Connector face numbering — which row is cavity 1? (added 2026-12-01)
+
+**Blocks:** all
 
 **Model assumes** (`src/data/harness/pin-lock.ts`, `scripts/gen-pin-lock.ts`): cavity numbers run in wire-direction order, so consecutive numbers hold wires that leave the plug toward the same place. That only keeps the bundle tidy if consecutive numbers are physically next to each other.
 
