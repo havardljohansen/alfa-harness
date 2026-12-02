@@ -3,7 +3,7 @@
  * the model (module-bom.ts), not from the free-text parts list. The status is
  * for the whole build: stock is one pool shared by all modules.
  */
-import { moduleBom, type BomStatus } from "@/data/harness/module-bom";
+import { moduleBom, crimpCounts, CRIMP_SHORT, type BomStatus } from "@/data/harness/module-bom";
 
 const STATUS: Record<BomStatus, { text: string; cls: string }> = {
   owned: { text: "owned", cls: "text-ok" },
@@ -15,8 +15,16 @@ export function ModuleBomTable({ moduleId }: { moduleId: string }) {
   const rows = moduleBom(moduleId);
   if (rows.length === 0) return null;
   const toBuy = rows.filter((r) => r.status !== "owned").length;
+  const crimps = crimpCounts(moduleId);
+  const totalCrimps = crimps.reduce((s, c) => s + c.n, 0);
   return (
     <div className="mt-2">
+      {totalCrimps > 0 && (
+        <div className="text-xs mb-1" data-testid="crimp-counts" title="One crimp per end of each built piece in this module (future wires left out)">
+          <span className="text-muted">Crimps:</span> <span className="font-mono">{totalCrimps}</span>
+          <span className="text-muted"> — {crimps.map((c) => `${c.n} ${CRIMP_SHORT[c.kind]}`).join(" · ")}</span>
+        </div>
+      )}
       <div className="text-[11px] uppercase tracking-wide text-muted mb-1">
         Owned vs to buy — {rows.length} lines, {toBuy} not covered by stock
       </div>
