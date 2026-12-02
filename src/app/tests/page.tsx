@@ -23,7 +23,7 @@ function ProbeTable({ rows, testId }: { rows: ProbeRow[]; testId: string }) {
             <tr key={i}>
               <td className="text-xs">{r.a}</td>
               <td className="text-xs">{r.b}{r.note && <div className="text-muted">{r.note}</div>}</td>
-              <td className={`text-xs font-semibold ${r.expect === "beep" ? "text-ok" : "text-warn"}`}>{r.expect}</td>
+              <td className={`text-xs font-semibold ${r.expect === "beep" ? "text-ok" : r.expect === "diode" ? "text-accent-2" : "text-warn"}`}>{r.expect}</td>
               <td className="text-center text-muted">☐</td>
             </tr>
           ))}
@@ -76,8 +76,16 @@ export default function TestSheets() {
                 </span>
               </div>
               {st.relays.length > 0 && <div className="text-xs mt-1">Fit the relays: {st.relays.join(", ")}</div>}
+              {st.parts.length > 0 && <div className="text-xs mt-1" data-testid="fit-parts">Fit: {st.parts.join(", ")}</div>}
+              {st.scenarios.some((s) => s.state.ignition === "start") && (
+                <div className="text-xs mt-1 text-warn font-semibold" data-testid="crank-warning">
+                  Key to Start cranks the engine: gearbox in neutral, handbrake on, coil − lead still off.
+                </div>
+              )}
               {st.scenarios.length === 0 ? (
-                <div className="text-xs text-muted mt-1">No new check yet (this circuit also needs a later fuse). Confirm the fuse does not blow.</div>
+                <div className="text-xs text-muted mt-1">
+                  No new check yet: this circuit also needs a relay or fuse from a later step. The fuse may have no load now, so a fuse that does not blow proves nothing here — check this circuit again at that step.
+                </div>
               ) : (
                 <ul className="mt-1 space-y-1 text-xs">
                   {st.scenarios.map((s) => (
@@ -95,6 +103,24 @@ export default function TestSheets() {
             </div>
           ))}
         </div>
+        {power.final.length > 0 && (
+          <div className="rounded-lg border bg-panel p-3 text-sm" data-testid="final-checks">
+            <div className="font-semibold">After the last fuse — run every must-stay-dark check again</div>
+            <p className="text-xs text-muted mt-0.5">
+              With few fuses in, a dark lamp proves nothing. Only now can a reversed or missing isolation diode show.
+            </p>
+            <ul className="mt-1 space-y-1 text-xs">
+              {power.final.map((s) => (
+                <li key={s.id}>
+                  ☐ {s.story}
+                  {(s.expect.dead ?? []).length > 0 && (
+                    <div className="text-muted">Must stay dark: {(s.expect.dead ?? []).map(([c, t]) => `${c}.${t}`).join(", ")}</div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         {power.never.length > 0 && (
           <p className="text-xs text-warn">Not reached with all fuses fitted: {power.never.map((s) => s.id).join(", ")}</p>
         )}
@@ -103,7 +129,8 @@ export default function TestSheets() {
       <section className="space-y-4">
         <h2 className="text-lg font-semibold">Bench continuity — per module</h2>
         <p className="text-sm text-muted max-w-3xl">
-          Battery off, devices unplugged, fuses and relays out, the module not mated to its neighbours. Meter on beep. A
+          Battery off, devices unplugged, relays out, the module not mated to its neighbours. Meter on beep, except the
+          diode rows (diode mode) and the inline-fuse rows (fuse fitted). A
           beep where the sheet says open is a short or a terminal in the wrong cavity; silence where it says beep is an
           open crimp. Neighbour cavity numbers follow the model&apos;s numbering — check the face numbering on the housing first
           (PHYSICAL-TODO).
