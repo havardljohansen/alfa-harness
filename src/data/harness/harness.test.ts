@@ -1924,3 +1924,20 @@ describe("unconfirmed-assumption spares", () => {
     }
   });
 });
+
+describe("pilot modules (alfa-harness#33)", () => {
+  it("/build starts with the pilot: fan-adapter as step 1, switch-cluster as step 2, with what to correct after each", async () => {
+    const { buildOrder, PILOT_MODULES, PILOT_CORRECTIONS } = await import("./build-order");
+    expect(PILOT_MODULES).toEqual(["fan-adapter", "switch-cluster"]);
+    const first = buildOrder[0];
+    expect(first.id).toBe("pilot");
+    const steps = first.steps.map((s) => s.text);
+    expect(steps.findIndex((t) => t.startsWith("Step 1 — build fan-adapter"))).toBeLessThan(steps.findIndex((t) => t.startsWith("Step 2 — build switch-cluster")));
+    expect(PILOT_CORRECTIONS.length).toBeGreaterThanOrEqual(5);
+    for (const c of PILOT_CORRECTIONS) expect(steps).toContain(`After each pilot — ${c}`);
+    // Piece counts in the text come from the cut list, so they cannot drift.
+    const { piecesForModule } = await import("./cut-list");
+    const n = piecesForModule("fan-adapter").filter((p) => !p.wire.future).length;
+    expect(steps[0]).toContain(`(${n} pieces)`);
+  });
+});

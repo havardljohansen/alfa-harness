@@ -8,6 +8,7 @@
 import { relays } from "./relays";
 import { diodes } from "./diodes";
 import { connectorBom } from "./connectors";
+import { piecesForModule } from "./cut-list";
 
 // Counts in the step text come from the model (#25), so a model change cannot
 // leave the sheet saying "11 relays" while the blocks hold 13.
@@ -17,6 +18,27 @@ const inBlock = (b: string) => blockRelays.filter((r) => r.mountedIn === b);
 const relayList = (b: string) => inBlock(b).map((r) => r.id.replace(/^rly-/, "")).join("/");
 const schottky = diodes.filter((d) => /1N58|SB5|Schottky/i.test(d.suggestion ?? "")).length;
 const gt280Pairs = connectorBom.filter((c) => c.pairsNeeded > 0).map((c) => `${c.pairsNeeded}× ${c.ways}-way`).join(" + ");
+
+// Pilot modules (alfa-harness#33). Owner decision 2026-12-02: BOTH, fan-adapter
+// first (GT 280, fastons, splices), then switch-cluster (GT 150, fastons). They
+// prove the crimp table, the labels, the cut-list format and the test sheet
+// before the large looms. Piece counts come from the cut list.
+export const PILOT_MODULES = ["fan-adapter", "switch-cluster"] as const;
+const builtPieces = (m: string) => piecesForModule(m).filter((p) => !p.wire.future);
+const pieceCount = (m: string) => builtPieces(m).length;
+const KIND_NAME: Record<string, string> = { gt280: "GT 280", gt150: "GT 150", mp280: "MP 280", spade63: "6.3 faston", piggy63: "6.3 piggyback", spade48: "4.8 faston", piggy48: "4.8 piggyback", ring: "ring", splice: "splice" };
+const kinds = (m: string) => [...new Set(builtPieces(m).flatMap((p) => [p.a.kind, p.b.kind]))].map((k) => KIND_NAME[k] ?? k).join(", ");
+
+/** What to check and correct after each pilot, before the next module. */
+export const PILOT_CORRECTIONS = [
+  "Crimp table (/build): write the die position and strip length that passed for each terminal you crimped. Change any crimp height that did not pass the pull test.",
+  "Cut list (/modules): for each piece, compare the cut length with what you needed. Note each piece that was too short or too long, and by how much.",
+  "Labels: check that each label is readable after heat-shrink, and that it sits where you can see it with the loom wrapped. Change the label text or position if not.",
+  "Cavity and gender: check that each terminal went into the cavity the cut list names, with the gender it names. Correct pin-lock.ts if a cavity was wrong, then add the plug to FROZEN_PLUGS.",
+  "Test sheet (/tests): run the module's continuity sheet. Write down each row that was unclear or wrong, and correct test-sheets.ts.",
+  "Parts: note each part that was missing, wrong or short on the bench, and correct parts.ts or the order list.",
+  "Time: write down how long the module took. Use it to plan the bench sessions for the large looms.",
+];
 
 export interface BuildStep {
   text: string;
@@ -32,6 +54,23 @@ export interface BuildPhase {
 }
 
 export const buildOrder: BuildPhase[] = [
+  {
+    id: "pilot",
+    title: "0 · Pilot modules — fan-adapter, then switch-cluster",
+    why: "Build the two smallest modules first. They use every terminal family at low cost, so a mistake in the crimp table, the labels, the cut list or the test sheet shows here and not in the main loom.",
+    parts: [
+      "The trial crimps from the crimp table below, done and passed",
+      `fan-adapter parts (${pieceCount("fan-adapter")} pieces: ${kinds("fan-adapter")}) — see its owned vs to-buy table on /modules`,
+      `switch-cluster parts (${pieceCount("switch-cluster")} pieces: ${kinds("switch-cluster")}) — see its owned vs to-buy table on /modules`,
+    ],
+    steps: [
+      { text: `Step 1 — build fan-adapter (${pieceCount("fan-adapter")} pieces) from its cut list, then run its continuity sheet.`, ref: "/modules" },
+      { text: "Correct the sheets with what fan-adapter showed (the list below) before you start switch-cluster.", ref: "/build" },
+      { text: `Step 2 — build switch-cluster (${pieceCount("switch-cluster")} pieces), the first module with GT 150 terminals, then run its continuity sheet.`, ref: "/modules" },
+      { text: "Correct the sheets again with what switch-cluster showed. Then start phase 1.", ref: "/build" },
+      ...PILOT_CORRECTIONS.map((t) => ({ text: `After each pilot — ${t}` })),
+    ],
+  },
   {
     id: "prep",
     title: "1 · Prepare & label",
