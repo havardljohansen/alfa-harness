@@ -1019,6 +1019,8 @@ Every open item also needs a `**Blocks:** <module ids>` line (or `all`, or `none
 
 The model counts these as owned, so the next order does not buy them again. Check each one when it arrives, and when all have arrived, record the date here.
 
+**Blocks:** none — a late part only delays the plug it belongs to
+
 - [ ] 2× 576-04981038HXFC MIDI bolt-down fuse holder — "In Stock"
 - [ ] 1× 829-13521459 4-way GT 280 female (fc) — "In Stock"
 - [ ] 2× 829-15326856 14-way GT 150 female (BH2) — "In Stock"
