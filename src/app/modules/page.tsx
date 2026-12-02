@@ -1,6 +1,7 @@
 import { harnessModules } from "@/data/harness/modules";
 import { ModuleSectionBody } from "@/components/module-section-body";
 import { ModuleBuildSteps } from "@/components/module-build-steps";
+import { ModuleBomTable } from "@/components/module-bom-table";
 import { resolvedWires, allNodes } from "@/data/harness";
 import { modulesForWire } from "@/data/harness/modules";
 import { bomGaps } from "@/data/harness/parts";
@@ -165,12 +166,13 @@ export default function ModulesPage() {
                 {m.interfaces.map((x, i) => <li key={i}>{x}</li>)}
               </ul>
               <div className="text-xs"><span className="text-muted">Ground:</span> {m.ground}</div>
-              <div className="mt-2 text-[11px] uppercase tracking-wide text-muted mb-1">Parts</div>
+              <div className="mt-2 text-[11px] uppercase tracking-wide text-muted mb-1">Parts — notes</div>
               <div className="flex flex-wrap gap-1">
                 {m.parts.map((p, i) => (
                   <span key={i} className="text-[11px] px-1.5 py-0.5 rounded bg-panel-2">{p}</span>
                 ))}
               </div>
+              <ModuleBomTable moduleId={m.id} />
             </div>
           </div>
         </section>
