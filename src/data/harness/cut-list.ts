@@ -24,7 +24,7 @@ import { moduleOf } from "./modules";
 import { connectors, logicalBulkheads } from "./connectors";
 import { FEMALE_TERMINALS_ON, DEVICE_SIDE, INLINE_BREAKS, terminalGenderAt } from "./pin-lock";
 import { endKind, isInternalLink, partFor, gtSealPn, classifyEnd, type TermKind } from "./terminations";
-import { legMm } from "./runs";
+import { legMm, END_ALLOWANCE_MM } from "./runs";
 
 type Wire = (typeof resolvedWires)[number];
 
@@ -58,6 +58,10 @@ export interface Piece {
 const bandCutMm = new Map(lengthBands.map((b) => [b.id, b.cutMm]));
 const bandCutOf = (w: Wire) => bandCutMm.get(w.lengthBandId) ?? w.lengthMm;
 const round50 = (mm: number) => Math.ceil(mm / 50) * 50;
+/** A piece with both ends in ONE measuring point (a cluster jumper, e.g.
+ *  rtmr-front → bh4): members sit within ~150 mm of the point's centre, so up
+ *  to 300 mm apart, plus the end allowance. An estimate — never cut from it. */
+export const JUMPER_MM = round50(300 + END_ALLOWANCE_MM);
 
 /** Cut length of a WHOLE wire: the band cut, or — until it is measured — the
  *  longer of the band cut and the top-view path (alfa-harness#21). */
@@ -134,11 +138,23 @@ export function piecesOf(w: Wire): Piece[] {
   // The last piece is decided by its own end when that is unambiguous.
   if (of > 1) modules[of - 1] = endModule(w, w.to.component) ?? modules[of - 1];
   const whole = wireCutMm(w);
+  // Per-piece length: the tape run when measured, else its top-view
+  // suggestion, else (both ends in one point) a jumper estimate. Until every
+  // piece is measured, the unmeasured pieces are scaled up so the wire's pieces
+  // add up to at least the whole-wire cut (band floor, alfa-harness#21).
+  const legs = places.slice(0, -1).map((p, i) => (of > 1 ? legMm(p, places[i + 1]) : undefined));
+  const est = legs.map((l) => (l ? l.mm : JUMPER_MM));
+  if (of > 1) {
+    const fixed = est.reduce((s, mm, i) => s + (legs[i]?.measured ? mm : 0), 0);
+    const loose = est.reduce((s, mm, i) => s + (legs[i]?.measured ? 0 : mm), 0);
+    const need = whole - fixed;
+    if (loose > 0 && need > loose) for (let i = 0; i < of; i++) if (!legs[i]?.measured) est[i] = round50((est[i] * need) / loose);
+  }
   return places.slice(0, -1).map((p, i) => {
     const q = places[i + 1];
     const mod = modules[i] ?? "unassigned";
-    const leg = of > 1 ? legMm(p, q) : undefined;
-    const mm = of === 1 ? whole : leg ? leg.mm : round50(whole / of);
+    const leg = legs[i];
+    const mm = of === 1 ? whole : est[i];
     const measured = of === 1 ? w.lengthSource === "measured" : !!leg?.measured;
     const a = i === 0 ? componentEnd(w, "from") : viaEnd(w, p, mod, q);
     const b = i === of - 1 ? componentEnd(w, "to") : viaEnd(w, q, mod, p);
